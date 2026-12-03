@@ -1,0 +1,2848 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#f5e6d3" />
+  <title>🐰 小兔兔 LuLu 的溫馨小窩</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #fdf6ec;
+      color: #4a3728;
+      touch-action: manipulation;
+    }
+    /* Storybook Soft Borders & Buttons */
+    .story-card {
+      border: 3px solid #6b5344;
+      box-shadow: 0 5px 0 #6b5344, 0 10px 24px rgba(107, 83, 68, 0.14);
+    }
+    .story-pill {
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 3px 0 #6b5344;
+    }
+    .story-btn {
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 4px 0 #6b5344;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .story-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #6b5344;
+    }
+    .story-btn.nav-active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #6b5344;
+      background-color: #fde68a;
+    }
+
+    /* Room Backgrounds */
+    #app-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.6s ease;
+    }
+    .bg-room-home {
+      background:
+        radial-gradient(circle at 20px 20px, rgba(255,255,255,0.45) 2.5px, transparent 2.5px) 0 0 / 38px 38px,
+        linear-gradient(180deg, #fff5e6 0%, #fdebd2 64%, #e9cba8 64%, #dfb98f 100%);
+    }
+    .bg-room-feed, .bg-room-drink {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.32) 0 36px, transparent 36px 72px),
+        linear-gradient(180deg, #fef9e7 0%, #f6edd2 63%, #d7b185 63%, #c79d6e 100%);
+    }
+    .bg-room-bath {
+      background:
+        linear-gradient(0deg, rgba(255,255,255,0.28) 1px, transparent 1px) 0 0 / 44px 44px,
+        linear-gradient(90deg, rgba(255,255,255,0.28) 1px, transparent 1px) 0 0 / 44px 44px,
+        linear-gradient(180deg, #dff4ff 0%, #cbe9fb 65%, #a7d5f2 65%, #8ec5e8 100%);
+    }
+    .bg-room-sleep-on {
+      background:
+        radial-gradient(circle at 75% 24%, rgba(254, 240, 138, 0.45), transparent 46%),
+        linear-gradient(180deg, #f6e7f7 0%, #e7d5f0 64%, #cbb4db 64%, #b99fcc 100%);
+    }
+    .bg-room-sleep-off {
+      background:
+        radial-gradient(circle at 22% 20%, rgba(196, 181, 253, 0.2), transparent 42%),
+        linear-gradient(180deg, #1e1b4b 0%, #312e81 58%, #28245e 64%, #1e1b4b 100%);
+    }
+    .bg-room-wardrobe {
+      background:
+        radial-gradient(circle at 18px 18px, rgba(255,255,255,0.5) 2px, transparent 2px) 0 0 / 32px 32px,
+        linear-gradient(180deg, #fff1f5 0%, #fce1eb 64%, #e9c5d3 64%, #ddb1c2 100%);
+    }
+    .bg-room-play {
+      background:
+        linear-gradient(180deg, #e0f7ec 0%, #cdf0de 65%, #9bd6b5 65%, #82c7a0 100%);
+    }
+
+    /* LuLu Character Animations */
+    @keyframes luluBreathe {
+      0%, 100% { transform: translateY(0px) scaleY(1) scaleX(1); }
+      50% { transform: translateY(-3px) scaleY(1.018) scaleX(0.99); }
+    }
+    @keyframes luluBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-18px) scale(1.03, 0.97); }
+      65% { transform: translateY(2px) scale(0.98, 1.02); }
+    }
+    @keyframes luluWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-6deg); }
+      45% { transform: rotate(6deg); }
+      70% { transform: rotate(-4deg); }
+      88% { transform: rotate(3deg); }
+    }
+    @keyframes luluShiver {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+    @keyframes earSwayLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-5deg); }
+    }
+    @keyframes earSwayRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(5deg); }
+    }
+    @keyframes earWindLeft {
+      0%, 100% { transform: rotate(-8deg); }
+      50% { transform: rotate(-22deg); }
+    }
+    @keyframes earWindRight {
+      0%, 100% { transform: rotate(8deg); }
+      50% { transform: rotate(22deg); }
+    }
+    @keyframes floatZzz {
+      0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translate(22px, -54px) scale(1.15); opacity: 0; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.65); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .lulu-breathe { animation: luluBreathe 3.2s ease-in-out infinite; transform-origin: 160px 260px; }
+    .lulu-bounce { animation: luluBounce 0.55s ease-in-out 2; transform-origin: 160px 280px; }
+    .lulu-wiggle { animation: luluWiggle 0.5s ease-in-out 2; transform-origin: 160px 240px; }
+    .lulu-shiver { animation: luluShiver 0.16s linear infinite; }
+    .ear-left-idle { animation: earSwayLeft 3.6s ease-in-out infinite; transform-origin: 138px 104px; }
+    .ear-right-idle { animation: earSwayRight 3.9s ease-in-out infinite; transform-origin: 182px 104px; }
+    .ear-left-wind { animation: earWindLeft 0.25s ease-in-out infinite; transform-origin: 138px 104px; }
+    .ear-right-wind { animation: earWindRight 0.28s ease-in-out infinite; transform-origin: 182px 104px; }
+    .zzz-1 { animation: floatZzz 2.6s ease-out infinite; }
+    .zzz-2 { animation: floatZzz 2.6s ease-out 0.9s infinite; }
+    .zzz-3 { animation: floatZzz 2.6s ease-out 1.8s infinite; }
+    .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+    .float-soft { animation: floatSoft 2.8s ease-in-out infinite; }
+    .pop-in { animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Hide scrollbar cleanly */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Draggable ghost item */
+    #drag-ghost {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.15);
+      filter: drop-shadow(0 8px 12px rgba(74, 55, 40, 0.28));
+      transition: transform 0.08s ease;
+    }
+
+    /* Blanket transition */
+    #sleep-blanket {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .blanket-off {
+      transform: translateY(115%);
+      opacity: 0.2;
+    }
+    .blanket-on {
+      transform: translateY(0%);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="bg-room-home">
+    <!-- Decorative Storybook Room Props (Window, Rug, Night Stars) -->
+    <div id="room-decor" class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+      <!-- Real-Time Sky Window -->
+      <div id="room-window" class="absolute left-4 sm:left-8 top-24 sm:top-20 w-24 h-28 sm:w-32 sm:h-36 rounded-t-full rounded-b-2xl border-4 border-[#8c6b53] overflow-hidden shadow-inner transition-colors duration-700 bg-sky-200">
+        <div id="window-sky-content" class="relative w-full h-full"></div>
+        <!-- Window Mullions -->
+        <div class="absolute inset-x-0 top-1/2 h-1.5 bg-[#8c6b53]/90"></div>
+        <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1.5 bg-[#8c6b53]/90"></div>
+      </div>
+
+      <!-- Night Room Stars (shown only in sleep lamp-off mode) -->
+      <div id="night-stars" class="hidden absolute inset-0">
+        <span class="twinkle absolute top-[18%] left-[22%] text-xl text-amber-200">✦</span>
+        <span class="twinkle absolute top-[26%] right-[18%] text-2xl text-yellow-100" style="animation-delay:0.6s">★</span>
+        <span class="twinkle absolute top-[15%] right-[35%] text-base text-purple-200" style="animation-delay:1.1s">✦</span>
+        <span class="twinkle absolute top-[35%] left-[12%] text-lg text-amber-100" style="animation-delay:1.5s">★</span>
+        <span class="twinkle absolute top-[40%] right-[10%] text-sm text-sky-200" style="animation-delay:0.3s">✦</span>
+      </div>
+
+      <!-- Cozy Floor Rug (Home / Wardrobe / Play) -->
+      <div id="room-rug" class="absolute bottom-[148px] sm:bottom-[154px] left-1/2 -translate-x-1/2 w-64 sm:w-[340px] h-14 sm:h-16 rounded-[50%] bg-[#f7d9c4]/90 border-4 border-dashed border-[#d9a78b]"></div>
+
+      <!-- Kitchen Table (Feed / Drink) -->
+      <div id="kitchen-table" class="hidden absolute bottom-[134px] sm:bottom-[142px] left-1/2 -translate-x-1/2 w-[88%] max-w-lg h-14 rounded-t-3xl bg-[#e3b587] border-t-4 border-x-4 border-[#8c6239] shadow-md"></div>
+
+      <!-- Bathtub Rim (Bath) -->
+      <div id="bath-tub" class="hidden absolute bottom-[132px] sm:bottom-[140px] left-1/2 -translate-x-1/2 w-72 sm:w-[400px] h-24 rounded-b-[44px] rounded-t-2xl bg-gradient-to-b from-white to-sky-50 border-4 border-[#6b9ec2] shadow-lg">
+        <div class="absolute -top-3 inset-x-[-10px] h-6 rounded-full bg-white border-4 border-[#6b9ec2]"></div>
+        <span class="absolute -top-9 right-6 text-3xl float-soft">🐤</span>
+      </div>
+
+      <!-- Bed Headboard (Sleep) -->
+      <div id="sleep-bed-back" class="hidden absolute bottom-[140px] sm:bottom-[146px] left-1/2 -translate-x-1/2 w-72 sm:w-[390px] h-44 rounded-t-[40px] bg-[#c8a2c8]/85 border-4 border-[#6b5344] shadow-inner">
+        <!-- Soft Pillow -->
+        <div class="absolute bottom-7 left-1/2 -translate-x-1/2 w-52 sm:w-64 h-20 rounded-[32px] bg-[#fff9f0] border-[3px] border-[#d8c4b6] shadow"></div>
+      </div>
+    </div>
+
+    <!-- Clickable Bedside Nightlight Lamp (Only in Sleep Mode) -->
+    <button id="bedside-lamp" title="開關床頭小夜燈" class="hidden absolute right-4 sm:right-10 top-20 sm:top-24 z-20 flex flex-col items-center group cursor-pointer focus:outline-none">
+      <div id="lamp-glow" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-[3px] border-[#6b5344] bg-amber-200 shadow-[0_0_28px_rgba(251,191,36,0.75)] transition-all duration-500">
+        <span id="lamp-icon" class="text-3xl sm:text-4xl">💡</span>
+      </div>
+      <span id="lamp-label" class="mt-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-black text-[#4a3728] border-2 border-[#6b5344]">點我關燈</span>
+    </button>
+
+    <!-- ================= TOP HUD ================= -->
+    <header id="top-hud" class="relative z-20 shrink-0 flex flex-wrap md:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 px-2.5 pt-2 sm:px-4 sm:pt-2.5">
+      <!-- Left: Identity + Hearts + Day + Daily Stamps -->
+      <div class="flex items-center gap-2 rounded-2xl bg-white/95 px-2.5 py-1.5 sm:px-3 story-pill shrink-0">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xl leading-none">🐰</span>
+          <div class="leading-tight">
+            <div class="flex items-center gap-1">
+              <span class="text-sm sm:text-base font-black text-[#4a3728]">LuLu</span>
+              <span id="day-badge" class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-black text-amber-800 border border-amber-300 whitespace-nowrap">第 1 天</span>
+            </div>
+            <div class="flex items-center gap-1 mt-0.5" id="daily-stamp-dots" title="今日照顧小印章"></div>
+          </div>
+        </div>
+        <div class="h-6 w-[2px] bg-[#e5d5c5]"></div>
+        <div class="flex items-center gap-1 rounded-xl bg-rose-50 px-2 py-0.5 border-2 border-rose-200">
+          <span class="text-sm">💖</span>
+          <span id="heart-count" class="text-sm font-black text-rose-600">30</span>
+        </div>
+      </div>
+
+      <!-- Center: 5 Care Status Meters -->
+      <div id="status-meters" class="order-3 md:order-2 w-full md:w-auto flex items-center justify-center gap-1 sm:gap-1.5 rounded-2xl bg-white/95 px-2 py-1.5 story-pill">
+        <button data-stat-jump="feed" class="stat-pill flex items-center gap-1 rounded-xl px-1 py-0.5 hover:bg-amber-50" title="飽足度">
+          <span class="text-sm">🥕</span>
+          <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
+            <div id="bar-hunger" class="h-full rounded-full bg-orange-400 transition-all duration-300" style="width:80%"></div>
+          </div>
+        </button>
+        <button data-stat-jump="drink" class="stat-pill flex items-center gap-1 rounded-xl px-1 py-0.5 hover:bg-sky-50" title="水分">
+          <span class="text-sm">💧</span>
+          <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
+            <div id="bar-thirst" class="h-full rounded-full bg-sky-400 transition-all duration-300" style="width:80%"></div>
+          </div>
+        </button>
+        <button data-stat-jump="bath" class="stat-pill flex items-center gap-1 rounded-xl px-1 py-0.5 hover:bg-cyan-50" title="香香清潔度">
+          <span class="text-sm">🛁</span>
+          <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
+            <div id="bar-clean" class="h-full rounded-full bg-teal-400 transition-all duration-300" style="width:85%"></div>
+          </div>
+        </button>
+        <button data-stat-jump="sleep" class="stat-pill flex items-center gap-1 rounded-xl px-1 py-0.5 hover:bg-indigo-50" title="精神活力">
+          <span class="text-sm">🌙</span>
+          <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
+            <div id="bar-energy" class="h-full rounded-full bg-indigo-400 transition-all duration-300" style="width:85%"></div>
+          </div>
+        </button>
+        <button data-stat-jump="home" class="stat-pill flex items-center gap-1 rounded-xl px-1 py-0.5 hover:bg-pink-50" title="開心度">
+          <span class="text-sm">😊</span>
+          <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
+            <div id="bar-happy" class="h-full rounded-full bg-pink-400 transition-all duration-300" style="width:90%"></div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Right: Diary, Sound, Settings, Lobby -->
+      <div class="order-2 md:order-3 flex items-center gap-1.5 shrink-0">
+        <button id="diary-btn" title="LuLu 小日記" class="story-btn rounded-xl bg-amber-100 px-2 py-1.5 text-sm font-black hover:bg-amber-200">📖</button>
+        <button id="mute-btn" title="聲音開關" class="story-btn rounded-xl bg-white px-2 py-1.5 text-sm font-black hover:bg-amber-50">🔊</button>
+        <button id="settings-btn" title="設定" class="story-btn rounded-xl bg-white px-2 py-1.5 text-sm font-black hover:bg-amber-50">⚙️</button>
+        <a href="index.html" title="返回大廳" class="story-btn rounded-xl bg-[#fde68a] px-2.5 py-1.5 text-xs sm:text-sm font-black text-[#4a3728] no-underline inline-flex items-center gap-1 hover:bg-amber-300 whitespace-nowrap">
+          🏠 <span class="hidden lg:inline">大廳</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- ================= CENTER INTERACTIVE STAGE ================= -->
+    <main id="stage" class="relative flex-1 min-h-0 flex flex-col items-center justify-end pb-1 sm:pb-2 z-10 overflow-hidden" style="touch-action:none;">
+      <!-- Particle Effects Canvas -->
+      <canvas id="fx-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-30"></canvas>
+
+      <!-- LuLu Speech Bubble -->
+      <div id="speech-wrap" class="relative z-20 mb-2.5 sm:mb-3 px-4 transition-all duration-300 max-w-sm sm:max-w-md shrink-0">
+        <div id="speech-bubble" class="relative rounded-3xl bg-white/95 px-4 py-1.5 sm:px-5 sm:py-2 text-center story-pill">
+          <div id="speech-text" class="text-xs sm:text-base font-black text-[#4a3728] leading-snug">
+            嗨！我是小兔兔 LuLu，摸摸我或陪我玩吧！🐰💙
+          </div>
+          <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-white border-r-[2.5px] border-b-[2.5px] border-[#6b5344] rotate-45"></div>
+        </div>
+      </div>
+
+      <!-- Bath Step Progress Banner (Only shown in Bath mode) -->
+      <div id="bath-progress-banner" class="hidden relative z-20 mt-1 mb-1 flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1 story-pill text-xs sm:text-sm font-black text-sky-900 shrink-0">
+        <span id="bath-step-text">步驟 1：用手指在 LuLu 身上搓出香香泡泡！</span>
+        <span id="bath-step-pct" class="rounded-full bg-sky-100 px-2 py-0.5 text-sky-700">0%</span>
+      </div>
+
+      <!-- LuLu Character Wrapper -->
+      <div id="lulu-stage-holder" class="relative z-10 flex items-center justify-center w-[240px] h-[252px] sm:w-[290px] sm:h-[305px] max-h-[48vh] transition-transform duration-300 shrink-0">
+        <!-- Sleeping Zzz & Dream Bubble -->
+        <div id="sleep-dream-overlay" class="hidden pointer-events-none absolute -top-2 right-2 sm:right-0 z-30">
+          <div class="relative flex items-center justify-center w-14 h-14 sm:w-[72px] sm:h-[72px] rounded-full bg-white/95 border-[3px] border-indigo-300 shadow-lg float-soft">
+            <span id="dream-emoji" class="text-3xl sm:text-4xl">🥕</span>
+            <span class="absolute -bottom-2 -left-2 w-4 h-4 rounded-full bg-white/90 border-2 border-indigo-300"></span>
+            <span class="absolute -bottom-5 -left-5 w-2.5 h-2.5 rounded-full bg-white/90 border-2 border-indigo-300"></span>
+          </div>
+          <span class="zzz-1 absolute top-8 -left-8 text-xl font-black text-indigo-200 drop-shadow">Z</span>
+          <span class="zzz-2 absolute top-4 -left-4 text-2xl font-black text-amber-200 drop-shadow">z</span>
+          <span class="zzz-3 absolute top-0 left-0 text-lg font-black text-purple-200 drop-shadow">z</span>
+        </div>
+
+        <!-- HIGH-FIDELITY STORYBOOK LULU SVG -->
+        <svg id="lulu-svg" viewBox="0 0 320 340" class="w-full h-full overflow-visible drop-shadow-[0_10px_14px_rgba(74,55,40,0.18)]" aria-label="小兔兔 LuLu">
+          <defs>
+            <!-- Warm Plush Beige Gradients (Head, Ears, Paws, Feet) -->
+            <radialGradient id="furHeadGrad" cx="42%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#e5cca9"/>
+              <stop offset="68%" stop-color="#d4b48c"/>
+              <stop offset="100%" stop-color="#bf9b71"/>
+            </radialGradient>
+            <linearGradient id="earOuterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#dfc39e"/>
+              <stop offset="100%" stop-color="#c4a178"/>
+            </linearGradient>
+            <linearGradient id="earInnerGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+              <stop offset="0%" stop-color="#fdfcf8"/>
+              <stop offset="100%" stop-color="#ece8de"/>
+            </linearGradient>
+            <!-- Signature Dusty Sky-Blue Fluffy Towel Comforter Gradients -->
+            <radialGradient id="towelMainGrad" cx="45%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#b6cbdc"/>
+              <stop offset="55%" stop-color="#98b1c4"/>
+              <stop offset="100%" stop-color="#7c97ad"/>
+            </radialGradient>
+            <linearGradient id="towelSleeveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#b8cde0"/>
+              <stop offset="100%" stop-color="#8ba6bc"/>
+            </linearGradient>
+            <!-- Soft Lavender-Grey Embroidered Nose -->
+            <linearGradient id="noseGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#c7bfd4"/>
+              <stop offset="100%" stop-color="#a298b5"/>
+            </linearGradient>
+            <!-- Cheek Blush -->
+            <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fb7185" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Soft Ground Shadow -->
+          <ellipse cx="160" cy="322" rx="76" ry="13" fill="#6b5344" opacity="0.16"/>
+
+          <!-- Animated Master Body Group -->
+          <g id="lulu-motion-root" class="lulu-breathe">
+            <!-- Back Accessories (e.g., Star Cape) -->
+            <g id="acc-back"></g>
+
+            <!-- Feet poking out under blue-grey towel comforter -->
+            <g id="lulu-foot-left" style="transform-origin:115px 286px;">
+              <ellipse cx="112" cy="300" rx="26" ry="20" transform="rotate(-18 112 300)" fill="url(#furHeadGrad)" stroke="#5f4837" stroke-width="3.2"/>
+              <ellipse cx="107" cy="296" rx="11" ry="7" transform="rotate(-18 107 296)" fill="#ecd7ba" opacity="0.55"/>
+            </g>
+            <g id="lulu-foot-right" style="transform-origin:205px 286px;">
+              <ellipse cx="208" cy="300" rx="26" ry="20" transform="rotate(18 208 300)" fill="url(#furHeadGrad)" stroke="#5f4837" stroke-width="3.2"/>
+              <ellipse cx="213" cy="296" rx="11" ry="7" transform="rotate(18 213 296)" fill="#ecd7ba" opacity="0.55"/>
+            </g>
+
+            <!-- Fluffy Blue-Grey Towel Comforter Body (安撫巾蓬蓬裙) -->
+            <g id="lulu-belly-zone" class="cursor-pointer">
+              <!-- Outer fluffy gathered blanket silhouette -->
+              <path d="M126 176
+                       C106 184, 86 210, 82 242
+                       C79 266, 86 286, 102 292
+                       C115 297, 128 292, 138 296
+                       C152 302, 168 302, 182 296
+                       C192 292, 206 297, 218 292
+                       C234 286, 241 266, 238 242
+                       C234 210, 214 184, 194 176 Z"
+                    fill="url(#towelMainGrad)" stroke="#5f4837" stroke-width="3.4" stroke-linejoin="round"/>
+              <!-- Soft gathered cloth folds / pleats -->
+              <path d="M142 184 C132 214, 118 248, 114 284" fill="none" stroke="#6f8ba1" stroke-width="2.6" stroke-linecap="round" opacity="0.72"/>
+              <path d="M160 185 C159 220, 158 256, 160 293" fill="none" stroke="#6f8ba1" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>
+              <path d="M178 184 C188 214, 202 248, 206 284" fill="none" stroke="#6f8ba1" stroke-width="2.6" stroke-linecap="round" opacity="0.72"/>
+              <!-- Terry cloth soft highlight clouds -->
+              <path d="M104 226 Q116 218 124 230 M194 224 Q206 218 214 232 M138 256 Q152 248 164 258 M168 246 Q180 238 190 250 M122 272 Q132 266 142 274"
+                    fill="none" stroke="#dce9f4" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/>
+              <!-- Collar gathering stitches -->
+              <path d="M132 180 Q146 188 160 186 Q174 188 188 180" fill="none" stroke="#688399" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+
+            <!-- Left Puffy Blue Sleeve & Round Beige Paw -->
+            <g id="lulu-arm-left" style="transform-origin:125px 186px;">
+              <path d="M130 182 C112 174, 90 176, 80 188 C74 196, 78 212, 92 214 C108 216, 122 208, 130 202 Z"
+                    fill="url(#towelSleeveGrad)" stroke="#5f4837" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M98 186 Q106 182 114 188" fill="none" stroke="#dce9f4" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+              <circle cx="76" cy="193" r="14.5" fill="url(#furHeadGrad)" stroke="#5f4837" stroke-width="3.1"/>
+              <ellipse cx="73" cy="189" rx="5.5" ry="4" fill="#efe0ca" opacity="0.55"/>
+            </g>
+
+            <!-- Right Puffy Blue Sleeve & Round Beige Paw -->
+            <g id="lulu-arm-right" style="transform-origin:195px 186px;">
+              <path d="M190 182 C208 174, 230 176, 240 188 C246 196, 242 212, 228 214 C212 216, 198 208, 190 202 Z"
+                    fill="url(#towelSleeveGrad)" stroke="#5f4837" stroke-width="3.2" stroke-linejoin="round"/>
+              <path d="M222 186 Q214 182 206 188" fill="none" stroke="#dce9f4" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+              <circle cx="244" cy="193" r="14.5" fill="url(#furHeadGrad)" stroke="#5f4837" stroke-width="3.1"/>
+              <ellipse cx="247" cy="189" rx="5.5" ry="4" fill="#efe0ca" opacity="0.55"/>
+            </g>
+
+            <!-- Neck Accessories (Bib, Bowtie) -->
+            <g id="acc-neck"></g>
+
+            <!-- LONG SIGNATURE BUNNY EARS (Cream-white inner, soft beige outer) -->
+            <g id="lulu-ear-left" class="ear-left-idle cursor-pointer">
+              <path d="M142 108 C126 78, 92 48, 86 24 C83 12, 96 8, 108 18 C128 34, 148 68, 152 104 Z"
+                    fill="url(#earOuterGrad)" stroke="#5f4837" stroke-width="3.3" stroke-linejoin="round"/>
+              <path d="M139 100 C126 76, 100 50, 94 29 C92 21, 100 19, 108 26 C124 41, 140 70, 145 97 Z"
+                    fill="url(#earInnerGrad)"/>
+            </g>
+            <g id="lulu-ear-right" class="ear-right-idle cursor-pointer">
+              <path d="M178 108 C194 78, 228 48, 234 24 C237 12, 224 8, 212 18 C192 34, 172 68, 168 104 Z"
+                    fill="url(#earOuterGrad)" stroke="#5f4837" stroke-width="3.3" stroke-linejoin="round"/>
+              <path d="M181 100 C194 76, 220 50, 226 29 C228 21, 220 19, 212 26 C196 41, 180 70, 175 97 Z"
+                    fill="url(#earInnerGrad)"/>
+            </g>
+
+            <!-- Plush Round Beige Head -->
+            <g id="lulu-head-zone" class="cursor-pointer">
+              <ellipse cx="160" cy="144" rx="43" ry="44" fill="url(#furHeadGrad)" stroke="#5f4837" stroke-width="3.4"/>
+              <!-- Subtle Center Plush Seam & Highlight -->
+              <path d="M160 102 L160 116" stroke="#b5926b" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>
+              <ellipse cx="145" cy="122" rx="14" ry="8" transform="rotate(-18 145 122)" fill="#efe0ca" opacity="0.42"/>
+
+              <!-- Soft Blush Cheeks -->
+              <ellipse id="blush-left" cx="131" cy="153" rx="11" ry="7" fill="url(#blushGrad)" opacity="0.72"/>
+              <ellipse id="blush-right" cx="189" cy="153" rx="11" ry="7" fill="url(#blushGrad)" opacity="0.72"/>
+
+              <!-- Dynamic Eyes Layer -->
+              <g id="lulu-eyes"></g>
+
+              <!-- Signature Soft Lilac-Grey Embroidered Triangle Nose -->
+              <path d="M152 146 Q160 143 168 146 Q165 154 160 156 Q155 154 152 146 Z"
+                    fill="url(#noseGrad)" stroke="#7b718c" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M156 147 L164 147" stroke="#e4dfed" stroke-width="1.3" stroke-linecap="round" opacity="0.8"/>
+
+              <!-- Dynamic Mouth Layer -->
+              <g id="lulu-mouth"></g>
+            </g>
+
+            <!-- Head Accessories (Bow, Crown, Daisy Wreath, Strawberry Clip, Magic Hat) -->
+            <g id="acc-head"></g>
+
+            <!-- Gentle Dirt Puffs (only visible when clean < 45) -->
+            <g id="lulu-dirt-layer" class="pointer-events-none" opacity="0">
+              <circle cx="122" cy="235" r="7" fill="#a89078" opacity="0.48"/>
+              <circle cx="196" cy="252" r="8" fill="#a89078" opacity="0.45"/>
+              <circle cx="148" cy="272" r="6" fill="#a89078" opacity="0.42"/>
+              <circle cx="182" cy="130" r="5" fill="#a89078" opacity="0.38"/>
+            </g>
+
+            <!-- Interactive Bath Foam Bubbles Layer (Managed dynamically during bath) -->
+            <g id="lulu-foam-layer" class="pointer-events-none"></g>
+
+            <!-- Wet Droplets Layer (Visible after rinsing before blow-drying) -->
+            <g id="lulu-wet-layer" class="pointer-events-none" opacity="0">
+              <path d="M118 195 Q114 205 118 208 Q122 205 118 195 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.2"/>
+              <path d="M198 204 Q194 214 198 217 Q202 214 198 204 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.2"/>
+              <path d="M142 246 Q138 256 142 259 Q146 256 142 246 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.2"/>
+              <path d="M180 264 Q176 274 180 277 Q184 274 180 264 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.2"/>
+              <path d="M108 62 Q104 72 108 75 Q112 72 108 62 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.2"/>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Cozy Quilted Blanket Overlay (Sleep Mode) -->
+        <div id="sleep-blanket" class="hidden blanket-off absolute bottom-0 inset-x-[-16px] sm:inset-x-[-24px] h-[54%] rounded-t-[40px] rounded-b-2xl border-4 border-[#6b5344] shadow-xl z-20 flex flex-col items-center justify-center overflow-hidden cursor-pointer">
+          <div id="blanket-pattern-layer" class="absolute inset-0"></div>
+          <div class="relative z-10 text-xs sm:text-sm font-black px-3 py-1 rounded-full bg-white/80 text-[#4a3728] border border-[#6b5344]/40">
+            ☁️ 暖呼呼小被子
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= MINI-GAME OVERLAY (A: 3 Games for 6yo!) ================= -->
+      <div id="minigame-overlay" class="hidden absolute inset-0 z-40 flex flex-col items-center justify-between p-3 sm:p-5 bg-gradient-to-b from-[#e6faef]/95 via-[#d7f5e5]/95 to-[#b4e6cb]/95 backdrop-blur-sm">
+        <!-- Mini-Game Top HUD -->
+        <div class="w-full max-w-2xl flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 rounded-2xl bg-white/95 px-3.5 py-1.5 story-pill">
+            <span id="mg-title" class="text-sm sm:text-lg font-black text-[#4a3728]">🙈 躲貓貓</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="rounded-2xl bg-amber-100 px-3 py-1.5 story-pill text-xs sm:text-base font-black text-amber-900">
+              ⭐ <span id="mg-score">0</span>
+            </div>
+            <div class="rounded-2xl bg-sky-100 px-3 py-1.5 story-pill text-xs sm:text-base font-black text-sky-900">
+              ⏱️ <span id="mg-timer">1/5</span>
+            </div>
+            <button id="mg-exit-btn" class="story-btn rounded-xl bg-white px-3 py-1.5 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-rose-50">
+              ✕ 離開
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini-Game Hint Banner -->
+        <div id="mg-prompt" class="mt-2 rounded-full bg-white/95 px-5 py-1.5 story-pill text-sm sm:text-base font-black text-[#4a3728] text-center">
+          仔細看，LuLu 躲在哪裡呢？
+        </div>
+
+        <!-- Mini-Game Play Area -->
+        <div id="mg-arena" class="relative flex-1 min-h-0 w-full max-w-3xl my-2 rounded-3xl bg-white/75 border-[3px] border-[#6b5344] overflow-hidden shadow-inner" style="touch-action:none;">
+          <!-- Dynamic content injected per mini-game -->
+        </div>
+
+        <!-- Mini-Game Result Modal (Inside Overlay) -->
+        <div id="mg-result-card" class="hidden absolute inset-0 z-50 flex items-center justify-center bg-[#4a3728]/45 p-4 backdrop-blur-[2px]">
+          <div class="pop-in w-full max-w-sm rounded-3xl bg-white p-6 text-center story-card">
+            <div class="text-5xl mb-2">🎉🐰💖</div>
+            <h2 id="mg-res-title" class="text-2xl font-black text-[#4a3728]">太棒了！</h2>
+            <p id="mg-res-desc" class="mt-1.5 text-sm font-bold text-[#7c5f4c]">LuLu 玩得好開心，送妳好多愛心！</p>
+            <div class="mt-3 inline-flex items-center gap-1.5 rounded-2xl bg-rose-100 px-4 py-2 border-2 border-rose-300 text-lg font-black text-rose-600">
+              + 💖 <span id="mg-res-hearts">15</span>
+            </div>
+            <div class="mt-5 flex gap-2.5">
+              <button id="mg-replay-btn" class="story-btn flex-1 rounded-2xl bg-amber-300 py-2.5 text-sm font-black text-[#4a3728]">再玩一次</button>
+              <button id="mg-done-btn" class="story-btn flex-1 rounded-2xl bg-emerald-300 py-2.5 text-sm font-black text-[#4a3728]">回房間</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ================= BOTTOM CONTEXTUAL TRAY + MAIN NAV ================= -->
+    <footer class="relative z-30 shrink-0 w-full px-2 pb-2 sm:px-4 sm:pb-2.5 flex flex-col gap-1.5">
+      <!-- Contextual Action Tray -->
+      <div id="context-tray" class="w-full max-w-3xl mx-auto rounded-2xl bg-white/95 px-2.5 py-1.5 story-pill flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar">
+        <!-- Populated dynamically based on current room -->
+      </div>
+
+      <!-- Main 7-Button Storybook Dock -->
+      <nav id="main-nav" class="w-full max-w-3xl mx-auto grid grid-cols-7 gap-1 sm:gap-2">
+        <button data-mode="home" class="nav-btn story-btn nav-active relative flex flex-col items-center justify-center rounded-2xl bg-white py-1.5 sm:py-2 px-1">
+          <span class="text-xl sm:text-2xl leading-none">🏠</span>
+          <span class="mt-0.5 text-[10px] sm:text-xs font-black text-[#4a3728]">客廳</span>
+        </button>
+        <button data-mode="feed" class="nav-btn story-btn relative flex flex-col items-center justify-center rounded-2xl bg-white py-1.5 sm:py-2 px-1">
+          <span id="dot-feed" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white animate-bounce"></span>
+          <span class="text-xl sm:text-2xl leading-none">🥕</span>
+          <span class="mt-0.5 text-[10px] sm:text-xs font-black text-[#4a3728]">餵食</span>
+        </button>
+        <button data-mode="drink" class="nav-btn story-btn relative flex flex-col items-center justify-center rounded-2xl bg-white py-1.5 sm:py-2 px-1">
+          <span id="dot-drink" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-sky-500 ring-2 ring-white animate-bounce"></span>
+          <span class="text-xl sm:text-2xl leading-none">💧</span>
+          <span class="mt-0.5 text-[10px] sm:text-xs font-black text-[#4a3728]">喝水</span>
+        </button>
+        <button data-mode="bath" class="nav-btn story-btn relative flex flex-col items-center justify-center rounded-2xl bg-white py-1.5 sm:py-2 px-1">
+          <span id="dot-bath" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-teal-500 ring-2 ring-white animate-bounce"></span>
+          <span class="text-xl sm:text-2xl leading-none">🛁</span>
+          <span class="mt-0.5 text-[10px] sm:text-xs font-black text-[#4a3728]">洗澡</span>
+        </button>
+        <button data-mode="sleep" class="nav-btn story-btn relative flex flex-col items-center justify-center rounded-2xl bg-white py-1.5 sm:py-2 px-1">
+          <span id="dot-sleep" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-indigo-500 ring-2 ring-white animate-bounce"></span>
+          <span class="text-xl sm:text-2xl leading-none">🌙</span>
+          <span class="mt-0.5 text-[10px] sm:text-xs font-black text-[#4a3728]">睡覺</span>
+        </button>
+        <button data-mode="play" class="nav-btn story-btn relative flex flex-col items-center justify-center rounded-2xl bg-white py-1.5 sm:py-2 px-1">
+          <span class="text-xl sm:text-2xl leading-none">🎮</span>
+          <span class="mt-0.5 text-[10px] sm:text-xs font-black text-[#4a3728]">陪玩</span>
+        </button>
+        <button data-mode="wardrobe" class="nav-btn story-btn relative flex flex-col items-center justify-center rounded-2xl bg-white py-1.5 sm:py-2 px-1">
+          <span class="text-xl sm:text-2xl leading-none">🎀</span>
+          <span class="mt-0.5 text-[10px] sm:text-xs font-black text-[#4a3728]">換裝</span>
+        </button>
+      </nav>
+    </footer>
+
+    <!-- Floating Drag Ghost (Food / Drink / Bath Tool) -->
+    <div id="drag-ghost" class="hidden text-5xl sm:text-6xl select-none"></div>
+
+    <!-- ================= WELCOME MODAL ================= -->
+    <div id="welcome-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#4a3728]/55 p-4 backdrop-blur-sm">
+      <div class="pop-in w-full max-w-md rounded-[32px] bg-gradient-to-b from-[#fffdf8] to-[#fdf1df] p-6 sm:p-7 text-center story-card">
+        <div class="inline-block rounded-full bg-[#dceaf5] px-3.5 py-1 text-xs font-black text-[#3b5b73] border-2 border-[#6b5344] mb-2">
+          🐰 繪本互動養育小窩
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-[#4a3728]">小兔兔 LuLu 的家</h1>
+        <p id="welcome-msg" class="mt-2 text-sm font-bold text-[#755a47] leading-relaxed">
+          嗨！我是穿灰藍毛巾裙的小兔兔 <b>LuLu</b> 💙<br>
+          可以餵我吃點心、喝水水、搓泡泡洗澡、玩躲貓貓，晚上再幫我蓋小被子一起睡覺喔！
+        </p>
+        <div class="mt-4 flex justify-center gap-2 text-2xl">
+          <span>🥕</span><span>💧</span><span>🛁</span><span>🌙</span><span>🎮</span><span>🎀</span>
+        </div>
+        <button id="enter-room-btn" class="mt-5 story-btn w-full rounded-2xl bg-gradient-to-r from-[#fbbf24] to-[#f59e0b] py-3.5 px-6 text-lg font-black text-[#4a3728] hover:brightness-105">
+          ✨ 進入 LuLu 的房間！
+        </button>
+        <div class="mt-3">
+          <a href="index.html" class="text-xs font-black text-[#8c6b53] hover:text-[#4a3728] no-underline">🏠 返回遊戲大廳</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= DIARY MODAL ================= -->
+    <div id="diary-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#4a3728]/55 p-4 backdrop-blur-sm">
+      <div class="pop-in w-full max-w-md rounded-3xl bg-[#fffdf8] p-5 sm:p-6 story-card max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xl font-black text-[#4a3728]">📖 LuLu 的今日小日記</h2>
+          <button id="close-diary-btn" class="story-btn rounded-xl bg-white px-2.5 py-1 text-sm font-black">✕</button>
+        </div>
+        <div class="rounded-2xl bg-amber-50 p-3.5 border-2 border-amber-200 text-center">
+          <div class="text-sm font-black text-amber-900">我們已經在一起 <span id="diary-days" class="text-xl text-rose-600">1</span> 天囉！</div>
+          <div class="mt-1 text-xs font-bold text-[#755a47]">每天完成 5 個照顧小任務，集滿印章拿大愛心 💖</div>
+        </div>
+        <div id="diary-stamp-grid" class="mt-4 grid grid-cols-5 gap-2 text-center"></div>
+        <div class="mt-4 rounded-2xl bg-sky-50 p-3.5 border-2 border-sky-200 text-xs font-bold text-[#4a3728] space-y-1">
+          <div>💖 目前擁有愛心：<span id="diary-hearts" class="font-black text-rose-600">30</span></div>
+          <div>🎀 已解鎖裝扮：<span id="diary-unlocked" class="font-black text-sky-700">2</span> 件</div>
+          <div>🥕 總共餵食次數：<span id="diary-feeds" class="font-black text-orange-600">0</span> 次</div>
+          <div>🎮 陪玩完成次數：<span id="diary-plays" class="font-black text-emerald-700">0</span> 次</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SETTINGS MODAL ================= -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#4a3728]/55 p-4 backdrop-blur-sm">
+      <div class="pop-in w-full max-w-sm rounded-3xl bg-[#fffdf8] p-5 sm:p-6 story-card max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-black text-[#4a3728]">⚙️ 房間設定</h2>
+          <button id="close-settings-btn" class="story-btn rounded-xl bg-white px-2.5 py-1 text-sm font-black">✕</button>
+        </div>
+        <div class="space-y-3">
+          <div class="rounded-2xl bg-pink-50 p-3 border-2 border-pink-200 flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 cursor-pointer flex-1">
+              <input id="toggle-voice" type="checkbox" checked class="w-5 h-5 accent-rose-500">
+              <span class="text-sm font-black text-[#4a3728]">👧 LuLu 女童語音</span>
+            </label>
+            <button id="test-voice-btn" class="story-btn rounded-xl bg-white px-2.5 py-1 text-xs font-black text-rose-600 hover:bg-rose-50">🔊 試聽</button>
+          </div>
+          <label class="flex items-center justify-between rounded-2xl bg-amber-50 p-3 border-2 border-amber-200 cursor-pointer">
+            <span class="text-sm font-black text-[#4a3728]">🔊 遊戲音效與搖籃曲</span>
+            <input id="toggle-sfx" type="checkbox" checked class="w-5 h-5 accent-amber-500">
+          </label>
+          <div class="rounded-2xl bg-sky-50 p-3 border-2 border-sky-200 text-xs font-bold text-[#5d4737]">
+            💾 所有進度（愛心、換裝、每日印章）皆自動儲存在這台 iPad / 瀏覽器中，不會上傳網路。
+          </div>
+          <button id="bonus-hearts-btn" class="story-btn w-full rounded-2xl bg-pink-100 py-2.5 text-xs font-black text-pink-800 hover:bg-pink-200">
+            🎁 家長小獎勵：送 LuLu +30 愛心
+          </button>
+          <button id="reset-save-btn" class="story-btn w-full rounded-2xl bg-rose-100 py-2.5 text-xs font-black text-rose-700 hover:bg-rose-200">
+            🔄 重新開始養 LuLu（清除存檔）
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 🐰 小兔兔 LuLu 的溫馨小窩 (Storybook Virtual Pet Care Game)
+     * 專為 6 歲小女生與 iPad Safari 設計
+     * 核心功能：
+     *  - 高還原繪本插畫風 LuLu（米色長耳、奶油白耳內、淡紫灰小鼻、灰藍毛巾蓬蓬裙）
+     *  - 零焦慮溫馨照顧：餵食(拖曳/點擊)、喝水、洗澡三步驟(搓泡/沖水/吹乾)、
+     *    一起睡覺(小夜燈/蓋被子/搖籃曲/夢境)、全身摸摸與中文語音互動
+     *  - 加分項 A：3 款 6 歲專屬陪玩小遊戲（躲貓貓、接點心雨、彩虹泡泡派對）
+     *  - 加分項 B：愛心解鎖小小換裝間（頭飾、領飾、睡覺小被子花色）
+     *  - 真實日夜窗景、每日照顧小印章日記、本機 localStorage 自動存檔
+     * ============================================================================
+     */
+
+    const STORAGE_KEY = 'lulu_bunny_care_v1';
+
+    // --------------------------------------------------------------------------
+    // 1. 遊戲資料與靜態清單（食物、飲品、對話、換裝）
+    // --------------------------------------------------------------------------
+    const FOODS = [
+      { id: 'carrot', emoji: '🥕', name: '脆胡蘿蔔', hunger: 26, happy: 8, hearts: 4, msg: '卡滋卡滋！胡蘿蔔最香最脆了！' },
+      { id: 'strawberry', emoji: '🍓', name: '甜草莓', hunger: 22, happy: 16, hearts: 5, msg: '哇～是我最愛的甜甜草莓！眼睛都亮起來了！', favorite: true },
+      { id: 'pancake', emoji: '🥞', name: '蜂蜜鬆餅', hunger: 32, happy: 12, hearts: 5, msg: '軟綿綿的鬆餅好好吃喔，謝謝妳！' },
+      { id: 'cookie', emoji: '🍪', name: '兔兔餅乾', hunger: 18, happy: 10, hearts: 3, msg: '香香脆脆的小餅乾，吃完有點想喝水水～', thirstDelta: -5 },
+      { id: 'apple', emoji: '🍎', name: '蜜蘋果', hunger: 24, happy: 10, hearts: 4, msg: '好甜的蘋果！LuLu 吃得飽飽的好幸福！' }
+    ];
+
+    const DRINKS = [
+      { id: 'water', emoji: '💧', name: '溫開水', thirst: 34, happy: 6, hearts: 4, color: '#7dd3fc', msg: '咕嚕咕嚕～喝完溫開水好解渴喔！' },
+      { id: 'milk', emoji: '🥛', name: '暖暖牛奶', thirst: 30, hunger: 10, happy: 12, hearts: 5, color: '#fefce8', msg: '暖呼呼的牛奶！嘴巴上有一圈白鬍子嗎？' },
+      { id: 'juice', emoji: '🧃', name: '胡蘿蔔汁', thirst: 32, happy: 14, hearts: 5, color: '#fdba74', msg: '甜甜的胡蘿蔔汁！好好喝喔，我還想再喝一口！' }
+    ];
+
+    const TALK_PROMPTS = [
+      { emoji: '💖', label: '我愛你', replies: ['我也最愛妳了！要一直在一起喔！', '聽到妳說愛我，我的長耳朵都開心到晃起來了！'] },
+      { emoji: '🌸', label: '你好可愛', replies: ['嘻嘻，謝謝妳誇獎我！妳今天也是最可愛的小公主！', '哎呀，我害羞到臉都紅紅的了啦！'] },
+      { emoji: '🤗', label: '抱抱', replies: ['緊緊抱抱！我的毛巾裙是不是軟綿綿很舒服呀？', '最喜歡跟妳抱在一起了，暖呼呼的好安心！'] },
+      { emoji: '🎵', label: '唱首歌', replies: ['啦啦啦～一閃一閃亮晶晶，LuLu 最愛妳的微笑！', '小兔兔跳呀跳，今天也要開開心心喔！'] },
+      { emoji: '🤫', label: '悄悄話', replies: ['偷偷告訴妳喔，其實我最喜歡藏在枕頭後面玩躲貓貓！', '悄悄話時間：每天看到妳打開房間，就是我最幸福的時刻！'] }
+    ];
+
+    const WARDROBE_ITEMS = {
+      head: [
+        { id: 'none', name: '經典 LuLu', emoji: '🐰', cost: 0 },
+        { id: 'bow', name: '粉紅蝴蝶結', emoji: '🎀', cost: 0 },
+        { id: 'crown', name: '公主小皇冠', emoji: '👑', cost: 20 },
+        { id: 'flower', name: '雛菊小花環', emoji: '🌸', cost: 35 },
+        { id: 'strawberry', name: '草莓小髮夾', emoji: '🍓', cost: 50 },
+        { id: 'wizard', name: '星星魔法帽', emoji: '✨', cost: 80 }
+      ],
+      neck: [
+        { id: 'none', name: '原味毛巾裙', emoji: '💙', cost: 0 },
+        { id: 'bib', name: '蕾絲小圍兜', emoji: '🍼', cost: 15 },
+        { id: 'bowtie', name: '愛心小領結', emoji: '💝', cost: 30 },
+        { id: 'cape', name: '星星小披風', emoji: '⭐', cost: 60 }
+      ],
+      blanket: [
+        { id: 'cloud', name: '雲朵粉藍被', emoji: '☁️', cost: 0 },
+        { id: 'berry', name: '草莓點點被', emoji: '🍓', cost: 25 },
+        { id: 'starry', name: '夢幻星空被', emoji: '🌌', cost: 45 },
+        { id: 'rainbow', name: '彩虹愛心被', emoji: '🌈', cost: 70 }
+      ]
+    };
+
+    const DAILY_STAMPS_META = [
+      { key: 'feed', emoji: '🥕', label: '吃飽飽' },
+      { key: 'drink', emoji: '💧', label: '喝水水' },
+      { key: 'bath', emoji: '🛁', label: '洗香香' },
+      { key: 'play', emoji: '🎮', label: '一起玩' },
+      { key: 'sleep', emoji: '🌙', label: '乖乖睡' }
+    ];
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function createDefaultSave() {
+      const today = getTodayStr();
+      return {
+        stats: { hunger: 78, thirst: 78, clean: 84, energy: 86, happy: 90 },
+        hearts: 30,
+        firstDay: today,
+        lastActiveAt: Date.now(),
+        todayDate: today,
+        dailyStamps: { feed: false, drink: false, bath: false, play: false, sleep: false },
+        dailyBonusClaimed: false,
+        totalFeeds: 0,
+        totalPlays: 0,
+        unlocked: {
+          head: ['none', 'bow'],
+          neck: ['none'],
+          blanket: ['cloud']
+        },
+        equipped: {
+          head: 'none',
+          neck: 'none',
+          blanket: 'cloud'
+        },
+        settings: {
+          voice: true,
+          sfx: true
+        }
+      };
+    }
+
+    let save = loadSave();
+
+    // Runtime state (not persisted)
+    const rt = {
+      mode: 'home', // home | feed | drink | bath | sleep | play | wardrobe
+      wardrobeTab: 'head',
+      expression: 'normal', // normal | blink | happy | heart | open | chew | sip | sleepy | sleeping | surprised | shy
+      exprTimer: 0,
+      blinkTimer: 2.5,
+      // Bath state
+      bathStep: 1, // 1=soap, 2=rinse, 3=dry, 4=done
+      bathTool: 'soap',
+      bathBubbles: [], // [{id, x, y, r, hue}]
+      dryProgress: 0,
+      isScrubbing: false,
+      // Sleep state
+      lampOn: true,
+      blanketOn: false,
+      isSleeping: false,
+      lullabyPlaying: false,
+      patCount: 0,
+      dreamIdx: 0,
+      dreamTimer: 0,
+      // Drag state
+      dragging: null, // { kind: 'food'|'drink', item, startX, startY, moved }
+      // Mini-game state
+      activeGame: null,
+      gameCleanup: null
+    };
+
+    function loadSave() {
+      const def = createDefaultSave();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...def,
+          ...parsed,
+          stats: { ...def.stats, ...(parsed.stats || {}) },
+          dailyStamps: { ...def.dailyStamps, ...(parsed.dailyStamps || {}) },
+          unlocked: {
+            head: Array.from(new Set([...def.unlocked.head, ...((parsed.unlocked && parsed.unlocked.head) || [])])),
+            neck: Array.from(new Set([...def.unlocked.neck, ...((parsed.unlocked && parsed.unlocked.neck) || [])])),
+            blanket: Array.from(new Set([...def.unlocked.blanket, ...((parsed.unlocked && parsed.unlocked.blanket) || [])]))
+          },
+          equipped: { ...def.equipped, ...(parsed.equipped || {}) },
+          settings: { ...def.settings, ...(parsed.settings || {}) }
+        };
+
+        // 溫和的離線時間流逝（零壓力設計：絕不掉到 0，最低維持在 30～40，永遠元氣等主人回來！）
+        const elapsedHours = Math.max(0, (Date.now() - (merged.lastActiveAt || Date.now())) / 3600000);
+        if (elapsedHours > 0.15) {
+          const drop = Math.min(35, elapsedHours * 6);
+          merged.stats.hunger = Math.max(32, Math.round(merged.stats.hunger - drop));
+          merged.stats.thirst = Math.max(32, Math.round(merged.stats.thirst - drop * 1.1));
+          merged.stats.clean = Math.max(38, Math.round(merged.stats.clean - drop * 0.7));
+          merged.stats.energy = Math.min(100, Math.max(40, Math.round(merged.stats.energy + (elapsedHours > 4 ? 15 : -drop * 0.5))));
+          merged.stats.happy = Math.max(45, Math.round(merged.stats.happy - drop * 0.6));
+        }
+
+        const today = getTodayStr();
+        if (merged.todayDate !== today) {
+          merged.todayDate = today;
+          merged.dailyStamps = { feed: false, drink: false, bath: false, play: false, sleep: false };
+          merged.dailyBonusClaimed = false;
+        }
+        return merged;
+      } catch (_) {
+        return def;
+      }
+    }
+
+    function persistSave() {
+      save.lastActiveAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+      } catch (_) {}
+    }
+
+    function getDaysTogether() {
+      try {
+        const start = new Date(save.firstDay + 'T00:00:00');
+        const now = new Date(getTodayStr() + 'T00:00:00');
+        return Math.max(1, Math.floor((now - start) / 86400000) + 1);
+      } catch (_) {
+        return 1;
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 2. 溫馨音效合成器 & LuLu 專屬可愛女童語音播放器 (MP3 + Web Audio)
+    // --------------------------------------------------------------------------
+    class CozyAudio {
+      constructor() {
+        this.ctx = null;
+        this.voiceAudio = new Audio();
+        this.voiceAudio.preload = 'auto';
+        this.lullabyTimer = null;
+        this.lullabyStep = 0;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      stopVoice() {
+        try {
+          this.voiceAudio.pause();
+          this.voiceAudio.currentTime = 0;
+        } catch (_) {}
+      }
+
+      playClip(clipId) {
+        if (!save.settings.voice || !clipId) return;
+        try {
+          this.voiceAudio.pause();
+          this.voiceAudio.src = `audio/lulu/${clipId}.mp3`;
+          this.voiceAudio.currentTime = 0;
+          this.voiceAudio.volume = 1.0;
+          const p = this.voiceAudio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_) {}
+      }
+
+      _tone(freq, dur, type = 'sine', vol = 0.16, delay = 0, slideTo = null) {
+        if (!this.ctx || !save.settings.sfx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.003, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      playTap() { this._tone(540, 0.08, 'triangle', 0.14, 0, 720); }
+      playGiggle() {
+        [660, 784, 988, 1175].forEach((f, i) => this._tone(f, 0.1, 'sine', 0.11, i * 0.065));
+      }
+      playChomp() {
+        for (let i = 0; i < 3; i++) {
+          this._tone(240 + i * 25, 0.075, 'triangle', 0.2, i * 0.14, 130);
+        }
+      }
+      playGulp() {
+        [340, 440, 520].forEach((f, i) => this._tone(f, 0.12, 'sine', 0.18, i * 0.14, f * 1.35));
+      }
+      playBubblePop(pitchBoost = 0) {
+        const base = 480 + pitchBoost * 55 + Math.random() * 140;
+        this._tone(base, 0.09, 'sine', 0.16, 0, base * 1.75);
+      }
+      playShower() {
+        if (!this.ctx || !save.settings.sfx) return;
+        const dur = 0.12;
+        const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * dur, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.35;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.frequency.value = 2600;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.14, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + dur);
+        src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+        src.start();
+      }
+      playDryer() {
+        if (!this.ctx || !save.settings.sfx) return;
+        const dur = 0.14;
+        const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * dur, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.3;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.value = 680;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + dur);
+        src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+        src.start();
+      }
+      playHeartChime() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this._tone(f, 0.24, 'triangle', 0.15, i * 0.065));
+      }
+      playFanfare() {
+        const notes = [[523.25,0],[659.25,0.1],[783.99,0.2],[1046.5,0.32],[1318.5,0.46]];
+        notes.forEach(([f, d]) => this._tone(f, 0.32, 'triangle', 0.18, d));
+      }
+
+      // 溫柔八音盒搖籃曲（小星星）
+      startLullaby() {
+        if (this.lullabyTimer) return;
+        rt.lullabyPlaying = true;
+        // C4 C4 G4 G4 A4 A4 G4 - F4 F4 E4 E4 D4 D4 C4 -
+        const melody = [
+          523.25, 523.25, 783.99, 783.99, 880, 880, 783.99, 0,
+          698.46, 698.46, 659.25, 659.25, 587.33, 587.33, 523.25, 0,
+          783.99, 783.99, 698.46, 698.46, 659.25, 659.25, 587.33, 0,
+          783.99, 783.99, 698.46, 698.46, 659.25, 659.25, 587.33, 0
+        ];
+        this.lullabyStep = 0;
+        const playNext = () => {
+          if (!rt.lullabyPlaying) return;
+          const note = melody[this.lullabyStep % melody.length];
+          if (note > 0 && save.settings.sfx) {
+            this._tone(note, 0.58, 'sine', 0.085, 0);
+            this._tone(note * 0.5, 0.62, 'triangle', 0.035, 0);
+          }
+          this.lullabyStep++;
+        };
+        playNext();
+        this.lullabyTimer = setInterval(playNext, 650);
+      }
+
+      stopLullaby() {
+        rt.lullabyPlaying = false;
+        if (this.lullabyTimer) {
+          clearInterval(this.lullabyTimer);
+          this.lullabyTimer = null;
+        }
+      }
+    }
+
+    const sfx = new CozyAudio();
+
+    // --------------------------------------------------------------------------
+    // 3. 繪本粒子特效引擎 (愛心、星星、食物碎屑、水花、暖風、泡泡)
+    // --------------------------------------------------------------------------
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const particles = [];
+
+    function resizeFxCanvas() {
+      const stage = document.getElementById('stage');
+      const rect = stage.getBoundingClientRect();
+      fxCanvas.width = rect.width * devicePixelRatio;
+      fxCanvas.height = rect.height * devicePixelRatio;
+      fxCtx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+
+    function spawnParticles(clientX, clientY, kind = 'heart', count = 6) {
+      const rect = fxCanvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+        const speed = 40 + Math.random() * 90;
+        particles.push({
+          kind,
+          x: x + (Math.random() - 0.5) * 20,
+          y: y + (Math.random() - 0.5) * 20,
+          vx: Math.cos(angle) * speed * (kind === 'air' ? 1.5 : 0.8),
+          vy: kind === 'heart' || kind === 'sparkle' ? -55 - Math.random() * 75 : Math.sin(angle) * speed - 30,
+          size: 14 + Math.random() * 12,
+          life: 0.9 + Math.random() * 0.45,
+          maxLife: 1.35,
+          rot: (Math.random() - 0.5) * 0.6,
+          color: ['#fb7185', '#fbbf24', '#38bdf8', '#c084fc', '#34d399'][Math.floor(Math.random() * 5)]
+        });
+      }
+    }
+
+    function spawnParticlesOnLuLu(kind = 'heart', count = 7) {
+      const box = document.getElementById('lulu-stage-holder').getBoundingClientRect();
+      spawnParticles(box.left + box.width * 0.5, box.top + box.height * 0.42, kind, count);
+    }
+
+    function updateParticles(dt) {
+      const w = fxCanvas.width / devicePixelRatio;
+      const h = fxCanvas.height / devicePixelRatio;
+      fxCtx.clearRect(0, 0, w, h);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.kind === 'crumb' || p.kind === 'drop') p.vy += 260 * dt;
+        const alpha = Math.min(1, p.life / (p.maxLife * 0.45));
+
+        fxCtx.save();
+        fxCtx.globalAlpha = alpha;
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+
+        if (p.kind === 'heart') {
+          fxCtx.font = `${p.size}px sans-serif`;
+          fxCtx.textAlign = 'center';
+          fxCtx.textBaseline = 'middle';
+          fxCtx.fillText('💖', 0, 0);
+        } else if (p.kind === 'sparkle') {
+          fxCtx.font = `${p.size}px sans-serif`;
+          fxCtx.textAlign = 'center';
+          fxCtx.textBaseline = 'middle';
+          fxCtx.fillText('✨', 0, 0);
+        } else if (p.kind === 'star') {
+          fxCtx.font = `${p.size}px sans-serif`;
+          fxCtx.textAlign = 'center';
+          fxCtx.textBaseline = 'middle';
+          fxCtx.fillText('⭐', 0, 0);
+        } else if (p.kind === 'drop') {
+          fxCtx.fillStyle = '#38bdf8';
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, p.size * 0.28, 0, Math.PI * 2);
+          fxCtx.fill();
+        } else if (p.kind === 'crumb') {
+          fxCtx.fillStyle = p.color;
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, p.size * 0.25, 0, Math.PI * 2);
+          fxCtx.fill();
+        } else if (p.kind === 'air') {
+          fxCtx.strokeStyle = 'rgba(255, 251, 235, 0.85)';
+          fxCtx.lineWidth = 3;
+          fxCtx.lineCap = 'round';
+          fxCtx.beginPath();
+          fxCtx.moveTo(-10, 0);
+          fxCtx.quadraticCurveTo(0, -6, 12, 0);
+          fxCtx.stroke();
+        } else if (p.kind === 'bubble') {
+          fxCtx.strokeStyle = '#7dd3fc';
+          fxCtx.fillStyle = 'rgba(224, 242, 254, 0.5)';
+          fxCtx.lineWidth = 2;
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.stroke();
+        }
+        fxCtx.restore();
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 4. LuLu 繪本表情、裝扮、被子與真實日夜窗景渲染
+    // --------------------------------------------------------------------------
+    function renderLuLuFace(expr) {
+      const eyes = document.getElementById('lulu-eyes');
+      const mouth = document.getElementById('lulu-mouth');
+      const blushL = document.getElementById('blush-left');
+      const blushR = document.getElementById('blush-right');
+
+      const blushStrong = ['happy', 'heart', 'shy', 'chew'].includes(expr);
+      blushL.setAttribute('opacity', blushStrong ? '0.95' : '0.68');
+      blushR.setAttribute('opacity', blushStrong ? '0.95' : '0.68');
+
+      // Eyes
+      if (expr === 'blink' || expr === 'sleeping') {
+        eyes.innerHTML = `
+          <path d="M132 138 Q140 144 148 138" fill="none" stroke="#3c2a21" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M172 138 Q180 144 188 138" fill="none" stroke="#3c2a21" stroke-width="3.2" stroke-linecap="round"/>
+        `;
+      } else if (expr === 'happy' || expr === 'chew' || expr === 'shy') {
+        eyes.innerHTML = `
+          <path d="M132 140 Q140 131 148 140" fill="none" stroke="#3c2a21" stroke-width="3.3" stroke-linecap="round"/>
+          <path d="M172 140 Q180 131 188 140" fill="none" stroke="#3c2a21" stroke-width="3.3" stroke-linecap="round"/>
+        `;
+      } else if (expr === 'heart') {
+        eyes.innerHTML = `
+          <text x="140" y="143" text-anchor="middle" font-size="16">💖</text>
+          <text x="180" y="143" text-anchor="middle" font-size="16">💖</text>
+        `;
+      } else if (expr === 'sleepy') {
+        eyes.innerHTML = `
+          <circle cx="140" cy="138" r="5" fill="#2f2018"/>
+          <circle cx="180" cy="138" r="5" fill="#2f2018"/>
+          <path d="M132 135 L148 137" stroke="#d4b48c" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M172 137 L188 135" stroke="#d4b48c" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M133 137 Q140 139 147 137" fill="none" stroke="#5f4837" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M173 137 Q180 139 187 137" fill="none" stroke="#5f4837" stroke-width="2.2" stroke-linecap="round"/>
+        `;
+      } else if (expr === 'surprised' || expr === 'open') {
+        eyes.innerHTML = `
+          <circle cx="140" cy="136" r="6.4" fill="#2b1e16"/>
+          <circle cx="138" cy="134" r="2.3" fill="#ffffff"/>
+          <circle cx="180" cy="136" r="6.4" fill="#2b1e16"/>
+          <circle cx="178" cy="134" r="2.3" fill="#ffffff"/>
+        `;
+      } else {
+        // Default signature LuLu warm embroidered dark eyes
+        eyes.innerHTML = `
+          <circle cx="140" cy="137" r="5.3" fill="#2b1e16"/>
+          <circle cx="138.3" cy="135.2" r="1.9" fill="#ffffff"/>
+          <circle cx="180" cy="137" r="5.3" fill="#2b1e16"/>
+          <circle cx="178.3" cy="135.2" r="1.9" fill="#ffffff"/>
+        `;
+      }
+
+      // Mouth
+      if (expr === 'open') {
+        mouth.innerHTML = `
+          <ellipse cx="160" cy="167" rx="9" ry="10" fill="#e16c7b" stroke="#5f4837" stroke-width="2.2"/>
+          <ellipse cx="160" cy="172" rx="5.5" ry="4" fill="#fca5a5"/>
+        `;
+      } else if (expr === 'chew') {
+        mouth.innerHTML = `
+          <path d="M150 164 Q155 169 160 164 Q165 169 170 164" fill="none" stroke="#5f4837" stroke-width="2.6" stroke-linecap="round"/>
+        `;
+      } else if (expr === 'sip') {
+        mouth.innerHTML = `
+          <circle cx="160" cy="166" r="5.5" fill="#e16c7b" stroke="#5f4837" stroke-width="2.2"/>
+        `;
+      } else if (expr === 'sleeping') {
+        mouth.innerHTML = `
+          <ellipse cx="160" cy="166" rx="4.2" ry="3.2" fill="#e5989b" stroke="#5f4837" stroke-width="1.8"/>
+        `;
+      } else if (expr === 'happy' || expr === 'heart') {
+        mouth.innerHTML = `
+          <path d="M160 156 L160 162" stroke="#5f4837" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M149 161 Q160 175 171 161 Z" fill="#f08080" stroke="#5f4837" stroke-width="2.2" stroke-linejoin="round"/>
+        `;
+      } else {
+        // Signature gentle stitched smile
+        mouth.innerHTML = `
+          <path d="M160 156 L160 165" stroke="#5f4837" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M150 163 Q160 171 170 163" fill="none" stroke="#5f4837" stroke-width="2.3" stroke-linecap="round"/>
+        `;
+      }
+    }
+
+    function setTemporaryExpression(expr, durationSec = 1.6) {
+      rt.expression = expr;
+      rt.exprTimer = durationSec;
+      renderLuLuFace(expr);
+    }
+
+    function triggerLuLuMotion(cls) {
+      const root = document.getElementById('lulu-motion-root');
+      root.classList.remove('lulu-bounce', 'lulu-wiggle');
+      void root.offsetWidth;
+      root.classList.add(cls);
+      setTimeout(() => {
+        root.classList.remove(cls);
+      }, 1150);
+    }
+
+    function renderAccessories() {
+      const headG = document.getElementById('acc-head');
+      const neckG = document.getElementById('acc-neck');
+      const backG = document.getElementById('acc-back');
+
+      // Head accessories
+      const headId = save.equipped.head;
+      if (headId === 'bow') {
+        headG.innerHTML = `
+          <g transform="translate(133, 98) rotate(-14)">
+            <path d="M0 0 C-18 -14, -22 10, -2 6 Z" fill="#f472b6" stroke="#6b3b52" stroke-width="2.4"/>
+            <path d="M0 0 C18 -14, 22 10, 2 6 Z" fill="#f472b6" stroke="#6b3b52" stroke-width="2.4"/>
+            <circle cx="0" cy="2" r="5.5" fill="#fbcfe8" stroke="#6b3b52" stroke-width="2.2"/>
+          </g>`;
+      } else if (headId === 'crown') {
+        headG.innerHTML = `
+          <g transform="translate(160, 97)">
+            <polygon points="-20,6 -16,-14 -6,-4 0,-18 6,-4 16,-14 20,6" fill="#facc15" stroke="#785212" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="0" cy="-2" r="3.4" fill="#ec4899"/>
+            <circle cx="-11" cy="0" r="2.4" fill="#38bdf8"/>
+            <circle cx="11" cy="0" r="2.4" fill="#38bdf8"/>
+          </g>`;
+      } else if (headId === 'flower') {
+        headG.innerHTML = `
+          <g transform="translate(160, 102)">
+            <path d="M-28 6 Q0 -8 28 6" fill="none" stroke="#4ade80" stroke-width="5" stroke-linecap="round"/>
+            <g transform="translate(-20,2)"><circle r="7" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/><circle r="3" fill="#facc15"/></g>
+            <g transform="translate(0,-3)"><circle r="8.5" fill="#fbcfe8" stroke="#f472b6" stroke-width="1.5"/><circle r="3.5" fill="#fde047"/></g>
+            <g transform="translate(20,2)"><circle r="7" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/><circle r="3" fill="#facc15"/></g>
+          </g>`;
+      } else if (headId === 'strawberry') {
+        headG.innerHTML = `
+          <g transform="translate(190, 99) rotate(16)">
+            <rect x="-12" y="-3" width="24" height="6" rx="3" fill="#fde68a" stroke="#785212" stroke-width="2"/>
+            <path d="M-7 0 C-7 -12, 7 -12, 7 0 C7 10, 0 14, 0 14 C0 14, -7 10, -7 0 Z" fill="#f43f5e" stroke="#881337" stroke-width="2"/>
+            <path d="M-5 -8 L0 -5 L5 -8" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="-2" cy="1" r="1" fill="#fef08a"/><circle cx="2" cy="3" r="1" fill="#fef08a"/><circle cx="0" cy="7" r="1" fill="#fef08a"/>
+          </g>`;
+      } else if (headId === 'wizard') {
+        headG.innerHTML = `
+          <g transform="translate(160, 98)">
+            <ellipse cx="0" cy="6" rx="30" ry="7" fill="#7c3aed" stroke="#3b0764" stroke-width="2.5"/>
+            <path d="M-19 5 L-2 -34 L19 5 Z" fill="#8b5cf6" stroke="#3b0764" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M-16 0 Q0 4 16 0" fill="none" stroke="#facc15" stroke-width="3.5"/>
+            <text x="-2" y="-12" text-anchor="middle" font-size="12">⭐</text>
+          </g>`;
+      } else {
+        headG.innerHTML = '';
+      }
+
+      // Neck / Back accessories
+      const neckId = save.equipped.neck;
+      backG.innerHTML = '';
+      if (neckId === 'bib') {
+        neckG.innerHTML = `
+          <g transform="translate(160, 184)">
+            <path d="M-26 0 Q-28 28 0 32 Q28 28 26 0 Q12 8 0 8 Q-12 8 -26 0 Z" fill="#fffdf7" stroke="#d4a5a5" stroke-width="2.6"/>
+            <text x="0" y="23" text-anchor="middle" font-size="14">🍓</text>
+          </g>`;
+      } else if (neckId === 'bowtie') {
+        neckG.innerHTML = `
+          <g transform="translate(160, 188)">
+            <path d="M-2 0 L-20 -10 L-20 10 Z" fill="#fb7185" stroke="#881337" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M2 0 L20 -10 L20 10 Z" fill="#fb7185" stroke="#881337" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="0" cy="0" r="6" fill="#fecdd3" stroke="#881337" stroke-width="2.2"/>
+          </g>`;
+      } else if (neckId === 'cape') {
+        neckG.innerHTML = `
+          <path d="M132 182 Q160 194 188 182" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="160" cy="189" r="6.5" fill="#fde047" stroke="#854d0e" stroke-width="2"/>`;
+        backG.innerHTML = `
+          <path d="M128 180 L76 286 Q160 314 244 286 L192 180 Z" fill="#c084fc" stroke="#581c87" stroke-width="3" opacity="0.92"/>
+          <text x="98" y="264" font-size="16">⭐</text>
+          <text x="206" y="266" font-size="16">✨</text>`;
+      } else {
+        neckG.innerHTML = '';
+      }
+
+      renderBlanketStyle();
+    }
+
+    function renderBlanketStyle() {
+      const blanket = document.getElementById('sleep-blanket');
+      const pattern = document.getElementById('blanket-pattern-layer');
+      const id = save.equipped.blanket;
+
+      if (id === 'berry') {
+        blanket.style.background = 'linear-gradient(180deg, #ffe4e6 0%, #fda4af 100%)';
+        pattern.innerHTML = `<div class="w-full h-full flex flex-wrap items-center justify-around p-3 text-2xl opacity-75">🍓 🌸 🍓 🌸 🍓 🌸 🍓 🌸</div>`;
+      } else if (id === 'starry') {
+        blanket.style.background = 'linear-gradient(180deg, #312e81 0%, #4c1d95 100%)';
+        pattern.innerHTML = `<div class="w-full h-full flex flex-wrap items-center justify-around p-3 text-2xl opacity-85">🌙 ⭐ ✨ 🌙 ⭐ ✨ 🌙 ⭐</div>`;
+      } else if (id === 'rainbow') {
+        blanket.style.background = 'linear-gradient(135deg, #fecdd3 0%, #fef08a 35%, #bbf7d0 70%, #bae6fd 100%)';
+        pattern.innerHTML = `<div class="w-full h-full flex flex-wrap items-center justify-around p-3 text-2xl opacity-80">🌈 💖 🌈 💖 🌈 💖 🌈 💖</div>`;
+      } else {
+        // Default cozy sky-blue cloud blanket matching LuLu's towel!
+        blanket.style.background = 'linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%)';
+        pattern.innerHTML = `<div class="w-full h-full flex flex-wrap items-center justify-around p-3 text-2xl opacity-80">☁️ 💙 ☁️ 💙 ☁️ 💙 ☁️ 💙</div>`;
+      }
+    }
+
+    function renderRealTimeWindow() {
+      const win = document.getElementById('room-window');
+      const content = document.getElementById('window-sky-content');
+      const hour = new Date().getHours();
+
+      if (rt.mode === 'sleep' && !rt.lampOn) {
+        win.style.background = 'linear-gradient(180deg, #0f172a, #1e1b4b)';
+        content.innerHTML = `
+          <span class="absolute top-3 right-3 text-2xl sm:text-3xl">🌙</span>
+          <span class="twinkle absolute top-5 left-3 text-xs text-amber-200">✦</span>
+          <span class="twinkle absolute bottom-4 left-6 text-sm text-yellow-100" style="animation-delay:0.8s">★</span>
+        `;
+        return;
+      }
+
+      if (hour >= 6 && hour < 16) {
+        win.style.background = 'linear-gradient(180deg, #7dd3fc, #e0f2fe)';
+        content.innerHTML = `
+          <span class="absolute top-2 right-2 text-2xl sm:text-3xl">☀️</span>
+          <span class="float-soft absolute bottom-3 left-2 text-xl sm:text-2xl">☁️</span>
+        `;
+      } else if (hour >= 16 && hour < 19) {
+        win.style.background = 'linear-gradient(180deg, #fdba74, #fbcfe8)';
+        content.innerHTML = `
+          <span class="absolute bottom-2 right-3 text-2xl sm:text-3xl">🌇</span>
+          <span class="float-soft absolute top-3 left-2 text-lg sm:text-xl">☁️</span>
+        `;
+      } else {
+        win.style.background = 'linear-gradient(180deg, #1e293b, #312e81)';
+        content.innerHTML = `
+          <span class="absolute top-3 right-3 text-2xl sm:text-3xl">🌙</span>
+          <span class="twinkle absolute top-5 left-3 text-xs text-amber-200">✦</span>
+          <span class="twinkle absolute bottom-4 left-5 text-sm text-yellow-100" style="animation-delay:0.7s">★</span>
+        `;
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 5. 狀態、愛心、每日小印章與對話系統
+    // --------------------------------------------------------------------------
+    function clampStat(v) { return Math.max(8, Math.min(100, Math.round(v))); }
+
+    function say(text, clipId = null) {
+      const bubble = document.getElementById('speech-text');
+      bubble.textContent = text;
+      const wrap = document.getElementById('speech-bubble');
+      wrap.classList.remove('pop-in');
+      void wrap.offsetWidth;
+      wrap.classList.add('pop-in');
+      if (clipId) sfx.playClip(clipId);
+    }
+
+    function addHearts(amount, showParticle = true) {
+      save.hearts += amount;
+      if (showParticle) spawnParticlesOnLuLu('heart', Math.min(10, Math.max(4, amount)));
+      updateHUD();
+      persistSave();
+    }
+
+    function markDailyStamp(key) {
+      if (!save.dailyStamps[key]) {
+        save.dailyStamps[key] = true;
+        const allDone = DAILY_STAMPS_META.every(m => save.dailyStamps[m.key]);
+        if (allDone && !save.dailyBonusClaimed) {
+          save.dailyBonusClaimed = true;
+          save.hearts += 25;
+          sfx.playFanfare();
+          spawnParticlesOnLuLu('star', 14);
+          setTimeout(() => {
+            say('哇！今天的 5 個照顧印章都集滿了！送妳 25 顆超級大愛心！💖', 'daily_all_done');
+          }, 900);
+        }
+        updateHUD();
+        persistSave();
+      }
+    }
+
+    function updateHUD() {
+      const s = save.stats;
+      document.getElementById('bar-hunger').style.width = `${s.hunger}%`;
+      document.getElementById('bar-thirst').style.width = `${s.thirst}%`;
+      document.getElementById('bar-clean').style.width = `${s.clean}%`;
+      document.getElementById('bar-energy').style.width = `${s.energy}%`;
+      document.getElementById('bar-happy').style.width = `${s.happy}%`;
+
+      document.getElementById('heart-count').textContent = save.hearts;
+      document.getElementById('day-badge').textContent = `第 ${getDaysTogether()} 天`;
+
+      // Gentle notification dots on bottom nav when LuLu needs care
+      document.getElementById('dot-feed').classList.toggle('hidden', s.hunger >= 55);
+      document.getElementById('dot-drink').classList.toggle('hidden', s.thirst >= 55);
+      document.getElementById('dot-bath').classList.toggle('hidden', s.clean >= 55);
+      document.getElementById('dot-sleep').classList.toggle('hidden', s.energy >= 55);
+
+      // Gentle dirt puffs when clean < 48
+      const dirtOpacity = s.clean < 48 ? Math.min(1, (48 - s.clean) / 28) : 0;
+      document.getElementById('lulu-dirt-layer').setAttribute('opacity', dirtOpacity.toFixed(2));
+
+      // Daily stamp mini dots in top bar
+      const dotsEl = document.getElementById('daily-stamp-dots');
+      dotsEl.innerHTML = DAILY_STAMPS_META.map(m => `
+        <span class="inline-block w-2.5 h-2.5 rounded-full border border-[#6b5344] ${save.dailyStamps[m.key] ? 'bg-amber-400' : 'bg-[#f3e8dc]'}" title="${m.label}"></span>
+      `).join('');
+
+      // Sound button icon
+      document.getElementById('mute-btn').textContent = (save.settings.sfx || save.settings.voice) ? '🔊' : '🔇';
+    }
+
+    // --------------------------------------------------------------------------
+    // 6. 房間切換與底部互動托盤 (Home / Feed / Drink / Bath / Sleep / Play / Wardrobe)
+    // --------------------------------------------------------------------------
+    function setMode(newMode) {
+      if (rt.activeGame) exitMiniGame();
+      if (rt.mode === 'sleep' && newMode !== 'sleep') {
+        sfx.stopLullaby();
+        rt.isSleeping = false;
+        rt.blanketOn = false;
+        rt.lampOn = true;
+      }
+      if (rt.mode === 'bath' && newMode !== 'bath') {
+        resetBathVisuals();
+      }
+
+      rt.mode = newMode;
+      sfx.playTap();
+
+      // Update Room Background & Props
+      const shell = document.getElementById('app-shell');
+      shell.className = newMode === 'sleep'
+        ? (rt.lampOn ? 'bg-room-sleep-on' : 'bg-room-sleep-off')
+        : `bg-room-${newMode}`;
+
+      document.getElementById('room-rug').classList.toggle('hidden', !['home', 'wardrobe', 'play'].includes(newMode));
+      document.getElementById('kitchen-table').classList.toggle('hidden', !['feed', 'drink'].includes(newMode));
+      document.getElementById('bath-tub').classList.toggle('hidden', newMode !== 'bath');
+      document.getElementById('sleep-bed-back').classList.toggle('hidden', newMode !== 'sleep');
+      document.getElementById('bedside-lamp').classList.toggle('hidden', newMode !== 'sleep');
+      document.getElementById('sleep-blanket').classList.toggle('hidden', newMode !== 'sleep');
+      document.getElementById('night-stars').classList.toggle('hidden', !(newMode === 'sleep' && !rt.lampOn));
+      document.getElementById('bath-progress-banner').classList.toggle('hidden', newMode !== 'bath');
+      document.getElementById('sleep-dream-overlay').classList.toggle('hidden', !(newMode === 'sleep' && rt.isSleeping));
+
+      // Update Nav highlight
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('nav-active', btn.dataset.mode === newMode);
+      });
+
+      renderRealTimeWindow();
+      renderContextTray();
+
+      // Mode-specific greeting & setup
+      if (newMode === 'home') {
+        renderLuLuFace(save.stats.energy < 35 ? 'sleepy' : 'normal');
+        if (save.stats.hunger < 45) {
+          say('我的小肚子咕嚕叫了，可以餵我吃點心嗎？🥕', 'home_hungry');
+        } else if (save.stats.thirst < 45) {
+          say('嘴巴有點乾乾的，想喝一點溫溫的水～💧', 'home_thirsty');
+        } else if (save.stats.clean < 45) {
+          say('毛巾裙有點灰塵了，陪我去搓泡泡洗澡吧！🛁', 'home_dirty');
+        } else if (save.stats.energy < 45) {
+          say('哈欠～LuLu 有點睏了，我們去蓋被子睡覺吧！🌙', 'home_sleepy');
+        } else {
+          say('在溫馨的客廳裡！摸摸我的頭或跟我說說話吧！🐰💙');
+        }
+      } else if (newMode === 'feed') {
+        renderLuLuFace('happy');
+        say('點心時間！把下面的食物拖到我嘴邊，或點一下餵我喔！🥕', 'mode_feed');
+      } else if (newMode === 'drink') {
+        renderLuLuFace('normal');
+        say('喝水時間到囉！把水杯拖到我嘴邊倒水水吧！💧', 'mode_drink');
+      } else if (newMode === 'bath') {
+        startBathSession();
+      } else if (newMode === 'sleep') {
+        enterSleepRoom();
+      } else if (newMode === 'play') {
+        renderLuLuFace('happy');
+        say('耶！陪玩時間！今天想跟 LuLu 玩哪一個小遊戲呢？🎮', 'mode_play');
+      } else if (newMode === 'wardrobe') {
+        renderLuLuFace('happy');
+        say('歡迎來到換裝間！用愛心幫我換上可愛的新裝扮吧！🎀', 'mode_wardrobe');
+      }
+    }
+
+    function renderContextTray() {
+      const tray = document.getElementById('context-tray');
+
+      if (rt.mode === 'home') {
+        tray.innerHTML = TALK_PROMPTS.map((t, i) => `
+          <button data-talk="${i}" class="talk-btn story-btn shrink-0 flex items-center gap-1.5 rounded-2xl bg-[#fff8ec] px-3 py-1.5 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-100">
+            <span class="text-lg">${t.emoji}</span><span>${t.label}</span>
+          </button>
+        `).join('');
+        tray.querySelectorAll('.talk-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const talkIdx = Number(btn.dataset.talk);
+            const p = TALK_PROMPTS[talkIdx];
+            const replyIdx = Math.floor(Math.random() * p.replies.length);
+            const reply = p.replies[replyIdx];
+            sfx.playGiggle();
+            triggerLuLuMotion('lulu-bounce');
+            setTemporaryExpression('heart', 2.0);
+            save.stats.happy = clampStat(save.stats.happy + 6);
+            addHearts(2);
+            say(reply, `talk_${talkIdx}_${replyIdx}`);
+          });
+        });
+      } else if (rt.mode === 'feed') {
+        tray.innerHTML = FOODS.map(f => `
+          <div data-drag-kind="food" data-item-id="${f.id}" style="touch-action:none;"
+               class="drag-source story-btn shrink-0 cursor-grab active:cursor-grabbing flex flex-col items-center rounded-2xl bg-[#fff8ec] px-3 py-1.5 min-w-[74px] hover:bg-amber-100">
+            <span class="text-2xl sm:text-3xl leading-none">${f.emoji}</span>
+            <span class="mt-1 text-[11px] font-black text-[#4a3728]">${f.name}</span>
+          </div>
+        `).join('');
+        bindDragSources();
+      } else if (rt.mode === 'drink') {
+        tray.innerHTML = DRINKS.map(d => `
+          <div data-drag-kind="drink" data-item-id="${d.id}" style="touch-action:none;"
+               class="drag-source story-btn shrink-0 cursor-grab active:cursor-grabbing flex flex-col items-center rounded-2xl bg-sky-50 px-3.5 py-1.5 min-w-[88px] hover:bg-sky-100">
+            <span class="text-2xl sm:text-3xl leading-none">${d.emoji}</span>
+            <span class="mt-1 text-[11px] font-black text-[#4a3728]">${d.name}</span>
+          </div>
+        `).join('');
+        bindDragSources();
+      } else if (rt.mode === 'bath') {
+        const steps = [
+          { step: 1, tool: 'soap', emoji: '🧼', label: '1. 搓泡泡' },
+          { step: 2, tool: 'shower', emoji: '🚿', label: '2. 沖乾淨' },
+          { step: 3, tool: 'dryer', emoji: '💨', label: '3. 吹蓬蓬' }
+        ];
+        tray.innerHTML = steps.map(s => {
+          const isActive = rt.bathTool === s.tool;
+          const isDone = rt.bathStep > s.step;
+          return `
+            <button data-bath-tool="${s.tool}" class="bath-tool-btn story-btn shrink-0 flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-black
+              ${isActive ? 'bg-amber-300 ring-2 ring-[#4a3728]' : isDone ? 'bg-emerald-100 text-emerald-900' : 'bg-white'}">
+              <span class="text-xl">${isDone ? '✅' : s.emoji}</span>
+              <span>${s.label}</span>
+            </button>
+          `;
+        }).join('');
+        tray.querySelectorAll('.bath-tool-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sfx.playTap();
+            rt.bathTool = btn.dataset.bathTool;
+            renderContextTray();
+            updateBathHint();
+          });
+        });
+      } else if (rt.mode === 'sleep') {
+        tray.innerHTML = `
+          <button id="btn-sleep-lamp" class="story-btn shrink-0 flex items-center gap-1.5 rounded-2xl ${rt.lampOn ? 'bg-amber-200' : 'bg-indigo-200'} px-3.5 py-2 text-xs sm:text-sm font-black text-[#4a3728]">
+            <span>${rt.lampOn ? '💡 關小夜燈' : '☀️ 開燈起床'}</span>
+          </button>
+          <button id="btn-sleep-blanket" class="story-btn shrink-0 flex items-center gap-1.5 rounded-2xl ${rt.blanketOn ? 'bg-sky-200' : 'bg-white'} px-3.5 py-2 text-xs sm:text-sm font-black text-[#4a3728]">
+            <span>🛏️ ${rt.blanketOn ? '掀開被子' : '幫 LuLu 蓋被子'}</span>
+          </button>
+          <button id="btn-sleep-lullaby" class="story-btn shrink-0 flex items-center gap-1.5 rounded-2xl ${rt.lullabyPlaying ? 'bg-purple-200' : 'bg-white'} px-3.5 py-2 text-xs sm:text-sm font-black text-[#4a3728]">
+            <span>🎵 ${rt.lullabyPlaying ? '停搖籃曲' : '放搖籃曲'}</span>
+          </button>
+          <button id="btn-sleep-pat" class="story-btn shrink-0 flex items-center gap-1.5 rounded-2xl bg-pink-100 px-3.5 py-2 text-xs sm:text-sm font-black text-[#4a3728]">
+            <span>🤚 輕拍哄睡</span>
+          </button>
+        `;
+        document.getElementById('btn-sleep-lamp').onclick = toggleSleepLamp;
+        document.getElementById('btn-sleep-blanket').onclick = toggleSleepBlanket;
+        document.getElementById('btn-sleep-lullaby').onclick = toggleLullaby;
+        document.getElementById('btn-sleep-pat').onclick = patLuLuToSleep;
+      } else if (rt.mode === 'play') {
+        tray.innerHTML = `
+          <button data-game="hide" class="game-launch-btn story-btn shrink-0 flex items-center gap-2 rounded-2xl bg-amber-100 px-4 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-200">
+            <span class="text-2xl">🙈</span>
+            <div class="text-left leading-tight"><div>躲貓貓</div><div class="text-[10px] text-[#7a5c47]">找找長耳朵</div></div>
+          </button>
+          <button data-game="catch" class="game-launch-btn story-btn shrink-0 flex items-center gap-2 rounded-2xl bg-orange-100 px-4 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-orange-200">
+            <span class="text-2xl">🥕</span>
+            <div class="text-left leading-tight"><div>接點心雨</div><div class="text-[10px] text-[#7a5c47]">接草莓胡蘿蔔</div></div>
+          </button>
+          <button data-game="bubbles" class="game-launch-btn story-btn shrink-0 flex items-center gap-2 rounded-2xl bg-sky-100 px-4 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-sky-200">
+            <span class="text-2xl">🫧</span>
+            <div class="text-left leading-tight"><div>彩虹泡泡</div><div class="text-[10px] text-[#7a5c47]">戳破賺愛心</div></div>
+          </button>
+        `;
+        tray.querySelectorAll('.game-launch-btn').forEach(btn => {
+          btn.addEventListener('click', () => startMiniGame(btn.dataset.game));
+        });
+      } else if (rt.mode === 'wardrobe') {
+        const tabs = [
+          { id: 'head', label: '🎀 頭飾' },
+          { id: 'neck', label: '💝 領飾' },
+          { id: 'blanket', label: '🛏️ 小被子' }
+        ];
+        const items = WARDROBE_ITEMS[rt.wardrobeTab];
+        tray.innerHTML = `
+          <div class="flex items-center gap-1.5 pr-2 border-r-2 border-[#e5d5c5] shrink-0">
+            ${tabs.map(t => `
+              <button data-wtab="${t.id}" class="wtab-btn story-btn rounded-xl px-2.5 py-1.5 text-xs font-black ${rt.wardrobeTab === t.id ? 'bg-pink-300' : 'bg-white'}">
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+          <div class="flex items-center gap-2">
+            ${items.map(item => {
+              const unlocked = save.unlocked[rt.wardrobeTab].includes(item.id);
+              const equipped = save.equipped[rt.wardrobeTab] === item.id;
+              return `
+                <button data-witem="${item.id}" class="witem-btn story-btn shrink-0 flex flex-col items-center rounded-2xl px-2.5 py-1 min-w-[76px]
+                  ${equipped ? 'bg-amber-200 ring-2 ring-[#4a3728]' : unlocked ? 'bg-white hover:bg-pink-50' : 'bg-slate-100'}">
+                  <span class="text-xl leading-none">${item.emoji}</span>
+                  <span class="text-[10px] font-black text-[#4a3728] mt-0.5 whitespace-nowrap">${item.name}</span>
+                  <span class="text-[10px] font-black ${equipped ? 'text-emerald-700' : unlocked ? 'text-sky-700' : 'text-rose-600'}">
+                    ${equipped ? '穿戴中' : unlocked ? '點我換上' : `💖 ${item.cost}`}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        tray.querySelectorAll('.wtab-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            sfx.playTap();
+            rt.wardrobeTab = b.dataset.wtab;
+            renderContextTray();
+          });
+        });
+        tray.querySelectorAll('.witem-btn').forEach(b => {
+          b.addEventListener('click', () => handleWardrobeClick(rt.wardrobeTab, b.dataset.witem));
+        });
+      }
+    }
+
+    function handleWardrobeClick(cat, itemId) {
+      const item = WARDROBE_ITEMS[cat].find(x => x.id === itemId);
+      if (!item) return;
+      const isUnlocked = save.unlocked[cat].includes(itemId);
+
+      if (isUnlocked) {
+        save.equipped[cat] = itemId;
+        renderAccessories();
+        renderContextTray();
+        persistSave();
+        sfx.playHeartChime();
+        triggerLuLuMotion('lulu-bounce');
+        setTemporaryExpression('heart', 1.8);
+        spawnParticlesOnLuLu('sparkle', 8);
+        if (cat === 'blanket') {
+          say(`換上「${item.name}」囉！晚上蓋起來一定超暖和！`, 'wardrobe_equip_blanket');
+        } else {
+          say(`哇～戴上「${item.name}」好漂亮喔！謝謝妳幫我打扮！`, 'wardrobe_equip_acc');
+        }
+        return;
+      }
+
+      if (save.hearts >= item.cost) {
+        save.hearts -= item.cost;
+        save.unlocked[cat].push(itemId);
+        save.equipped[cat] = itemId;
+        renderAccessories();
+        updateHUD();
+        renderContextTray();
+        persistSave();
+        sfx.playFanfare();
+        triggerLuLuMotion('lulu-bounce');
+        setTemporaryExpression('heart', 2.4);
+        spawnParticlesOnLuLu('star', 12);
+        say(`解鎖「${item.name}」成功！LuLu 超喜歡的，謝謝妳！✨`, 'wardrobe_unlock');
+      } else {
+        sfx.playTap();
+        const diff = item.cost - save.hearts;
+        say(`這個還差 ${diff} 顆愛心喔！餵我吃點心或陪我玩小遊戲就會有好多愛心喔！💖`, 'wardrobe_need_hearts');
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. 餵食 & 喝水拖曳與點擊互動
+    // --------------------------------------------------------------------------
+    function getLuLuMouthClientPos() {
+      const box = document.getElementById('lulu-stage-holder').getBoundingClientRect();
+      return { x: box.left + box.width * 0.5, y: box.top + box.height * 0.48 };
+    }
+
+    function bindDragSources() {
+      document.querySelectorAll('.drag-source').forEach(el => {
+        el.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          sfx.unlock();
+          const kind = el.dataset.dragKind;
+          const id = el.dataset.itemId;
+          const list = kind === 'food' ? FOODS : DRINKS;
+          const item = list.find(x => x.id === id);
+          if (!item) return;
+
+          rt.dragging = { kind, item, startX: e.clientX, startY: e.clientY, moved: false };
+          const ghost = document.getElementById('drag-ghost');
+          ghost.textContent = item.emoji;
+          ghost.style.left = `${e.clientX}px`;
+          ghost.style.top = `${e.clientY}px`;
+          ghost.classList.remove('hidden');
+        });
+      });
+    }
+
+    window.addEventListener('pointermove', e => {
+      if (!rt.dragging) return;
+      const dx = e.clientX - rt.dragging.startX;
+      const dy = e.clientY - rt.dragging.startY;
+      if (Math.hypot(dx, dy) > 10) rt.dragging.moved = true;
+
+      const ghost = document.getElementById('drag-ghost');
+      ghost.style.left = `${e.clientX}px`;
+      ghost.style.top = `${e.clientY}px`;
+
+      const mouth = getLuLuMouthClientPos();
+      const dist = Math.hypot(e.clientX - mouth.x, e.clientY - mouth.y);
+      if (dist < 115) {
+        ghost.style.transform = rt.dragging.kind === 'drink'
+          ? 'translate(-50%, -50%) scale(1.25) rotate(-32deg)'
+          : 'translate(-50%, -50%) scale(1.28)';
+        if (rt.expression !== 'open') {
+          rt.expression = 'open';
+          rt.exprTimer = 0.4;
+          renderLuLuFace('open');
+        }
+      } else {
+        ghost.style.transform = 'translate(-50%, -50%) scale(1.15)';
+      }
+    });
+
+    window.addEventListener('pointerup', e => {
+      if (!rt.dragging) return;
+      const drag = rt.dragging;
+      rt.dragging = null;
+      const ghost = document.getElementById('drag-ghost');
+      ghost.classList.add('hidden');
+      ghost.style.transform = 'translate(-50%, -50%) scale(1.15)';
+
+      const mouth = getLuLuMouthClientPos();
+      const dist = Math.hypot(e.clientX - mouth.x, e.clientY - mouth.y);
+
+      // 拖到嘴邊附近，或是 6 歲小朋友直接輕點一下食物/飲料，都能順利餵食！
+      if (dist < 135 || !drag.moved) {
+        if (drag.kind === 'food') consumeFood(drag.item);
+        else consumeDrink(drag.item);
+      } else {
+        renderLuLuFace('normal');
+      }
+    });
+
+    function consumeFood(food) {
+      sfx.playChomp();
+      triggerLuLuMotion('lulu-bounce');
+      setTemporaryExpression('chew', 0.9);
+      const mouth = getLuLuMouthClientPos();
+      spawnParticles(mouth.x, mouth.y, 'crumb', 9);
+
+      setTimeout(() => {
+        setTemporaryExpression(food.favorite ? 'heart' : 'happy', 1.9);
+        sfx.playHeartChime();
+        spawnParticlesOnLuLu('heart', food.favorite ? 9 : 6);
+      }, 650);
+
+      save.stats.hunger = clampStat(save.stats.hunger + food.hunger);
+      save.stats.happy = clampStat(save.stats.happy + food.happy);
+      if (food.thirstDelta) save.stats.thirst = clampStat(save.stats.thirst + food.thirstDelta);
+      save.totalFeeds += 1;
+      addHearts(food.hearts, false);
+      markDailyStamp('feed');
+      say(food.msg, `food_${food.id}`);
+    }
+
+    function consumeDrink(drink) {
+      sfx.playGulp();
+      triggerLuLuMotion('lulu-wiggle');
+      setTemporaryExpression('sip', 1.0);
+      const mouth = getLuLuMouthClientPos();
+      spawnParticles(mouth.x, mouth.y, 'drop', 10);
+
+      setTimeout(() => {
+        setTemporaryExpression('happy', 1.8);
+        sfx.playHeartChime();
+        spawnParticlesOnLuLu('sparkle', 7);
+      }, 750);
+
+      save.stats.thirst = clampStat(save.stats.thirst + drink.thirst);
+      if (drink.hunger) save.stats.hunger = clampStat(save.stats.hunger + drink.hunger);
+      save.stats.happy = clampStat(save.stats.happy + drink.happy);
+      addHearts(drink.hearts, false);
+      markDailyStamp('drink');
+      say(drink.msg, `drink_${drink.id}`);
+    }
+
+    // --------------------------------------------------------------------------
+    // 8. 洗澡三步驟系統 (1. 搓泡泡 -> 2. 沖乾淨 -> 3. 吹蓬蓬)
+    // --------------------------------------------------------------------------
+    const BATH_BUBBLE_TARGET = 16;
+
+    function startBathSession() {
+      rt.bathStep = 1;
+      rt.bathTool = 'soap';
+      rt.bathBubbles = [];
+      rt.dryProgress = 0;
+      document.getElementById('lulu-foam-layer').innerHTML = '';
+      document.getElementById('lulu-wet-layer').setAttribute('opacity', '0');
+      document.getElementById('lulu-motion-root').classList.remove('lulu-shiver');
+      renderContextTray();
+      updateBathHint();
+      renderLuLuFace('happy');
+      say('洗澡時間到囉！先用手指在 LuLu 身上搓出好多泡泡吧！🧼', 'bath_start');
+    }
+
+    function resetBathVisuals() {
+      rt.bathBubbles = [];
+      document.getElementById('lulu-foam-layer').innerHTML = '';
+      document.getElementById('lulu-wet-layer').setAttribute('opacity', '0');
+      document.getElementById('lulu-motion-root').classList.remove('lulu-shiver');
+      setEarWind(false);
+    }
+
+    function setEarWind(active) {
+      const el = document.getElementById('lulu-ear-left');
+      const er = document.getElementById('lulu-ear-right');
+      el.classList.toggle('ear-left-wind', active);
+      el.classList.toggle('ear-left-idle', !active);
+      er.classList.toggle('ear-right-wind', active);
+      er.classList.toggle('ear-right-idle', !active);
+    }
+
+    function updateBathHint() {
+      const txt = document.getElementById('bath-step-text');
+      const pct = document.getElementById('bath-step-pct');
+      if (rt.bathStep === 1) {
+        const p = Math.min(100, Math.round((rt.bathBubbles.length / BATH_BUBBLE_TARGET) * 100));
+        txt.textContent = '步驟 1 🧼：用手指在 LuLu 身上來回搓出香香泡泡！';
+        pct.textContent = `${p}%`;
+      } else if (rt.bathStep === 2) {
+        const remaining = rt.bathBubbles.length;
+        const p = Math.min(100, Math.round(((BATH_BUBBLE_TARGET - remaining) / BATH_BUBBLE_TARGET) * 100));
+        txt.textContent = '步驟 2 🚿：點蓮蓬頭，滑動沖掉所有泡泡！';
+        pct.textContent = `${p}%`;
+      } else if (rt.bathStep === 3) {
+        const p = Math.min(100, Math.round(rt.dryProgress));
+        txt.textContent = '步驟 3 💨：用吹風機把灰藍毛巾裙吹得暖呼呼蓬蓬！';
+        pct.textContent = `${p}%`;
+      } else {
+        txt.textContent = '✨ 香噴噴洗完澡囉！LuLu 的毛好蓬鬆！';
+        pct.textContent = '100%';
+      }
+    }
+
+    function renderBathFoamSVG() {
+      const layer = document.getElementById('lulu-foam-layer');
+      layer.innerHTML = rt.bathBubbles.map(b => `
+        <g>
+          <circle cx="${b.x}" cy="${b.y}" r="${b.r}" fill="rgba(255,255,255,0.88)" stroke="hsl(${b.hue}, 82%, 74%)" stroke-width="2.2"/>
+          <circle cx="${b.x - b.r * 0.3}" cy="${b.y - b.r * 0.3}" r="${b.r * 0.25}" fill="#ffffff"/>
+        </g>
+      `).join('');
+    }
+
+    let lastScrubAudioAt = 0;
+
+    function handleBathScrub(clientX, clientY) {
+      if (rt.mode !== 'bath' || rt.bathStep >= 4) return;
+      const svg = document.getElementById('lulu-svg');
+      const rect = svg.getBoundingClientRect();
+      // Convert client coords into SVG 320x340 coordinate space
+      const sx = ((clientX - rect.left) / rect.width) * 320;
+      const sy = ((clientY - rect.top) / rect.height) * 340;
+      if (sx < 60 || sx > 260 || sy < 90 || sy > 315) return;
+
+      const now = performance.now();
+
+      if (rt.bathTool === 'soap' && rt.bathStep === 1) {
+        // Avoid stacking bubbles directly on top of one another
+        const tooClose = rt.bathBubbles.some(b => Math.hypot(b.x - sx, b.y - sy) < 18);
+        if (!tooClose && rt.bathBubbles.length < BATH_BUBBLE_TARGET) {
+          rt.bathBubbles.push({
+            x: sx + (Math.random() - 0.5) * 10,
+            y: sy + (Math.random() - 0.5) * 10,
+            r: 12 + Math.random() * 10,
+            hue: 185 + Math.random() * 130
+          });
+          renderBathFoamSVG();
+          spawnParticles(clientX, clientY, 'bubble', 2);
+          if (now - lastScrubAudioAt > 120) {
+            sfx.playBubblePop(rt.bathBubbles.length * 0.2);
+            lastScrubAudioAt = now;
+          }
+          setTemporaryExpression('happy', 0.6);
+          updateBathHint();
+
+          if (rt.bathBubbles.length >= BATH_BUBBLE_TARGET) {
+            rt.bathStep = 2;
+            rt.bathTool = 'shower';
+            sfx.playHeartChime();
+            renderContextTray();
+            updateBathHint();
+            say('哇！全身都是香香的彩虹泡泡！現在換蓮蓬頭沖乾淨吧！🚿', 'bath_rinse');
+          }
+        }
+      } else if (rt.bathTool === 'shower' && rt.bathStep === 2) {
+        spawnParticles(clientX, clientY, 'drop', 3);
+        if (now - lastScrubAudioAt > 150) {
+          sfx.playShower();
+          lastScrubAudioAt = now;
+        }
+        const before = rt.bathBubbles.length;
+        rt.bathBubbles = rt.bathBubbles.filter(b => Math.hypot(b.x - sx, b.y - sy) > 42);
+        if (rt.bathBubbles.length < before) {
+          renderBathFoamSVG();
+          sfx.playBubblePop(3);
+          updateBathHint();
+        }
+        if (rt.bathBubbles.length === 0) {
+          rt.bathStep = 3;
+          rt.bathTool = 'dryer';
+          document.getElementById('lulu-wet-layer').setAttribute('opacity', '1');
+          document.getElementById('lulu-motion-root').classList.add('lulu-shiver');
+          sfx.playHeartChime();
+          renderContextTray();
+          updateBathHint();
+          say('沖得好乾淨喔！可是有點涼涼的～快用吹風機幫我吹乾蓬蓬吧！💨', 'bath_dry');
+        }
+      } else if (rt.bathTool === 'dryer' && rt.bathStep === 3) {
+        setEarWind(true);
+        spawnParticles(clientX, clientY, 'air', 2);
+        if (now - lastScrubAudioAt > 160) {
+          sfx.playDryer();
+          lastScrubAudioAt = now;
+        }
+        rt.dryProgress = Math.min(100, rt.dryProgress + 3.8);
+        document.getElementById('lulu-wet-layer').setAttribute('opacity', String(Math.max(0, 1 - rt.dryProgress / 100)));
+        if (rt.dryProgress > 45) document.getElementById('lulu-motion-root').classList.remove('lulu-shiver');
+        setTemporaryExpression('happy', 0.6);
+        updateBathHint();
+
+        if (rt.dryProgress >= 100) {
+          rt.bathStep = 4;
+          setEarWind(false);
+          document.getElementById('lulu-wet-layer').setAttribute('opacity', '0');
+          document.getElementById('lulu-motion-root').classList.remove('lulu-shiver');
+          save.stats.clean = 100;
+          save.stats.happy = clampStat(save.stats.happy + 18);
+          addHearts(12);
+          markDailyStamp('bath');
+          sfx.playFanfare();
+          triggerLuLuMotion('lulu-bounce');
+          setTemporaryExpression('heart', 2.6);
+          spawnParticlesOnLuLu('sparkle', 14);
+          renderContextTray();
+          updateBathHint();
+          say('哇～毛巾裙吹得暖呼呼又蓬蓬香香的！謝謝妳幫我洗澡！✨💙', 'bath_done');
+        }
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 9. 一起睡覺模式 (床頭小夜燈 + 蓋小被子 + 搖籃曲 + 輕拍哄睡 + 甜美夢境)
+    // --------------------------------------------------------------------------
+    const DREAM_ICONS = ['🥕', '🍓', '⭐', '💖', '🌈', '🦋'];
+
+    function enterSleepRoom() {
+      rt.lampOn = true;
+      rt.blanketOn = false;
+      rt.isSleeping = false;
+      rt.patCount = 0;
+      syncSleepUI();
+      renderLuLuFace('sleepy');
+      say('到了溫馨的臥室！幫我關掉小夜燈、蓋上小被子，我們一起睡覺吧！🌙', 'sleep_enter');
+    }
+
+    function syncSleepUI() {
+      const shell = document.getElementById('app-shell');
+      shell.className = rt.lampOn ? 'bg-room-sleep-on' : 'bg-room-sleep-off';
+      document.getElementById('night-stars').classList.toggle('hidden', rt.lampOn);
+
+      const lampGlow = document.getElementById('lamp-glow');
+      const lampLabel = document.getElementById('lamp-label');
+      if (rt.lampOn) {
+        lampGlow.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-[3px] border-[#6b5344] bg-amber-200 shadow-[0_0_28px_rgba(251,191,36,0.75)] transition-all duration-500';
+        lampLabel.textContent = '點我關燈';
+      } else {
+        lampGlow.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-[3px] border-indigo-300 bg-indigo-900 shadow-[0_0_22px_rgba(165,180,252,0.5)] transition-all duration-500';
+        lampLabel.textContent = '點我開燈';
+      }
+
+      const blanket = document.getElementById('sleep-blanket');
+      blanket.classList.toggle('blanket-on', rt.blanketOn);
+      blanket.classList.toggle('blanket-off', !rt.blanketOn);
+
+      document.getElementById('sleep-dream-overlay').classList.toggle('hidden', !rt.isSleeping);
+      renderRealTimeWindow();
+      renderContextTray();
+    }
+
+    function toggleSleepLamp() {
+      sfx.playTap();
+      rt.lampOn = !rt.lampOn;
+      if (rt.lampOn && rt.isSleeping) {
+        // Gently wake up
+        rt.isSleeping = false;
+        sfx.stopLullaby();
+        renderLuLuFace('happy');
+        triggerLuLuMotion('lulu-bounce');
+        say('早安呀！睡得好飽好舒服喔，今天也一起開心玩吧！☀️', 'sleep_wake');
+      } else if (!rt.lampOn) {
+        if (rt.blanketOn) {
+          fallAsleepNow();
+        } else {
+          renderLuLuFace('sleepy');
+          say('關燈變星空房間了！再幫我蓋上暖呼呼的小被子吧！🛏️', 'sleep_lamp_off');
+        }
+      }
+      syncSleepUI();
+    }
+
+    function toggleSleepBlanket() {
+      sfx.playTap();
+      rt.blanketOn = !rt.blanketOn;
+      if (rt.blanketOn) {
+        if (!rt.lampOn) {
+          fallAsleepNow();
+        } else {
+          renderLuLuFace('sleepy');
+          say('小被子好溫暖喔～把床頭小夜燈關掉，我就要睡著囉！💡', 'sleep_blanket_on');
+        }
+      } else {
+        if (rt.isSleeping) {
+          rt.isSleeping = false;
+          sfx.stopLullaby();
+          renderLuLuFace('normal');
+          say('掀開被子囉～起來伸伸懶腰！', 'sleep_blanket_off');
+        }
+      }
+      syncSleepUI();
+    }
+
+    function toggleLullaby() {
+      if (rt.lullabyPlaying) {
+        sfx.stopLullaby();
+      } else {
+        sfx.startLullaby();
+        if (!rt.isSleeping) say('好好聽的搖籃曲喔～眼皮越來越重了...🎵');
+      }
+      renderContextTray();
+    }
+
+    function patLuLuToSleep() {
+      sfx.playTap();
+      spawnParticlesOnLuLu('heart', 3);
+      if (rt.isSleeping) {
+        say('呼嚕呼嚕...有妳輕輕拍我，夢到好多草莓喔～💤');
+        return;
+      }
+      rt.patCount++;
+      renderLuLuFace('sleepy');
+      if (rt.patCount >= 2 || (!rt.lampOn && rt.blanketOn)) {
+        rt.lampOn = false;
+        rt.blanketOn = true;
+        fallAsleepNow();
+      } else {
+        say('輕輕拍拍好舒服喔～再拍一下我就睡著了！🌙', 'sleep_pat');
+      }
+    }
+
+    function fallAsleepNow() {
+      rt.isSleeping = true;
+      renderLuLuFace('sleeping');
+      if (!rt.lullabyPlaying) sfx.startLullaby();
+      markDailyStamp('sleep');
+      addHearts(6);
+      say('晚安喔，最愛妳了...我們一起在夢裡見吧...💤', 'sleep_asleep');
+      syncSleepUI();
+    }
+
+    // --------------------------------------------------------------------------
+    // 10. 直接摸摸 LuLu（摸頭、捏長耳朵、搔毛巾肚肚）
+    // --------------------------------------------------------------------------
+    function bindLuLuTouchZones() {
+      const stage = document.getElementById('stage');
+
+      // Bath scrubbing on stage
+      stage.addEventListener('pointerdown', e => {
+        if (rt.mode === 'bath') {
+          rt.isScrubbing = true;
+          handleBathScrub(e.clientX, e.clientY);
+        }
+      });
+      stage.addEventListener('pointermove', e => {
+        if (rt.mode === 'bath' && rt.isScrubbing) {
+          handleBathScrub(e.clientX, e.clientY);
+        }
+      });
+      window.addEventListener('pointerup', () => {
+        if (rt.isScrubbing) {
+          rt.isScrubbing = false;
+          setEarWind(false);
+        }
+      });
+
+      // Petting Head
+      document.getElementById('lulu-head-zone').addEventListener('pointerdown', e => {
+        if (rt.mode === 'bath' || rt.dragging) return;
+        sfx.unlock();
+        if (rt.mode === 'sleep') { patLuLuToSleep(); return; }
+        sfx.playHeartChime();
+        setTemporaryExpression('happy', 1.6);
+        spawnParticles(e.clientX, e.clientY, 'heart', 6);
+        save.stats.happy = clampStat(save.stats.happy + 5);
+        addHearts(1, false);
+        const lines = ['摸摸頭好舒服喔～再多摸幾下！', '嘻嘻，妳的手暖呼呼的！', '最喜歡妳溫柔摸摸 LuLu 的頭了！'];
+        const idx = Math.floor(Math.random() * lines.length);
+        say(lines[idx], `pet_head_${idx}`);
+      });
+
+      // Pinching Long Ears
+      ['lulu-ear-left', 'lulu-ear-right'].forEach(id => {
+        document.getElementById(id).addEventListener('pointerdown', e => {
+          if (rt.mode === 'bath' || rt.dragging) return;
+          sfx.unlock();
+          if (rt.mode === 'sleep') { patLuLuToSleep(); return; }
+          sfx.playGiggle();
+          triggerLuLuMotion('lulu-wiggle');
+          setTemporaryExpression('shy', 1.6);
+          spawnParticles(e.clientX, e.clientY, 'sparkle', 6);
+          save.stats.happy = clampStat(save.stats.happy + 5);
+          addHearts(1, false);
+          const lines = ['哎呀！拉我的長耳朵會癢癢的啦～嘻嘻！', '我的長耳朵是不是像棉花糖一樣軟軟的呀？', '耳朵被發現囉！晃呀晃呀～'];
+          const idx = Math.floor(Math.random() * lines.length);
+          say(lines[idx], `pet_ear_${idx}`);
+        });
+      });
+
+      // Tickling Blue Towel Belly
+      document.getElementById('lulu-belly-zone').addEventListener('pointerdown', e => {
+        if (rt.mode === 'bath' || rt.dragging) return;
+        sfx.unlock();
+        if (rt.mode === 'sleep') { patLuLuToSleep(); return; }
+        sfx.playGiggle();
+        triggerLuLuMotion('lulu-bounce');
+        setTemporaryExpression('heart', 1.7);
+        spawnParticles(e.clientX, e.clientY, 'heart', 7);
+        save.stats.happy = clampStat(save.stats.happy + 6);
+        addHearts(1, false);
+        const lines = ['哈哈哈好癢喔！不要搔我的灰藍毛巾肚肚啦！', '咯咯咯～好開心喔！小腳丫都在踢踢踢了！', '軟綿綿的毛巾肚肚最愛給妳抱抱了！'];
+        const idx = Math.floor(Math.random() * lines.length);
+        say(lines[idx], `pet_belly_${idx}`);
+      });
+
+      // Clicking Sleep Blanket directly toggles it
+      document.getElementById('sleep-blanket').addEventListener('click', () => {
+        if (rt.mode === 'sleep') toggleSleepBlanket();
+      });
+
+      // Clicking Bedside Lamp directly toggles it
+      document.getElementById('bedside-lamp').addEventListener('click', () => {
+        if (rt.mode === 'sleep') toggleSleepLamp();
+      });
+    }
+
+    // --------------------------------------------------------------------------
+    // 11. 加分項 A：3 款 6 歲專屬陪玩小遊戲（躲貓貓 / 接點心雨 / 彩虹泡泡派對）
+    // --------------------------------------------------------------------------
+    function startMiniGame(gameType) {
+      sfx.unlock();
+      sfx.playTap();
+      if (rt.gameCleanup) { rt.gameCleanup(); rt.gameCleanup = null; }
+
+      rt.activeGame = gameType;
+      document.getElementById('minigame-overlay').classList.remove('hidden');
+      document.getElementById('mg-result-card').classList.add('hidden');
+      document.getElementById('mg-score').textContent = '0';
+
+      if (gameType === 'hide') initHideAndSeekGame();
+      else if (gameType === 'catch') initTreatCatchGame();
+      else if (gameType === 'bubbles') initBubblePopGame();
+    }
+
+    function exitMiniGame() {
+      if (rt.gameCleanup) { rt.gameCleanup(); rt.gameCleanup = null; }
+      rt.activeGame = null;
+      document.getElementById('minigame-overlay').classList.add('hidden');
+      document.getElementById('mg-result-card').classList.add('hidden');
+    }
+
+    function finishMiniGame(title, desc, heartsEarned, winClipId) {
+      if (rt.gameCleanup) { rt.gameCleanup(); rt.gameCleanup = null; }
+      sfx.playFanfare();
+      save.stats.happy = clampStat(save.stats.happy + 20);
+      save.stats.energy = clampStat(save.stats.energy - 8);
+      save.totalPlays += 1;
+      addHearts(heartsEarned, false);
+      markDailyStamp('play');
+
+      document.getElementById('mg-res-title').textContent = title;
+      document.getElementById('mg-res-desc').textContent = desc;
+      document.getElementById('mg-res-hearts').textContent = heartsEarned;
+      document.getElementById('mg-result-card').classList.remove('hidden');
+      if (winClipId) sfx.playClip(winClipId);
+    }
+
+    // --- Mini-Game 1: 🙈 躲貓貓 (找找 LuLu 的長耳朵！) ---
+    function initHideAndSeekGame() {
+      const arena = document.getElementById('mg-arena');
+      document.getElementById('mg-title').textContent = '🙈 躲貓貓';
+      let round = 1;
+      const maxRounds = 5;
+      let score = 0;
+      let targetIdx = 0;
+      let locked = false;
+      let roundTimers = [];
+
+      const SPOTS = [
+        { name: '軟綿大靠枕', emoji: '🛋️', bg: 'from-pink-100 to-rose-200' },
+        { name: '粉藍小窗簾', emoji: '🪟', bg: 'from-sky-100 to-blue-200' },
+        { name: '大禮物籃子', emoji: '🧺', bg: 'from-amber-100 to-orange-200' }
+      ];
+
+      function renderRound() {
+        locked = false;
+        targetIdx = Math.floor(Math.random() * 3);
+        document.getElementById('mg-timer').textContent = `${round} / ${maxRounds}`;
+        document.getElementById('mg-prompt').textContent = '仔細看喔！LuLu 的長耳朵偷偷露出來了！🐰';
+        if (round === 1) sfx.playClip('mg_hide_intro');
+
+        arena.innerHTML = `
+          <div class="w-full h-full flex items-center justify-around px-3 sm:px-8 gap-3 sm:gap-6">
+            ${SPOTS.map((s, idx) => `
+              <button data-spot="${idx}" class="spot-btn relative flex flex-col items-center justify-end w-28 h-44 sm:w-44 sm:h-56 focus:outline-none group">
+                <!-- Peeking Long Ears clearly rising above the hiding spot -->
+                <div class="ears-peek ${idx === targetIdx ? '' : 'hidden'} relative z-0 -mb-4 sm:-mb-5 transition-transform duration-300 pointer-events-none">
+                  <svg viewBox="0 0 110 78" class="w-20 h-16 sm:w-28 sm:h-20 ear-left-idle drop-shadow-sm">
+                    <path d="M40 76 C32 45, 10 26, 8 10 C7 3, 18 2, 26 12 C38 26, 48 48, 50 76 Z" fill="#d4b48c" stroke="#5f4837" stroke-width="3.5"/>
+                    <path d="M38 68 C32 44, 15 28, 13 15 C13 10, 19 10, 25 18 C34 30, 42 48, 44 68 Z" fill="#faf8f3"/>
+                    <path d="M70 76 C78 45, 100 26, 102 10 C103 3, 92 2, 84 12 C72 26, 62 48, 60 76 Z" fill="#d4b48c" stroke="#5f4837" stroke-width="3.5"/>
+                    <path d="M72 68 C78 44, 95 28, 97 15 C97 10, 91 10, 85 18 C76 30, 68 48, 66 68 Z" fill="#faf8f3"/>
+                  </svg>
+                </div>
+                <!-- Hiding Spot Card -->
+                <div class="spot-cover relative z-10 w-full h-28 sm:h-36 rounded-3xl bg-gradient-to-b ${s.bg} story-card flex flex-col items-center justify-center transition-transform active:scale-95">
+                  <span class="text-5xl sm:text-6xl">${s.emoji}</span>
+                  <span class="mt-1.5 text-xs sm:text-sm font-black text-[#4a3728]">${s.name}</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        arena.querySelectorAll('.spot-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (locked) return;
+            const idx = Number(btn.dataset.spot);
+            if (idx === targetIdx) {
+              locked = true;
+              score++;
+              document.getElementById('mg-score').textContent = String(score);
+              sfx.playGiggle();
+              const cover = btn.querySelector('.spot-cover');
+              cover.innerHTML = `
+                <div class="pop-in flex flex-col items-center">
+                  <span class="text-5xl sm:text-6xl">🐰💖</span>
+                  <span class="mt-1 text-xs sm:text-sm font-black text-rose-600">被找到啦！</span>
+                </div>
+              `;
+              document.getElementById('mg-prompt').textContent = '嘻嘻！被妳找到啦，妳好厲害！✨';
+              const t = setTimeout(() => {
+                if (round >= maxRounds) {
+                  finishMiniGame('躲貓貓大成功！', `妳一口氣找到了 LuLu ${score} 次，太厲害了！`, 14 + score * 2, 'mg_hide_win');
+                } else {
+                  round++;
+                  renderRound();
+                }
+              }, 1150);
+              roundTimers.push(t);
+            } else {
+              sfx.playTap();
+              const cover = btn.querySelector('.spot-cover');
+              cover.classList.add('lulu-wiggle');
+              setTimeout(() => cover.classList.remove('lulu-wiggle'), 550);
+              document.getElementById('mg-prompt').textContent = '嘻嘻，不在這裡喔～再看看哪裡有長耳朵！🐰';
+            }
+          });
+        });
+      }
+
+      renderRound();
+      rt.gameCleanup = () => {
+        roundTimers.forEach(clearTimeout);
+      };
+    }
+
+    // --- Mini-Game 2: 🥕 接點心雨 (左右拖曳 LuLu 接胡蘿蔔、草莓與星星！) ---
+    function initTreatCatchGame() {
+      const arena = document.getElementById('mg-arena');
+      document.getElementById('mg-title').textContent = '🥕 接點心雨';
+      document.getElementById('mg-prompt').textContent = '左右滑動小兔兔 LuLu，接住掉落的胡蘿蔔、草莓和星星！';
+      sfx.playClip('mg_catch_intro');
+
+      arena.innerHTML = `<canvas id="catch-canvas" class="w-full h-full block"></canvas>`;
+      const canvas = document.getElementById('catch-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let w = 600, h = 400;
+      function syncSize() {
+        const rect = arena.getBoundingClientRect();
+        w = rect.width; h = rect.height;
+        canvas.width = w * devicePixelRatio;
+        canvas.height = h * devicePixelRatio;
+        ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      }
+      syncSize();
+
+      let playerX = w * 0.5;
+      let targetX = playerX;
+      let score = 0;
+      let timeLeft = 25;
+      let spawnAcc = 0;
+      const items = [];
+      const pops = [];
+      let rafId = null;
+      let lastTs = performance.now();
+
+      const TREATS = [
+        { emoji: '🥕', pts: 1, speed: 145 },
+        { emoji: '🍓', pts: 2, speed: 170 },
+        { emoji: '⭐', pts: 3, speed: 195 },
+        { emoji: '🍪', pts: 1, speed: 155 }
+      ];
+
+      function onPointer(e) {
+        const rect = canvas.getBoundingClientRect();
+        targetX = Math.max(42, Math.min(w - 42, e.clientX - rect.left));
+      }
+      canvas.addEventListener('pointerdown', onPointer);
+      canvas.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') onPointer(e); });
+
+      function tick(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        timeLeft = Math.max(0, timeLeft - dt);
+        document.getElementById('mg-timer').textContent = `${Math.ceil(timeLeft)} 秒`;
+
+        if (timeLeft <= 0) {
+          const hearts = Math.max(10, Math.min(30, 8 + Math.round(score * 0.7)));
+          finishMiniGame('接點心大豐收！', `總共接到了 ${score} 分的美味點心，LuLu 好滿足！`, hearts, 'mg_catch_win');
+          return;
+        }
+
+        playerX += (targetX - playerX) * Math.min(1, dt * 14);
+        spawnAcc += dt;
+        if (spawnAcc > 0.62) {
+          spawnAcc = 0;
+          const t = TREATS[Math.floor(Math.random() * TREATS.length)];
+          items.push({
+            ...t,
+            x: 34 + Math.random() * (w - 68),
+            y: -28,
+            wobble: Math.random() * Math.PI * 2
+          });
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        // Meadow floor strip
+        ctx.fillStyle = '#bbf7d0';
+        ctx.fillRect(0, h - 46, w, 46);
+
+        // Draw falling treats
+        const catchY = h - 66;
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          it.y += it.speed * dt;
+          it.wobble += dt * 4;
+          const drawX = it.x + Math.sin(it.wobble) * 10;
+
+          ctx.font = '36px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(it.emoji, drawX, it.y);
+
+          if (Math.abs(it.y - catchY) < 38 && Math.abs(drawX - playerX) < 52) {
+            score += it.pts;
+            document.getElementById('mg-score').textContent = String(score);
+            sfx.playBubblePop(it.pts);
+            pops.push({ x: drawX, y: catchY - 22, text: `+${it.pts}`, life: 0.7 });
+            items.splice(i, 1);
+          } else if (it.y > h + 30) {
+            items.splice(i, 1);
+          }
+        }
+
+        // Draw cute mini LuLu catcher
+        ctx.save();
+        ctx.translate(playerX, h - 52);
+        // Ears
+        ctx.fillStyle = '#d4b48c'; ctx.strokeStyle = '#5f4837'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(-14, -34, 8, 20, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(14, -34, 8, 20, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Blue towel dress
+        ctx.fillStyle = '#98b1c4';
+        ctx.beginPath(); ctx.arc(0, 14, 24, Math.PI, 0, false); ctx.lineTo(26, 32); ctx.lineTo(-26, 32); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Head
+        ctx.fillStyle = '#dcc09c';
+        ctx.beginPath(); ctx.arc(0, -10, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Eyes + lavender nose
+        ctx.fillStyle = '#2b1e16';
+        ctx.beginPath(); ctx.arc(-7, -12, 2.5, 0, Math.PI * 2); ctx.arc(7, -12, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#b5adc4';
+        ctx.beginPath(); ctx.moveTo(-4, -7); ctx.lineTo(4, -7); ctx.lineTo(0, -3); ctx.closePath(); ctx.fill();
+        // Basket
+        ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🧺', 0, 14);
+        ctx.restore();
+
+        // Floating +pts
+        for (let i = pops.length - 1; i >= 0; i--) {
+          const p = pops[i];
+          p.life -= dt;
+          p.y -= 48 * dt;
+          if (p.life <= 0) { pops.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = p.life / 0.7;
+          ctx.font = '900 20px "Noto Sans TC", sans-serif';
+          ctx.fillStyle = '#e11d48';
+          ctx.textAlign = 'center';
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+      rafId = requestAnimationFrame(tick);
+
+      rt.gameCleanup = () => {
+        if (rafId) cancelAnimationFrame(rafId);
+      };
+    }
+
+    // --- Mini-Game 3: 🫧 彩虹泡泡派對 (點破音樂泡泡！) ---
+    function initBubblePopGame() {
+      const arena = document.getElementById('mg-arena');
+      document.getElementById('mg-title').textContent = '🫧 彩虹泡泡派對';
+      document.getElementById('mg-prompt').textContent = '點破飛起來的彩虹泡泡，會有好聽的音樂和愛心喔！✨';
+      sfx.playClip('mg_bubble_intro');
+
+      arena.innerHTML = `<canvas id="bubble-canvas" class="w-full h-full block"></canvas>`;
+      const canvas = document.getElementById('bubble-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let w = 600, h = 400;
+      const rect = arena.getBoundingClientRect();
+      w = rect.width; h = rect.height;
+      canvas.width = w * devicePixelRatio;
+      canvas.height = h * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+
+      let score = 0;
+      let timeLeft = 22;
+      let spawnAcc = 0;
+      const bubbles = [];
+      const bursts = [];
+      const pentatonic = [0, 2, 4, 7, 9, 12];
+      let rafId = null;
+      let lastTs = performance.now();
+
+      function spawnBubble() {
+        const special = Math.random() < 0.25;
+        bubbles.push({
+          x: 45 + Math.random() * (w - 90),
+          y: h + 35,
+          r: special ? 38 : 28 + Math.random() * 14,
+          vy: 62 + Math.random() * 58,
+          wobble: Math.random() * Math.PI * 2,
+          hue: Math.random() * 360,
+          icon: special ? ['💖', '⭐', '🥕', '🍓'][Math.floor(Math.random() * 4)] : null,
+          pts: special ? 2 : 1
+        });
+      }
+      for (let i = 0; i < 4; i++) { spawnBubble(); bubbles[i].y = h * (0.4 + Math.random() * 0.5); }
+
+      canvas.addEventListener('pointerdown', e => {
+        const r = canvas.getBoundingClientRect();
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          if (Math.hypot(px - b.x, py - b.y) <= b.r + 14) {
+            score += b.pts;
+            document.getElementById('mg-score').textContent = String(score);
+            sfx.playBubblePop(pentatonic[score % pentatonic.length] * 0.45);
+            bursts.push({ x: b.x, y: b.y, r: b.r, hue: b.hue, life: 0.35 });
+            bubbles.splice(i, 1);
+            break;
+          }
+        }
+      });
+
+      function tick(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        timeLeft = Math.max(0, timeLeft - dt);
+        document.getElementById('mg-timer').textContent = `${Math.ceil(timeLeft)} 秒`;
+
+        if (timeLeft <= 0) {
+          const hearts = Math.max(10, Math.min(28, 8 + Math.round(score * 0.6)));
+          finishMiniGame('泡泡派對大成功！', `妳戳破了 ${score} 分的音樂彩虹泡泡，太好玩了！`, hearts, 'mg_bubble_win');
+          return;
+        }
+
+        spawnAcc += dt;
+        if (spawnAcc > 0.52 && bubbles.length < 14) {
+          spawnAcc = 0;
+          spawnBubble();
+        }
+
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          b.y -= b.vy * dt;
+          b.wobble += dt * 2.5;
+          b.x += Math.sin(b.wobble) * 18 * dt;
+
+          const grad = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 4, b.x, b.y, b.r);
+          grad.addColorStop(0, 'rgba(255,255,255,0.92)');
+          grad.addColorStop(0.65, `hsla(${b.hue}, 88%, 78%, 0.45)`);
+          grad.addColorStop(1, `hsla(${(b.hue + 50) % 360}, 90%, 68%, 0.78)`);
+
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = `hsla(${b.hue}, 85%, 60%, 0.85)`;
+          ctx.stroke();
+
+          if (b.icon) {
+            ctx.font = `${Math.round(b.r * 0.9)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(b.icon, b.x, b.y + 1);
+          }
+
+          if (b.y < -b.r - 10) bubbles.splice(i, 1);
+        }
+
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const bu = bursts[i];
+          bu.life -= dt;
+          if (bu.life <= 0) { bursts.splice(i, 1); continue; }
+          const prog = 1 - bu.life / 0.35;
+          ctx.save();
+          ctx.globalAlpha = 1 - prog;
+          ctx.strokeStyle = `hsl(${bu.hue}, 85%, 62%)`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(bu.x, bu.y, bu.r * (1 + prog * 0.7), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+      rafId = requestAnimationFrame(tick);
+
+      rt.gameCleanup = () => {
+        if (rafId) cancelAnimationFrame(rafId);
+      };
+    }
+
+    // --------------------------------------------------------------------------
+    // 12. 彈窗（小日記、設定、歡迎畫面）與全域主迴圈
+    // --------------------------------------------------------------------------
+    function openDiaryModal() {
+      sfx.playTap();
+      document.getElementById('diary-days').textContent = String(getDaysTogether());
+      document.getElementById('diary-hearts').textContent = String(save.hearts);
+      const totalUnlocked = save.unlocked.head.length + save.unlocked.neck.length + save.unlocked.blanket.length - 3;
+      document.getElementById('diary-unlocked').textContent = String(Math.max(0, totalUnlocked));
+      document.getElementById('diary-feeds').textContent = String(save.totalFeeds);
+      document.getElementById('diary-plays').textContent = String(save.totalPlays);
+
+      document.getElementById('diary-stamp-grid').innerHTML = DAILY_STAMPS_META.map(m => {
+        const done = save.dailyStamps[m.key];
+        return `
+          <div class="flex flex-col items-center rounded-2xl p-2 border-2 ${done ? 'bg-amber-100 border-amber-400' : 'bg-slate-50 border-slate-200 opacity-60'}">
+            <span class="text-2xl">${done ? m.emoji : '⬜'}</span>
+            <span class="mt-1 text-[10px] font-black text-[#4a3728]">${m.label}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('diary-modal').classList.remove('hidden');
+    }
+
+    function bindUIEvents() {
+      // Bottom Nav
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.unlock();
+          setMode(btn.dataset.mode);
+        });
+      });
+
+      // Top status meter shortcuts
+      document.querySelectorAll('.stat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.unlock();
+          setMode(btn.dataset.statJump);
+        });
+      });
+
+      // Welcome Enter Button
+      document.getElementById('enter-room-btn').addEventListener('click', () => {
+        sfx.unlock();
+        sfx.playHeartChime();
+        document.getElementById('welcome-modal').classList.add('hidden');
+        triggerLuLuMotion('lulu-bounce');
+        setTemporaryExpression('happy', 2.0);
+        spawnParticlesOnLuLu('heart', 8);
+        say('嗨！歡迎來我的小房間！摸摸我，或選下面按鈕照顧我吧！🐰💙', 'welcome');
+      });
+
+      // Mini-game controls
+      document.getElementById('mg-exit-btn').addEventListener('click', exitMiniGame);
+      document.getElementById('mg-done-btn').addEventListener('click', () => {
+        exitMiniGame();
+        setMode('home');
+      });
+      document.getElementById('mg-replay-btn').addEventListener('click', () => {
+        const g = rt.activeGame;
+        if (g) startMiniGame(g);
+      });
+
+      // Diary & Settings
+      document.getElementById('diary-btn').addEventListener('click', openDiaryModal);
+      document.getElementById('close-diary-btn').addEventListener('click', () => {
+        document.getElementById('diary-modal').classList.add('hidden');
+      });
+
+      document.getElementById('mute-btn').addEventListener('click', () => {
+        sfx.unlock();
+        const currentlyOn = save.settings.sfx || save.settings.voice;
+        save.settings.sfx = !currentlyOn;
+        save.settings.voice = !currentlyOn;
+        if (currentlyOn) {
+          sfx.stopLullaby();
+          sfx.stopVoice();
+        }
+        document.getElementById('toggle-sfx').checked = save.settings.sfx;
+        document.getElementById('toggle-voice').checked = save.settings.voice;
+        updateHUD();
+        persistSave();
+      });
+
+      document.getElementById('settings-btn').addEventListener('click', () => {
+        sfx.playTap();
+        document.getElementById('toggle-voice').checked = save.settings.voice;
+        document.getElementById('toggle-sfx').checked = save.settings.sfx;
+        document.getElementById('settings-modal').classList.remove('hidden');
+      });
+      document.getElementById('close-settings-btn').addEventListener('click', () => {
+        document.getElementById('settings-modal').classList.add('hidden');
+      });
+      document.getElementById('test-voice-btn').addEventListener('click', () => {
+        sfx.unlock();
+        save.settings.voice = true;
+        document.getElementById('toggle-voice').checked = true;
+        sfx.playClip('voice_test');
+      });
+      document.getElementById('toggle-voice').addEventListener('change', e => {
+        save.settings.voice = e.target.checked;
+        if (!save.settings.voice) sfx.stopVoice();
+        updateHUD();
+        persistSave();
+      });
+      document.getElementById('toggle-sfx').addEventListener('change', e => {
+        save.settings.sfx = e.target.checked;
+        if (!save.settings.sfx) sfx.stopLullaby();
+        updateHUD();
+        persistSave();
+      });
+
+      document.getElementById('bonus-hearts-btn').addEventListener('click', () => {
+        sfx.playFanfare();
+        addHearts(30);
+        document.getElementById('settings-modal').classList.add('hidden');
+        say('哇！收到好多大愛心禮物，可以去換裝間買新飾品囉！🎁💖', 'bonus_hearts');
+      });
+
+      document.getElementById('reset-save-btn').addEventListener('click', () => {
+        if (confirm('確定要清除存檔、從第 1 天重新開始養 LuLu 嗎？')) {
+          localStorage.removeItem(STORAGE_KEY);
+          save = createDefaultSave();
+          persistSave();
+          renderAccessories();
+          updateHUD();
+          setMode('home');
+          document.getElementById('settings-modal').classList.add('hidden');
+          say('重新出發囉！LuLu 永遠都會陪在妳身邊！🐰💙', 'reset_save');
+        }
+      });
+
+      window.addEventListener('resize', resizeFxCanvas);
+    }
+
+    // --------------------------------------------------------------------------
+    // 13. 主動畫迴圈（眨眼、自然慢速數值變化、睡覺補精神與夢境輪播）
+    // --------------------------------------------------------------------------
+    let lastFrameTime = performance.now();
+    let slowTickAcc = 0;
+
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      updateParticles(dt);
+
+      // Expression timer & natural blink
+      if (rt.exprTimer > 0) {
+        rt.exprTimer -= dt;
+        if (rt.exprTimer <= 0 && !rt.isSleeping) {
+          rt.expression = save.stats.energy < 35 ? 'sleepy' : 'normal';
+          renderLuLuFace(rt.expression);
+        }
+      } else if (!rt.isSleeping && rt.expression === 'normal') {
+        rt.blinkTimer -= dt;
+        if (rt.blinkTimer <= 0) {
+          renderLuLuFace('blink');
+          setTimeout(() => {
+            if (!rt.isSleeping && rt.exprTimer <= 0) renderLuLuFace('normal');
+          }, 145);
+          rt.blinkTimer = 2.6 + Math.random() * 2.8;
+        }
+      }
+
+      // Sleeping recovery & dream cycle
+      if (rt.isSleeping) {
+        rt.dreamTimer += dt;
+        if (rt.dreamTimer > 3.2) {
+          rt.dreamTimer = 0;
+          rt.dreamIdx = (rt.dreamIdx + 1) % DREAM_ICONS.length;
+          document.getElementById('dream-emoji').textContent = DREAM_ICONS[rt.dreamIdx];
+        }
+      }
+
+      // Gentle live stat progression every 5 seconds
+      slowTickAcc += dt;
+      if (slowTickAcc >= 5) {
+        slowTickAcc = 0;
+        if (rt.isSleeping) {
+          save.stats.energy = clampStat(save.stats.energy + 6);
+          save.stats.happy = clampStat(save.stats.happy + 2);
+        } else {
+          // Very gentle decay so 6yo always has fun things to care for without stress
+          save.stats.hunger = clampStat(save.stats.hunger - 0.8);
+          save.stats.thirst = clampStat(save.stats.thirst - 0.9);
+          save.stats.clean = clampStat(save.stats.clean - 0.5);
+          save.stats.energy = clampStat(save.stats.energy - 0.6);
+        }
+        updateHUD();
+        persistSave();
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    // --------------------------------------------------------------------------
+    // 14. 初始化啟動
+    // --------------------------------------------------------------------------
+    function init() {
+      resizeFxCanvas();
+      renderLuLuFace('normal');
+      renderAccessories();
+      renderRealTimeWindow();
+      updateHUD();
+      renderContextTray();
+      bindLuLuTouchZones();
+      bindUIEvents();
+
+      if (getDaysTogether() > 1 || save.totalFeeds > 0) {
+        document.getElementById('welcome-msg').innerHTML =
+          `歡迎回來！我們已經在一起 <b>第 ${getDaysTogether()} 天</b> 了 🐰💙<br>LuLu 一直在小房間裡等妳喔！`;
+      }
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    init();
+  </script>
+</body>
+</html>
