@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AR 體感乒乓大賽 | 3D 桌球對決</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #0f172a;
+      touch-action: none;
+    }
+    #game-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    canvas#three-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* Cartoon Outline & Pop Animations */
+    .cartoon-border {
+      border: 3px solid #1e293b;
+      box-shadow: 0 6px 0 #1e293b;
+    }
+    .cartoon-btn {
+      border: 3px solid #1e293b;
+      box-shadow: 0 5px 0 #1e293b;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .cartoon-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #1e293b;
+    }
+    @keyframes popBadge {
+      0% { transform: scale(0.5) translateY(10px); opacity: 0; }
+      60% { transform: scale(1.12) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .shot-badge-anim {
+      animation: popBadge 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    /* Custom Range Slider for iPad Touch */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 24px;
+      width: 24px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 3px solid #1e293b;
+      cursor: pointer;
+      margin-top: -8px;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 10px;
+      cursor: pointer;
+      background: #cbd5e1;
+      border-radius: 999px;
+      border: 2px solid #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <!-- 3D WebGL Canvas -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Hidden Raw Video Element for Camera Capture -->
+    <video id="webcam-video" autoplay playsinline muted style="display:none;"></video>
+
+    <!-- Top HUD: Scoreboard & Controls -->
+    <div id="hud-top" class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex items-start justify-between p-3 sm:p-5">
+      <!-- Scoreboard -->
+      <div class="pointer-events-auto flex items-center gap-2 sm:gap-4 rounded-2xl bg-white/95 px-3 py-2 sm:px-5 sm:py-3 cartoon-border">
+        <!-- Player Score -->
+        <div class="flex flex-col items-center">
+          <div class="flex items-center gap-1.5">
+            <span id="serve-dot-player" class="h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-slate-800 animate-ping"></span>
+            <span class="text-xs sm:text-sm font-black text-rose-600">玩家 (你)</span>
+          </div>
+          <span id="score-player" class="text-2xl sm:text-4xl font-black text-slate-900 leading-none mt-1">0</span>
+        </div>
+
+        <div class="flex flex-col items-center px-1 sm:px-2">
+          <span id="difficulty-badge" class="rounded-full bg-amber-300 px-2.5 py-0.5 text-[10px] sm:text-xs font-black text-slate-900 border-2 border-slate-800">中級好手</span>
+          <span class="text-lg sm:text-2xl font-black text-slate-400 my-0.5">VS</span>
+          <span id="rally-counter" class="text-[11px] font-bold text-slate-500">回合: 0</span>
+        </div>
+
+        <!-- AI Score -->
+        <div class="flex flex-col items-center">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs sm:text-sm font-black text-sky-600">電腦對手</span>
+            <span id="serve-dot-ai" class="hidden h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-slate-800 animate-ping"></span>
+          </div>
+          <span id="score-ai" class="text-2xl sm:text-4xl font-black text-slate-900 leading-none mt-1">0</span>
+        </div>
+      </div>
+
+      <!-- Center Shot / Spin Telemetry Pill -->
+      <div class="flex flex-col items-center gap-2">
+        <div id="shot-feedback" class="hidden rounded-2xl bg-slate-900/90 px-4 py-2 text-center cartoon-border">
+          <div id="shot-type-label" class="text-sm sm:text-lg font-black text-amber-400">🔥 強力反擊 (上旋)</div>
+          <div id="shot-speed-label" class="text-[11px] sm:text-xs font-bold text-white/90">球速 68 km/h · 強烈下墜</div>
+        </div>
+        <div id="banner-message" class="hidden rounded-2xl bg-amber-400 px-5 py-2.5 text-base sm:text-xl font-black text-slate-900 cartoon-border shadow-lg">
+          準備接球！
+        </div>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="pointer-events-auto flex flex-col sm:flex-row items-end sm:items-center gap-2">
+        <button id="toggle-mode-btn" class="cartoon-btn rounded-xl bg-sky-400 px-3 py-2 text-xs sm:text-sm font-black text-slate-900 hover:bg-sky-300">
+          📷 鏡頭體感中
+        </button>
+        <button id="menu-open-btn" class="cartoon-btn rounded-xl bg-white px-3 py-2 text-xs sm:text-sm font-black text-slate-900 hover:bg-slate-100">
+          ⚙️ 設定/重來
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom-Right PIP Camera Motion Tracker Box -->
+    <div id="pip-container" class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-20 flex flex-col items-end gap-1.5">
+      <div class="relative overflow-hidden rounded-2xl bg-slate-900 cartoon-border w-36 h-28 sm:w-52 sm:h-40">
+        <!-- Mirrored Motion Tracking Preview Canvas -->
+        <canvas id="tracking-canvas" width="208" height="156" class="w-full h-full object-cover"></canvas>
+        <!-- Status Overlay inside PIP -->
+        <div class="absolute top-1.5 left-1.5 flex items-center gap-1 rounded-md bg-slate-900/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
+          <span id="cam-status-dot" class="h-2 w-2 rounded-full bg-rose-500"></span>
+          <span id="cam-status-text">等待鏡頭</span>
+        </div>
+        <div id="motion-vector-label" class="absolute bottom-1.5 left-1.5 right-1.5 rounded bg-black/60 px-1.5 py-0.5 text-center text-[10px] font-bold text-amber-300 truncate">
+          揮動手掌以移動球拍
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Left Stroke Guide Legend -->
+    <div class="pointer-events-none fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-20 hidden sm:flex flex-col gap-1.5 rounded-2xl bg-slate-900/80 p-3 text-xs text-white backdrop-blur-sm border-2 border-slate-700">
+      <div class="font-black text-amber-400 mb-0.5">🏓 體感揮拍秘笈：</div>
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-3 h-3 rounded-full bg-orange-500"></span>
+        <span><b>快速向上/向前揮拍：</b>🔥 強力反擊（上旋球，球速快、過網急墜）</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-3 h-3 rounded-full bg-cyan-400"></span>
+        <span><b>由上往下斜切揮拍：</b>❄️ 下旋切球（球路飄浮、落地回彈減速）</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-3 h-3 rounded-full bg-emerald-400"></span>
+        <span><b>輕微移動/定點阻擋：</b>🛡️ 穩健擋球（平穩回擊）</span>
+      </div>
+    </div>
+
+    <!-- Touch Serve / Swing Prompt for Mobile/iPad -->
+    <div id="serve-prompt" class="pointer-events-none fixed inset-x-0 bottom-24 sm:bottom-16 z-20 flex justify-center hidden">
+      <div class="animate-bounce rounded-full bg-amber-400 px-6 py-2.5 text-sm sm:text-base font-black text-slate-900 cartoon-border">
+        👋 對著鏡頭揮拍（或點擊螢幕）發球！
+      </div>
+    </div>
+
+    <!-- Start / Settings / Game Over Modal Overlay -->
+    <div id="modal-overlay" class="fixed inset-0 z-30 flex items-center justify-center bg-slate-900/75 p-4 backdrop-blur-sm">
+      <div class="w-full max-w-lg rounded-3xl bg-white p-5 sm:p-7 cartoon-border max-h-[92vh] overflow-y-auto">
+        <!-- Title Header -->
+        <div class="text-center">
+          <div class="inline-block rounded-full bg-amber-300 px-3 py-1 text-xs font-black text-slate-900 border-2 border-slate-800 mb-2">
+            iPad AR 體感互動版
+          </div>
+          <h1 id="modal-title" class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+            🏓 AR 體感乒乓大賽
+          </h1>
+          <p id="modal-subtitle" class="mt-1.5 text-xs sm:text-sm font-bold text-slate-600">
+            對著前置鏡頭揮手，即時同步角色揮拍，體驗真實上旋反擊與下旋切球！
+          </p>
+        </div>
+
+        <!-- Game Over Result Banner (Hidden initially) -->
+        <div id="gameover-box" class="hidden mt-4 rounded-2xl bg-amber-100 p-4 text-center border-2 border-slate-800">
+          <div id="gameover-winner" class="text-xl sm:text-2xl font-black text-rose-600">🏆 恭喜你贏得比賽！</div>
+          <div id="gameover-score" class="mt-1 text-base font-black text-slate-800">最終比數：11 - 7</div>
+        </div>
+
+        <!-- Difficulty Selector -->
+        <div class="mt-5">
+          <label class="block text-sm font-black text-slate-800 mb-2">1. 選擇電腦對手等級：</label>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button data-diff="easy" class="diff-btn cartoon-btn flex flex-col items-center rounded-2xl bg-emerald-100 p-3 text-slate-900">
+              <span class="text-xl sm:text-2xl">🐣</span>
+              <span class="mt-1 text-xs sm:text-sm font-black">初級陪練</span>
+              <span class="text-[10px] font-bold text-slate-600">球速慢·好上手</span>
+            </button>
+            <button data-diff="medium" class="diff-btn cartoon-btn flex flex-col items-center rounded-2xl bg-amber-300 p-3 text-slate-900 ring-4 ring-slate-900/20">
+              <span class="text-xl sm:text-2xl">🦊</span>
+              <span class="mt-1 text-xs sm:text-sm font-black">中級好手</span>
+              <span class="text-[10px] font-bold text-slate-700">會調動·懂旋轉</span>
+            </button>
+            <button data-diff="hard" class="diff-btn cartoon-btn flex flex-col items-center rounded-2xl bg-rose-100 p-3 text-slate-900">
+              <span class="text-xl sm:text-2xl">🤖</span>
+              <span class="mt-1 text-xs sm:text-sm font-black">高級魔王</span>
+              <span class="text-[10px] font-bold text-slate-600">暴力扣殺·難纏</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Camera Sensitivity Slider -->
+        <div class="mt-5 rounded-2xl bg-slate-100 p-3.5 border-2 border-slate-300">
+          <div class="flex items-center justify-between mb-2">
+            <label for="sensitivity-slider" class="text-xs sm:text-sm font-black text-slate-800">
+              2. 鏡頭揮拍靈敏度：<span id="sensitivity-val" class="text-amber-600">1.3x</span>
+            </label>
+            <span class="text-[11px] font-bold text-slate-500">光線暗時可調高</span>
+          </div>
+          <input id="sensitivity-slider" type="range" min="0.6" max="2.4" step="0.1" value="1.3" class="w-full" />
+        </div>
+
+        <!-- Stroke Physics Tip -->
+        <div class="mt-4 rounded-2xl bg-sky-50 p-3 border-2 border-sky-200 text-xs text-slate-700 space-y-1">
+          <div class="font-black text-sky-900">💡 物理擊球小提示：</div>
+          <div>• <b>快速上揮/平抽</b> ➔ 觸發 <span class="text-orange-600 font-black">🔥 強力反擊（上旋）</span>，球過網後會加速下墜！</div>
+          <div>• <b>由上往下斜切</b> ➔ 觸發 <span class="text-cyan-700 font-black">❄️ 下旋切球</span>，球路較高且落地後減速！</div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-6 flex flex-col sm:flex-row gap-3">
+          <button id="start-camera-btn" class="cartoon-btn flex-1 rounded-2xl bg-amber-400 py-3.5 px-4 text-base sm:text-lg font-black text-slate-900 hover:bg-amber-300">
+            📷 開啟鏡頭開始對戰
+          </button>
+          <button id="start-touch-btn" class="cartoon-btn rounded-2xl bg-slate-200 py-3.5 px-4 text-sm sm:text-base font-black text-slate-800 hover:bg-slate-300">
+            👆 觸控/滑鼠模式
+          </button>
+        </div>
+        <p id="camera-error-msg" class="hidden mt-3 text-center text-xs font-bold text-rose-600">
+          無法存取鏡頭（可能未授權或無鏡頭），已自動為您切換至觸控/滑鼠揮拍模式！
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * AR 體感乒乓大賽 (3D Cartoon Table Tennis with Webcam Motion Tracking)
+     * 專為 iPad Safari 與桌面瀏覽器設計
+     * 包含：
+     * 1. Web Audio API 擬真音效合成器（擊球、切球摩擦、桌面對彈、觸網、得分）
+     * 2. 前置鏡頭光流與重心動態追蹤引擎（即時偵測揮拍位置、速度向量與上旋/下旋動作）
+     * 3. Three.js 卡通風格 3D 球場、生動動畫對手角色、半透明第一人稱球拍
+     * 4. 空氣動力學與馬格努斯效應 (Magnus Effect) 乒乓球物理引擎
+     * ============================================================================
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. 遊戲全域參數與狀態管理
+    // ----------------------------------------------------------------------------
+    const TABLE = {
+      WIDTH: 1.525,        // 標準桌球桌寬 (公尺)
+      LENGTH: 2.74,        // 標準桌球桌長 (公尺)
+      HEIGHT: 0.76,        // 桌面高度 (公尺)
+      NET_HEIGHT: 0.1525,  // 球網高度 (公尺)
+      BALL_RADIUS: 0.028   // 視覺放大版卡通乒乓球半徑 (實際為0.02m，放大以利iPad辨識)
+    };
+
+    const DIFFICULTY_CONFIG = {
+      easy: {
+        name: '初級陪練',
+        aiSpeed: 2.6,
+        aiErrorRate: 0.22,
+        returnSpeedFactor: 0.78,
+        smashChance: 0.08,
+        colorClass: 'bg-emerald-300'
+      },
+      medium: {
+        name: '中級好手',
+        aiSpeed: 4.3,
+        aiErrorRate: 0.09,
+        returnSpeedFactor: 0.96,
+        smashChance: 0.35,
+        colorClass: 'bg-amber-300'
+      },
+      hard: {
+        name: '高級魔王',
+        aiSpeed: 6.4,
+        aiErrorRate: 0.02,
+        returnSpeedFactor: 1.15,
+        smashChance: 0.68,
+        colorClass: 'bg-rose-400'
+      }
+    };
+
+    const state = {
+      difficulty: 'medium',
+      inputMode: 'camera', // 'camera' or 'touch'
+      cameraReady: false,
+      sensitivity: 1.3,
+      isPlaying: false,
+      gameOver: false,
+      scorePlayer: 0,
+      scoreAI: 0,
+      server: 'player', // 'player' or 'ai'
+      rallyCount: 0,
+      ballState: 'waiting_serve', // 'waiting_serve', 'in_play', 'point_pause'
+      lastHitter: null, // 'player' or 'ai'
+      bounceCountOnSide: 0,
+      aiServeTimer: 0,
+      pointPauseTimer: 0
+    };
+
+    // 玩家球拍狀態 (世界座標系: X左右, Y上下, Z前後，玩家位於 +Z 端，電腦位於 -Z 端)
+    const playerPaddle = {
+      x: 0,
+      y: TABLE.HEIGHT + 0.22,
+      z: TABLE.LENGTH / 2 + 0.18,
+      targetX: 0,
+      targetY: TABLE.HEIGHT + 0.22,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      swingTimer: 0,
+      swingType: 'block', // 'drive' (反擊/上旋), 'slice' (切球/下旋), 'block' (擋球)
+      rollAngle: 0,
+      pitchAngle: -0.25
+    };
+
+    // 電腦對手狀態
+    const aiPlayer = {
+      x: 0,
+      y: TABLE.HEIGHT + 0.25,
+      z: -TABLE.LENGTH / 2 - 0.25,
+      targetX: 0,
+      targetY: TABLE.HEIGHT + 0.25,
+      swingTimer: 0,
+      bodyBob: 0
+    };
+
+    // 乒乓球物理狀態
+    const ball = {
+      x: 0,
+      y: TABLE.HEIGHT + 0.25,
+      z: TABLE.LENGTH / 2 + 0.05,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      spinX: 0, // 正值 = 上旋 (Topspin，加速下墜), 負值 = 下旋 (Backspin，飄浮與落地減速)
+      spinY: 0, // 側旋
+      shotStyle: 'normal', // 'drive', 'slice', 'normal'
+      trail: []
+    };
+
+    // ----------------------------------------------------------------------------
+    // 2. Web Audio API 擬真音效引擎 (無需外部音檔，iPad 觸控即解鎖)
+    // ----------------------------------------------------------------------------
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      // 球拍擊球音效 (區分：強力反擊清脆爆音 vs 切球摩擦高頻聲 vs 普通擊球)
+      playPaddleHit(style = 'normal', intensity = 1.0) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 主體木板共鳴音
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        if (style === 'drive') {
+          // 強力反擊 / 扣殺：高能量清脆響聲
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520 * Math.min(1.4, 0.9 + intensity * 0.3), now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.09);
+          gain.gain.setValueAtTime(0.65, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.095);
+        } else if (style === 'slice') {
+          // 切球：較高頻短促切擊 + 摩擦白噪音
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(760, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.07);
+          gain.gain.setValueAtTime(0.4, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.075);
+          this._playBrushNoise(now, 0.11);
+        } else {
+          // 穩健擋球
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.075);
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+        }
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+
+      // 切球膠皮摩擦白噪音
+      _playBrushNoise(startTime, duration) {
+        const bufferSize = this.ctx.sampleRate * duration;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 3200;
+        filter.Q.value = 1.8;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.35, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(startTime);
+      }
+
+      // 乒乓球彈跳桌面清脆「嗒」聲
+      playTableBounce(speed = 4) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const vol = Math.min(0.55, Math.max(0.1, speed * 0.07));
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(980, now);
+        osc.frequency.exponentialRampToValueAtTime(460, now + 0.045);
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.05);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      }
+
+      // 觸網悶響
+      playNetHit() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.12);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.13);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+
+      // 得分或失分提示音
+      playScoreSound(playerWon) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = playerWon ? [523.25, 659.25, 783.99] : [349.23, 293.66];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.28, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.08 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.24);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // ----------------------------------------------------------------------------
+    // 3. 前置鏡頭體感揮拍追蹤引擎 (Optical Flow & Motion Centroid Tracker)
+    // ----------------------------------------------------------------------------
+    class WebcamMotionTracker {
+      constructor() {
+        this.video = document.getElementById('webcam-video');
+        this.canvas = document.getElementById('tracking-canvas');
+        this.ctx = this.canvas.getContext('2d', { willReadFrequently: true });
+
+        // 離屏低解析度運算畫布 (64x48) 確保 iPad 60fps 極速零延遲運算
+        this.procW = 64;
+        this.procH = 48;
+        this.offCanvas = document.createElement('canvas');
+        this.offCanvas.width = this.procW;
+        this.offCanvas.height = this.procH;
+        this.offCtx = this.offCanvas.getContext('2d', { willReadFrequently: true });
+
+        this.prevFrame = null;
+        this.normX = 0.5; // 0 (左) ~ 1 (右)
+        this.normY = 0.5; // 0 (上) ~ 1 (下)
+        this.velX = 0;
+        this.velY = 0;
+        this.motionEnergy = 0;
+        this.trailPoints = [];
+        this.detectedStroke = 'block';
+        this.strokeHoldTimer = 0;
+      }
+
+      async startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('瀏覽器不支援相機功能');
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: 'user',
+            width: { ideal: 640 },
+            height: { ideal: 480 }
+          },
+          audio: false
+        });
+        this.video.srcObject = stream;
+        await this.video.play();
+        state.cameraReady = true;
+        this.updateStatusUI(true);
+      }
+
+      updateStatusUI(active) {
+        const dot = document.getElementById('cam-status-dot');
+        const text = document.getElementById('cam-status-text');
+        const modeBtn = document.getElementById('toggle-mode-btn');
+        if (active && state.inputMode === 'camera') {
+          dot.className = 'h-2 w-2 rounded-full bg-emerald-400 animate-pulse';
+          text.textContent = '鏡頭追蹤中';
+          modeBtn.textContent = '📷 鏡頭體感中';
+          modeBtn.className = 'cartoon-btn rounded-xl bg-emerald-400 px-3 py-2 text-xs sm:text-sm font-black text-slate-900';
+        } else {
+          dot.className = 'h-2 w-2 rounded-full bg-amber-400';
+          text.textContent = '觸控/滑鼠模式';
+          modeBtn.textContent = '👆 觸控/滑鼠中';
+          modeBtn.className = 'cartoon-btn rounded-xl bg-sky-400 px-3 py-2 text-xs sm:text-sm font-black text-slate-900';
+        }
+      }
+
+      update(dt) {
+        // 繪製 PIP 畫面
+        const cw = this.canvas.width;
+        const ch = this.canvas.height;
+
+        if (state.cameraReady && this.video.readyState >= 2) {
+          // 鏡像繪製攝影機畫面到小視窗
+          this.ctx.save();
+          this.ctx.scale(-1, 1);
+          this.ctx.drawImage(this.video, -cw, 0, cw, ch);
+          this.ctx.restore();
+
+          // 鏡像繪製到離屏運算畫布
+          this.offCtx.save();
+          this.offCtx.scale(-1, 1);
+          this.offCtx.drawImage(this.video, -this.procW, 0, this.procW, this.procH);
+          this.offCtx.restore();
+
+          if (state.inputMode === 'camera') {
+            this._processFrameDiff(dt);
+          }
+        } else {
+          // 無鏡頭時顯示動態網格背景
+          this.ctx.fillStyle = '#1e293b';
+          this.ctx.fillRect(0, 0, cw, ch);
+          this.ctx.strokeStyle = '#334155';
+          this.ctx.lineWidth = 1;
+          for (let x = 0; x < cw; x += 20) {
+            this.ctx.beginPath(); this.ctx.moveTo(x, 0); this.ctx.lineTo(x, ch); this.ctx.stroke();
+          }
+          for (let y = 0; y < ch; y += 20) {
+            this.ctx.beginPath(); this.ctx.moveTo(0, y); this.ctx.lineTo(cw, y); this.ctx.stroke();
+          }
+        }
+
+        // 在 PIP 視窗上疊加繪製動態光軌與球拍指示標記
+        this._drawOverlayGraphics(cw, ch);
+      }
+
+      _processFrameDiff(dt) {
+        const frame = this.offCtx.getImageData(0, 0, this.procW, this.procH).data;
+        if (!this.prevFrame) {
+          this.prevFrame = new Uint8ClampedArray(frame);
+          return;
+        }
+
+        let sumX = 0;
+        let sumY = 0;
+        let totalWeight = 0;
+        const threshold = Math.max(18, 42 - state.sensitivity * 14);
+
+        // 掃描像素變化（加權較大的移動區域，過濾背景微噪點）
+        for (let y = 2; y < this.procH - 2; y++) {
+          for (let x = 2; x < this.procW - 2; x++) {
+            const idx = (y * this.procW + x) * 4;
+            const diffR = Math.abs(frame[idx] - this.prevFrame[idx]);
+            const diffG = Math.abs(frame[idx + 1] - this.prevFrame[idx + 1]);
+            const diffB = Math.abs(frame[idx + 2] - this.prevFrame[idx + 2]);
+            const diff = (diffR + diffG + diffB) / 3;
+
+            if (diff > threshold) {
+              // 給予高速揮動部位更高的權重 (平方加權)
+              const weight = (diff - threshold) * (diff - threshold);
+              sumX += x * weight;
+              sumY += y * weight;
+              totalWeight += weight;
+            }
+          }
+        }
+
+        // 更新前一幀 (混合更新以抑制閃爍)
+        for (let i = 0; i < frame.length; i++) {
+          this.prevFrame[i] = frame[i];
+        }
+
+        const safeDt = Math.max(0.008, dt);
+        this.motionEnergy = totalWeight / (this.procW * this.procH);
+
+        if (totalWeight > 1200) {
+          const rawX = (sumX / totalWeight) / this.procW;
+          const rawY = (sumY / totalWeight) / this.procH;
+
+          // 放大邊緣可達範圍 (讓手不用伸出鏡頭邊緣就能打到桌角)
+          const mappedX = Math.max(0.02, Math.min(0.98, 0.5 + (rawX - 0.5) * (1.25 * state.sensitivity)));
+          const mappedY = Math.max(0.05, Math.min(0.95, 0.5 + (rawY - 0.5) * (1.25 * state.sensitivity)));
+
+          const prevX = this.normX;
+          const prevY = this.normY;
+
+          // 平滑濾波
+          const smooth = 0.42;
+          this.normX += (mappedX - this.normX) * smooth;
+          this.normY += (mappedY - this.normY) * smooth;
+
+          // 計算正規化速度向量 (螢幕座標：Y向上為負，Y向下為正)
+          const instVx = (this.normX - prevX) / safeDt;
+          const instVy = (this.normY - prevY) / safeDt;
+
+          this.velX = this.velX * 0.5 + instVx * 0.5;
+          this.velY = this.velY * 0.5 + instVy * 0.5;
+
+          this._classifyStroke();
+        } else {
+          // 速度自然衰減
+          this.velX *= 0.82;
+          this.velY *= 0.82;
+        }
+
+        if (this.strokeHoldTimer > 0) {
+          this.strokeHoldTimer -= dt;
+        } else {
+          this.detectedStroke = 'block';
+        }
+
+        // 同步更新玩家 3D 球拍目標位置
+        this.applyToPlayerPaddle();
+      }
+
+      // 根據揮拍方向與速度向量，即時分類「強力反擊(上旋)」vs「切球(下旋)」vs「擋球」
+      _classifyStroke() {
+        const speed = Math.hypot(this.velX, this.velY);
+        const label = document.getElementById('motion-vector-label');
+
+        // 螢幕座標中：velY < 0 代表手往上揮（拉弧圈/反擊）；velY > 0 代表手往下砍（切球/削球）
+        if (speed > 1.35) {
+          if (this.velY > 0.75 && Math.abs(this.velY) > Math.abs(this.velX) * 0.55) {
+            // 由上往下斜切動作 -> 下旋切球
+            this.detectedStroke = 'slice';
+            this.strokeHoldTimer = 0.32;
+            label.textContent = '❄️ 偵測：下旋切球動作！';
+            label.className = 'absolute bottom-1.5 left-1.5 right-1.5 rounded bg-cyan-900/85 px-1.5 py-0.5 text-center text-[10px] font-black text-cyan-300 truncate';
+          } else if (this.velY < -0.45 || speed > 2.1) {
+            // 向上拉球或快速水平抽擊 -> 強力反擊（上旋）
+            this.detectedStroke = 'drive';
+            this.strokeHoldTimer = 0.32;
+            label.textContent = '🔥 偵測：強力反擊(上旋)！';
+            label.className = 'absolute bottom-1.5 left-1.5 right-1.5 rounded bg-orange-900/85 px-1.5 py-0.5 text-center text-[10px] font-black text-amber-300 truncate';
+          }
+        } else if (this.strokeHoldTimer <= 0) {
+          label.textContent = '🛡️ 穩定持拍 / 擋球準備';
+          label.className = 'absolute bottom-1.5 left-1.5 right-1.5 rounded bg-black/65 px-1.5 py-0.5 text-center text-[10px] font-bold text-emerald-300 truncate';
+        }
+      }
+
+      // 觸控/滑鼠模式直接輸入位置與速度
+      setPointerInput(nx, ny, vx, vy) {
+        this.normX = Math.max(0.02, Math.min(0.98, nx));
+        this.normY = Math.max(0.05, Math.min(0.95, ny));
+        this.velX = vx;
+        this.velY = vy;
+        this._classifyStroke();
+        this.applyToPlayerPaddle();
+      }
+
+      applyToPlayerPaddle() {
+        // 將 [0, 1] 映射到球桌寬度與合理擊球高度範圍
+        const worldSpanX = TABLE.WIDTH * 1.35;
+        playerPaddle.targetX = (this.normX - 0.5) * worldSpanX;
+        // normY=0(畫面頂部) -> 較高擊球點; normY=1(畫面底部) -> 桌面高度
+        playerPaddle.targetY = TABLE.HEIGHT + 0.04 + (1 - this.normY) * 0.58;
+        playerPaddle.vx = this.velX * 2.2;
+        playerPaddle.vy = -this.velY * 2.2; // 轉換為 3D Y軸向上為正
+        playerPaddle.swingType = this.detectedStroke;
+      }
+
+      _drawOverlayGraphics(cw, ch) {
+        const px = this.normX * cw;
+        const py = this.normY * ch;
+
+        this.trailPoints.push({ x: px, y: py, type: this.detectedStroke });
+        if (this.trailPoints.length > 10) this.trailPoints.shift();
+
+        // 繪製揮拍軌跡線
+        if (this.trailPoints.length > 1) {
+          for (let i = 1; i < this.trailPoints.length; i++) {
+            const p0 = this.trailPoints[i - 1];
+            const p1 = this.trailPoints[i];
+            this.ctx.beginPath();
+            this.ctx.moveTo(p0.x, p0.y);
+            this.ctx.lineTo(p1.x, p1.y);
+            this.ctx.lineWidth = (i / this.trailPoints.length) * 6;
+            if (p1.type === 'drive') {
+              this.ctx.strokeStyle = 'rgba(249, 115, 22, 0.85)';
+            } else if (p1.type === 'slice') {
+              this.ctx.strokeStyle = 'rgba(34, 211, 238, 0.85)';
+            } else {
+              this.ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
+            }
+            this.ctx.stroke();
+          }
+        }
+
+        // 繪製虛擬球拍追蹤準星
+        this.ctx.beginPath();
+        this.ctx.arc(px, py, 10, 0, Math.PI * 2);
+        this.ctx.fillStyle = this.detectedStroke === 'drive' ? '#f97316' :
+                             this.detectedStroke === 'slice' ? '#22d3ee' : '#10b981';
+        this.ctx.fill();
+        this.ctx.lineWidth = 2.5;
+        this.ctx.strokeStyle = '#ffffff';
+        this.ctx.stroke();
+      }
+    }
+
+    const tracker = new WebcamMotionTracker();
+
+    // ----------------------------------------------------------------------------
+    // 4. Three.js 卡通風格 3D 場景建構
+    // ----------------------------------------------------------------------------
+    const canvas3D = document.getElementById('three-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas3D, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x38bdf8); // 明亮卡通天空藍體育館背景
+    scene.fog = new THREE.Fog(0x38bdf8, 8, 22);
+
+    // 攝影機設定 (玩家第一人稱微俯視角，適應橫屏與直屏 iPad)
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 50);
+
+    function updateCameraAspect() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      // 直屏 iPad 時稍微拉遠攝影機，確保看得到整張球桌左右兩側
+      if (w < h) {
+        camera.fov = 60;
+        camera.position.set(0, TABLE.HEIGHT + 0.92, TABLE.LENGTH / 2 + 1.48);
+      } else {
+        camera.fov = 46;
+        camera.position.set(0, TABLE.HEIGHT + 0.82, TABLE.LENGTH / 2 + 1.25);
+      }
+      camera.lookAt(0, TABLE.HEIGHT + 0.08, -0.2);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    updateCameraAspect();
+    window.addEventListener('resize', updateCameraAspect);
+
+    // 燈光系統
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x1e3a8a, 0.85);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+    dirLight.position.set(2.5, 5.5, 3.2);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.camera.near = 0.5;
+    dirLight.shadow.camera.far = 15;
+    const d = 3;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
+
+    // 體育館地板與卡通圍擋
+    function buildStadium() {
+      // 活力紅橘色運動地膠地板
+      const floorGeo = new THREE.PlaneGeometry(24, 24);
+      const floorMat = new THREE.MeshToonMaterial({ color: 0xf97316 });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // 場地白線框
+      const courtGeo = new THREE.PlaneGeometry(5.5, 8.5);
+      const courtMat = new THREE.MeshToonMaterial({ color: 0xea580c });
+      const court = new THREE.Mesh(courtGeo, courtMat);
+      court.rotation.x = -Math.PI / 2;
+      court.position.y = 0.002;
+      court.receiveShadow = true;
+      scene.add(court);
+
+      // 卡通場邊擋板 (A-boards)
+      const barrierMat = new THREE.MeshToonMaterial({ color: 0x1e293b });
+      const bannerMat = new THREE.MeshToonMaterial({ color: 0xfacc15 });
+      const backBarrier = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.65, 0.12), barrierMat);
+      backBarrier.position.set(0, 0.325, -3.6);
+      scene.add(backBarrier);
+
+      const backStripe = new THREE.Mesh(new THREE.BoxGeometry(6.3, 0.25, 0.14), bannerMat);
+      backStripe.position.set(0, 0.38, -3.6);
+      scene.add(backStripe);
+    }
+    buildStadium();
+
+    // 建造標準卡通乒乓球桌
+    function buildTable() {
+      const tableGroup = new THREE.Group();
+
+      // 桌面 (經典賽事寶藍色)
+      const topGeo = new THREE.BoxGeometry(TABLE.WIDTH, 0.05, TABLE.LENGTH);
+      const topMat = new THREE.MeshToonMaterial({ color: 0x1d4ed8 });
+      const tableTop = new THREE.Mesh(topGeo, topMat);
+      tableTop.position.y = TABLE.HEIGHT - 0.025;
+      tableTop.receiveShadow = true;
+      tableTop.castShadow = true;
+      tableGroup.add(tableTop);
+
+      // 桌面白色邊線與中線
+      const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const edgeL = new THREE.Mesh(new THREE.PlaneGeometry(0.02, TABLE.LENGTH), lineMat);
+      edgeL.rotation.x = -Math.PI / 2;
+      edgeL.position.set(-TABLE.WIDTH / 2 + 0.015, TABLE.HEIGHT + 0.001, 0);
+      tableGroup.add(edgeL);
+
+      const edgeR = new THREE.Mesh(new THREE.PlaneGeometry(0.02, TABLE.LENGTH), lineMat);
+      edgeR.rotation.x = -Math.PI / 2;
+      edgeR.position.set(TABLE.WIDTH / 2 - 0.015, TABLE.HEIGHT + 0.001, 0);
+      tableGroup.add(edgeR);
+
+      const endNear = new THREE.Mesh(new THREE.PlaneGeometry(TABLE.WIDTH, 0.02), lineMat);
+      endNear.rotation.x = -Math.PI / 2;
+      endNear.position.set(0, TABLE.HEIGHT + 0.001, TABLE.LENGTH / 2 - 0.015);
+      tableGroup.add(endNear);
+
+      const endFar = new THREE.Mesh(new THREE.PlaneGeometry(TABLE.WIDTH, 0.02), lineMat);
+      endFar.rotation.x = -Math.PI / 2;
+      endFar.position.set(0, TABLE.HEIGHT + 0.001, -TABLE.LENGTH / 2 + 0.015);
+      tableGroup.add(endFar);
+
+      const centerLine = new THREE.Mesh(new THREE.PlaneGeometry(0.012, TABLE.LENGTH), lineMat);
+      centerLine.rotation.x = -Math.PI / 2;
+      centerLine.position.set(0, TABLE.HEIGHT + 0.001, 0);
+      tableGroup.add(centerLine);
+
+      // 四支深色桌腳
+      const legMat = new THREE.MeshToonMaterial({ color: 0x0f172a });
+      const legGeo = new THREE.BoxGeometry(0.07, TABLE.HEIGHT - 0.05, 0.07);
+      [[-0.62, -1.1], [0.62, -1.1], [-0.62, 1.1], [0.62, 1.1]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(legGeo, legMat);
+        leg.position.set(lx, (TABLE.HEIGHT - 0.05) / 2, lz);
+        leg.castShadow = true;
+        tableGroup.add(leg);
+      });
+
+      // 球網與白邊
+      const netGeo = new THREE.BoxGeometry(TABLE.WIDTH + 0.16, TABLE.NET_HEIGHT, 0.012);
+      const netMat = new THREE.MeshToonMaterial({ color: 0x1e293b, transparent: true, opacity: 0.85 });
+      const netMesh = new THREE.Mesh(netGeo, netMat);
+      netMesh.position.set(0, TABLE.HEIGHT + TABLE.NET_HEIGHT / 2, 0);
+      netMesh.castShadow = true;
+      tableGroup.add(netMesh);
+
+      const netTopTape = new THREE.Mesh(
+        new THREE.BoxGeometry(TABLE.WIDTH + 0.16, 0.018, 0.015),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      netTopTape.position.set(0, TABLE.HEIGHT + TABLE.NET_HEIGHT, 0);
+      tableGroup.add(netTopTape);
+
+      scene.add(tableGroup);
+    }
+    buildTable();
+
+    // 建造可愛卡通電腦對手角色 (會左右跑動、轉頭看球、揮拍擊球)
+    const aiRig = new THREE.Group();
+    let aiPaddlePivot, aiHeadMesh, aiBodyMesh;
+
+    function buildCartoonOpponent() {
+      // 身體
+      const bodyGeo = new THREE.CylinderGeometry(0.16, 0.22, 0.48, 16);
+      const bodyMat = new THREE.MeshToonMaterial({ color: 0xf43f5e }); // 活力桃紅運動服
+      aiBodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+      aiBodyMesh.position.y = 0.82;
+      aiBodyMesh.castShadow = true;
+      aiRig.add(aiBodyMesh);
+
+      // 頭部
+      const headGeo = new THREE.SphereGeometry(0.18, 20, 20);
+      const headMat = new THREE.MeshToonMaterial({ color: 0xfde68a });
+      aiHeadMesh = new THREE.Mesh(headGeo, headMat);
+      aiHeadMesh.position.y = 1.24;
+      aiHeadMesh.castShadow = true;
+      aiRig.add(aiHeadMesh);
+
+      // 卡通大眼睛
+      const eyeWhiteGeo = new THREE.SphereGeometry(0.042, 12, 12);
+      const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const pupilGeo = new THREE.SphereGeometry(0.022, 10, 10);
+      const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+
+      [-0.065, 0.065].forEach(ex => {
+        const ew = new THREE.Mesh(eyeWhiteGeo, eyeWhiteMat);
+        ew.position.set(ex, 0.02, 0.155);
+        aiHeadMesh.add(ew);
+
+        const pup = new THREE.Mesh(pupilGeo, pupilMat);
+        pup.position.set(0, 0, 0.028);
+        ew.add(pup);
+      });
+
+      // 運動頭帶
+      const headband = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.185, 0.185, 0.045, 20),
+        new THREE.MeshToonMaterial({ color: 0xfacc15 })
+      );
+      headband.position.y = 0.08;
+      aiHeadMesh.add(headband);
+
+      // 持拍手臂與球拍樞紐
+      aiPaddlePivot = new THREE.Group();
+      aiPaddlePivot.position.set(0.24, 0.96, 0.12);
+      aiRig.add(aiPaddlePivot);
+
+      const armMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.04, 0.045, 0.24, 12),
+        headMat
+      );
+      armMesh.rotation.x = Math.PI / 3;
+      armMesh.position.set(0, -0.04, 0.1);
+      aiPaddlePivot.add(armMesh);
+
+      // 對手球拍
+      const paddleBlade = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.018, 20),
+        new THREE.MeshToonMaterial({ color: 0x0f172a })
+      );
+      paddleBlade.rotation.x = Math.PI / 2;
+      paddleBlade.position.set(0, 0.02, 0.24);
+      paddleBlade.castShadow = true;
+      aiPaddlePivot.add(paddleBlade);
+
+      aiRig.position.set(0, 0, aiPlayer.z);
+      scene.add(aiRig);
+    }
+    buildCartoonOpponent();
+
+    // 建造玩家半透明 3D 球拍 (不會遮擋視線，且會隨揮拍動作變色發光)
+    const playerPaddleGroup = new THREE.Group();
+    let playerBladeMat, playerAuraMesh;
+
+    function buildPlayerPaddle() {
+      // 紅色膠皮拍面 (半透明設計讓玩家能看穿球拍精準擊球)
+      const bladeGeo = new THREE.CylinderGeometry(0.115, 0.115, 0.016, 24);
+      playerBladeMat = new THREE.MeshToonMaterial({
+        color: 0xef4444,
+        transparent: true,
+        opacity: 0.78
+      });
+      const blade = new THREE.Mesh(bladeGeo, playerBladeMat);
+      blade.rotation.x = Math.PI / 2;
+      playerPaddleGroup.add(blade);
+
+      // 白色高對比拍框外圈 (方便在任何背景辨識球拍位置)
+      const rimGeo = new THREE.RingGeometry(0.105, 0.12, 24);
+      const rimMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+      const rim = new THREE.Mesh(rimGeo, rimMat);
+      rim.position.z = -0.009;
+      playerPaddleGroup.add(rim);
+
+      // 揮拍氣場光環 (根據上旋反擊或下旋切球變色)
+      const auraGeo = new THREE.RingGeometry(0.122, 0.148, 24);
+      const auraMat = new THREE.MeshBasicMaterial({
+        color: 0x10b981,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.65
+      });
+      playerAuraMesh = new THREE.Mesh(auraGeo, auraMat);
+      playerAuraMesh.position.z = -0.01;
+      playerPaddleGroup.add(playerAuraMesh);
+
+      // 握柄
+      const handleGeo = new THREE.CylinderGeometry(0.018, 0.022, 0.11, 12);
+      const handleMat = new THREE.MeshToonMaterial({ color: 0xd97706 });
+      const handle = new THREE.Mesh(handleGeo, handleMat);
+      handle.position.set(0, -0.145, 0);
+      playerPaddleGroup.add(handle);
+
+      playerPaddleGroup.position.set(playerPaddle.x, playerPaddle.y, playerPaddle.z);
+      scene.add(playerPaddleGroup);
+    }
+    buildPlayerPaddle();
+
+    // 建造 3D 乒乓球、桌面投影陰影、動態飛行尾跡
+    const ballGeo = new THREE.SphereGeometry(TABLE.BALL_RADIUS, 20, 20);
+    const ballMat = new THREE.MeshToonMaterial({ color: 0xffffff });
+    const ballMesh = new THREE.Mesh(ballGeo, ballMat);
+    ballMesh.castShadow = true;
+    scene.add(ballMesh);
+
+    // 球在桌面上的落點輔助投影圈 (大幅提升 3D 空間深度感！)
+    const shadowGeo = new THREE.RingGeometry(0.005, 0.036, 20);
+    const shadowMat = new THREE.MeshBasicMaterial({
+      color: 0x0f172a,
+      transparent: true,
+      opacity: 0.45,
+      side: THREE.DoubleSide
+    });
+    const ballShadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
+    ballShadowMesh.rotation.x = -Math.PI / 2;
+    scene.add(ballShadowMesh);
+
+    // 飛行尾跡粒子池 (顯示旋轉與球速特效)
+    const trailMeshes = [];
+    const TRAIL_COUNT = 14;
+    for (let i = 0; i < TRAIL_COUNT; i++) {
+      const tMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(TABLE.BALL_RADIUS * (1 - i / TRAIL_COUNT) * 0.85, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 * (1 - i / TRAIL_COUNT) })
+      );
+      tMesh.visible = false;
+      scene.add(tMesh);
+      trailMeshes.push(tMesh);
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. 核心物理引擎與球賽規則邏輯 (包含上旋下墜 / 下旋飄浮)
+    // ----------------------------------------------------------------------------
+    const GRAVITY = -9.8;
+
+    function showBanner(text, durationMs = 1300) {
+      const el = document.getElementById('banner-message');
+      el.textContent = text;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, durationMs);
+    }
+
+    function showShotTelemetry(style, speedMps) {
+      const box = document.getElementById('shot-feedback');
+      const title = document.getElementById('shot-type-label');
+      const sub = document.getElementById('shot-speed-label');
+      const kmh = Math.round(speedMps * 13.5); // 體感換算時速
+
+      box.classList.remove('hidden', 'shot-badge-anim');
+      void box.offsetWidth; // trigger reflow
+      box.classList.add('shot-badge-anim');
+
+      if (style === 'drive') {
+        title.textContent = '🔥 強力反擊 (上旋)';
+        title.className = 'text-sm sm:text-lg font-black text-orange-400';
+        sub.textContent = `球速 ${kmh} km/h · 強烈上旋急墜`;
+      } else if (style === 'slice') {
+        title.textContent = '❄️ 下旋切球 (削球)';
+        title.className = 'text-sm sm:text-lg font-black text-cyan-300';
+        sub.textContent = `球速 ${kmh} km/h · 飄浮低彈減速`;
+      } else {
+        title.textContent = '🛡️ 穩健擋球';
+        title.className = 'text-sm sm:text-lg font-black text-emerald-300';
+        sub.textContent = `球速 ${kmh} km/h · 平穩回擊`;
+      }
+    }
+
+    function updateScoreUI() {
+      document.getElementById('score-player').textContent = state.scorePlayer;
+      document.getElementById('score-ai').textContent = state.scoreAI;
+      document.getElementById('rally-counter').textContent = `回合: ${state.rallyCount}`;
+
+      const dotP = document.getElementById('serve-dot-player');
+      const dotA = document.getElementById('serve-dot-ai');
+      if (state.server === 'player') {
+        dotP.classList.remove('hidden');
+        dotA.classList.add('hidden');
+      } else {
+        dotP.classList.add('hidden');
+        dotA.classList.remove('hidden');
+      }
+    }
+
+    function prepareServe() {
+      if (state.gameOver) return;
+      state.ballState = 'waiting_serve';
+      state.rallyCount = 0;
+      state.bounceCountOnSide = 0;
+      ball.spinX = 0;
+      ball.spinY = 0;
+      ball.shotStyle = 'normal';
+      ball.trail = [];
+      trailMeshes.forEach(m => m.visible = false);
+      updateScoreUI();
+
+      const prompt = document.getElementById('serve-prompt');
+      if (state.server === 'player') {
+        prompt.classList.remove('hidden');
+        showBanner('輪到你發球！揮拍擊球', 1800);
+      } else {
+        prompt.classList.add('hidden');
+        state.aiServeTimer = 1.1;
+        showBanner('對手發球中...', 1000);
+      }
+    }
+
+    function executePlayerServe() {
+      if (state.ballState !== 'waiting_serve' || state.server !== 'player') return;
+      document.getElementById('serve-prompt').classList.add('hidden');
+
+      state.ballState = 'in_play';
+      state.lastHitter = 'player';
+      state.bounceCountOnSide = 0;
+      state.rallyCount = 1;
+
+      ball.x = playerPaddle.x;
+      ball.y = Math.max(TABLE.HEIGHT + 0.14, playerPaddle.y);
+      ball.z = TABLE.LENGTH / 2 - 0.05;
+
+      const style = playerPaddle.swingType;
+      const aimX = Math.max(-0.62, Math.min(0.62, playerPaddle.x * 0.5 + playerPaddle.vx * 0.12));
+
+      if (style === 'drive') {
+        ball.vz = -4.9;
+        ball.vy = 1.65;
+        ball.spinX = 14; // 上旋
+        ball.shotStyle = 'drive';
+      } else if (style === 'slice') {
+        ball.vz = -3.7;
+        ball.vy = 2.45;
+        ball.spinX = -15; // 下旋
+        ball.shotStyle = 'slice';
+      } else {
+        ball.vz = -4.2;
+        ball.vy = 2.05;
+        ball.spinX = 2;
+        ball.shotStyle = 'normal';
+      }
+      ball.vx = (aimX - ball.x) * 1.45;
+
+      playerPaddle.swingTimer = 0.25;
+      sfx.playPaddleHit(ball.shotStyle, 1.0);
+      showShotTelemetry(ball.shotStyle, Math.hypot(ball.vx, ball.vy, ball.vz));
+      updateScoreUI();
+    }
+
+    function executeAIServe() {
+      state.ballState = 'in_play';
+      state.lastHitter = 'ai';
+      state.bounceCountOnSide = 0;
+      state.rallyCount = 1;
+
+      const cfg = DIFFICULTY_CONFIG[state.difficulty];
+      ball.x = (Math.random() - 0.5) * 0.7;
+      ball.y = TABLE.HEIGHT + 0.18;
+      ball.z = -TABLE.LENGTH / 2 + 0.08;
+
+      const targetX = (Math.random() - 0.5) * 1.1;
+      const speedZ = 3.8 * cfg.returnSpeedFactor;
+      const flightTime = (TABLE.LENGTH * 0.85) / speedZ;
+
+      ball.vz = speedZ;
+      ball.vx = (targetX - ball.x) / flightTime;
+      ball.vy = 2.05;
+      ball.spinX = state.difficulty === 'hard' ? -8 : 0;
+      ball.shotStyle = state.difficulty === 'hard' ? 'slice' : 'normal';
+
+      aiPlayer.swingTimer = 0.28;
+      sfx.playPaddleHit(ball.shotStyle, 0.9);
+      updateScoreUI();
+    }
+
+    function awardPoint(winner, reasonText) {
+      if (state.ballState === 'point_pause' || state.gameOver) return;
+      state.ballState = 'point_pause';
+      state.pointPauseTimer = 1.45;
+      document.getElementById('serve-prompt').classList.add('hidden');
+
+      if (winner === 'player') {
+        state.scorePlayer++;
+        sfx.playScoreSound(true);
+        showBanner(`🎉 玩家得分！(${reasonText})`, 1400);
+      } else {
+        state.scoreAI++;
+        sfx.playScoreSound(false);
+        showBanner(`💦 對手得分 (${reasonText})`, 1400);
+      }
+
+      // 每 2 分輪換發球權 (10平後每1分輪換)
+      const totalPts = state.scorePlayer + state.scoreAI;
+      if (state.scorePlayer >= 10 && state.scoreAI >= 10) {
+        state.server = state.server === 'player' ? 'ai' : 'player';
+      } else if (totalPts % 2 === 0) {
+        state.server = state.server === 'player' ? 'ai' : 'player';
+      }
+
+      updateScoreUI();
+      checkWinCondition();
+    }
+
+    function checkWinCondition() {
+      const p = state.scorePlayer;
+      const a = state.scoreAI;
+      if ((p >= 11 || a >= 11) && Math.abs(p - a) >= 2) {
+        state.gameOver = true;
+        state.isPlaying = false;
+        const playerWon = p > a;
+
+        const overlay = document.getElementById('modal-overlay');
+        const goBox = document.getElementById('gameover-box');
+        const goWinner = document.getElementById('gameover-winner');
+        const goScore = document.getElementById('gameover-score');
+
+        goBox.classList.remove('hidden');
+        goWinner.textContent = playerWon ? '🏆 太神啦！你擊敗了對手！' : '💪 惜敗！再挑戰一局吧！';
+        goWinner.className = playerWon ? 'text-xl sm:text-2xl font-black text-emerald-600' : 'text-xl sm:text-2xl font-black text-rose-600';
+        goScore.textContent = `最終比數：玩家 ${p}  -  ${a} 電腦`;
+        overlay.classList.remove('hidden');
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 6. 物理模擬與 AI 對手邏輯更新
+    // ----------------------------------------------------------------------------
+    function updatePhysics(dt) {
+      // 平滑更新玩家 3D 球拍位置與傾斜角
+      playerPaddle.x += (playerPaddle.targetX - playerPaddle.x) * Math.min(1, dt * 22);
+      playerPaddle.y += (playerPaddle.targetY - playerPaddle.y) * Math.min(1, dt * 22);
+
+      // 根據揮拍種類調整球拍拍面仰角 (切球時拍面後仰，反擊時拍面前壓)
+      const targetPitch = playerPaddle.swingType === 'slice' ? -0.68 :
+                          playerPaddle.swingType === 'drive' ? 0.25 : -0.18;
+      playerPaddle.pitchAngle += (targetPitch - playerPaddle.pitchAngle) * Math.min(1, dt * 15);
+      playerPaddle.rollAngle = -playerPaddle.x * 0.45;
+
+      playerPaddleGroup.position.set(playerPaddle.x, playerPaddle.y, playerPaddle.z);
+      playerPaddleGroup.rotation.set(playerPaddle.pitchAngle, 0, playerPaddle.rollAngle);
+
+      // 更新玩家球拍氣場顏色
+      if (playerPaddle.swingType === 'drive') {
+        playerAuraMesh.material.color.setHex(0xf97316);
+        playerBladeMat.color.setHex(0xf97316);
+      } else if (playerPaddle.swingType === 'slice') {
+        playerAuraMesh.material.color.setHex(0x22d3ee);
+        playerBladeMat.color.setHex(0x06b6d4);
+      } else {
+        playerAuraMesh.material.color.setHex(0x10b981);
+        playerBladeMat.color.setHex(0xef4444);
+      }
+
+      if (playerPaddle.swingTimer > 0) {
+        playerPaddle.swingTimer -= dt;
+        playerPaddleGroup.position.z = playerPaddle.z - Math.sin(playerPaddle.swingTimer * Math.PI * 4) * 0.14;
+      }
+
+      // 更新電腦對手站位與動畫
+      updateAI(dt);
+
+      // 狀態機分支處理
+      if (state.ballState === 'point_pause') {
+        state.pointPauseTimer -= dt;
+        if (state.pointPauseTimer <= 0 && !state.gameOver) {
+          prepareServe();
+        }
+        return;
+      }
+
+      if (state.ballState === 'waiting_serve') {
+        if (state.server === 'player') {
+          // 球跟隨玩家球拍前方待機
+          ball.x = playerPaddle.x;
+          ball.y = playerPaddle.y + 0.04;
+          ball.z = playerPaddle.z - 0.12;
+          ballMesh.position.set(ball.x, ball.y, ball.z);
+          ballShadowMesh.position.set(ball.x, TABLE.HEIGHT + 0.004, Math.min(TABLE.LENGTH / 2, ball.z));
+
+          // 偵測玩家揮拍動作自動發球
+          const swingSpeed = Math.hypot(playerPaddle.vx, playerPaddle.vy);
+          if (swingSpeed > 2.2) {
+            executePlayerServe();
+          }
+        } else {
+          ball.x = aiPlayer.x;
+          ball.y = TABLE.HEIGHT + 0.22;
+          ball.z = aiPlayer.z + 0.18;
+          ballMesh.position.set(ball.x, ball.y, ball.z);
+          state.aiServeTimer -= dt;
+          if (state.aiServeTimer <= 0) {
+            executeAIServe();
+          }
+        }
+        return;
+      }
+
+      // --- 球在比賽飛行中 (in_play) ---
+      // 馬格努斯效應 (Magnus Effect):
+      // spinX > 0 (上旋) -> 產生向下的額外加速度，讓高速球壓在球桌內
+      // spinX < 0 (下旋) -> 產生向上的浮力，球在空中飄浮較久
+      const magnusAy = -ball.spinX * 0.22;
+      const airDrag = 0.996;
+
+      ball.vx *= airDrag;
+      ball.vz *= airDrag;
+      ball.vy += (GRAVITY + magnusAy) * dt;
+
+      const prevZ = ball.z;
+      const prevY = ball.y;
+
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
+      ball.z += ball.vz * dt;
+
+      // 1. 球網碰撞檢測 (Z = 0)
+      if ((prevZ > 0 && ball.z <= 0) || (prevZ < 0 && ball.z >= 0)) {
+        if (Math.abs(ball.x) <= TABLE.WIDTH / 2 + 0.08 && ball.y - TABLE.BALL_RADIUS < TABLE.HEIGHT + TABLE.NET_HEIGHT) {
+          sfx.playNetHit();
+          ball.vz *= -0.25;
+          ball.vy = 0.5;
+          awardPoint(state.lastHitter === 'player' ? 'ai' : 'player', '下網失誤');
+          return;
+        }
+      }
+
+      // 2. 桌面彈跳檢測 (Y = TABLE.HEIGHT)
+      const onTableX = Math.abs(ball.x) <= TABLE.WIDTH / 2 + TABLE.BALL_RADIUS * 0.5;
+      const onTableZ = Math.abs(ball.z) <= TABLE.LENGTH / 2 + TABLE.BALL_RADIUS * 0.5;
+
+      if (prevY - TABLE.BALL_RADIUS >= TABLE.HEIGHT && ball.y - TABLE.BALL_RADIUS <= TABLE.HEIGHT && ball.vy < 0) {
+        if (onTableX && onTableZ) {
+          ball.y = TABLE.HEIGHT + TABLE.BALL_RADIUS;
+          sfx.playTableBounce(Math.abs(ball.vy));
+
+          // 判斷球落在哪半台
+          const landedOnAISide = ball.z < 0;
+          const landedOnPlayerSide = ball.z > 0;
+
+          if ((state.lastHitter === 'player' && landedOnPlayerSide) ||
+              (state.lastHitter === 'ai' && landedOnAISide)) {
+            awardPoint(state.lastHitter === 'player' ? 'ai' : 'player', '未過網自檯彈跳');
+            return;
+          }
+
+          state.bounceCountOnSide++;
+          if (state.bounceCountOnSide >= 2) {
+            // 兩跳得分！
+            awardPoint(state.lastHitter, '對手未接到球');
+            return;
+          }
+
+          // 旋轉影響落地反彈物理：
+          // 上旋 (spinX > 0)：落地前衝加速，彈跳較低
+          // 下旋 (spinX < 0)：落地明顯減速甚至回咬，彈跳略高
+          const restitution = 0.84;
+          ball.vy = -ball.vy * restitution;
+          if (ball.spinX > 0) {
+            ball.vz *= 1.14;
+            ball.vy *= 0.92;
+          } else if (ball.spinX < 0) {
+            ball.vz *= 0.76;
+            ball.vy *= 1.06;
+          }
+          ball.spinX *= 0.65; // 彈跳後消耗部分旋轉
+        }
+      }
+
+      // 3. 玩家球拍擊球碰撞檢測 (靠近玩家端 Z 區域且球正飛向玩家 vz > 0)
+      if (state.lastHitter === 'ai' && ball.vz > 0) {
+        const dz = Math.abs(ball.z - playerPaddle.z);
+        const dx = Math.abs(ball.x - playerPaddle.x);
+        const dy = Math.abs(ball.y - playerPaddle.y);
+
+        // 寬容立體擊球判定盒 (針對 iPad 鏡頭追蹤優化手感)
+        if (dz < 0.24 && dx < 0.24 && dy < 0.24) {
+          handlePlayerHitBall();
+          return;
+        }
+      }
+
+      // 4. 電腦對手擊球碰撞檢測 (靠近電腦端 Z 區域且球正飛向電腦 vz < 0)
+      if (state.lastHitter === 'player' && ball.vz < 0) {
+        const dz = Math.abs(ball.z - aiPlayer.z);
+        const dx = Math.abs(ball.x - aiPlayer.x);
+        const dy = Math.abs(ball.y - aiPlayer.y);
+
+        if (dz < 0.24 && dx < 0.25 && dy < 0.28) {
+          handleAIHitBall();
+          return;
+        }
+      }
+
+      // 5. 出界 / 落地判定
+      if (ball.y < TABLE.HEIGHT - 0.18 || Math.abs(ball.z) > TABLE.LENGTH / 2 + 0.85 || Math.abs(ball.x) > TABLE.WIDTH / 2 + 0.75) {
+        if (state.bounceCountOnSide === 0) {
+          // 還沒彈到對方桌面就飛出界外 -> 擊球者出界失分
+          awardPoint(state.lastHitter === 'player' ? 'ai' : 'player', '擊球出界');
+        } else {
+          // 已經在對方桌面彈過一跳後飛出 -> 擊球者得分！
+          awardPoint(state.lastHitter, '漂亮制勝球！');
+        }
+        return;
+      }
+
+      // 更新 3D 球體與尾跡視覺
+      updateBallVisuals();
+    }
+
+    function handlePlayerHitBall() {
+      state.lastHitter = 'player';
+      state.bounceCountOnSide = 0;
+      state.rallyCount++;
+      updateScoreUI();
+
+      const style = playerPaddle.swingType;
+      const aimX = Math.max(-0.68, Math.min(0.68, playerPaddle.x * 0.45 + playerPaddle.vx * 0.16));
+
+      if (style === 'drive') {
+        // 🔥 強力反擊 / 扣殺 (上旋)
+        const speedZ = -5.6 - Math.min(1.4, Math.hypot(playerPaddle.vx, playerPaddle.vy) * 0.22);
+        const distZ = Math.abs(-TABLE.LENGTH * 0.34 - ball.z);
+        const t = distZ / Math.abs(speedZ);
+
+        ball.vz = speedZ;
+        ball.vx = (aimX - ball.x) / t;
+        // 因為有強大上旋向下拉，給足過網初速仍會漂亮落台
+        ball.vy = Math.max(1.35, 1.85 - (ball.y - TABLE.HEIGHT) * 1.1);
+        ball.spinX = 18;
+        ball.shotStyle = 'drive';
+      } else if (style === 'slice') {
+        // ❄️ 下旋切球 (削球)
+        const speedZ = -3.85;
+        const distZ = Math.abs(-TABLE.LENGTH * 0.30 - ball.z);
+        const t = distZ / Math.abs(speedZ);
+
+        ball.vz = speedZ;
+        ball.vx = (aimX - ball.x) / t;
+        ball.vy = 2.35;
+        ball.spinX = -18;
+        ball.shotStyle = 'slice';
+      } else {
+        // 🛡️ 穩健擋球
+        const speedZ = -4.45;
+        const distZ = Math.abs(-TABLE.LENGTH * 0.32 - ball.z);
+        const t = distZ / Math.abs(speedZ);
+
+        ball.vz = speedZ;
+        ball.vx = (aimX - ball.x) / t;
+        ball.vy = 2.05;
+        ball.spinX = 3;
+        ball.shotStyle = 'normal';
+      }
+
+      playerPaddle.swingTimer = 0.25;
+      const totalSpeed = Math.hypot(ball.vx, ball.vy, ball.vz);
+      sfx.playPaddleHit(ball.shotStyle, totalSpeed / 5);
+      showShotTelemetry(ball.shotStyle, totalSpeed);
+    }
+
+    function handleAIHitBall() {
+      const cfg = DIFFICULTY_CONFIG[state.difficulty];
+
+      // 根據難度決定是否失誤
+      if (Math.random() < cfg.aiErrorRate) {
+        // 模擬救球不及或打飛
+        ball.vy = 3.2;
+        ball.vz = 5.5;
+        state.lastHitter = 'ai';
+        state.bounceCountOnSide = 0;
+        aiPlayer.swingTimer = 0.3;
+        sfx.playPaddleHit('normal', 0.6);
+        return;
+      }
+
+      state.lastHitter = 'ai';
+      state.bounceCountOnSide = 0;
+      state.rallyCount++;
+      updateScoreUI();
+
+      // 電腦選擇落點 (調動玩家左右)
+      const targetX = (Math.random() - 0.5) * (TABLE.WIDTH * 0.82);
+      const isHighBall = ball.y > TABLE.HEIGHT + 0.24;
+      const doSmash = isHighBall && Math.random() < cfg.smashChance;
+      const doSlice = !doSmash && ball.spinX < -8 && Math.random() < 0.5;
+
+      if (doSmash) {
+        const speedZ = 5.2 * cfg.returnSpeedFactor;
+        const t = Math.abs(TABLE.LENGTH * 0.34 - ball.z) / speedZ;
+        ball.vz = speedZ;
+        ball.vx = (targetX - ball.x) / t;
+        ball.vy = 1.45;
+        ball.spinX = 14;
+        ball.shotStyle = 'drive';
+      } else if (doSlice) {
+        const speedZ = 3.7 * cfg.returnSpeedFactor;
+        const t = Math.abs(TABLE.LENGTH * 0.30 - ball.z) / speedZ;
+        ball.vz = speedZ;
+        ball.vx = (targetX - ball.x) / t;
+        ball.vy = 2.35;
+        ball.spinX = -14;
+        ball.shotStyle = 'slice';
+      } else {
+        const speedZ = 4.25 * cfg.returnSpeedFactor;
+        const t = Math.abs(TABLE.LENGTH * 0.32 - ball.z) / speedZ;
+        ball.vz = speedZ;
+        ball.vx = (targetX - ball.x) / t;
+        ball.vy = 2.05;
+        ball.spinX = 4;
+        ball.shotStyle = 'normal';
+      }
+
+      aiPlayer.swingTimer = 0.28;
+      sfx.playPaddleHit(ball.shotStyle, 0.95);
+    }
+
+    function updateAI(dt) {
+      const cfg = DIFFICULTY_CONFIG[state.difficulty];
+
+      if (state.ballState === 'in_play' && ball.vz < 0) {
+        // 預測球到達電腦端的 X 位置
+        const timeToReach = Math.max(0.05, Math.abs(aiPlayer.z - ball.z) / Math.abs(ball.vz));
+        const predictedX = ball.x + ball.vx * timeToReach * 0.85;
+        aiPlayer.targetX = Math.max(-TABLE.WIDTH * 0.65, Math.min(TABLE.WIDTH * 0.65, predictedX));
+        aiPlayer.targetY = Math.max(TABLE.HEIGHT + 0.12, Math.min(TABLE.HEIGHT + 0.55, ball.y));
+      } else {
+        // 回中準備
+        aiPlayer.targetX = 0;
+        aiPlayer.targetY = TABLE.HEIGHT + 0.24;
+      }
+
+      const dx = aiPlayer.targetX - aiPlayer.x;
+      const maxStep = cfg.aiSpeed * dt;
+      if (Math.abs(dx) > maxStep) {
+        aiPlayer.x += Math.sign(dx) * maxStep;
+      } else {
+        aiPlayer.x = aiPlayer.targetX;
+      }
+      aiPlayer.y += (aiPlayer.targetY - aiPlayer.y) * Math.min(1, dt * 10);
+
+      // 角色跑動彈跳動畫與轉頭看球
+      aiPlayer.bodyBob += dt * (8 + Math.abs(dx) * 12);
+      aiRig.position.x = aiPlayer.x;
+      aiRig.position.y = Math.abs(Math.sin(aiPlayer.bodyBob)) * 0.025;
+      aiHeadMesh.lookAt(ball.x, ball.y, ball.z);
+
+      if (aiPlayer.swingTimer > 0) {
+        aiPlayer.swingTimer -= dt;
+        aiPaddlePivot.rotation.x = -Math.sin((0.28 - aiPlayer.swingTimer) * Math.PI * 3.5) * 1.1;
+      } else {
+        aiPaddlePivot.rotation.x = 0;
+      }
+    }
+
+    function updateBallVisuals() {
+      ballMesh.position.set(ball.x, ball.y, ball.z);
+
+      // 根據擊球風格改變球體光澤顏色
+      if (ball.shotStyle === 'drive') {
+        ballMat.color.setHex(0xffedd5);
+      } else if (ball.shotStyle === 'slice') {
+        ballMat.color.setHex(0xcffafe);
+      } else {
+        ballMat.color.setHex(0xffffff);
+      }
+
+      // 更新桌面陰影位置與大小 (球越高陰影越小)
+      const inBounds = Math.abs(ball.x) <= TABLE.WIDTH / 2 + 0.1 && Math.abs(ball.z) <= TABLE.LENGTH / 2 + 0.1;
+      ballShadowMesh.visible = inBounds;
+      if (inBounds) {
+        ballShadowMesh.position.set(ball.x, TABLE.HEIGHT + 0.004, ball.z);
+        const heightAbove = Math.max(0, ball.y - TABLE.HEIGHT);
+        const scale = Math.max(0.35, 1.15 - heightAbove * 1.1);
+        ballShadowMesh.scale.set(scale, scale, 1);
+      }
+
+      // 更新火焰 / 寒冰尾跡
+      ball.trail.unshift({ x: ball.x, y: ball.y, z: ball.z });
+      if (ball.trail.length > TRAIL_COUNT) ball.trail.pop();
+
+      const trailColor = ball.shotStyle === 'drive' ? 0xf97316 :
+                         ball.shotStyle === 'slice' ? 0x22d3ee : 0xffffff;
+
+      for (let i = 0; i < TRAIL_COUNT; i++) {
+        const pt = ball.trail[i];
+        const m = trailMeshes[i];
+        if (pt && state.ballState === 'in_play') {
+          m.visible = true;
+          m.position.set(pt.x, pt.y, pt.z);
+          m.material.color.setHex(trailColor);
+        } else {
+          m.visible = false;
+        }
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. 觸控與滑鼠備援控制 (iPad 觸控滑動與桌面滑鼠皆可流暢揮拍)
+    // ----------------------------------------------------------------------------
+    let lastPointerTime = performance.now();
+    let lastNormX = 0.5;
+    let lastNormY = 0.5;
+
+    function handlePointerMove(clientX, clientY) {
+      if (state.inputMode !== 'touch') return;
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - lastPointerTime) / 1000);
+      const nx = clientX / window.innerWidth;
+      const ny = clientY / window.innerHeight;
+
+      const vx = (nx - lastNormX) / dt;
+      const vy = (ny - lastNormY) / dt;
+
+      lastNormX = nx;
+      lastNormY = ny;
+      lastPointerTime = now;
+
+      tracker.setPointerInput(nx, ny, vx, vy);
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      handlePointerMove(e.clientX, e.clientY);
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', (e) => {
+      sfx.unlock();
+      lastNormX = e.clientX / window.innerWidth;
+      lastNormY = e.clientY / window.innerHeight;
+      lastPointerTime = performance.now();
+      handlePointerMove(e.clientX, e.clientY);
+
+      if (state.isPlaying && state.ballState === 'waiting_serve' && state.server === 'player') {
+        executePlayerServe();
+      }
+    });
+
+    // ----------------------------------------------------------------------------
+    // 8. UI 互動綁定與主遊戲迴圈
+    // ----------------------------------------------------------------------------
+    const diffButtons = document.querySelectorAll('.diff-btn');
+    diffButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.unlock();
+        diffButtons.forEach(b => b.classList.remove('ring-4', 'ring-slate-900', 'scale-105'));
+        btn.classList.add('ring-4', 'ring-slate-900', 'scale-105');
+        state.difficulty = btn.dataset.diff;
+
+        const badge = document.getElementById('difficulty-badge');
+        const cfg = DIFFICULTY_CONFIG[state.difficulty];
+        badge.textContent = cfg.name;
+        badge.className = `rounded-full ${cfg.colorClass} px-2.5 py-0.5 text-[10px] sm:text-xs font-black text-slate-900 border-2 border-slate-800`;
+      });
+    });
+
+    const sensSlider = document.getElementById('sensitivity-slider');
+    const sensVal = document.getElementById('sensitivity-val');
+    sensSlider.addEventListener('input', () => {
+      state.sensitivity = parseFloat(sensSlider.value);
+      sensVal.textContent = `${state.sensitivity.toFixed(1)}x`;
+    });
+
+    function startNewMatch(useCamera) {
+      sfx.unlock();
+      state.scorePlayer = 0;
+      state.scoreAI = 0;
+      state.server = 'player';
+      state.gameOver = false;
+      state.isPlaying = true;
+      document.getElementById('gameover-box').classList.add('hidden');
+      document.getElementById('modal-overlay').classList.add('hidden');
+      document.getElementById('camera-error-msg').classList.add('hidden');
+
+      if (useCamera) {
+        state.inputMode = 'camera';
+        if (!state.cameraReady) {
+          tracker.startCamera().catch(() => {
+            state.inputMode = 'touch';
+            tracker.updateStatusUI(false);
+            showBanner('未偵測到鏡頭，已切換為觸控揮拍！', 2200);
+          });
+        } else {
+          tracker.updateStatusUI(true);
+        }
+      } else {
+        state.inputMode = 'touch';
+        tracker.updateStatusUI(false);
+      }
+
+      prepareServe();
+    }
+
+    document.getElementById('start-camera-btn').addEventListener('click', () => startNewMatch(true));
+    document.getElementById('start-touch-btn').addEventListener('click', () => startNewMatch(false));
+
+    document.getElementById('menu-open-btn').addEventListener('click', () => {
+      sfx.unlock();
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    });
+
+    document.getElementById('toggle-mode-btn').addEventListener('click', async () => {
+      sfx.unlock();
+      if (state.inputMode === 'camera') {
+        state.inputMode = 'touch';
+        tracker.updateStatusUI(false);
+        showBanner('已切換至：觸控/滑鼠揮拍模式', 1300);
+      } else {
+        state.inputMode = 'camera';
+        if (!state.cameraReady) {
+          try {
+            await tracker.startCamera();
+            showBanner('已開啟鏡頭體感追蹤！', 1300);
+          } catch (err) {
+            state.inputMode = 'touch';
+            tracker.updateStatusUI(false);
+            showBanner('無法開啟鏡頭，維持觸控模式', 1600);
+          }
+        } else {
+          tracker.updateStatusUI(true);
+          showBanner('已切換至：鏡頭體感模式', 1300);
+        }
+      }
+    });
+
+    // 主渲染與物理迴圈
+    let lastFrameTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      // 更新鏡頭體感與 PIP 畫面
+      tracker.update(dt);
+
+      // 更新 3D 物理與遊戲邏輯
+      if (state.isPlaying) {
+        updatePhysics(dt);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      updateCameraAspect();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
