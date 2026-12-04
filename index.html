@@ -1,82 +1,407 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>家庭 AR 互動遊戲大廳</title>
-<style>
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body {
-    margin: 0; padding: 30px 20px;
-    background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
-    min-height: 100vh; color: white; text-align: center;
-  }
-  h1 { font-size: 2.2rem; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
-  p.subtitle { font-size: 1.1rem; opacity: 0.9; margin-bottom: 35px; }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 24px; max-width: 900px; margin: 0 auto;
-  }
-  .card {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: rgba(255, 255, 255, 0.95); color: #222;
-    text-decoration: none; border-radius: 24px; padding: 30px 20px;
-    box-shadow: 0 12px 25px rgba(0,0,0,0.25);
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .card:active { transform: scale(0.96); }
-  .icon { font-size: 4rem; margin-bottom: 12px; }
-  .title { font-size: 1.5rem; font-weight: bold; margin-bottom: 8px; color: #111; }
-  .desc { font-size: 0.95rem; color: #555; line-height: 1.4; }
-  .tag {
-    margin-top: 14px; padding: 4px 12px; border-radius: 20px;
-    font-size: 0.8rem; font-weight: bold; background: #e0f2fe; color: #0284c7;
-  }
-  .coming-soon { opacity: 0.65; pointer-events: none; }
-  .coming-soon .tag { background: #f3f4f6; color: #6b7280; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="家庭遊樂場" />
+  <meta name="theme-color" content="#fdf6ec" />
+  <title>🎮 我們的 iPad 家庭互動遊樂場</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #4a3728;
+      background:
+        radial-gradient(circle at 22px 22px, rgba(255, 255, 255, 0.55) 2.5px, transparent 2.5px) 0 0 / 38px 38px,
+        linear-gradient(180deg, #dff4ff 0%, #fff6e5 32%, #fdf0dc 72%, #f6e2c4 100%);
+      overflow-x: hidden;
+    }
+
+    /* Decorative Top Bunting Flags */
+    .bunting {
+      width: 100%;
+      height: 36px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 4px 18px 42px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Storybook Header */
+    .hero {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fde68a;
+      color: #4a3728;
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 3px 0 #6b5344;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 4.2vw, 2.55rem);
+      font-weight: 900;
+      color: #4a3728;
+      letter-spacing: -0.01em;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+    }
+    .subtitle {
+      margin: 8px auto 0;
+      max-width: 560px;
+      font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+      font-weight: 700;
+      color: #7c604c;
+      line-height: 1.5;
+    }
+
+    /* 2x2 Responsive Storybook Card Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 680px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    /* Game Card */
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #fffdf8;
+      color: #4a3728;
+      text-decoration: none;
+      border-radius: 26px;
+      border: 3px solid #6b5344;
+      box-shadow: 0 6px 0 #6b5344, 0 14px 28px rgba(107, 83, 68, 0.14);
+      overflow: hidden;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 9px 0 #6b5344, 0 18px 32px rgba(107, 83, 68, 0.18);
+    }
+    .card:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #6b5344, 0 6px 14px rgba(107, 83, 68, 0.14);
+    }
+
+    /* Card Illustrated Banner Strip */
+    .card-banner {
+      position: relative;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 3px solid #6b5344;
+      overflow: hidden;
+    }
+    .banner-pingpong {
+      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 50%, #fde68a 100%);
+    }
+    .banner-princess {
+      background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 55%, #fef08a 100%);
+    }
+    .banner-lulu {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 55%, #fed7aa 100%);
+    }
+    .banner-mecha {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #38bdf8 100%);
+    }
+
+    /* Floating Sparkle & Mini Decos inside Banner */
+    .banner-deco {
+      position: absolute;
+      font-size: 1.45rem;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+    .deco-tl { top: 12px; left: 16px; transform: rotate(-12deg); }
+    .deco-tr { top: 14px; right: 18px; transform: rotate(14deg); }
+    .deco-bl { bottom: 10px; left: 22px; font-size: 1.2rem; opacity: 0.7; }
+    .deco-br { bottom: 10px; right: 20px; font-size: 1.25rem; opacity: 0.75; }
+
+    .main-icon {
+      font-size: 4.1rem;
+      line-height: 1;
+      filter: drop-shadow(0 5px 0 rgba(107, 83, 68, 0.22));
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .card:hover .main-icon {
+      transform: scale(1.1) rotate(-4deg);
+    }
+
+    /* Orientation Badge pinned on Banner */
+    .orient-pill {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      background: rgba(255, 253, 248, 0.92);
+      color: #4a3728;
+      border: 2px solid #6b5344;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+
+    /* Card Content */
+    .card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .title {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: #4a3728;
+      margin: 0;
+    }
+    .play-chip {
+      flex-shrink: 0;
+      background: #fde68a;
+      color: #4a3728;
+      border: 2px solid #6b5344;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+    .card:hover .play-chip {
+      background: #fbbf24;
+    }
+
+    .desc {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #7c604c;
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+    .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      border: 1.5px solid rgba(107, 83, 68, 0.28);
+    }
+    .tag-mint { background: #d1fae5; color: #065f46; }
+    .tag-pink { background: #fce7f3; color: #9d174d; }
+    .tag-amber { background: #fef3c7; color: #92400e; }
+    .tag-sky { background: #e0f2fe; color: #075985; }
+    .tag-purple { background: #f3e8ff; color: #6b21a8; }
+
+    /* Local Record Pill (shown dynamically when saved) */
+    .record-pill {
+      display: none;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1.5px dashed #d97706;
+      color: #b45309;
+      font-size: 0.76rem;
+      font-weight: 900;
+      width: fit-content;
+    }
+
+    /* Footer iPad Tip */
+    .ipad-tip {
+      margin: 26px auto 0;
+      max-width: 680px;
+      background: rgba(255, 253, 248, 0.9);
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 4px 0 #6b5344;
+      border-radius: 20px;
+      padding: 12px 18px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #6b5344;
+      line-height: 1.5;
+    }
+    .ipad-tip b {
+      color: #b45309;
+    }
+  </style>
 </head>
 <body>
+  <!-- Cute Storybook Festival Bunting SVG -->
+  <svg class="bunting" viewBox="0 0 1000 38" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,4 Q500,28 1000,4" fill="none" stroke="#6b5344" stroke-width="2.5" />
+    <polygon points="75,9 115,12 93,34" fill="#fca5a5" stroke="#6b5344" stroke-width="2" />
+    <polygon points="175,14 215,16 194,37" fill="#fde047" stroke="#6b5344" stroke-width="2" />
+    <polygon points="285,17 325,18 305,37" fill="#86efac" stroke="#6b5344" stroke-width="2" />
+    <polygon points="400,18 440,18 420,37" fill="#93c5fd" stroke="#6b5344" stroke-width="2" />
+    <polygon points="560,18 600,18 580,37" fill="#f9a8d4" stroke="#6b5344" stroke-width="2" />
+    <polygon points="675,18 715,17 695,37" fill="#fde047" stroke="#6b5344" stroke-width="2" />
+    <polygon points="785,16 825,14 806,37" fill="#a7f3d0" stroke="#6b5344" stroke-width="2" />
+    <polygon points="885,12 925,9 907,34" fill="#fca5a5" stroke="#6b5344" stroke-width="2" />
+  </svg>
 
-  <h1>🎮 我們的 iPad 互動遊樂場</h1>
-  <p class="subtitle">點擊下方卡片，開啟鏡頭或觸控開始遊玩！</p>
+  <main class="container">
+    <header class="hero">
+      <div class="hero-badge">✨ Family Games · iPad 親子互動樂園</div>
+      <h1>🎮 我們的家庭互動遊樂場</h1>
+      <p class="subtitle">選一款喜歡的遊戲，打開前置鏡頭或用手指輕輕點，一起開心玩吧！</p>
+    </header>
 
-  <div class="grid">
-    <!-- 遊戲 1：森林繪本 AR 乒乓球 -->
-    <a href="pingpong.html" class="card">
-      <div class="icon">🏓</div>
-      <div class="title">森林動物乒乓大賽</div>
-      <div class="desc">與小兔 LuLu、小狐狸阿福、熊貓師父一起打桌球！AI 手掌精準鎖定不亂跳，還能打出彩虹流星球！</div>
-      <div class="tag">🖐️ AI 手掌體感 / 觸控</div>
-    </a>
+    <section class="grid" aria-label="遊戲列表">
+      <!-- 遊戲 1：森林動物乒乓大賽 -->
+      <a href="pingpong.html" class="card">
+        <div class="card-banner banner-pingpong">
+          <span class="banner-deco deco-tl">🐰</span>
+          <span class="banner-deco deco-tr">🦊</span>
+          <span class="banner-deco deco-bl">🌈</span>
+          <span class="main-icon">🏓</span>
+          <span class="orient-pill">📱 橫／直皆可</span>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="title">森林動物乒乓大賽</h2>
+            <span class="play-chip">開始 ▶</span>
+          </div>
+          <p class="desc">與小兔 LuLu、小狐狸阿福、熊貓師父對打！AI 手掌精準鎖定不亂跳，連拉 6 拍進化彩虹流星球！</p>
+          <div id="pingpong-record" class="record-pill"></div>
+          <div class="tags">
+            <span class="tag tag-mint">🖐️ AI 手掌體感</span>
+            <span class="tag tag-amber">👆 觸控滑動</span>
+            <span class="tag tag-sky">🐼 3 種動物對手</span>
+          </div>
+        </div>
+      </a>
 
-    <!-- 遊戲 2：公主禮儀學院 -->
-    <a href="princess.html" class="card">
-      <div class="icon">👑</div>
-      <div class="title">公主禮儀學院</div>
-      <div class="desc">戴上 AR 魔法皇冠！聽可愛小精靈唸題、把手放進發光姿勢線條裡，穩住 0.8 秒就能滿分過關！</div>
-      <div class="tag" style="background:#fce7f3; color:#be185d;">📱 直立魔鏡 / 可愛童聲 / AR 姿勢線</div>
-    </a>
+      <!-- 遊戲 2：公主禮儀學院 -->
+      <a href="princess.html" class="card">
+        <div class="card-banner banner-princess">
+          <span class="banner-deco deco-tl">✨</span>
+          <span class="banner-deco deco-tr">🎀</span>
+          <span class="banner-deco deco-bl">🦄</span>
+          <span class="main-icon">👑</span>
+          <span class="orient-pill">📱 建議直立</span>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="title">公主禮儀學院</h2>
+            <span class="play-chip">開始 ▶</span>
+          </div>
+          <p class="desc">戴上 AR 魔法皇冠與獨角獸髮箍！聽可愛小精靈唸題、把手放進發光姿勢線裡，穩住 0.8 秒就能滿分過關！</p>
+          <div class="tags">
+            <span class="tag tag-pink">✨ AR 姿勢引導線</span>
+            <span class="tag tag-amber">🎙️ 可愛童聲</span>
+            <span class="tag tag-purple">📸 拍立得留念</span>
+          </div>
+        </div>
+      </a>
 
-    <!-- 遊戲 3：小兔兔 LuLu 的溫馨小窩 -->
-    <a href="lulu.html" class="card">
-      <div class="icon">🐰</div>
-      <div class="title">小兔兔 LuLu 的溫馨小窩</div>
-      <div class="desc">照顧專屬小兔兔 LuLu！餵點心、喝水水、搓泡泡洗澡、蓋被子聽搖籃曲睡覺，還能玩躲貓貓與換裝！</div>
-      <div class="tag" style="background:#fef3c7; color:#b45309;">🧸 繪本養育 / 陪玩小遊戲 / 換裝</div>
-    </a>
+      <!-- 遊戲 3：小兔兔 LuLu 的溫馨小窩 -->
+      <a href="lulu.html" class="card">
+        <div class="card-banner banner-lulu">
+          <span class="banner-deco deco-tl">🍓</span>
+          <span class="banner-deco deco-tr">🫧</span>
+          <span class="banner-deco deco-bl">🌙</span>
+          <span class="main-icon">🐰</span>
+          <span class="orient-pill">📱 橫／直皆可</span>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="title">小兔兔 LuLu 的溫馨小窩</h2>
+            <span class="play-chip">開始 ▶</span>
+          </div>
+          <p class="desc">照顧專屬小兔兔 LuLu！餵點心、喝水水、搓泡泡洗澡、蓋被子聽搖籃曲睡覺，還能玩躲貓貓與換裝！</p>
+          <div class="tags">
+            <span class="tag tag-amber">🧸 繪本養育</span>
+            <span class="tag tag-pink">🎙️ 61 段童聲</span>
+            <span class="tag tag-mint">🎀 陪玩與換裝</span>
+          </div>
+        </div>
+      </a>
 
-    <!-- 遊戲 4：預留位置 -->
-    <a href="#" class="card coming-soon">
-      <div class="icon">🍓</div>
-      <div class="title">AR 體感切水果（籌備中）</div>
-      <div class="desc">揮動雙手切開飛出來的草莓與西瓜，小心不要切到炸彈喔！</div>
-      <div class="tag">敬請期待</div>
-    </a>
-  </div>
+      <!-- 遊戲 4：AR 機甲戰線 -->
+      <a href="mecha.html" class="card">
+        <div class="card-banner banner-mecha">
+          <span class="banner-deco deco-tl">🔥</span>
+          <span class="banner-deco deco-tr">⚡</span>
+          <span class="banner-deco deco-bl">🛡️</span>
+          <span class="main-icon">🤖</span>
+          <span class="orient-pill">📱 建議橫放</span>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="title">AR 機甲戰線</h2>
+            <span class="play-chip">開始 ▶</span>
+          </div>
+          <p class="desc">駕駛 Q 版 SD 戰鬥機甲迎戰外星軍團！直拳揮斬擊爆敵機、側身閃雷射、胸前交叉開護盾，決戰暗黑魔神！</p>
+          <div class="tags">
+            <span class="tag tag-sky">🎥 AR 駕駛員護目鏡</span>
+            <span class="tag tag-amber">👊 3D 直拳體感</span>
+            <span class="tag tag-purple">🎙️ 指揮官語音</span>
+          </div>
+        </div>
+      </a>
+    </section>
 
+    <footer class="ipad-tip">
+      💡 <b>iPad 全螢幕小撇步：</b>在 Safari 點選右上角「<b>分享</b> ➔ <b>加入主畫面</b>」，以後就能從桌面一鍵全螢幕開啟遊樂場，沒有網址列更像專屬 App！
+    </footer>
+  </main>
+
+  <script>
+    // 若玩家玩過森林乒乓，溫馨顯示歷史最高連擊紀錄
+    try {
+      const bestRally = parseInt(localStorage.getItem('pingpong_best_rally') || '0', 10);
+      if (bestRally > 0) {
+        const el = document.getElementById('pingpong-record');
+        el.textContent = `🏆 歷史最佳對拉：${bestRally} 拍`;
+        el.style.display = 'inline-block';
+      }
+    } catch (_) {}
+  </script>
 </body>
 </html>

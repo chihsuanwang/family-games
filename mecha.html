@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>🤖 AR 機甲戰線 | SD 熱血體感對決</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      touch-action: manipulation;
+    }
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #1e293b, #0b1120 75%);
+    }
+    canvas#battle-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    /* Anime SD Mecha Bold Outline & Comic Pop */
+    .mecha-card {
+      border: 3px solid #1e293b;
+      box-shadow: 0 5px 0 #0f172a, 0 12px 28px rgba(0, 0, 0, 0.38);
+    }
+    .mecha-btn {
+      border: 2.5px solid #0f172a;
+      box-shadow: 0 4px 0 #0f172a;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    .mecha-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0f172a;
+    }
+    @keyframes ultPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.8); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(250, 204, 21, 0); }
+    }
+    .ult-ready-anim {
+      animation: ultPulse 0.9s ease-in-out infinite;
+    }
+    @keyframes popSlam {
+      0% { transform: scale(0.45); opacity: 0; }
+      65% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-slam {
+      animation: popSlam 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <video id="webcam-video" autoplay playsinline muted style="display:none;"></video>
+    <canvas id="battle-canvas"></canvas>
+
+    <!-- Top Cockpit HUD -->
+    <div id="hud-top" class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex items-start justify-between gap-2 p-2.5 sm:p-4">
+      <!-- Left: Mecha HP, Energy, Wave -->
+      <div class="pointer-events-auto flex flex-col gap-1.5 rounded-2xl bg-slate-900/85 px-3 py-2 sm:px-4 sm:py-2.5 border-2 border-cyan-400/70 backdrop-blur-sm min-w-[185px] sm:min-w-[250px] shadow-lg">
+        <div class="flex items-center justify-between gap-2">
+          <span id="hud-mecha-name" class="text-xs sm:text-sm font-black text-amber-300">🔥 烈焰勇者號</span>
+          <span id="hud-wave-badge" class="rounded-full bg-cyan-500/25 border border-cyan-400 px-2 py-0.5 text-[10px] sm:text-xs font-black text-cyan-200">WAVE 1 / 3</span>
+        </div>
+        <!-- HP Bar -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-black text-rose-400 w-7">HP</span>
+          <div class="h-3 flex-1 overflow-hidden rounded-full bg-slate-800 border border-slate-600">
+            <div id="hp-bar" class="h-full w-full rounded-full bg-gradient-to-r from-rose-500 to-emerald-400 transition-all duration-150"></div>
+          </div>
+          <span id="hp-text" class="text-[10px] font-black text-white w-9 text-right">100</span>
+        </div>
+        <!-- Ultimate Energy Bar -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-black text-amber-300 w-7">能量</span>
+          <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-800 border border-slate-600">
+            <div id="ult-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-300 transition-all duration-150"></div>
+          </div>
+          <span id="ult-text" class="text-[10px] font-black text-amber-200 w-9 text-right">0%</span>
+        </div>
+      </div>
+
+      <!-- Center: Score, Combo & Boss Bar -->
+      <div class="flex flex-col items-center gap-1.5 flex-1 max-w-sm px-1">
+        <div class="flex items-center gap-3 rounded-2xl bg-slate-900/80 px-3.5 py-1.5 border-2 border-slate-600 backdrop-blur-sm">
+          <div class="text-center">
+            <div class="text-[10px] font-bold text-slate-400 leading-none">SCORE</div>
+            <div id="score-display" class="text-base sm:text-xl font-black text-white leading-tight">0</div>
+          </div>
+          <div class="h-6 w-[1.5px] bg-slate-600"></div>
+          <div class="text-center">
+            <div class="text-[10px] font-bold text-amber-400 leading-none">COMBO</div>
+            <div id="combo-display" class="text-base sm:text-xl font-black text-amber-300 leading-tight">0</div>
+          </div>
+        </div>
+        <!-- Boss HP Bar (Hidden until Boss appears) -->
+        <div id="boss-hp-wrap" class="hidden w-full rounded-xl bg-slate-950/90 px-3 py-1.5 border-2 border-rose-500 shadow-lg">
+          <div class="flex items-center justify-between text-[11px] font-black text-rose-300 mb-1">
+            <span>👾 暗黑巨神兵・鋼鐵魔神</span>
+            <span id="boss-hp-pct">100%</span>
+          </div>
+          <div class="h-3 w-full overflow-hidden rounded-full bg-slate-800 border border-rose-400/60">
+            <div id="boss-hp-bar" class="h-full w-full rounded-full bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 transition-all duration-100"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Compact Cockpit Controls -->
+      <div class="pointer-events-auto flex flex-wrap justify-end items-center gap-1.5">
+        <button id="pip-toggle-btn" title="顯示/隱藏駕駛員通信窗" class="mecha-btn rounded-xl bg-cyan-400 px-2.5 py-2 text-xs sm:text-sm font-black text-slate-950 hover:bg-cyan-300">
+          🎥 駕駛員窗
+        </button>
+        <button id="mute-btn" title="聲音開關" class="mecha-btn rounded-xl bg-slate-200 px-2.5 py-2 text-xs sm:text-sm font-black text-slate-950 hover:bg-white">
+          🔊
+        </button>
+        <button id="pause-btn" title="暫停 / 設定" class="mecha-btn rounded-xl bg-slate-200 px-2.5 py-2 text-xs sm:text-sm font-black text-slate-950 hover:bg-white">
+          ⚙️
+        </button>
+        <a href="index.html" class="mecha-btn rounded-xl bg-amber-300 px-2.5 py-2 text-xs sm:text-sm font-black text-slate-950 hover:bg-amber-200 inline-flex items-center gap-1 no-underline">
+          🏠 <span class="hidden sm:inline">大廳</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Center Calibration Countdown Overlay (2.5s step-back & center lock!) -->
+    <div id="calib-overlay" class="hidden pointer-events-none fixed inset-0 z-25 flex items-center justify-center px-4">
+      <div class="pop-slam rounded-3xl bg-slate-950/88 px-8 py-6 text-center border-2 border-cyan-400 shadow-2xl max-w-md backdrop-blur-sm">
+        <div class="text-xs sm:text-sm font-black text-cyan-300 tracking-wider">PILOT SYNC · 駕駛員同步校準</div>
+        <div id="calib-count" class="text-5xl sm:text-7xl font-black text-amber-300 my-1 leading-none">3</div>
+        <div id="calib-hint" class="text-sm sm:text-base font-black text-white">請退後約 1.5 公尺站好，鎖定閃避中心！</div>
+      </div>
+    </div>
+
+    <!-- Center Dynamic Tactical Banner (Wave / Boss / Dodge Warning) -->
+    <div id="banner-wrap" class="pointer-events-none fixed top-24 sm:top-28 inset-x-0 z-20 flex justify-center px-4">
+      <div id="banner-pill" class="hidden rounded-2xl bg-amber-300 px-5 py-2 text-sm sm:text-xl font-black text-slate-950 mecha-card text-center">
+        WAVE 1 開始！
+      </div>
+    </div>
+
+    <!-- Ultimate Ready Floating Button (Works via Raising Both Hands OR Tap!) -->
+    <div id="ult-btn-wrap" class="hidden fixed bottom-24 sm:bottom-28 inset-x-0 z-25 flex justify-center px-4 pointer-events-none">
+      <button id="ult-fire-btn" class="pointer-events-auto ult-ready-anim mecha-btn rounded-full bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 px-6 py-2.5 text-sm sm:text-lg font-black text-slate-950">
+        🌟 雙手高舉（或點我）發射必殺技！
+      </button>
+    </div>
+
+    <!-- Bottom-Right AR Pilot Comms PIP Window (Gundam Cockpit Pilot Cam + AR Visor!) -->
+    <div id="pilot-pip-wrap" class="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex flex-col items-end gap-1">
+      <div id="pilot-pip-box" class="relative overflow-hidden rounded-2xl bg-slate-950 border-2 border-cyan-400 shadow-xl w-32 h-24 sm:w-48 sm:h-36">
+        <canvas id="pilot-canvas" width="240" height="180" class="w-full h-full object-cover"></canvas>
+        <div class="absolute top-1 left-1.5 flex items-center gap-1 rounded bg-slate-950/75 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-black text-cyan-300">
+          <span id="pilot-dot" class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="pilot-status">PILOT CAM</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom 3-Slot Glowing Dodge Radar Bar + Touch Controls -->
+    <div id="bottom-hud" class="pointer-events-none fixed bottom-2.5 sm:bottom-4 inset-x-0 z-20 flex flex-col items-center gap-2 px-3">
+      <!-- Touch Mode Quick Action Bar (Only visible in Touch mode) -->
+      <div id="touch-controls" class="hidden pointer-events-auto flex items-center gap-2">
+        <button id="touch-left-btn" class="mecha-btn rounded-2xl bg-sky-300 px-4 py-2 text-sm font-black text-slate-950 active:bg-sky-400">⬅️ 左閃</button>
+        <button id="touch-shield-btn" class="mecha-btn rounded-2xl bg-cyan-300 px-4 py-2 text-sm font-black text-slate-950 active:bg-cyan-400">🛡️ 護盾</button>
+        <button id="touch-right-btn" class="mecha-btn rounded-2xl bg-sky-300 px-4 py-2 text-sm font-black text-slate-950 active:bg-sky-400">➡️ 右閃</button>
+      </div>
+      <!-- 3-Slot Glowing Dodge Radar Bar (Instant Peripheral Vision Clarity!) -->
+      <div id="dodge-radar" class="flex items-center gap-1.5 rounded-2xl bg-slate-950/88 p-1.5 border-2 border-cyan-400/70 backdrop-blur-sm shadow-lg">
+        <div id="radar-left" class="w-20 sm:w-24 py-1.5 rounded-xl text-center text-xs sm:text-sm font-black border-2 border-slate-700 bg-slate-800/80 text-slate-400 transition-all duration-100">⬅️ 左閃</div>
+        <div id="radar-center" class="w-20 sm:w-24 py-1.5 rounded-xl text-center text-xs sm:text-sm font-black border-2 border-cyan-300 bg-cyan-500/35 text-white transition-all duration-100">🟦 中央</div>
+        <div id="radar-right" class="w-20 sm:w-24 py-1.5 rounded-xl text-center text-xs sm:text-sm font-black border-2 border-slate-700 bg-slate-800/80 text-slate-400 transition-all duration-100">➡️ 右閃</div>
+      </div>
+    </div>
+
+    <!-- Start / Pause / Victory / Defeat Modal -->
+    <div id="modal-overlay" class="fixed inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+      <div class="w-full max-w-xl rounded-3xl bg-white p-5 sm:p-6 mecha-card text-slate-900 max-h-[93vh] overflow-y-auto">
+        <!-- Title Header -->
+        <div class="text-center">
+          <div class="inline-block rounded-full bg-cyan-300 px-3 py-0.5 text-xs font-black text-slate-950 border-2 border-slate-900 mb-1.5">
+            📱 建議橫放 iPad · SD 機甲 AR 體感對決
+          </div>
+          <h1 id="modal-title" class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            🤖 AR 機甲戰線
+          </h1>
+          <p id="modal-subtitle" class="mt-1 text-xs sm:text-sm font-bold text-slate-600">
+            選擇你的 SD 戰鬥機甲！揮手出拳擊落敵軍、左右側身閃雷射、胸前交叉開護盾！
+          </p>
+        </div>
+
+        <!-- Match Result Box -->
+        <div id="result-box" class="hidden mt-3.5 rounded-2xl bg-amber-100 p-4 text-center border-2 border-slate-900">
+          <div id="result-headline" class="text-xl sm:text-2xl font-black text-emerald-700">🏆 任務完成！暗黑魔王已擊毀！</div>
+          <div id="result-score" class="mt-1 text-base font-black text-slate-900">總分：4,800 分 · 最大連擊：18</div>
+          <div id="result-stats" class="mt-1 text-xs font-bold text-slate-700">完美閃避：3 次 · 護盾反彈：2 次 · 擊落敵機：15</div>
+        </div>
+
+        <!-- Resume Button when paused -->
+        <div id="resume-box" class="hidden mt-3.5">
+          <button id="resume-btn" class="mecha-btn w-full rounded-2xl bg-emerald-400 py-3 px-4 text-base font-black text-slate-950 hover:bg-emerald-300">
+            ▶️ 返回駕駛艙繼續戰鬥！
+          </button>
+        </div>
+
+        <!-- 1. Select SD Mecha -->
+        <div class="mt-4">
+          <label class="block text-xs sm:text-sm font-black text-slate-800 mb-2">1. 選擇出擊機甲（SD 戰鬥機體）：</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-mecha="blaze" class="mecha-select-btn mecha-btn flex flex-col items-center rounded-2xl bg-rose-100 p-2.5 text-slate-900 ring-4 ring-slate-900 scale-105">
+              <span class="text-2xl sm:text-3xl">🔥</span>
+              <span class="mt-0.5 text-xs sm:text-sm font-black">烈焰勇者號</span>
+              <span class="text-[10px] font-bold text-rose-700">火箭重拳·高傷害</span>
+            </button>
+            <button data-mecha="azure" class="mecha-select-btn mecha-btn flex flex-col items-center rounded-2xl bg-sky-100 p-2.5 text-slate-900">
+              <span class="text-2xl sm:text-3xl">⚡</span>
+              <span class="mt-0.5 text-xs sm:text-sm font-black">蒼藍光速號</span>
+              <span class="text-[10px] font-bold text-sky-700">光劍斬擊·大範圍</span>
+            </button>
+            <button data-mecha="nova" class="mecha-select-btn mecha-btn flex flex-col items-center rounded-2xl bg-pink-100 p-2.5 text-slate-900">
+              <span class="text-2xl sm:text-3xl">💖</span>
+              <span class="mt-0.5 text-xs sm:text-sm font-black">甜心星光號</span>
+              <span class="text-[10px] font-bold text-pink-700">高血護盾·親子推</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Select Difficulty -->
+        <div class="mt-3.5 grid grid-cols-2 gap-2">
+          <button data-diff="hero" class="diff-btn mecha-btn flex flex-col items-center rounded-2xl bg-emerald-200 p-2.5 text-slate-900 ring-4 ring-slate-900">
+            <span class="text-sm font-black">🌟 英雄體驗（好上手）</span>
+            <span class="text-[10px] font-bold text-slate-700">預告時間長·親子皆宜</span>
+          </button>
+          <button data-diff="commander" class="diff-btn mecha-btn flex flex-col items-center rounded-2xl bg-amber-100 p-2.5 text-slate-900">
+            <span class="text-sm font-black">🔥 指揮官模式（熱血）</span>
+            <span class="text-[10px] font-bold text-slate-700">節奏緊湊·猛烈魔王戰</span>
+          </button>
+        </div>
+
+        <!-- Quick Controls Cheat Sheet -->
+        <div class="mt-3.5 rounded-2xl bg-slate-100 p-3 border-2 border-slate-300 grid grid-cols-2 gap-1.5 text-[11px] sm:text-xs font-bold text-slate-700">
+          <div>👊 <b>左右揮手/出拳</b>：轟炸前方敵機</div>
+          <div>⚡ <b>身體左右側移</b>：閃避紅色雷射</div>
+          <div>🛡️ <b>雙手胸前交叉</b>：展開護盾反彈</div>
+          <div>🌟 <b>能量滿舉雙手</b>：發射超必殺砲</div>
+        </div>
+
+        <!-- Loading / Error -->
+        <div id="loading-status" class="hidden mt-3 rounded-2xl bg-cyan-50 p-2.5 text-center border-2 border-cyan-300 text-xs font-black text-cyan-900">
+          🤖 正在啟動機甲光學追蹤核心（首次載入約 3～5 秒）...
+        </div>
+        <div id="error-status" class="hidden mt-2.5 rounded-xl bg-rose-50 p-2 text-center border border-rose-300 text-xs font-bold text-rose-700"></div>
+
+        <!-- Launch Buttons -->
+        <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+          <button id="start-ar-btn" class="mecha-btn flex-1 rounded-2xl bg-amber-400 py-3.5 px-4 text-base font-black text-slate-950 hover:bg-amber-300">
+            📷 開啟 AR 體感出擊！
+          </button>
+          <button id="start-touch-btn" class="mecha-btn rounded-2xl bg-slate-200 py-3.5 px-4 text-sm sm:text-base font-black text-slate-900 hover:bg-slate-300">
+            👆 觸控/滑鼠模式
+          </button>
+        </div>
+
+        <div class="mt-2.5 text-center">
+          <a href="index.html" class="inline-flex items-center gap-1 text-xs sm:text-sm font-black text-slate-500 hover:text-slate-900 no-underline py-1 px-3 rounded-lg hover:bg-slate-100">
+            🏠 返回遊戲大廳
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MediaPipe PoseLandmarker (ES Module) -->
+  <script type="module">
+    import {
+      FilesetResolver,
+      PoseLandmarker
+    } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+
+    /**
+     * ============================================================================
+     * 🤖 AR 機甲戰線 (SD Mecha First-Person AR Action Combat)
+     * 設計融合：《ARMS》出拳閃避 + 《Punch-Out!!》預告節奏 + 《SD 鋼彈》熱血機甲！
+     * 1. 預設實景 AR 駕駛艙背景 + 一鍵切換「星際基地」虛擬背景
+     * 2. MediaPipe Pose 身體相對動作引擎（出拳看手腕相對肩膀速度，左右躲看身體位移，絕不誤觸！）
+     * 3. 3 台個性 SD 機甲 (🔥烈焰勇者 / ⚡蒼藍光速 / 💖甜心星光) + 3 波進攻 + 巨型暗黑魔王
+     * 4. 18 段科幻 AI 指揮官擬真中文語音 MP3 (audio/mecha/*.mp3) + Web Audio 爆破音效
+     * ============================================================================
+     */
+
+    const MECHAS = {
+      blaze: {
+        id: 'blaze',
+        name: '🔥 烈焰勇者號',
+        launchClip: 'launch_blaze',
+        primary: '#ef4444',
+        secondary: '#facc15',
+        accent: '#fb923c',
+        glow: '#f97316',
+        maxHp: 110,
+        punchDmg: 34,
+        cleaveBonus: false,
+        weaponType: 'fist',
+        ultName: '超級烈焰爆裂砲'
+      },
+      azure: {
+        id: 'azure',
+        name: '⚡ 蒼藍光速號',
+        launchClip: 'launch_azure',
+        primary: '#2563eb',
+        secondary: '#38bdf8',
+        accent: '#e0f2fe',
+        glow: '#22d3ee',
+        maxHp: 100,
+        punchDmg: 27,
+        cleaveBonus: true, // 光劍斬擊一次可橫掃附近多機！
+        weaponType: 'saber',
+        ultName: '蒼藍星光十字斬'
+      },
+      nova: {
+        id: 'nova',
+        name: '💖 甜心星光號',
+        launchClip: 'launch_nova',
+        primary: '#ec4899',
+        secondary: '#fde047',
+        accent: '#fce7f3',
+        glow: '#f472b6',
+        maxHp: 145,
+        punchDmg: 28,
+        cleaveBonus: true,
+        weaponType: 'star',
+        ultName: '彩虹星光超新星'
+      }
+    };
+
+    const DIFFS = {
+      hero: {
+        warnTime: 2.15,
+        enemySpeed: 0.78,
+        enemyDmgScale: 0.72,
+        bossHp: 420,
+        spawnRate: 1.25
+      },
+      commander: {
+        warnTime: 1.50,
+        enemySpeed: 1.05,
+        enemyDmgScale: 1.0,
+        bossHp: 620,
+        spawnRate: 0.92
+      }
+    };
+
+    const state = {
+      mechaId: 'blaze',
+      difficulty: 'hero',
+      inputMode: 'camera', // 'camera' | 'touch'
+      showPilotPip: true,
+      phase: 'menu',       // 'menu' | 'calibrating' | 'playing' | 'victory' | 'defeat'
+      calibTimer: 0,
+      isPaused: false,
+      muted: false,
+      cameraReady: false,
+      modelReady: false,
+      isInitializing: false,
+      nextEnemyId: 1,
+
+      hp: 110,
+      maxHp: 110,
+      ultEnergy: 0, // 0..100
+      ultAnnounced: false,
+      ultActiveTimer: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      kills: 0,
+      perfectDodges: 0,
+      shieldReflects: 0,
+      lowHpWarned: false,
+
+      wave: 1, // 1, 2, 3, 4 (Boss)
+      waveEnemiesLeft: 0,
+      spawnTimer: 0,
+      waveClearPause: 0,
+      pendingBossMissileTimer: 0,
+      bossDefeatTimer: 0,
+
+      // 玩家體感姿態狀態
+      dodgeLane: 0, // -1 (左), 0 (中), +1 (右)
+      cockpitShift: 0, // 平滑後的駕駛艙左右偏移 (-1..1)
+      isShielding: false,
+      leftPunchAnim: 0,
+      rightPunchAnim: 0,
+      leftPunchCd: 0,
+      rightPunchCd: 0,
+      damageFlash: 0,
+      dodgeFlash: 0,
+      screenShake: 0,
+      hitstop: 0,
+
+      // 戰場實體
+      enemies: [],
+      hazards: [],     // 雷射鎖定掃射區
+      missiles: [],    // 飛向玩家的飛彈（可打爆或盾反！）
+      slashes: [],     // 玩家出拳/劍氣特效
+      particles: [],
+      popTexts: [],
+      boss: null
+    };
+
+    // ----------------------------------------------------------------------------
+    // 1. 科幻 AI 指揮官語音 MP3 播放器 + Web Audio 戰鬥爆破合成音效
+    // ----------------------------------------------------------------------------
+    class MechaAudio {
+      constructor() {
+        this.ctx = null;
+        this.voice = new Audio();
+        this.voice.preload = 'auto';
+        this.lastVoiceAt = 0;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        try {
+          this.voice.muted = true;
+          this.voice.src = 'audio/mecha/perfect_dodge.mp3';
+          const p = this.voice.play();
+          if (p && p.then) {
+            p.then(() => {
+              this.voice.pause();
+              this.voice.currentTime = 0;
+              this.voice.muted = false;
+            }).catch(() => { this.voice.muted = false; });
+          } else {
+            this.voice.muted = false;
+          }
+        } catch (_) { this.voice.muted = false; }
+      }
+
+      stopVoice() {
+        try { this.voice.pause(); this.voice.currentTime = 0; } catch (_) {}
+      }
+
+      speak(clipId, priority = false) {
+        if (state.muted) return;
+        const now = performance.now();
+        if (!priority && now - this.lastVoiceAt < 1800) return;
+        this.lastVoiceAt = now;
+        try {
+          this.voice.pause();
+          this.voice.muted = false;
+          this.voice.volume = 1.0;
+          this.voice.src = `audio/mecha/${clipId}.mp3`;
+          this.voice.currentTime = 0;
+          const p = this.voice.play();
+          if (p && p.catch) p.catch(() => {});
+        } catch (_) {}
+      }
+
+      playPunch(weaponType = 'fist', hit = false) {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        if (weaponType === 'saber') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(hit ? 680 : 520, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.12);
+          gain.gain.setValueAtTime(hit ? 0.34 : 0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + 0.13);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(hit ? 240 : 180, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.11);
+          gain.gain.setValueAtTime(hit ? 0.48 : 0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + 0.12);
+        }
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.14);
+      }
+
+      playExplosion(big = false) {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        const dur = big ? 0.45 : 0.22;
+        const bufSize = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = big ? 700 : 1100;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(big ? 0.55 : 0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + dur);
+        noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playLaserAlert() {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        [880, 1174].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(f, now + i * 0.08);
+          gain.gain.setValueAtTime(0.09, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + i * 0.08 + 0.07);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.08);
+        });
+      }
+
+      playShieldReflect() {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(720, now);
+        osc.frequency.exponentialRampToValueAtTime(1560, now + 0.16);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.18);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      }
+
+      playUltimateBeam() {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.35);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 1.3);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 1.35);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 1.4);
+      }
+
+      playHitPlayer() {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.22);
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.24);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.25);
+      }
+    }
+
+    const audio = new MechaAudio();
+
+    // ----------------------------------------------------------------------------
+    // 2. MediaPipe Pose 身體相對動作引擎（閃避、雙拳連打、交叉護盾、舉手必殺技）
+    // ----------------------------------------------------------------------------
+    const video = document.getElementById('webcam-video');
+    const canvas = document.getElementById('battle-canvas');
+    const ctx = canvas.getContext('2d');
+    const pilotCanvas = document.getElementById('pilot-canvas');
+    const pilotCtx = pilotCanvas.getContext('2d');
+
+    let poseLandmarker = null;
+    let mediaStream = null;
+    let lastVideoTime = -1;
+    let lastDetectTs = 0;
+    let latestLandmarks = null;
+
+    const poseTracker = {
+      centerX: null,      // 玩家中立站位 X (鏡像座標 0..1)
+      calibSamples: [],   // 2.5 秒退後校準採樣
+      prevRelL: null,     // { x, y, z, angle }
+      prevRelR: null,     // { x, y, z, angle }
+      ultHold: 0
+    };
+
+    // 計算手肘 3D 夾角 (0~180度，越小代表手越彎，越大代表直拳伸直！)
+    function computeElbowAngleDeg(sh, el, wr) {
+      const v1x = sh.x - el.x, v1y = sh.y - el.y, v1z = (sh.z || 0) - (el.z || 0);
+      const v2x = wr.x - el.x, v2y = wr.y - el.y, v2z = (wr.z || 0) - (el.z || 0);
+      const m1 = Math.hypot(v1x, v1y, v1z);
+      const m2 = Math.hypot(v2x, v2y, v2z);
+      if (m1 < 0.001 || m2 < 0.001) return 150;
+      const cosA = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y + v1z * v2z) / (m1 * m2)));
+      return (Math.acos(cosA) * 180) / Math.PI;
+    }
+
+    async function initCameraAndPose() {
+      if (state.cameraReady && state.modelReady) return true;
+      if (state.isInitializing) return false;
+      state.isInitializing = true;
+
+      const loadEl = document.getElementById('loading-status');
+      const errEl = document.getElementById('error-status');
+      loadEl.classList.remove('hidden');
+      errEl.classList.add('hidden');
+
+      try {
+        if (!state.cameraReady) {
+          loadEl.textContent = '📷 正在開啟駕駛艙光學鏡頭...';
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('此瀏覽器不支援相機存取');
+          }
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          video.srcObject = mediaStream;
+          await video.play();
+          state.cameraReady = true;
+        }
+
+        if (!state.modelReady) {
+          loadEl.textContent = '🤖 正在載入機甲體感骨架核心（首次約 3～5 秒）...';
+          const vision = await FilesetResolver.forVisionTasks(
+            'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+          );
+          const modelUrl =
+            'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
+          const opts = {
+            runningMode: 'VIDEO',
+            numPoses: 1,
+            minPoseDetectionConfidence: 0.55,
+            minPosePresenceConfidence: 0.55,
+            minTrackingConfidence: 0.55
+          };
+          try {
+            poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+              ...opts,
+              baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' }
+            });
+          } catch (gpuErr) {
+            console.warn('GPU delegate fallback CPU:', gpuErr);
+            poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+              ...opts,
+              baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' }
+            });
+          }
+          state.modelReady = true;
+        }
+
+        loadEl.classList.add('hidden');
+        state.isInitializing = false;
+        return true;
+      } catch (err) {
+        console.warn('AR init failed:', err);
+        loadEl.classList.add('hidden');
+        errEl.textContent = `無法開啟鏡頭（${err.message || '權限未授權'}），已可改用觸控/滑鼠模式遊玩！`;
+        errEl.classList.remove('hidden');
+        state.isInitializing = false;
+        return false;
+      }
+    }
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      video.srcObject = null;
+      state.cameraReady = false;
+    }
+
+    // 解析骨架並轉換成純淨的 3D直拳/揮擊 / 左右閃避 / 交叉護盾 / 必殺技指令（互不干擾！）
+    function processPoseFrame(lm, dt) {
+      if (!lm || lm.length < 25) {
+        state.isShielding = false;
+        return;
+      }
+      const nose = lm[0], lSh = lm[11], rSh = lm[12], lEl = lm[13], rEl = lm[14], lWr = lm[15], rWr = lm[16], lHip = lm[23], rHip = lm[24];
+      const coreVis = Math.min(nose.visibility ?? 0, lSh.visibility ?? 0, rSh.visibility ?? 0);
+      if (coreVis < 0.55) {
+        state.isShielding = false;
+        return;
+      }
+
+      // 鏡像後的水平位置（0 = 畫面左，1 = 畫面右）
+      const sMidX = 1 - (lSh.x + rSh.x) / 2;
+      const sMidY = (lSh.y + rSh.y) / 2;
+      const sw = Math.max(0.08, Math.hypot(lSh.x - rSh.x, lSh.y - rSh.y));
+      const hipY = (Math.min(lHip.visibility ?? 0, rHip.visibility ?? 0) > 0.4)
+        ? (lHip.y + rHip.y) / 2
+        : sMidY + sw * 1.45;
+
+      // 校準期間：收集最後 1.3 秒的穩定站位中心點（不觸發攻擊！）
+      if (state.phase === 'calibrating') {
+        if (state.calibTimer <= 1.35) {
+          poseTracker.calibSamples.push(sMidX);
+          if (poseTracker.calibSamples.length > 30) poseTracker.calibSamples.shift();
+        }
+        state.dodgeLane = 0;
+        state.isShielding = false;
+        return;
+      }
+
+      // 1. 身體左右閃避（以校準好的 centerX 為基準，身體往左／右移或傾斜即可閃過雷射！）
+      if (poseTracker.centerX === null) {
+        poseTracker.centerX = sMidX;
+      } else if (state.dodgeLane === 0 && Math.abs(sMidX - poseTracker.centerX) < sw * 0.22) {
+        poseTracker.centerX += (sMidX - poseTracker.centerX) * dt * 0.25;
+      }
+      const offsetRatio = (sMidX - poseTracker.centerX) / sw;
+      if (offsetRatio < -0.32) state.dodgeLane = -1;
+      else if (offsetRatio > 0.32) state.dodgeLane = 1;
+      else if (Math.abs(offsetRatio) < 0.20) state.dodgeLane = 0;
+
+      // 2. 雙手胸前交叉能量護盾
+      const wrVis = Math.min(lWr.visibility ?? 0, rWr.visibility ?? 0);
+      if (wrVis > 0.42) {
+        const wristDist = Math.hypot(lWr.x - rWr.x, lWr.y - rWr.y) / sw;
+        const avgWrY = (lWr.y + rWr.y) / 2;
+        const inChest = avgWrY > nose.y + sw * 0.12 && avgWrY < hipY + sw * 0.18;
+        state.isShielding = wristDist < 0.62 && inChest;
+      } else {
+        state.isShielding = false;
+      }
+
+      // 3. 能量 100% 時雙手高舉發射必殺技！
+      if (state.ultEnergy >= 100 && state.ultActiveTimer <= 0 && wrVis > 0.42) {
+        const bothHigh = lWr.y < nose.y - sw * 0.08 && rWr.y < nose.y - sw * 0.08;
+        if (bothHigh) {
+          poseTracker.ultHold += dt;
+          if (poseTracker.ultHold >= 0.24) {
+            poseTracker.ultHold = 0;
+            triggerUltimate();
+            return;
+          }
+        } else {
+          poseTracker.ultHold = 0;
+        }
+      }
+
+      // 4. 左右出拳 / 揮手偵測（3D 深度前衝 + 手肘伸直速度 + 2D 揮動速度三合一！）
+      if (!state.isShielding && state.ultActiveTimer <= 0) {
+        const safeDt = Math.max(0.012, dt);
+
+        const detectArmPunch = (sh, el, wr, prevKey, side, cdKey) => {
+          if ((wr.visibility ?? 0) <= 0.42) return;
+          const angle = computeElbowAngleDeg(sh, el, wr);
+          const rel = {
+            x: (wr.x - sh.x) / sw,
+            y: (wr.y - sh.y) / sw,
+            z: ((wr.z || 0) - (sh.z || 0)) / sw,
+            angle
+          };
+          const prev = poseTracker[prevKey];
+          if (prev) {
+            // (A) 2D 橫揮 / 揮手速度（適合光劍揮砍）
+            const spd2D = Math.hypot(rel.x - prev.x, rel.y - prev.y) / safeDt;
+            // (B) 3D 往前直拳突刺速度（MediaPipe z 越負代表越靠近鏡頭，prev.z - rel.z > 0 表示往前出拳！）
+            const zThrust = (prev.z - rel.z) / safeDt;
+            // (C) 手肘瞬間由彎變直的出拳展開速度（度/秒）
+            const elbowSnap = (rel.angle - prev.angle) / safeDt;
+
+            const raised = wr.y < sMidY + sw * 0.65;
+            const is2DWave = spd2D > 2.95;
+            const is3DJab = zThrust > 2.35 && rel.angle > 122;
+            const isElbowPunch = elbowSnap > 210 && rel.angle > 132 && prev.angle < 130;
+
+            if ((is2DWave || is3DJab || isElbowPunch) && raised && state[cdKey] <= 0) {
+              triggerPunch(side);
+            }
+          }
+          poseTracker[prevKey] = rel;
+        };
+
+        detectArmPunch(lSh, lEl, lWr, 'prevRelL', 'left', 'leftPunchCd');
+        detectArmPunch(rSh, rEl, rWr, 'prevRelR', 'right', 'rightPunchCd');
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 3. 戰鬥系統：波次、敵機、雷射閃避、飛彈盾反、巨型 BOSS 戰
+    // ----------------------------------------------------------------------------
+    function showBanner(text, colorClass = 'bg-amber-300 text-slate-950', ms = 1500) {
+      const el = document.getElementById('banner-pill');
+      el.textContent = text;
+      el.className = `pop-slam rounded-2xl ${colorClass} px-5 py-2 text-sm sm:text-xl font-black mecha-card text-center`;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), ms);
+    }
+
+    function addPopText(x, y, text, color = '#fde047', scale = 1.0) {
+      state.popTexts.push({ x, y, text, color, scale, life: 0.72, maxLife: 0.72 });
+    }
+
+    function spawnBurst(x, y, colors, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 280;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 60,
+          size: 5 + Math.random() * 9,
+          life: 0.45 + Math.random() * 0.35,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          square: Math.random() < 0.45
+        });
+      }
+      if (state.particles.length > 220) state.particles.splice(0, state.particles.length - 220);
+    }
+
+    function addEnergy(amount) {
+      const prev = state.ultEnergy;
+      state.ultEnergy = Math.min(100, state.ultEnergy + amount);
+      if (prev < 100 && state.ultEnergy >= 100 && !state.ultAnnounced) {
+        state.ultAnnounced = true;
+        audio.speak('ult_ready', true);
+        showBanner('🌟 必殺技充能 100%！雙手高舉發射！', 'bg-yellow-300 text-slate-950', 2200);
+      }
+    }
+
+    function startWave(w) {
+      state.wave = w;
+      state.enemies = [];
+      state.hazards = [];
+      state.missiles = [];
+      state.boss = null;
+      state.spawnTimer = 0.7;
+
+      const diff = DIFFS[state.difficulty];
+      if (w === 1) {
+        state.waveEnemiesLeft = 7;
+        showBanner('🛸 WAVE 1：敵方偵察蜂群接近！', 'bg-cyan-300 text-slate-950', 1800);
+        audio.speak('wave_1', true);
+      } else if (w === 2) {
+        state.waveEnemiesLeft = 9;
+        showBanner('⚡ WAVE 2：重甲兵 & 雷射狙擊！注意左右閃避！', 'bg-amber-300 text-slate-950', 2000);
+        audio.speak('wave_2', true);
+      } else if (w === 3) {
+        state.waveEnemiesLeft = 10;
+        showBanner('🚀 WAVE 3：飛彈重裝突襲！善用護盾與閃避！', 'bg-orange-400 text-slate-950', 2000);
+        audio.speak('wave_3', true);
+      } else {
+        // WAVE 4: 壓軸巨型暗黑 SD 機甲魔王！
+        state.waveEnemiesLeft = 0;
+        state.boss = {
+          hp: diff.bossHp,
+          maxHp: diff.bossHp,
+          x: 0, // -0.45..0.45
+          targetX: 0,
+          z: 0.95, // 飛到 0.34 定位開打
+          phase: 'intro', // 'intro' | 'laser' | 'missiles' | 'core'
+          timer: 1.8,
+          hitFlash: 0,
+          cycleIdx: 0
+        };
+        document.getElementById('boss-hp-wrap').classList.remove('hidden');
+        showBanner('👾 WARNING！暗黑巨神兵「鋼鐵魔神」來襲！', 'bg-rose-500 text-white', 2400);
+        audio.playLaserAlert();
+        audio.speak('boss_alert', true);
+      }
+      updateHUD();
+    }
+
+    function spawnEnemyForWave() {
+      const diff = DIFFS[state.difficulty];
+      const lanes = [-1, 0, 1];
+      const lane = lanes[Math.floor(Math.random() * lanes.length)];
+      const r = Math.random();
+      const id = state.nextEnemyId++;
+      const hasChargingLaser = state.hazards.some(h => !h.fired);
+
+      if (state.wave === 1 || (state.wave === 2 && r < 0.45)) {
+        state.enemies.push({
+          id,
+          type: 'drone',
+          lane,
+          x: lane * 0.52 + (Math.random() - 0.5) * 0.1,
+          y: -0.06 + (Math.random() - 0.5) * 0.14,
+          z: 1.0,
+          speed: 0.28 * diff.enemySpeed,
+          hp: 24,
+          maxHp: 24,
+          hitFlash: 0,
+          wobble: Math.random() * 6
+        });
+      } else if (state.wave >= 2 && (r < 0.72 || hasChargingLaser)) {
+        // 若場上已有雷射正在蓄力，就改派重甲兵（絕不同時出現左右雙紅無解局！）
+        state.enemies.push({
+          id,
+          type: 'trooper',
+          lane,
+          x: lane * 0.48,
+          y: 0.04,
+          z: 1.0,
+          speed: 0.21 * diff.enemySpeed,
+          hp: 68,
+          maxHp: 68,
+          hitFlash: 0,
+          wobble: Math.random() * 6
+        });
+      } else {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        state.enemies.push({
+          id,
+          type: 'sniper',
+          lane: side,
+          x: side * 0.55,
+          y: -0.14,
+          z: 0.90,
+          speed: 0.18 * diff.enemySpeed,
+          hp: 40,
+          maxHp: 40,
+          hitFlash: 0,
+          wobble: Math.random() * 6
+        });
+        spawnLaserHazard(side, diff.warnTime, id);
+      }
+
+      if (state.wave === 3 && Math.random() < 0.55) {
+        spawnMissile((Math.random() - 0.5) * 0.7, -0.08);
+      }
+    }
+
+    function spawnLaserHazard(dangerSide, warnSec, ownerId = null) {
+      // 全場同一時間最多只允許 1 道蓄力雷射，杜絕左右全紅無解必中！
+      if (state.hazards.some(h => !h.fired)) return;
+      state.hazards.push({
+        ownerId,
+        dangerSide,
+        timer: warnSec,
+        maxTimer: warnSec,
+        fired: false,
+        fadeTimer: 0.45
+      });
+      audio.playLaserAlert();
+      const safeRight = dangerSide === -1;
+      showBanner(safeRight ? '⚠️ 危險！身體快往 ➡️ 右邊閃避！' : '⚠️ 危險！身體快往 ⬅️ 左邊閃避！', 'bg-rose-500 text-white', 1300);
+      audio.speak(safeRight ? 'dodge_right' : 'dodge_left', false);
+    }
+
+    function spawnMissile(startX, startY) {
+      const diff = DIFFS[state.difficulty];
+      state.missiles.push({
+        x: startX,
+        y: startY,
+        z: 0.95,
+        speed: 0.34 * diff.enemySpeed,
+        reflected: false
+      });
+    }
+
+    function damagePlayer(rawDmg) {
+      if (state.ultActiveTimer > 0) return;
+      const diff = DIFFS[state.difficulty];
+      const dmg = Math.round(rawDmg * diff.enemyDmgScale);
+      state.hp = Math.max(0, state.hp - dmg);
+      state.combo = 0;
+      state.damageFlash = 0.45;
+      state.screenShake = 16;
+      audio.playHitPlayer();
+      addPopText(canvas.width * 0.5, canvas.height * 0.48, `-${dmg} HP`, '#fb7185', 1.25);
+
+      if (state.hp > 0 && state.hp / state.maxHp <= 0.3 && !state.lowHpWarned) {
+        state.lowHpWarned = true;
+        audio.speak('low_hp', true);
+      }
+      updateHUD();
+
+      if (state.hp <= 0) {
+        endMatch(false);
+      }
+    }
+
+    function triggerPunch(side = 'right', tapCanvasX = null) {
+      if (state.phase !== 'playing' || state.isPaused || state.ultActiveTimer > 0) return;
+      const mecha = MECHAS[state.mechaId];
+      if (side === 'left') {
+        state.leftPunchAnim = 1.0;
+        state.leftPunchCd = 0.17;
+      } else {
+        state.rightPunchAnim = 1.0;
+        state.rightPunchCd = 0.17;
+      }
+
+      const cw = canvas.width, ch = canvas.height;
+      const punchScreenX = tapCanvasX !== null ? tapCanvasX : (side === 'left' ? cw * 0.36 : cw * 0.64);
+      const punchScreenY = ch * 0.46;
+
+      // 產生炫酷揮拳衝擊波／光劍斬擊線特效
+      state.slashes.push({
+        side,
+        weaponType: mecha.weaponType,
+        color: mecha.glow,
+        accent: mecha.secondary,
+        x: punchScreenX,
+        y: punchScreenY,
+        life: 0.24,
+        maxLife: 0.24
+      });
+
+      let hitAny = false;
+
+      // 1. 先檢查迎面飛來的飛彈（揮手就能凌空打爆！）
+      for (let i = state.missiles.length - 1; i >= 0; i--) {
+        const ms = state.missiles[i];
+        if (!ms.reflected && ms.z < 0.62) {
+          hitAny = true;
+          const pt = worldToScreen(ms.x, ms.y, ms.z);
+          spawnBurst(pt.x, pt.y, ['#fde047', '#fb923c', '#38bdf8'], 14);
+          addPopText(pt.x, pt.y, '💥 擊落飛彈！', '#38bdf8', 1.0);
+          state.missiles.splice(i, 1);
+          state.score += 120;
+          state.combo++;
+          addEnergy(10);
+          audio.playExplosion(false);
+          break;
+        }
+      }
+
+      // 2. 分區優先瞄準：左拳優先打左＋中路、右拳優先打右＋中路（同側沒怪時友善補打另側）
+      const isPreferredSide = (e) => side === 'left' ? e.x <= 0.18 : e.x >= -0.18;
+      const targets = state.enemies
+        .filter(e => e.z < 0.76)
+        .sort((a, b) => {
+          const pa = isPreferredSide(a) ? 0 : 1;
+          const pb = isPreferredSide(b) ? 0 : 1;
+          if (pa !== pb) return pa - pb;
+          return a.z - b.z;
+        });
+
+      const maxHits = mecha.cleaveBonus ? 2 : 1;
+      let hitsDone = 0;
+      for (const e of targets) {
+        if (hitsDone >= maxHits) break;
+        hitsDone++;
+        hitAny = true;
+        const dmg = mecha.punchDmg + (e.z < 0.36 ? 10 : 0);
+        e.hp -= dmg;
+        e.hitFlash = 0.16;
+        e.z = Math.min(0.85, e.z + 0.08);
+        const pt = worldToScreen(e.x, e.y, e.z);
+        // 把斬擊衝擊波直接導向命中敵機的位置！
+        if (hitsDone === 1 && state.slashes.length > 0) {
+          state.slashes[state.slashes.length - 1].x = pt.x;
+          state.slashes[state.slashes.length - 1].y = pt.y;
+        }
+        spawnBurst(pt.x, pt.y, [mecha.secondary, mecha.glow, '#ffffff'], 12);
+        addPopText(pt.x, pt.y - 18, e.z < 0.4 ? `CRIT -${dmg}!` : `POW -${dmg}`, mecha.secondary, e.z < 0.4 ? 1.15 : 0.95);
+
+        if (e.hp <= 0) {
+          state.kills++;
+          state.score += e.type === 'trooper' ? 250 : 150;
+          state.combo++;
+          addEnergy(14);
+          spawnBurst(pt.x, pt.y, ['#fde047', '#f97316', '#f43f5e', '#ffffff'], 24);
+          audio.playExplosion(false);
+          // 戰術斷招！打爆正在蓄力的狙擊機直接取消它的雷射！
+          const beforeLen = state.hazards.length;
+          state.hazards = state.hazards.filter(h => !(h.ownerId === e.id && !h.fired));
+          if (state.hazards.length < beforeLen) {
+            state.score += 150;
+            addEnergy(12);
+            addPopText(pt.x, pt.y - 46, '⚡ 雷射中斷！+150', '#34d399', 1.15);
+          }
+          state.enemies = state.enemies.filter(x => x !== e);
+        }
+      }
+
+      // 3. 攻擊巨型暗黑魔王 BOSS！
+      if (state.boss && state.boss.phase !== 'intro' && hitsDone === 0) {
+        hitAny = true;
+        const isCore = state.boss.phase === 'core';
+        const dmg = Math.round(mecha.punchDmg * (isCore ? 1.55 : 0.65));
+        state.boss.hp = Math.max(0, state.boss.hp - dmg);
+        state.boss.hitFlash = 0.14;
+        const bp = worldToScreen(state.boss.x, -0.04, state.boss.z);
+        spawnBurst(bp.x + (Math.random() - 0.5) * 90, bp.y + (Math.random() - 0.5) * 60, [mecha.secondary, '#ffffff', '#fb923c'], isCore ? 18 : 10);
+        addPopText(bp.x + (Math.random() - 0.5) * 80, bp.y - 40, isCore ? `🔥 弱點爆擊 -${dmg}!` : `-${dmg}`, isCore ? '#fde047' : '#e2e8f0', isCore ? 1.25 : 0.95);
+        state.score += isCore ? 140 : 60;
+        state.combo++;
+        addEnergy(isCore ? 9 : 5);
+        if (state.boss.hp <= 0) {
+          defeatBoss();
+        }
+      }
+
+      if (hitAny) {
+        state.screenShake = Math.max(state.screenShake, 7);
+        state.hitstop = 0.025;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        if (state.combo === 10 || state.combo === 20) audio.speak('combo_high', false);
+      }
+      audio.playPunch(mecha.weaponType, hitAny);
+      updateHUD();
+    }
+
+    function triggerUltimate() {
+      if (state.phase !== 'playing' || state.ultEnergy < 100 || state.ultActiveTimer > 0) return;
+      const mecha = MECHAS[state.mechaId];
+      state.ultEnergy = 0;
+      state.ultAnnounced = false;
+      state.ultActiveTimer = 1.65;
+      state.screenShake = 20;
+      audio.playUltimateBeam();
+      audio.speak('ult_fire', true);
+      showBanner(`🌟 ${mecha.ultName}！！全出力發射！`, 'bg-yellow-300 text-slate-950', 1800);
+
+      // 瞬間清光所有飛彈與小兵，並對 BOSS 造成巨量傷害！
+      state.missiles.forEach(ms => {
+        const pt = worldToScreen(ms.x, ms.y, ms.z);
+        spawnBurst(pt.x, pt.y, ['#fde047', '#38bdf8', '#ffffff'], 16);
+      });
+      state.missiles = [];
+      state.hazards = [];
+
+      state.enemies.forEach(e => {
+        const pt = worldToScreen(e.x, e.y, e.z);
+        spawnBurst(pt.x, pt.y, [mecha.secondary, mecha.glow, '#ffffff'], 28);
+        state.kills++;
+        state.score += 220;
+        state.combo++;
+      });
+      state.enemies = [];
+
+      if (state.boss) {
+        const ultDmg = 165;
+        state.boss.hp = Math.max(0, state.boss.hp - ultDmg);
+        state.boss.hitFlash = 0.4;
+        const bp = worldToScreen(state.boss.x, -0.04, state.boss.z);
+        spawnBurst(bp.x, bp.y, ['#fde047', mecha.glow, '#ffffff', '#38bdf8'], 45);
+        addPopText(bp.x, bp.y - 50, `💥 超必殺 -${ultDmg}!!`, '#fde047', 1.45);
+        state.score += 500;
+        if (state.boss.hp <= 0) defeatBoss();
+      }
+      audio.playExplosion(true);
+      updateHUD();
+    }
+
+    function defeatBoss() {
+      if (!state.boss) return;
+      const bp = worldToScreen(state.boss.x, -0.04, state.boss.z);
+      spawnBurst(bp.x, bp.y, ['#fde047', '#fb923c', '#f43f5e', '#38bdf8', '#ffffff'], 70);
+      state.boss = null;
+      state.hazards = [];
+      state.missiles = [];
+      state.pendingBossMissileTimer = 0;
+      state.bossDefeatTimer = 0.95; // 使用主迴圈計時器，暫停時絕不偷跑！
+      state.score += 1500;
+      state.kills++;
+      state.screenShake = 26;
+      audio.playExplosion(true);
+      document.getElementById('boss-hp-wrap').classList.add('hidden');
+    }
+
+    function endMatch(won) {
+      state.phase = won ? 'victory' : 'defeat';
+      document.getElementById('ult-btn-wrap').classList.add('hidden');
+      document.getElementById('boss-hp-wrap').classList.add('hidden');
+
+      document.getElementById('modal-title').textContent = won ? '🏆 機甲戰線大勝利！' : '⚡ 機甲整備重來！';
+      document.getElementById('modal-subtitle').textContent = won ? '太帥啦指揮官！暗黑機甲軍團已被徹底擊潰！' : '差一點就贏了！換台機甲或再挑戰一次吧！';
+      const hl = document.getElementById('result-headline');
+      hl.textContent = won ? '🎉 任務達成！你是真正的機甲英雄！' : '💪 機甲能源耗盡，下次一定打爆它！';
+      hl.className = won ? 'text-xl sm:text-2xl font-black text-emerald-700' : 'text-xl sm:text-2xl font-black text-rose-600';
+      document.getElementById('result-score').textContent = `總分：${state.score.toLocaleString()} 分 · 最大連擊：${state.maxCombo}`;
+      document.getElementById('result-stats').textContent = `擊落敵機：${state.kills} · 完美閃避：${state.perfectDodges} 次 · 護盾反彈：${state.shieldReflects} 次`;
+
+      document.getElementById('result-box').classList.remove('hidden');
+      document.getElementById('resume-box').classList.add('hidden');
+      document.getElementById('modal-overlay').classList.remove('hidden');
+
+      audio.speak(won ? 'victory' : 'defeat', true);
+    }
+
+    function updateBattle(dt) {
+      if (state.hitstop > 0) {
+        state.hitstop -= dt;
+        return;
+      }
+
+      // 動畫與冷卻衰減
+      state.leftPunchAnim = Math.max(0, state.leftPunchAnim - dt * 5.2);
+      state.rightPunchAnim = Math.max(0, state.rightPunchAnim - dt * 5.2);
+      state.leftPunchCd = Math.max(0, state.leftPunchCd - dt);
+      state.rightPunchCd = Math.max(0, state.rightPunchCd - dt);
+      state.damageFlash = Math.max(0, state.damageFlash - dt * 2.0);
+      state.dodgeFlash = Math.max(0, state.dodgeFlash - dt * 2.2);
+      state.ultActiveTimer = Math.max(0, state.ultActiveTimer - dt);
+      if (state.screenShake > 0.2) state.screenShake *= Math.pow(0.76, dt * 60);
+      else state.screenShake = 0;
+
+      // 駕駛艙平滑跟隨閃避方向
+      const lerpC = 1 - Math.pow(1 - 0.25, dt * 60);
+      state.cockpitShift += (state.dodgeLane - state.cockpitShift) * lerpC;
+
+      // 波次生怪
+      const diff = DIFFS[state.difficulty];
+      if (state.wave <= 3) {
+        if (state.waveEnemiesLeft > 0) {
+          state.spawnTimer -= dt;
+          if (state.spawnTimer <= 0 && state.enemies.length < 4) {
+            spawnEnemyForWave();
+            state.waveEnemiesLeft--;
+            state.spawnTimer = (1.35 + Math.random() * 0.65) * diff.spawnRate;
+          }
+        } else if (state.enemies.length === 0 && state.hazards.length === 0 && state.missiles.length === 0) {
+          state.waveClearPause += dt;
+          if (state.waveClearPause >= 1.3) {
+            state.waveClearPause = 0;
+            startWave(state.wave + 1);
+          }
+        }
+      }
+
+      // 更新敵機逼近
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        e.wobble += dt * 5;
+        if (e.hitFlash > 0) e.hitFlash -= dt;
+        e.z -= e.speed * dt;
+        if (e.z <= 0.08) {
+          // 敵機撞擊玩家（若開啟交叉護盾則減傷並反彈擊爆！）
+          if (state.isShielding) {
+            const pt = worldToScreen(e.x, e.y, 0.16);
+            spawnBurst(pt.x, pt.y, ['#38bdf8', '#fde047', '#ffffff'], 18);
+            addPopText(pt.x, pt.y, '🛡️ 護盾彈飛！', '#38bdf8', 1.05);
+            audio.playShieldReflect();
+            state.shieldReflects++;
+            state.score += 100;
+            addEnergy(12);
+          } else {
+            damagePlayer(e.type === 'trooper' ? 18 : 12);
+          }
+          state.enemies.splice(i, 1);
+        }
+      }
+
+      // 更新雷射鎖定閃避區域
+      for (let i = state.hazards.length - 1; i >= 0; i--) {
+        const h = state.hazards[i];
+        if (!h.fired) {
+          h.timer -= dt;
+          if (h.timer <= 0) {
+            h.fired = true;
+            // dangerSide === -1 -> 左&中危險，往右 (+1) 安全！
+            // dangerSide === +1 -> 右&中危險，往左 (-1) 安全！
+            const safeLane = -h.dangerSide;
+            if (state.dodgeLane === safeLane) {
+              state.perfectDodges++;
+              state.dodgeFlash = 0.55;
+              state.score += 200;
+              addEnergy(24);
+              addPopText(canvas.width * 0.5, canvas.height * 0.42, '✨ 完美閃避！+24%能量', '#34d399', 1.25);
+              audio.playShieldReflect();
+              audio.speak('perfect_dodge', false);
+            } else if (state.isShielding) {
+              state.shieldReflects++;
+              addPopText(canvas.width * 0.5, canvas.height * 0.45, '🛡️ 護盾格擋！', '#38bdf8', 1.15);
+              audio.playShieldReflect();
+              damagePlayer(5);
+            } else {
+              damagePlayer(20);
+            }
+          }
+        } else {
+          h.fadeTimer -= dt;
+          if (h.fadeTimer <= 0) state.hazards.splice(i, 1);
+        }
+      }
+
+      // 更新迎面飛彈（可揮手打爆，或交叉護盾反彈炸傷 BOSS！）
+      for (let i = state.missiles.length - 1; i >= 0; i--) {
+        const ms = state.missiles[i];
+        if (!ms.reflected) {
+          ms.z -= ms.speed * dt;
+          if (ms.z <= 0.12) {
+            if (state.isShielding) {
+              ms.reflected = true;
+              state.shieldReflects++;
+              state.score += 180;
+              addEnergy(16);
+              addPopText(canvas.width * 0.5, canvas.height * 0.5, '🛡️ 飛彈反彈！', '#38bdf8', 1.2);
+              audio.playShieldReflect();
+              audio.speak('shield_reflect', false);
+            } else {
+              damagePlayer(14);
+              state.missiles.splice(i, 1);
+            }
+          }
+        } else {
+          ms.z += 0.9 * dt;
+          if (ms.z >= 0.42 && state.boss) {
+            const dmg = 55;
+            state.boss.hp = Math.max(0, state.boss.hp - dmg);
+            state.boss.hitFlash = 0.2;
+            const bp = worldToScreen(state.boss.x, -0.04, state.boss.z);
+            spawnBurst(bp.x, bp.y, ['#38bdf8', '#fde047', '#f97316'], 26);
+            addPopText(bp.x, bp.y - 30, `💥 反彈重擊 -${dmg}!`, '#38bdf8', 1.25);
+            audio.playExplosion(false);
+            state.missiles.splice(i, 1);
+            if (state.boss.hp <= 0) defeatBoss();
+          } else if (ms.z >= 1.0) {
+            state.missiles.splice(i, 1);
+          }
+        }
+      }
+
+      // BOSS 擊敗過場計時器（受暫停控制）
+      if (state.bossDefeatTimer > 0) {
+        state.bossDefeatTimer -= dt;
+        if (state.bossDefeatTimer <= 0) {
+          endMatch(true);
+          return;
+        }
+      }
+
+      // BOSS 第二發飛彈計時器（取代 setTimeout，暫停時不偷跑！）
+      if (state.pendingBossMissileTimer > 0) {
+        state.pendingBossMissileTimer -= dt;
+        if (state.pendingBossMissileTimer <= 0 && state.boss) {
+          spawnMissile(0.35, -0.08);
+        }
+      }
+
+      // 更新巨型 BOSS 狀態機
+      if (state.boss) {
+        const b = state.boss;
+        if (b.hitFlash > 0) b.hitFlash -= dt;
+        if (b.z > 0.34) b.z = Math.max(0.34, b.z - 0.35 * dt);
+        b.x += (b.targetX - b.x) * Math.min(1, dt * 3);
+        b.timer -= dt;
+
+        if (b.timer <= 0) {
+          const pattern = ['laser', 'missiles', 'core'][b.cycleIdx % 3];
+          b.cycleIdx++;
+          b.phase = pattern;
+          if (pattern === 'laser') {
+            const side = Math.random() < 0.5 ? -1 : 1;
+            b.targetX = side * 0.26;
+            spawnLaserHazard(side, diff.warnTime);
+            b.timer = diff.warnTime + 1.1;
+          } else if (pattern === 'missiles') {
+            b.targetX = 0;
+            spawnMissile(-0.35, -0.08);
+            state.pendingBossMissileTimer = 0.55;
+            showBanner('🚀 魔王發射飛彈！揮手打爆或交叉開護盾！', 'bg-orange-400 text-slate-950', 1600);
+            b.timer = 2.8;
+          } else {
+            b.targetX = 0;
+            showBanner('⚡ 魔王核心過熱外露！左右狂拳猛攻！！', 'bg-yellow-300 text-slate-950', 2200);
+            audio.speak('boss_core', true);
+            b.timer = 3.8;
+          }
+        }
+      }
+
+      // 更新特效與浮動文字
+      for (let i = state.slashes.length - 1; i >= 0; i--) {
+        state.slashes[i].life -= dt;
+        if (state.slashes[i].life <= 0) state.slashes.splice(i, 1);
+      }
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.life -= dt;
+        if (p.life <= 0) { state.particles.splice(i, 1); continue; }
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt;
+      }
+      for (let i = state.popTexts.length - 1; i >= 0; i--) {
+        const t = state.popTexts[i];
+        t.life -= dt;
+        t.y -= 48 * dt;
+        if (t.life <= 0) state.popTexts.splice(i, 1);
+      }
+
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const mecha = MECHAS[state.mechaId];
+      document.getElementById('hud-mecha-name').textContent = mecha.name;
+      document.getElementById('hud-wave-badge').textContent =
+        state.phase === 'calibrating' ? '校準中...' :
+        state.wave <= 3 ? `WAVE ${state.wave} / 3` : '👾 BOSS 戰';
+      document.getElementById('hp-bar').style.width = `${(state.hp / state.maxHp) * 100}%`;
+      document.getElementById('hp-text').textContent = `${state.hp}`;
+      document.getElementById('ult-bar').style.width = `${state.ultEnergy}%`;
+      document.getElementById('ult-text').textContent = `${Math.round(state.ultEnergy)}%`;
+      document.getElementById('score-display').textContent = state.score.toLocaleString();
+      document.getElementById('combo-display').textContent = state.combo;
+
+      const ultWrap = document.getElementById('ult-btn-wrap');
+      ultWrap.classList.toggle('hidden', !(state.phase === 'playing' && state.ultEnergy >= 100 && state.ultActiveTimer <= 0));
+
+      if (state.boss) {
+        const pct = Math.ceil((state.boss.hp / state.boss.maxHp) * 100);
+        document.getElementById('boss-hp-bar').style.width = `${pct}%`;
+        document.getElementById('boss-hp-pct').textContent = `${pct}%`;
+      }
+
+      // 更新底部 3 格發光閃避雷達條（結合玩家站位 + 雷射危險／安全區警示！）
+      const activeHazard = state.hazards.find(h => !h.fired);
+      const slots = [
+        { el: document.getElementById('radar-left'), lane: -1, label: '⬅️ 左閃' },
+        { el: document.getElementById('radar-center'), lane: 0, label: state.isShielding ? '🛡️ 護盾' : '🟦 中央' },
+        { el: document.getElementById('radar-right'), lane: 1, label: '➡️ 右閃' }
+      ];
+      slots.forEach(({ el, lane, label }) => {
+        const isHere = state.dodgeLane === lane;
+        const isDanger = activeHazard && (lane === 0 || lane === activeHazard.dangerSide);
+        const isSafe = activeHazard && lane === -activeHazard.dangerSide;
+        el.textContent = isHere ? `🤖 ${label}` : (isSafe ? `✅ ${label}` : label);
+        if (isHere && isSafe) {
+          el.className = 'w-20 sm:w-28 py-1.5 rounded-xl text-center text-xs sm:text-sm font-black border-2 border-emerald-300 bg-emerald-500 text-slate-950 scale-105 shadow-lg transition-all duration-100';
+        } else if (isHere && isDanger) {
+          el.className = 'w-20 sm:w-28 py-1.5 rounded-xl text-center text-xs sm:text-sm font-black border-2 border-rose-300 bg-rose-500 text-white animate-pulse transition-all duration-100';
+        } else if (isHere) {
+          el.className = 'w-20 sm:w-28 py-1.5 rounded-xl text-center text-xs sm:text-sm font-black border-2 border-cyan-300 bg-cyan-400/90 text-slate-950 scale-105 transition-all duration-100';
+        } else if (isSafe) {
+          el.className = 'w-20 sm:w-28 py-1.5 rounded-xl text-center text-xs sm:text-sm font-black border-2 border-emerald-400 bg-emerald-500/30 text-emerald-200 animate-pulse transition-all duration-100';
+        } else if (isDanger) {
+          el.className = 'w-20 sm:w-28 py-1.5 rounded-xl text-center text-xs sm:text-sm font-black border-2 border-rose-500/70 bg-rose-950/60 text-rose-300 transition-all duration-100';
+        } else {
+          el.className = 'w-20 sm:w-28 py-1.5 rounded-xl text-center text-xs sm:text-sm font-black border-2 border-slate-700 bg-slate-800/80 text-slate-400 transition-all duration-100';
+        }
+      });
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4. SD 機甲視覺渲染引擎（實景 AR / 星際基地 + Q版機甲敵軍 + 第一人稱機甲雙拳）
+    // ----------------------------------------------------------------------------
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // 2.5D 戰場座標 (x: -1..1, y: -0.5..0.5, z: 0.08近..1.0遠) -> 螢幕座標
+    function worldToScreen(wx, wy, wz) {
+      const cw = canvas.width, ch = canvas.height;
+      const depthScale = 1 / (0.28 + wz * 1.45);
+      const shiftPx = -state.cockpitShift * cw * 0.14;
+      const shakeX = state.screenShake > 0.3 ? (Math.random() - 0.5) * state.screenShake : 0;
+      const shakeY = state.screenShake > 0.3 ? (Math.random() - 0.5) * state.screenShake : 0;
+      return {
+        x: cw * 0.5 + wx * cw * 0.32 * depthScale + shiftPx + shakeX,
+        y: ch * 0.44 + wy * ch * 0.35 * depthScale + (1 - wz) * ch * 0.06 + shakeY,
+        s: depthScale * Math.min(cw, ch) * 0.14
+      };
+    }
+
+    // 星際基地背景粒子
+    const stars = Array.from({ length: 65 }, () => ({
+      x: Math.random(), y: Math.random() * 0.65, r: 1 + Math.random() * 2.2, spd: 0.2 + Math.random() * 0.6
+    }));
+
+    // 方案 A：超清晰 2.5D SD 機甲科幻城市／星際基地主戰場（毫無雜物干擾！）
+    const skyline = [
+      { x: 0.04, w: 0.07, h: 0.16 }, { x: 0.12, w: 0.09, h: 0.23 }, { x: 0.22, w: 0.06, h: 0.14 },
+      { x: 0.30, w: 0.08, h: 0.19 }, { x: 0.62, w: 0.08, h: 0.20 }, { x: 0.72, w: 0.06, h: 0.15 },
+      { x: 0.79, w: 0.09, h: 0.24 }, { x: 0.89, w: 0.08, h: 0.17 }
+    ];
+
+    function drawBackground(now) {
+      const cw = canvas.width, ch = canvas.height;
+      const horY = ch * 0.54;
+      const shiftPx = -state.cockpitShift * cw * 0.08;
+
+      // 1. 壯麗科幻星夜天空漸層
+      const bg = ctx.createLinearGradient(0, 0, 0, ch);
+      bg.addColorStop(0, '#070b1e');
+      bg.addColorStop(0.45, '#172554');
+      bg.addColorStop(0.55, '#1e3a8a');
+      bg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // 2. 閃爍星空 + 遠方地平線能量光暈
+      ctx.fillStyle = '#e0f2fe';
+      stars.forEach(st => {
+        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(now * 0.0022 * st.spd + st.x * 10));
+        ctx.globalAlpha = alpha;
+        ctx.beginPath(); ctx.arc(st.x * cw, st.y * ch * 0.82, st.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      const glow = ctx.createRadialGradient(cw * 0.5 + shiftPx * 0.4, horY, 10, cw * 0.5 + shiftPx * 0.4, horY, cw * 0.48);
+      glow.addColorStop(0, 'rgba(56, 189, 248, 0.36)');
+      glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, horY - ch * 0.3, cw, ch * 0.45);
+
+      // 3. 科幻基地天際線剪影與發光窗戶
+      skyline.forEach((b, idx) => {
+        const bx = b.x * cw + shiftPx * 0.45;
+        const bw = b.w * cw;
+        const bh = b.h * ch;
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.fillRect(bx, horY - bh, bw, bh);
+        ctx.strokeRect(bx, horY - bh, bw, bh);
+        // 科技窗格亮燈
+        ctx.fillStyle = idx % 2 === 0 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(250, 204, 21, 0.55)';
+        for (let wy = horY - bh + 12; wy < horY - 12; wy += 16) {
+          ctx.fillRect(bx + bw * 0.2, wy, bw * 0.6, 5);
+        }
+      });
+
+      // 4. 2.5D 動態流動霓虹戰甲甲板
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, horY, cw, ch - horY);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+      ctx.lineWidth = 2;
+      for (let i = -6; i <= 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cw * 0.5 + i * cw * 0.04 + shiftPx * 0.5, horY);
+        ctx.lineTo(cw * 0.5 + i * cw * 0.22 + shiftPx * 1.6, ch);
+        ctx.stroke();
+      }
+      const scroll = (now * 0.0005) % 1;
+      for (let r = 0; r < 6; r++) {
+        const t = ((r + scroll) / 6);
+        const y = horY + Math.pow(t, 1.9) * (ch - horY);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
+      }
+      // 地平線亮線
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, horY); ctx.lineTo(cw, horY); ctx.stroke();
+    }
+
+    // 繪製右下角「鋼彈風格 AR 駕駛員通信小窗」— 即時替駕駛員戴上發光機甲護目鏡！
+    function drawPilotCommsPIP(lm, now) {
+      const pipWrap = document.getElementById('pilot-pip-wrap');
+      const shouldShow = state.showPilotPip && state.cameraReady && state.inputMode === 'camera';
+      pipWrap.classList.toggle('hidden', !shouldShow);
+      if (!shouldShow || video.readyState < 2 || video.videoWidth <= 0) return;
+
+      const pw = pilotCanvas.width, ph = pilotCanvas.height;
+      const mecha = MECHAS[state.mechaId];
+
+      // 1. 鏡像繪製駕駛員前置鏡頭
+      pilotCtx.save();
+      pilotCtx.scale(-1, 1);
+      pilotCtx.drawImage(video, -pw, 0, pw, ph);
+      pilotCtx.restore();
+
+      // 2. 科幻通信淡藍濾鏡＋掃描線
+      pilotCtx.fillStyle = 'rgba(14, 116, 144, 0.16)';
+      pilotCtx.fillRect(0, 0, pw, ph);
+      pilotCtx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      for (let y = 0; y < ph; y += 6) {
+        pilotCtx.fillRect(0, y, pw, 1.5);
+      }
+
+      // 3. 畫出中立站位中心參考線（讓駕駛員一眼知道自己偏左還偏右）
+      if (poseTracker.centerX !== null) {
+        const cx = poseTracker.centerX * pw;
+        pilotCtx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        pilotCtx.lineWidth = 1.5;
+        pilotCtx.setLineDash([4, 4]);
+        pilotCtx.beginPath(); pilotCtx.moveTo(cx, 0); pilotCtx.lineTo(cx, ph); pilotCtx.stroke();
+        pilotCtx.setLineDash([]);
+      }
+
+      // 4. 即時 AR 機甲頭盔護目鏡 (Visor) 疊加在駕駛員雙眼與額頭上！
+      if (lm && lm.length > 8 && (lm[2].visibility ?? 0) > 0.5 && (lm[5].visibility ?? 0) > 0.5) {
+        const lEye = { x: (1 - lm[2].x) * pw, y: lm[2].y * ph };
+        const rEye = { x: (1 - lm[5].x) * pw, y: lm[5].y * ph };
+        const ex = (lEye.x + rEye.x) / 2;
+        const ey = (lEye.y + rEye.y) / 2;
+        const eyeDist = Math.hypot(rEye.x - lEye.x, rEye.y - lEye.y);
+        const angle = Math.atan2(rEye.y - lEye.y, rEye.x - lEye.x);
+        const vw = Math.max(44, eyeDist * 2.45);
+        const vh = vw * 0.42;
+
+        pilotCtx.save();
+        pilotCtx.translate(ex, ey);
+        pilotCtx.rotate(angle);
+
+        // 頭盔額頭 V 字天線（SD 機甲標誌！）
+        pilotCtx.strokeStyle = mecha.secondary;
+        pilotCtx.lineWidth = 3;
+        pilotCtx.beginPath();
+        pilotCtx.moveTo(-vw * 0.35, -vh * 1.15);
+        pilotCtx.lineTo(0, -vh * 0.55);
+        pilotCtx.lineTo(vw * 0.35, -vh * 1.15);
+        pilotCtx.stroke();
+
+        // 發光半透明機甲護目鏡 (Visor)
+        pilotCtx.fillStyle = mecha.glow + '55';
+        pilotCtx.strokeStyle = mecha.secondary;
+        pilotCtx.lineWidth = 2.5;
+        pilotCtx.beginPath();
+        pilotCtx.moveTo(-vw * 0.52, -vh * 0.38);
+        pilotCtx.lineTo(vw * 0.52, -vh * 0.38);
+        pilotCtx.lineTo(vw * 0.44, vh * 0.42);
+        pilotCtx.lineTo(0, vh * 0.25);
+        pilotCtx.lineTo(-vw * 0.44, vh * 0.42);
+        pilotCtx.closePath();
+        pilotCtx.fill();
+        pilotCtx.stroke();
+
+        // 護目鏡科技反光亮條
+        pilotCtx.strokeStyle = 'rgba(255,255,255,0.7)';
+        pilotCtx.lineWidth = 2;
+        pilotCtx.beginPath();
+        pilotCtx.moveTo(-vw * 0.35, -vh * 0.14);
+        pilotCtx.lineTo(-vw * 0.08, -vh * 0.14);
+        pilotCtx.stroke();
+        pilotCtx.restore();
+
+        // 左右出拳亮點回饋
+        if (state.leftPunchAnim > 0.2) {
+          pilotCtx.fillStyle = 'rgba(250, 204, 21, 0.7)';
+          pilotCtx.fillRect(0, 0, 10, ph);
+        }
+        if (state.rightPunchAnim > 0.2) {
+          pilotCtx.fillStyle = 'rgba(250, 204, 21, 0.7)';
+          pilotCtx.fillRect(pw - 10, 0, 10, ph);
+        }
+      }
+    }
+
+    // 繪製 SD 可愛又帥氣的敵方機器人 (蜂機 / 裝甲兵 / 狙擊機)
+    function drawSDEnemy(e, now) {
+      const pt = worldToScreen(e.x, e.y + Math.sin(e.wobble) * 0.025, e.z);
+      const u = pt.s * (e.type === 'trooper' ? 0.58 : e.type === 'sniper' ? 0.5 : 0.42);
+      const inStrikeZone = e.z < 0.70;
+
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+
+      // 進入可擊打範圍時亮起發光鎖定瞄準環（黃金距離更亮！）
+      if (inStrikeZone) {
+        const golden = e.z < 0.42;
+        ctx.strokeStyle = golden ? '#fde047' : 'rgba(56, 189, 248, 0.75)';
+        ctx.lineWidth = golden ? 4 : 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, u * 1.48, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.lineWidth = Math.max(2.5, u * 0.08);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineJoin = 'round';
+
+      if (e.type === 'drone') {
+        // 🛸 SD 偵察蜂機（圓滾滾紫色鋼甲 + 雙翼 + 發光單眼）
+        ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : '#6366f1';
+        [-1, 1].forEach(d => {
+          ctx.beginPath();
+          ctx.moveTo(d * u * 0.7, -u * 0.1);
+          ctx.lineTo(d * u * 1.45, -u * 0.48);
+          ctx.lineTo(d * u * 1.2, u * 0.28);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+        ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : '#818cf8';
+        ctx.beginPath(); ctx.arc(0, 0, u * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 酷炫護目鏡與紅眼
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.roundRect(-u * 0.62, -u * 0.28, u * 1.24, u * 0.46, u * 0.22); ctx.fill();
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath(); ctx.arc(0, -u * 0.05, u * 0.18, 0, Math.PI * 2); ctx.fill();
+
+      } else if (e.type === 'trooper') {
+        // 🤖 SD 鐵甲重兵（大頭 Q 版機甲 + 頭頂 V 字天線 + 雙肩裝甲）
+        ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : '#f97316';
+        // 雙肩裝甲
+        [-1, 1].forEach(d => {
+          ctx.beginPath(); ctx.roundRect(d > 0 ? u * 0.55 : -u * 1.2, -u * 0.05, u * 0.65, u * 0.72, u * 0.18); ctx.fill(); ctx.stroke();
+        });
+        // 身體
+        ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : '#475569';
+        ctx.beginPath(); ctx.roundRect(-u * 0.62, u * 0.22, u * 1.24, u * 0.9, u * 0.2); ctx.fill(); ctx.stroke();
+        // 大頭盔 (SD 比例！)
+        ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : '#e2e8f0';
+        ctx.beginPath(); ctx.roundRect(-u * 0.76, -u * 0.82, u * 1.52, u * 1.12, u * 0.34); ctx.fill(); ctx.stroke();
+        // 黃色 V 字天線
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(3.5, u * 0.12);
+        ctx.beginPath(); ctx.moveTo(-u * 0.48, -u * 1.05); ctx.lineTo(0, -u * 0.7); ctx.lineTo(u * 0.48, -u * 1.05); ctx.stroke();
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(2.5, u * 0.08);
+        // 眼罩與發光雙眼
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.roundRect(-u * 0.58, -u * 0.42, u * 1.16, u * 0.4, u * 0.12); ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-u * 0.42, -u * 0.3, u * 0.3, u * 0.16);
+        ctx.fillRect(u * 0.12, -u * 0.3, u * 0.3, u * 0.16);
+
+      } else {
+        // 🔫 SD 雷射狙擊機（菱形高能機體 + 蓄力紅雷射眼）
+        ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : '#f43f5e';
+        ctx.beginPath();
+        ctx.moveTo(0, -u * 0.95); ctx.lineTo(u * 0.95, 0); ctx.lineTo(0, u * 0.95); ctx.lineTo(-u * 0.95, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(0, 0, u * 0.42, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(0, 0, u * 0.22 * (1 + Math.sin(now * 0.02) * 0.2), 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 血條（若扣血中顯示）
+      if (e.hp < e.maxHp) {
+        const bw = u * 1.5;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-bw / 2, -u * 1.28, bw, 7);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(-bw / 2 + 1, -u * 1.28 + 1, (bw - 2) * (e.hp / e.maxHp), 5);
+      }
+      ctx.restore();
+    }
+
+    // 繪製壓軸巨型 SD 機甲大魔王「暗黑巨神兵」
+    function drawSDBoss(b, now) {
+      const bp = worldToScreen(b.x, -0.04 + Math.sin(now * 0.004) * 0.025, b.z);
+      const u = bp.s * 1.08;
+      const isCore = b.phase === 'core';
+
+      ctx.save();
+      ctx.translate(bp.x, bp.y);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = Math.max(3.5, u * 0.06);
+      ctx.lineJoin = 'round';
+
+      // 背後暗黑魔王推進巨翼
+      ctx.fillStyle = '#4c1d95';
+      [-1, 1].forEach(d => {
+        ctx.beginPath();
+        ctx.moveTo(d * u * 0.55, -u * 0.2);
+        ctx.lineTo(d * u * 1.85, -u * 0.95);
+        ctx.lineTo(d * u * 1.55, u * 0.35);
+        ctx.lineTo(d * u * 0.65, u * 0.45);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+
+      // 巨大雙肩重裝甲
+      ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : '#312e81';
+      [-1, 1].forEach(d => {
+        ctx.beginPath();
+        ctx.roundRect(d > 0 ? u * 0.65 : -u * 1.45, -u * 0.15, u * 0.8, u * 0.9, u * 0.22);
+        ctx.fill(); ctx.stroke();
+      });
+
+      // 裝甲胸口（過熱階段打開露出發光弱點核心！）
+      ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : '#1e1b4b';
+      ctx.beginPath(); ctx.roundRect(-u * 0.78, u * 0.15, u * 1.56, u * 1.05, u * 0.22); ctx.fill(); ctx.stroke();
+
+      const corePulse = 1 + Math.sin(now * 0.02) * 0.15;
+      ctx.fillStyle = isCore ? '#fde047' : '#ef4444';
+      ctx.shadowColor = isCore ? '#fde047' : '#ef4444';
+      ctx.shadowBlur = isCore ? 28 : 12;
+      ctx.beginPath();
+      ctx.arc(0, u * 0.65, u * (isCore ? 0.38 : 0.2) * corePulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.stroke();
+
+      // SD 巨大霸氣魔王頭盔 + 黃金惡魔雙角
+      ctx.fillStyle = b.hitFlash > 0 ? '#ffffff' : '#1e293b';
+      ctx.beginPath(); ctx.roundRect(-u * 0.82, -u * 0.92, u * 1.64, u * 1.15, u * 0.32); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#facc15';
+      [-1, 1].forEach(d => {
+        ctx.beginPath();
+        ctx.moveTo(d * u * 0.3, -u * 0.82);
+        ctx.lineTo(d * u * 1.05, -u * 1.42);
+        ctx.lineTo(d * u * 0.65, -u * 0.65);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+
+      // 魔王雙眼
+      ctx.fillStyle = '#020617';
+      ctx.beginPath(); ctx.roundRect(-u * 0.62, -u * 0.45, u * 1.24, u * 0.38, u * 0.12); ctx.fill();
+      ctx.fillStyle = isCore ? '#38bdf8' : '#f43f5e';
+      ctx.beginPath();
+      ctx.moveTo(-u * 0.48, -u * 0.36); ctx.lineTo(-u * 0.1, -u * 0.24); ctx.lineTo(-u * 0.42, -u * 0.16); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(u * 0.48, -u * 0.36); ctx.lineTo(u * 0.1, -u * 0.24); ctx.lineTo(u * 0.42, -u * 0.16); ctx.closePath(); ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 繪製雷射危險走廊與超大方向閃避箭頭
+    function drawHazards(now) {
+      const cw = canvas.width, ch = canvas.height;
+      state.hazards.forEach(h => {
+        const isLeftDanger = h.dangerSide === -1;
+        const xStart = isLeftDanger ? 0 : cw * 0.35;
+        const width = cw * 0.65;
+        const progress = 1 - Math.max(0, h.timer) / h.maxTimer;
+
+        ctx.save();
+        if (!h.fired) {
+          const blink = 0.22 + 0.18 * Math.sin(now * 0.025);
+          ctx.fillStyle = `rgba(244, 63, 94, ${blink})`;
+          ctx.fillRect(xStart, 0, width, ch);
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(xStart + 4, 4, width - 8, ch - 8);
+
+          // 蓄力進度條與巨型安全方向指示
+          const safeX = isLeftDanger ? cw * 0.84 : cw * 0.16;
+          const safeY = ch * 0.5;
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
+          ctx.fillRect(isLeftDanger ? cw * 0.65 : 0, 0, cw * 0.35, ch);
+          ctx.fillStyle = '#34d399';
+          ctx.font = `900 ${Math.round(Math.min(cw, ch) * 0.065)}px "Noto Sans TC", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(isLeftDanger ? '➡️ 快往右！' : '⬅️ 快往左！', safeX, safeY);
+
+          // 倒數收束雷射線
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 4 + progress * 10;
+          ctx.beginPath();
+          ctx.moveTo(xStart + width / 2, 0);
+          ctx.lineTo(xStart + width / 2, ch);
+          ctx.stroke();
+        } else {
+          // 雷射爆發光柱！
+          ctx.globalAlpha = Math.max(0, h.fadeTimer / 0.45);
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(xStart, 0, width, ch);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(xStart + width * 0.25, 0, width * 0.5, ch);
+        }
+        ctx.restore();
+      });
+    }
+
+    // 繪製迎面飛彈
+    function drawMissiles() {
+      state.missiles.forEach(ms => {
+        const pt = worldToScreen(ms.x, ms.y, ms.z);
+        const r = Math.max(10, pt.s * 0.24);
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.fillStyle = ms.reflected ? '#38bdf8' : '#f97316';
+        ctx.shadowColor = ms.reflected ? '#38bdf8' : '#ef4444';
+        ctx.shadowBlur = 18;
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.25, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#fffbeb';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // 繪製第一人稱 SD 機甲雙手裝甲（左拳／右拳／光劍／星光砲＋交叉能量護盾＋必殺巨砲）
+    function drawMechaCockpitHands(now) {
+      const cw = canvas.width, ch = canvas.height;
+      const mecha = MECHAS[state.mechaId];
+      const u = Math.min(cw, ch) * 0.13;
+      const idleBob = Math.sin(now * 0.005) * 8;
+      const shiftX = state.cockpitShift * cw * 0.08;
+
+      const drawHand = (side, punchAnim) => {
+        const isL = side === 'left';
+        const dir = isL ? -1 : 1;
+        const baseX = cw * (isL ? 0.18 : 0.82) + shiftX;
+        const baseY = ch * 0.86 + idleBob;
+        const thrustX = -dir * punchAnim * cw * 0.22;
+        const thrustY = -punchAnim * ch * 0.32;
+        const shieldPullX = state.isShielding ? -dir * cw * 0.16 : 0;
+        const shieldPullY = state.isShielding ? -ch * 0.14 : 0;
+        const sc = 1 + punchAnim * 0.35;
+
+        ctx.save();
+        ctx.translate(baseX + thrustX + shieldPullX, baseY + thrustY + shieldPullY);
+        ctx.scale(sc, sc);
+        ctx.rotate(dir * (-0.18 + punchAnim * 0.28 + state.cockpitShift * 0.15));
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 4;
+        ctx.lineJoin = 'round';
+
+        // 機甲前臂裝甲
+        ctx.fillStyle = mecha.primary;
+        ctx.beginPath();
+        ctx.roundRect(-u * 0.55, u * 0.15, u * 1.1, u * 1.2, u * 0.25);
+        ctx.fill(); ctx.stroke();
+
+        // 裝甲高光飾條
+        ctx.fillStyle = mecha.secondary;
+        ctx.beginPath();
+        ctx.roundRect(-u * 0.4, u * 0.3, u * 0.8, u * 0.24, u * 0.1);
+        ctx.fill(); ctx.stroke();
+
+        if (mecha.weaponType === 'saber') {
+          // ⚡ 電漿光劍劍刃
+          ctx.fillStyle = mecha.glow;
+          ctx.shadowColor = mecha.glow;
+          ctx.shadowBlur = 22;
+          ctx.beginPath();
+          ctx.moveTo(-u * 0.16, -u * 0.05);
+          ctx.lineTo(0, -u * (1.85 + punchAnim * 0.6));
+          ctx.lineTo(u * 0.16, -u * 0.05);
+          ctx.closePath(); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-u * 0.07, -u * 0.08);
+          ctx.lineTo(0, -u * (1.65 + punchAnim * 0.5));
+          ctx.lineTo(u * 0.07, -u * 0.08);
+          ctx.closePath(); ctx.fill();
+        }
+
+        // SD 大裝甲拳頭
+        ctx.fillStyle = mecha.accent;
+        ctx.beginPath();
+        ctx.roundRect(-u * 0.62, -u * 0.45, u * 1.24, u * 0.78, u * 0.28);
+        ctx.fill(); ctx.stroke();
+        // 指關節線條
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        [-0.22, 0.04, 0.3].forEach(k => {
+          ctx.beginPath(); ctx.moveTo(k * u, -u * 0.42); ctx.lineTo(k * u, -u * 0.08); ctx.stroke();
+        });
+
+        ctx.restore();
+      };
+
+      drawHand('left', state.leftPunchAnim);
+      drawHand('right', state.rightPunchAnim);
+
+      // 揮拳衝擊波／劍氣弧線
+      state.slashes.forEach(sl => {
+        const p = 1 - sl.life / sl.maxLife;
+        ctx.save();
+        ctx.globalAlpha = 1 - p;
+        ctx.translate(sl.x, sl.y);
+        ctx.strokeStyle = sl.color;
+        ctx.shadowColor = sl.color;
+        ctx.shadowBlur = 18;
+        if (sl.weaponType === 'saber') {
+          ctx.lineWidth = 14 * (1 - p * 0.5);
+          ctx.beginPath();
+          ctx.arc(0, 0, 55 + p * 120, sl.side === 'left' ? -0.9 : 1.9, sl.side === 'left' ? 0.9 : 3.9);
+          ctx.stroke();
+        } else {
+          ctx.lineWidth = 10 * (1 - p * 0.5);
+          ctx.beginPath();
+          ctx.arc(0, 0, 28 + p * 105, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // 🛡️ 六角形 AT-Field 能量護盾
+      if (state.isShielding) {
+        const sr = Math.min(cw, ch) * 0.34;
+        ctx.save();
+        ctx.translate(cw / 2 + shiftX, ch * 0.55);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 24;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          const hx = Math.cos(a) * sr, hy = Math.sin(a) * sr;
+          if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 🌟 超必殺全螢幕光束砲特效
+      if (state.ultActiveTimer > 0) {
+        const a = Math.min(1, state.ultActiveTimer / 0.4);
+        ctx.save();
+        ctx.globalAlpha = a;
+        const grad = ctx.createRadialGradient(cw / 2, ch * 0.45, 20, cw / 2, ch * 0.45, Math.max(cw, ch) * 0.65);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.28, mecha.secondary);
+        grad.addColorStop(0.65, mecha.glow);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.restore();
+      }
+
+      // 機甲頭盔駕駛艙四周科幻微框線 + 受傷紅閃 / 閃避綠閃
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 3;
+      const m = 18;
+      // 四角戰術括號
+      [[m, m, 1, 1], [cw - m, m, -1, 1], [m, ch - m, 1, -1], [cw - m, ch - m, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + dy * 36); ctx.lineTo(cx, cy); ctx.lineTo(cx + dx * 36, cy);
+        ctx.stroke();
+      });
+      if (state.damageFlash > 0) {
+        ctx.fillStyle = `rgba(244, 63, 94, ${state.damageFlash * 0.55})`;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+      if (state.dodgeFlash > 0) {
+        ctx.fillStyle = `rgba(52, 211, 153, ${state.dodgeFlash * 0.35})`;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+      ctx.restore();
+    }
+
+    function drawParticlesAndText() {
+      state.particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2.2));
+        ctx.fillStyle = p.color;
+        if (p.square) ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      });
+      state.popTexts.forEach(t => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
+        ctx.font = `900 ${Math.round(28 * t.scale)}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#0f172a';
+        ctx.strokeText(t.text, t.x, t.y);
+        ctx.fillStyle = t.color;
+        ctx.fillText(t.text, t.x, t.y);
+        ctx.restore();
+      });
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. 主渲染迴圈與 UI 控制綁定
+    // ----------------------------------------------------------------------------
+    let lastFrameTime = performance.now();
+
+    function renderLoop(now) {
+      requestAnimationFrame(renderLoop);
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      // 1. 體感骨架推論（校準與戰鬥階段皆持續追蹤！）
+      if (state.inputMode === 'camera' && state.cameraReady && poseLandmarker && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+        lastVideoTime = video.currentTime;
+        let ts = Math.floor(now);
+        if (ts <= lastDetectTs) ts = lastDetectTs + 1;
+        lastDetectTs = ts;
+        try {
+          const res = poseLandmarker.detectForVideo(video, ts);
+          latestLandmarks = (res && res.landmarks && res.landmarks.length > 0) ? res.landmarks[0] : null;
+          if ((state.phase === 'calibrating' || state.phase === 'playing') && !state.isPaused) {
+            processPoseFrame(latestLandmarks, dt);
+          }
+        } catch (err) {
+          console.warn('Pose frame warning:', err);
+        }
+      }
+
+      // 2. 2.5 秒退後站好校準階段（讓機甲啟動語音完整播完＋精準鎖定中心站位！）
+      if (state.phase === 'calibrating' && !state.isPaused) {
+        state.calibTimer -= dt;
+        const num = Math.max(1, Math.ceil(state.calibTimer));
+        document.getElementById('calib-count').textContent = String(num);
+        if (state.calibTimer <= 0) {
+          if (poseTracker.calibSamples.length > 0) {
+            const sum = poseTracker.calibSamples.reduce((a, b) => a + b, 0);
+            poseTracker.centerX = sum / poseTracker.calibSamples.length;
+          }
+          document.getElementById('calib-overlay').classList.add('hidden');
+          state.phase = 'playing';
+          startWave(1);
+        }
+      }
+
+      // 3. 更新戰鬥邏輯
+      if (state.phase === 'playing' && !state.isPaused) {
+        updateBattle(dt);
+      }
+
+      // 4. 繪製超清晰 SD 機甲科幻主戰場 + 右下角 AR 駕駛員護目鏡通信小窗
+      drawBackground(now);
+      drawHazards(now);
+
+      const sortedEnemies = [...state.enemies].sort((a, b) => b.z - a.z);
+      sortedEnemies.forEach(e => drawSDEnemy(e, now));
+      if (state.boss) drawSDBoss(state.boss, now);
+
+      drawMissiles();
+      drawMechaCockpitHands(now);
+      drawParticlesAndText();
+      drawPilotCommsPIP(latestLandmarks, now);
+    }
+
+    // UI 事件綁定
+    const mechaBtns = document.querySelectorAll('.mecha-select-btn');
+    mechaBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        audio.unlock();
+        mechaBtns.forEach(b => b.classList.remove('ring-4', 'ring-slate-900', 'scale-105'));
+        btn.classList.add('ring-4', 'ring-slate-900', 'scale-105');
+        state.mechaId = btn.dataset.mecha;
+      });
+    });
+
+    const diffBtns = document.querySelectorAll('.diff-btn');
+    diffBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        audio.unlock();
+        diffBtns.forEach(b => b.classList.remove('ring-4', 'ring-slate-900'));
+        btn.classList.add('ring-4', 'ring-slate-900');
+        state.difficulty = btn.dataset.diff;
+      });
+    });
+
+    async function launchBattle(useAR) {
+      audio.unlock();
+      if (useAR) {
+        const ok = await initCameraAndPose();
+        state.inputMode = ok ? 'camera' : 'touch';
+      } else {
+        state.inputMode = 'touch';
+      }
+
+      const mecha = MECHAS[state.mechaId];
+      state.hp = mecha.maxHp;
+      state.maxHp = mecha.maxHp;
+      state.ultEnergy = 0;
+      state.ultAnnounced = false;
+      state.ultActiveTimer = 0;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.kills = 0;
+      state.perfectDodges = 0;
+      state.shieldReflects = 0;
+      state.lowHpWarned = false;
+      state.dodgeLane = 0;
+      state.isShielding = false;
+      state.isPaused = false;
+      state.pendingBossMissileTimer = 0;
+      state.bossDefeatTimer = 0;
+      state.enemies = [];
+      state.hazards = [];
+      state.missiles = [];
+      state.boss = null;
+      poseTracker.centerX = null;
+      poseTracker.calibSamples = [];
+      poseTracker.prevRelL = null;
+      poseTracker.prevRelR = null;
+
+      document.getElementById('modal-overlay').classList.add('hidden');
+      document.getElementById('result-box').classList.add('hidden');
+      document.getElementById('resume-box').classList.add('hidden');
+      document.getElementById('boss-hp-wrap').classList.add('hidden');
+      document.getElementById('touch-controls').classList.toggle('hidden', state.inputMode !== 'touch');
+
+      // 先播放專屬機甲啟動語音
+      audio.speak(mecha.launchClip, true);
+
+      if (state.inputMode === 'camera') {
+        // AR 模式給 2.5 秒退後站好校準，啟動語音完整播完不互切！
+        state.phase = 'calibrating';
+        state.calibTimer = 2.6;
+        document.getElementById('calib-overlay').classList.remove('hidden');
+        document.getElementById('calib-count').textContent = '3';
+        updateHUD();
+      } else {
+        document.getElementById('calib-overlay').classList.add('hidden');
+        state.phase = 'playing';
+        startWave(1);
+      }
+    }
+
+    document.getElementById('start-ar-btn').addEventListener('click', () => launchBattle(true));
+    document.getElementById('start-touch-btn').addEventListener('click', () => launchBattle(false));
+
+    document.getElementById('pip-toggle-btn').addEventListener('click', () => {
+      audio.unlock();
+      state.showPilotPip = !state.showPilotPip;
+      document.getElementById('pip-toggle-btn').textContent = state.showPilotPip ? '🎥 駕駛員窗' : '🎥 顯示視窗';
+    });
+
+    document.getElementById('mute-btn').addEventListener('click', () => {
+      audio.unlock();
+      state.muted = !state.muted;
+      document.getElementById('mute-btn').textContent = state.muted ? '🔇' : '🔊';
+      if (state.muted) audio.stopVoice();
+    });
+
+    document.getElementById('pause-btn').addEventListener('click', () => {
+      audio.unlock();
+      if (state.phase === 'playing' || state.phase === 'calibrating') {
+        state.isPaused = true;
+        audio.stopVoice();
+        document.getElementById('modal-title').textContent = '⏸️ 駕駛艙暫停整備';
+        document.getElementById('modal-subtitle').textContent = '可以繼續戰鬥，或重新選擇機甲與難度';
+        document.getElementById('result-box').classList.add('hidden');
+        document.getElementById('resume-box').classList.remove('hidden');
+        document.getElementById('modal-overlay').classList.remove('hidden');
+      } else {
+        document.getElementById('modal-overlay').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('resume-btn').addEventListener('click', () => {
+      audio.unlock();
+      state.isPaused = false;
+      lastFrameTime = performance.now();
+      document.getElementById('modal-overlay').classList.add('hidden');
+    });
+
+    document.getElementById('ult-fire-btn').addEventListener('click', () => {
+      audio.unlock();
+      triggerUltimate();
+    });
+
+    // 觸控 / 滑鼠點擊出拳 + 快捷閃避與護盾按鈕
+    window.addEventListener('pointerdown', (e) => {
+      if (state.phase !== 'playing' || state.isPaused) return;
+      if (e.target.closest('button, a, #modal-overlay, #hud-top, #touch-controls, #pilot-pip-wrap')) return;
+      audio.unlock();
+      const side = e.clientX < window.innerWidth / 2 ? 'left' : 'right';
+      const dpr = canvas.width / window.innerWidth;
+      triggerPunch(side, e.clientX * dpr);
+    });
+
+    const leftBtn = document.getElementById('touch-left-btn');
+    const rightBtn = document.getElementById('touch-right-btn');
+    const shieldBtn = document.getElementById('touch-shield-btn');
+    leftBtn.addEventListener('pointerdown', () => { state.dodgeLane = -1; });
+    leftBtn.addEventListener('pointerup', () => { state.dodgeLane = 0; });
+    leftBtn.addEventListener('pointerleave', () => { state.dodgeLane = 0; });
+    rightBtn.addEventListener('pointerdown', () => { state.dodgeLane = 1; });
+    rightBtn.addEventListener('pointerup', () => { state.dodgeLane = 0; });
+    rightBtn.addEventListener('pointerleave', () => { state.dodgeLane = 0; });
+    shieldBtn.addEventListener('pointerdown', () => { state.isShielding = true; });
+    shieldBtn.addEventListener('pointerup', () => { state.isShielding = false; });
+    shieldBtn.addEventListener('pointerleave', () => { state.isShielding = false; });
+
+    window.addEventListener('pagehide', () => {
+      audio.stopVoice();
+      stopCamera();
+    });
+
+    requestAnimationFrame(renderLoop);
+  </script>
+</body>
+</html>
