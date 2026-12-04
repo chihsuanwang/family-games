@@ -527,7 +527,7 @@
       },
       {
         id: 'volt', code: 'VOLT-05', name: '雷霆電磁型', rarity: 'SR',
-        img: null, launchClip: 'launch_volt',
+        img: 'assets/mecha/mech_volt.jpg', launchClip: 'launch_volt',
         armorLight: '#60a5fa', armorMid: '#1d4ed8', armorDark: '#0f172a', trim: '#d97706', visor: '#fde047', fxColor: '#38bdf8',
         maxHp: 128, baseDmg: 31, cdLeft: 0.17, cdRight: 0.17, rangeLeft: 0.82, rangeRight: 0.82, cleaveLeft: 1, cleaveRight: 1, knockback: 0.08,
         leftWeapon: 'arc_fist', rightWeapon: 'arc_fist',
@@ -547,7 +547,7 @@
       },
       {
         id: 'shogun', code: 'SHOGUN-11', name: '巨劍武士', rarity: 'SSR',
-        img: null, launchClip: 'launch_shogun',
+        img: 'assets/mecha/mech_shogun.jpg', launchClip: 'launch_shogun',
         armorLight: '#dc2626', armorMid: '#7f1d1d', armorDark: '#18181b', trim: '#f59e0b', visor: '#fde047', fxColor: '#fbbf24',
         maxHp: 155, baseDmg: 54, cdLeft: 0.28, cdRight: 0.28, rangeLeft: 0.86, rangeRight: 0.86, cleaveLeft: 3, cleaveRight: 3, knockback: 0.14,
         leftWeapon: 'greatsword', rightWeapon: 'greatsword',
@@ -802,13 +802,30 @@
         </svg>`;
     }
 
-    // 預載寫實背景與敵方無人機
+    // 預載寫實戰場背景、敵軍/Boss 去背機體、與第一人稱 AI 寫實武器與肩部飛彈莢艙
     const assets = {
       bgWarzone: new Image(),
-      enemyDrone: new Image()
+      enemyDrone: new Image(),
+      enemyTrooper: new Image(),
+      enemySniper: new Image(),
+      enemyBoss: new Image(),
+      wpnMinigun: new Image(),
+      wpnBlade: new Image(),
+      wpnRailgun: new Image(),
+      wpnGreatsword: new Image(),
+      wpnMissilePod: new Image()
     };
     assets.bgWarzone.src = 'assets/mecha/bg_warzone.jpg';
     assets.enemyDrone.src = 'assets/mecha/enemy_drone.png';
+    assets.enemyTrooper.src = 'assets/mecha/enemy_trooper.png';
+    assets.enemySniper.src = 'assets/mecha/enemy_sniper.png';
+    assets.enemyBoss.src = 'assets/mecha/enemy_boss.png';
+    assets.wpnMinigun.src = 'assets/mecha/wpn_minigun.png';
+    assets.wpnBlade.src = 'assets/mecha/wpn_blade.png';
+    assets.wpnRailgun.src = 'assets/mecha/wpn_railgun.png';
+    assets.wpnGreatsword.src = 'assets/mecha/wpn_greatsword.png';
+    assets.wpnMissilePod.src = 'assets/mecha/wpn_missile_pod.png';
+    const isImgReady = (img) => !!(img && img.complete && img.naturalWidth > 0);
 
     // ----------------------------------------------------------------------------
     // 4. 戰鬥執行狀態
@@ -2360,7 +2377,7 @@
 
       if (e.z < 0.85) {
         const crit = e.z < 0.38;
-        const b = u * 1.35, t = u * 0.36;
+        const b = u * 1.42, t = u * 0.36;
         ctx.strokeStyle = e.frostTimer > 0 ? '#67e8f9' : crit ? '#fbbf24' : 'rgba(56, 189, 248, 0.85)';
         ctx.lineWidth = crit ? 3 : 2;
         [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => {
@@ -2368,13 +2385,27 @@
         });
       }
 
-      if (e.type === 'drone' && assets.enemyDrone.complete && assets.enemyDrone.naturalWidth > 0) {
-        const asp = assets.enemyDrone.naturalWidth / assets.enemyDrone.naturalHeight;
-        const drawH = u * 2.45, drawW = drawH * asp;
-        if (e.hitFlash > 0) ctx.filter = 'brightness(2.4)';
-        else if (e.frostTimer > 0) ctx.filter = 'hue-rotate(175deg) brightness(1.3)';
-        ctx.drawImage(assets.enemyDrone, -drawW / 2, -drawH / 2, drawW, drawH);
+      const spriteMap = { drone: assets.enemyDrone, trooper: assets.enemyTrooper, sniper: assets.enemySniper };
+      const sprite = spriteMap[e.type];
+      if (isImgReady(sprite)) {
+        const asp = sprite.naturalWidth / sprite.naturalHeight;
+        const drawH = u * (e.type === 'drone' ? 2.45 : e.type === 'trooper' ? 3.10 : 3.20);
+        const drawW = drawH * asp;
+        if (e.hitFlash > 0) ctx.filter = 'brightness(2.5) contrast(1.15)';
+        else if (e.frostTimer > 0) ctx.filter = 'hue-rotate(170deg) saturate(1.45) brightness(1.3)';
+        else if (e.burnTimer > 0) ctx.filter = 'sepia(0.55) hue-rotate(-25deg) saturate(2.1) brightness(1.18)';
+        ctx.drawImage(sprite, -drawW / 2, -drawH * 0.52, drawW, drawH);
         ctx.filter = 'none';
+        if (e.type === 'sniper') {
+          const flare = 0.72 + 0.28 * Math.sin(now * 0.015);
+          ctx.save();
+          ctx.fillStyle = `rgba(239, 68, 68, ${flare})`;
+          ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 18;
+          ctx.beginPath(); ctx.arc(0, -drawH * 0.34, u * 0.11, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = `rgba(248, 113, 113, ${0.55 * flare})`; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-u * 0.65, -drawH * 0.34); ctx.lineTo(u * 0.65, -drawH * 0.34); ctx.stroke();
+          ctx.restore();
+        }
       } else if (e.type === 'trooper') {
         ctx.lineWidth = Math.max(1.8, u * 0.04);
         const hi = e.hitFlash > 0 ? '#ffffff' : e.frostTimer > 0 ? '#7dd3fc' : '#94a3b8';
@@ -2400,10 +2431,11 @@
       }
 
       if (e.hp < e.maxHp) {
-        const bw = u * 1.65;
-        ctx.fillStyle = 'rgba(9, 13, 20, 0.85)'; ctx.fillRect(-bw / 2, -u * 1.25, bw, 6);
+        const bw = u * 1.7;
+        const barY = e.type === 'drone' ? -u * 1.32 : -u * 1.72;
+        ctx.fillStyle = 'rgba(9, 13, 20, 0.85)'; ctx.fillRect(-bw / 2, barY, bw, 6);
         ctx.fillStyle = e.burnTimer > 0 ? '#f97316' : '#ef4444';
-        ctx.fillRect(-bw / 2 + 1, -u * 1.25 + 1, (bw - 2) * (e.hp / e.maxHp), 4);
+        ctx.fillRect(-bw / 2 + 1, barY + 1, (bw - 2) * (e.hp / e.maxHp), 4);
       }
       ctx.restore();
     }
@@ -2413,6 +2445,37 @@
       const u = bp.s * 1.18;
       const isCore = b.phase === 'core';
       ctx.save(); ctx.translate(bp.x, bp.y);
+
+      if (isImgReady(assets.enemyBoss)) {
+        const asp = assets.enemyBoss.naturalWidth / assets.enemyBoss.naturalHeight;
+        const drawH = u * 3.15, drawW = drawH * asp;
+        if (b.hitFlash > 0) ctx.filter = 'brightness(2.35) contrast(1.15)';
+        else if (state.bossFreezeTimer > 0) ctx.filter = 'hue-rotate(170deg) saturate(1.4) brightness(1.28)';
+        else if (isCore) ctx.filter = 'contrast(1.08) brightness(1.1)';
+        ctx.drawImage(assets.enemyBoss, -drawW / 2, -drawH * 0.50, drawW, drawH);
+        ctx.filter = 'none';
+
+        // 胸口反應爐核心暴露時：金色脈衝弱點光暈＋戰術鎖定環！
+        if (isCore) {
+          const pulse = 1 + Math.sin(now * 0.022) * 0.16;
+          const coreY = drawH * 0.02;
+          const rg = ctx.createRadialGradient(0, coreY, u * 0.05, 0, coreY, u * 0.62 * pulse);
+          rg.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
+          rg.addColorStop(0.35, 'rgba(251, 191, 36, 0.68)');
+          rg.addColorStop(0.75, 'rgba(239, 68, 68, 0.28)');
+          rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath(); ctx.arc(0, coreY, u * 0.62 * pulse, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+          ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 18;
+          ctx.beginPath(); ctx.arc(0, coreY, u * 0.44 * pulse, 0, Math.PI * 2); ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+        ctx.restore();
+        return;
+      }
+
       ctx.lineWidth = Math.max(2.2, u * 0.032);
       const hi = b.hitFlash > 0 ? '#ffffff' : state.bossFreezeTimer > 0 ? '#7dd3fc' : '#64748b';
       const dk = b.hitFlash > 0 ? '#cbd5e1' : state.bossFreezeTimer > 0 ? '#0369a1' : '#1e293b';
@@ -2511,33 +2574,57 @@
       });
     }
 
-    // 繪製真實硬派多管肩部飛彈莢艙（於畫面左右上肩探出，射擊時有後座力與煙火）
+    // 繪製真實硬派多管肩部飛彈莢艙（使用 AI 去背寫實多管飛彈艙靈圖，射擊時有後座力與裝填光條）
     function drawShoulderMissilePods(now, shiftX) {
       const mLv = getEffectiveMissileLv();
       if (state.phase !== 'playing' || mLv <= 0) return;
       const cw = canvas.width, ch = canvas.height;
-      const u = Math.min(cw, ch) * 0.085;
+      const u = Math.min(cw, ch) * 0.088;
       const ready = state.missileCharge >= 100;
-      const rec = state.missileRecoil * 18;
+      const rec = state.missileRecoil * 20;
       const cols = mLv === 1 ? 2 : mLv === 2 ? 3 : 4;
       const rows = mLv >= 3 ? 3 : 2;
+      const hasPodImg = isImgReady(assets.wpnMissilePod);
 
       [-1, 1].forEach(dir => {
         const px = cw * (dir < 0 ? 0.085 : 0.915) + shiftX * 0.65 - dir * rec;
         const py = ch * 0.25 + Math.sin(now * 0.004 + dir) * 3 - rec * 0.4;
         ctx.save();
         ctx.translate(px, py);
-        ctx.rotate(dir * -0.14);
+        ctx.rotate(dir * -0.10);
+
+        if (hasPodImg) {
+          const asp = assets.wpnMissilePod.naturalWidth / assets.wpnMissilePod.naturalHeight;
+          const scaleLv = mLv === 1 ? 1.55 : mLv === 2 ? 1.72 : 1.88;
+          const bw = u * scaleLv, bh = bw / asp;
+          ctx.save();
+          if (dir > 0) ctx.scale(-1, 1);
+          if (ready) {
+            ctx.shadowColor = '#f97316'; ctx.shadowBlur = 16;
+            ctx.filter = 'brightness(1.12) contrast(1.06)';
+          } else {
+            ctx.filter = 'brightness(0.86)';
+          }
+          ctx.drawImage(assets.wpnMissilePod, -bw / 2, -bh / 2, bw, bh);
+          ctx.filter = 'none';
+          ctx.shadowBlur = 0;
+          ctx.restore();
+          // 莢艙下方戰術充能條
+          ctx.fillStyle = 'rgba(9, 13, 20, 0.85)';
+          ctx.fillRect(-bw * 0.36, bh * 0.48, bw * 0.72, 6);
+          ctx.fillStyle = ready ? '#f59e0b' : '#38bdf8';
+          ctx.fillRect(-bw * 0.36 + 1, bh * 0.48 + 1, (bw * 0.72 - 2) * (state.missileCharge / 100), 4);
+          ctx.restore();
+          return;
+        }
+
         ctx.lineWidth = 2;
         const bw = u * 1.48, bh = u * 1.05;
-        // 重型深鋼彈艙外殼＋金屬倒角反光
         fillBeveledArmor(-bw / 2, -bh / 2, bw, bh, u * 0.14, '#64748b', '#1e293b', '#090d14');
         ctx.strokeStyle = 'rgba(255,255,255,0.28)';
         ctx.beginPath(); ctx.moveTo(-bw * 0.4, -bh * 0.46); ctx.lineTo(bw * 0.4, -bh * 0.46); ctx.stroke();
-        // 內凹發射口暗室
         ctx.fillStyle = '#070a10';
         ctx.fillRect(-bw * 0.4, -bh * 0.34, bw * 0.8, bh * 0.68);
-        // 紅頭飛彈發射管陣列
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             const tx = -bw * 0.3 + (cols > 1 ? (c / (cols - 1)) * bw * 0.6 : bw * 0.3);
@@ -2554,7 +2641,6 @@
             }
           }
         }
-        // 頂部狀態燈條
         ctx.fillStyle = ready ? '#f59e0b' : '#38bdf8';
         ctx.fillRect(-bw * 0.32, -bh * 0.44, bw * 0.64 * (state.missileCharge / 100), 3.5);
         ctx.restore();
@@ -2806,7 +2892,62 @@
         ctx.scale(1 + (isMelee ? anim * 0.22 : anim * 0.05), 1 + (isMelee ? anim * 0.22 : anim * 0.05));
         ctx.rotate(dir * (isMelee ? (-0.16 + anim * 0.42) : (-0.12 - anim * 0.10)) + state.cockpitShift * 0.10);
 
-        // 1. 精密液壓手腕骨架（雙鉻金屬液壓桿 + 青銅關節塊）
+        // 0. 優先使用 AI 生成高精細去背寫實武器靈圖！
+        const wpnSpriteCfg = {
+          autocannon:     { img: assets.wpnMinigun,    h: 3.15, wMul: 1.00, filter: '',                                                     flash: '#fbbf24', flashScale: 1.15 },
+          scattergun:     { img: assets.wpnMinigun,    h: 2.75, wMul: 1.08, filter: 'contrast(1.12) brightness(0.92)',                      flash: '#fb923c', flashScale: 1.25 },
+          flamethrower:   { img: assets.wpnMinigun,    h: 2.95, wMul: 1.05, filter: 'sepia(0.55) hue-rotate(-32deg) saturate(1.9)',         flash: '#f97316', flashScale: 1.50 },
+          rail_cannon:    { img: assets.wpnRailgun,    h: 3.30, wMul: 1.15, filter: '',                                                     flash: '#38bdf8', flashScale: 1.25 },
+          rail_sniper:    { img: assets.wpnRailgun,    h: 3.60, wMul: 0.98, filter: 'brightness(1.08) saturate(1.2)',                       flash: '#67e8f9', flashScale: 1.25, laser: 'rgba(103, 232, 249, 0.45)' },
+          cryo_pulse:     { img: assets.wpnRailgun,    h: 2.95, wMul: 1.12, filter: 'hue-rotate(8deg) brightness(1.18) saturate(1.45)',     flash: '#67e8f9', flashScale: 1.05 },
+          dual_pistol:    { img: assets.wpnRailgun,    h: 2.55, wMul: 1.08, filter: 'sepia(0.38) hue-rotate(-8deg) saturate(1.5)',          flash: '#fde047', flashScale: 0.92, laser: 'rgba(251, 191, 36, 0.42)' },
+          blade:          { img: assets.wpnBlade,      h: 3.25, wMul: 1.05, filter: '' },
+          plasma_blade:   { img: assets.wpnBlade,      h: 3.25, wMul: 1.08, filter: 'hue-rotate(192deg) saturate(1.9) brightness(1.08)' },
+          stealth_dagger: { img: assets.wpnBlade,      h: 2.75, wMul: 0.96, filter: 'hue-rotate(96deg) saturate(1.65) brightness(0.94)' },
+          iaido_katana:   { img: assets.wpnBlade,      h: 3.50, wMul: 0.90, filter: 'brightness(1.12) contrast(1.08)' },
+          beam_lance:     { img: assets.wpnBlade,      h: 3.60, wMul: 1.02, filter: 'brightness(1.20) saturate(1.3)' },
+          greatsword:     { img: assets.wpnGreatsword, h: 3.65, wMul: 1.16, filter: state.iaidoReady ? 'brightness(1.28) saturate(1.35)' : '', glow: state.iaidoReady ? '#fbbf24' : '#f59e0b' },
+          magma_hammer:   { img: assets.wpnGreatsword, h: 3.45, wMul: 1.28, filter: 'hue-rotate(-18deg) saturate(1.85) brightness(1.05)',   glow: '#f97316' }
+        }[weapon];
+
+        if (wpnSpriteCfg && isImgReady(wpnSpriteCfg.img)) {
+          const img = wpnSpriteCfg.img;
+          const asp = img.naturalWidth / img.naturalHeight;
+          const drawH = u * (wpnSpriteCfg.h + (isMelee ? anim * 0.28 : 0));
+          const drawW = drawH * asp * wpnSpriteCfg.wMul;
+          const bottomAnchorY = u * 0.95; // 延伸貼合畫面下緣，揮砍或後座力時絕不懸空斷邊
+          const topY = bottomAnchorY - drawH;
+
+          // 戰術狙擊 / 雙槍雷射紅外線瞄準光束
+          if (wpnSpriteCfg.laser) {
+            ctx.strokeStyle = wpnSpriteCfg.laser; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(0, topY + u * 0.15); ctx.lineTo(0, topY - u * 2.6); ctx.stroke();
+          }
+
+          ctx.save();
+          if (dir > 0) ctx.scale(-1, 1); // 右手水平鏡像，雙手持握左右對稱自然
+          if (wpnSpriteCfg.filter) ctx.filter = wpnSpriteCfg.filter;
+          if (wpnSpriteCfg.glow) {
+            ctx.shadowColor = wpnSpriteCfg.glow;
+            ctx.shadowBlur = state.iaidoReady ? 34 : 18;
+          } else if (isMelee && anim > 0.25) {
+            ctx.shadowColor = mecha.fxColor;
+            ctx.shadowBlur = 22;
+          }
+          ctx.drawImage(img, -drawW / 2, topY, drawW, drawH);
+          ctx.filter = 'none';
+          ctx.shadowBlur = 0;
+          ctx.restore();
+
+          // 槍口火光爆發
+          if (wpnSpriteCfg.flash && anim > 0.30) {
+            drawMuzzleFlash(0, topY - u * 0.08, u * wpnSpriteCfg.flashScale, wpnSpriteCfg.flash);
+          }
+          ctx.restore();
+          return;
+        }
+
+        // 1. 精密液壓手腕骨架（雙鉻金屬液壓桿 + 青銅關節塊，作為 arc_fist 或靈圖載入中備援）
         drawSteelBarrel(-u * 0.24, -u * 0.35, u * 0.11, u * 0.55);
         drawSteelBarrel(u * 0.13, -u * 0.35, u * 0.11, u * 0.55);
         fillBeveledArmor(-u * 0.28, -u * 0.18, u * 0.56, u * 0.34, u * 0.07, mecha.trim, '#1e293b');
