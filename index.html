@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="家庭遊樂場" />
   <meta name="theme-color" content="#fdf6ec" />
+  <link rel="manifest" href="manifest.json" />
   <title>🎮 我們的 iPad 家庭互動遊樂場</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
@@ -49,6 +51,14 @@
       text-align: center;
       margin-bottom: 26px;
     }
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
     .hero-badge {
       display: inline-flex;
       align-items: center;
@@ -61,7 +71,39 @@
       padding: 4px 14px;
       font-size: 0.8rem;
       font-weight: 900;
-      margin-bottom: 10px;
+    }
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fffdf8;
+      color: #4a3728;
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 3px 0 #6b5344;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+    .refresh-btn:hover {
+      background: #e0f2fe;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #6b5344;
+    }
+    .refresh-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #6b5344;
+    }
+    .refresh-btn.spinning .refresh-icon {
+      display: inline-block;
+      animation: spinRefresh 0.7s linear infinite;
+    }
+    @keyframes spinRefresh {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
     h1 {
       margin: 0;
@@ -290,7 +332,13 @@
 
   <main class="container">
     <header class="hero">
-      <div class="hero-badge">✨ Family Games · iPad 親子互動樂園</div>
+      <div class="hero-top-row">
+        <div class="hero-badge">✨ Family Games · iPad 親子互動樂園</div>
+        <button id="refresh-app-btn" type="button" class="refresh-btn" title="重新載入最新版本（保留所有存檔紀錄）">
+          <span class="refresh-icon">🔄</span>
+          <span id="refresh-app-label">重新整理</span>
+        </button>
+      </div>
       <h1>🎮 我們的家庭互動遊樂場</h1>
       <p class="subtitle">選一款喜歡的遊戲，打開前置鏡頭或用手指輕輕點，一起開心玩吧！</p>
     </header>
@@ -377,10 +425,11 @@
             <h2 class="title">TITAN FRONTIER 機甲戰線</h2>
             <span class="play-chip">出擊 ▶</span>
           </div>
-          <p class="desc">硬派軍武泰坦機甲對決！駕駛白銀突擊、暗影斬擊或重裝堡壘，以 3D 直拳機砲與電漿長刀殲滅敵方軍團！</p>
+          <p class="desc">硬派軍武泰坦機甲對決！駕駛 11 台特色機甲、升級肩部追蹤飛彈與施放專屬必殺技，賺取軍餉抽傳說機體！</p>
+          <div id="mecha-record" class="record-pill"></div>
           <div class="tags">
             <span class="tag tag-sky">🎥 AR 戰術護目鏡</span>
-            <span class="tag tag-amber">👊 3D 直拳機砲</span>
+            <span class="tag tag-amber">🚀 11 台機甲＋飛彈</span>
             <span class="tag tag-purple">🎙️ 指揮官語音</span>
           </div>
         </div>
@@ -412,18 +461,63 @@
     </section>
 
     <footer class="ipad-tip">
-      💡 <b>iPad 全螢幕小撇步：</b>在 Safari 點選右上角「<b>分享</b> ➔ <b>加入主畫面</b>」，以後就能從桌面一鍵全螢幕開啟遊樂場，沒有網址列更像專屬 App！
+      💡 <b>iPad 主畫面遊玩小撇步：</b>在 Safari 點選「<b>分享</b> ➔ <b>加入主畫面</b>」就能全螢幕玩；之後遊戲有更新時，只要直接點上方「<b>🔄 重新整理</b>」就能載入最新版，<b>千萬不要刪除重加圖示</b>，存檔紀錄才會永久保留！
     </footer>
   </main>
 
   <script>
-    // 溫馨顯示森林乒乓最高連擊 & 愛心廚房已收集食譜數
+    // 1. 主畫面「🔄 重新整理」按鈕：強制抓取最新網頁版本，完全保留所有存檔紀錄！
+    (function setupRefreshAndStandaloneNav() {
+      const btn = document.getElementById('refresh-app-btn');
+      const label = document.getElementById('refresh-app-label');
+      const params = new URLSearchParams(window.location.search);
+      const activeRefreshToken = params.get('r') || '';
+
+      if (btn) {
+        btn.addEventListener('click', () => {
+          btn.classList.add('spinning');
+          if (label) label.textContent = '更新中...';
+          const token = String(Date.now());
+          try { sessionStorage.setItem('fg_refresh_token', token); } catch (_) {}
+          const base = window.location.pathname.endsWith('/') ? 'index.html' : window.location.pathname;
+          window.location.replace(`${base}?r=${token}`);
+        });
+      }
+
+      // 讓 iOS「加入主畫面」點擊各遊戲卡片時，維持在同一個全螢幕 App 與同一份存檔空間，不跳去外部 Safari！
+      const refreshToken = activeRefreshToken || (() => {
+        try { return sessionStorage.getItem('fg_refresh_token') || ''; } catch (_) { return ''; }
+      })();
+      document.querySelectorAll('a.card[href]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          const rawHref = link.getAttribute('href');
+          if (!rawHref || rawHref.startsWith('http')) return;
+          e.preventDefault();
+          const sep = rawHref.includes('?') ? '&' : '?';
+          const target = refreshToken ? `${rawHref}${sep}r=${encodeURIComponent(refreshToken)}` : rawHref;
+          window.location.href = target;
+        });
+      });
+    })();
+
+    // 2. 溫馨顯示森林乒乓、機甲戰線、愛心廚房的本地存檔紀錄
     try {
       const bestRally = parseInt(localStorage.getItem('pingpong_best_rally') || '0', 10);
       if (bestRally > 0) {
         const el = document.getElementById('pingpong-record');
         el.textContent = `🏆 歷史最佳對拉：${bestRally} 拍`;
         el.style.display = 'inline-block';
+      }
+      const mSave = JSON.parse(localStorage.getItem('titan_frontier_save_v2') || 'null');
+      if (mSave && mSave.owned) {
+        const mechCnt = Object.keys(mSave.owned).length;
+        const cr = Number(mSave.credits || 0);
+        const stg = Number(mSave.unlockedStage || 1);
+        const mel = document.getElementById('mecha-record');
+        if (mel && (mechCnt > 1 || cr !== 150 || stg > 1 || (mSave.missileLv || 0) > 0)) {
+          mel.textContent = `🤖 機甲 ${mechCnt}/11 · 💰 ${cr.toLocaleString()} CR · 戰區 ${stg}/5`;
+          mel.style.display = 'inline-block';
+        }
       }
       const kSave = JSON.parse(localStorage.getItem('family_kitchen_save_v1') || 'null');
       if (kSave && kSave.unlocked) {

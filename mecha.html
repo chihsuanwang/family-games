@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#090d14" />
+  <link rel="manifest" href="manifest.json" />
   <title>TITAN FRONTIER // 硬派 AR 機甲戰線</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -189,7 +191,7 @@
         <button id="pip-toggle-btn" class="tac-btn px-2.5 py-2 text-[11px] sm:text-xs font-bold text-sky-300">PILOT CAM</button>
         <button id="mute-btn" title="音效開關" class="tac-btn px-2.5 py-2 text-xs font-bold text-slate-200">SFX ON</button>
         <button id="pause-btn" title="機庫與系統選單" class="tac-btn px-2.5 py-2 text-xs font-bold text-slate-200">HANGAR</button>
-        <a href="index.html" class="tac-btn px-2.5 py-2 text-xs font-bold text-amber-300 no-underline">EXIT</a>
+        <a id="battle-exit-link" href="index.html" class="tac-btn px-2.5 py-2 text-xs font-bold text-amber-300 no-underline">EXIT</a>
       </div>
     </div>
 
@@ -419,9 +421,12 @@
         </div>
 
         <!-- Bottom Footer Link -->
-        <div class="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between text-xs shrink-0">
-          <a href="index.html" class="mono font-bold text-slate-400 hover:text-white no-underline">◀ 返回遊戲大廳</a>
-          <span class="mono text-[10px] text-slate-500">AUTO-SAVED IN BROWSER STORAGE</span>
+        <div class="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-xs shrink-0">
+          <a id="hangar-home-link" href="index.html" class="mono font-bold text-slate-400 hover:text-white no-underline">◀ 返回遊戲大廳</a>
+          <div class="flex items-center gap-2">
+            <button id="refresh-mecha-btn" type="button" class="tac-btn px-2.5 py-1 text-[11px] font-bold text-sky-300">🔄 重新整理</button>
+            <span class="mono text-[10px] text-slate-500 hidden sm:inline">TRIPLE AUTO-SAVE</span>
+          </div>
         </div>
       </div>
     </div>
@@ -652,7 +657,25 @@
         autoMissile: true,
         totalPulls: 0,
         pitySR: 0,
-        pitySSR: 0
+        pitySSR: 0,
+        updatedAt: 0
+      };
+    }
+
+    function normalizeSaveObj(p) {
+      const def = createDefaultSave();
+      if (!p || typeof p !== 'object') return def;
+      const owned = { vanguard: 1, ...(p.owned || {}) };
+      const sel = owned[p.selectedMecha] ? p.selectedMecha : 'vanguard';
+      return {
+        ...def,
+        ...p,
+        owned,
+        selectedMecha: sel,
+        selectedStage: Math.max(1, Math.min(STAGES.length, Number(p.selectedStage) || 1)),
+        unlockedStage: Math.max(1, Math.min(STAGES.length, Number(p.unlockedStage) || 1)),
+        stageBest: p.stageBest || {},
+        updatedAt: Number(p.updatedAt) || 0
       };
     }
 
@@ -662,33 +685,98 @@
       return Math.max(Number(save.missileLv) || 0, mk >= 2 ? 1 : 0);
     }
 
-    function loadSave() {
-      const def = createDefaultSave();
+    // 三重防護永久存檔：localStorage + IndexedDB + 同源 Cookie 備援（防止 iPad 主畫面快取清理遺失進度）
+    const IDB_NAME = 'titan_frontier_idb_v1';
+    const IDB_STORE = 'saves';
+    function openSaveDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+              req.result.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+    async function writeIDBSave(jsonStr) {
+      const db = await openSaveDB();
+      if (!db) return;
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return def;
-        const p = JSON.parse(raw);
-        const owned = { vanguard: 1, ...(p.owned || {}) };
-        const sel = owned[p.selectedMecha] ? p.selectedMecha : 'vanguard';
-        return {
-          ...def,
-          ...p,
-          owned,
-          selectedMecha: sel,
-          selectedStage: Math.max(1, Math.min(STAGES.length, Number(p.selectedStage) || 1)),
-          unlockedStage: Math.max(1, Math.min(STAGES.length, Number(p.unlockedStage) || 1)),
-          stageBest: p.stageBest || {}
-        };
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(jsonStr, SAVE_KEY);
+      } catch (_) {}
+    }
+    async function readIDBSave() {
+      const db = await openSaveDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(SAVE_KEY);
+          req.onsuccess = () => resolve(typeof req.result === 'string' ? req.result : null);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+    function readCookieSave() {
+      try {
+        const prefix = `${SAVE_KEY}=`;
+        const hit = document.cookie.split('; ').find(c => c.startsWith(prefix));
+        if (!hit) return null;
+        return decodeURIComponent(hit.slice(prefix.length));
+      } catch (_) { return null; }
+    }
+    function writeCookieSave(jsonStr) {
+      try {
+        document.cookie = `${SAVE_KEY}=${encodeURIComponent(jsonStr)}; max-age=31536000; path=/; SameSite=Lax`;
+      } catch (_) {}
+    }
+
+    function loadSave() {
+      let raw = null;
+      try { raw = localStorage.getItem(SAVE_KEY); } catch (_) {}
+      if (!raw) raw = readCookieSave();
+      if (!raw) return createDefaultSave();
+      try {
+        return normalizeSaveObj(JSON.parse(raw));
       } catch (_) {
-        return def;
+        return createDefaultSave();
       }
     }
 
     let save = loadSave();
 
     function persistSave() {
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+      save.updatedAt = Date.now();
+      const jsonStr = JSON.stringify(save);
+      try { localStorage.setItem(SAVE_KEY, jsonStr); } catch (_) {}
+      writeCookieSave(jsonStr);
+      writeIDBSave(jsonStr);
     }
+
+    // 請求瀏覽器授予永久儲存配額，並從 IndexedDB 自動救援較新存檔
+    (async function hydrateFromIDB() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+        const idbRaw = await readIDBSave();
+        if (!idbRaw) return;
+        const idbSave = normalizeSaveObj(JSON.parse(idbRaw));
+        const localIsEmpty = !save.updatedAt && Object.keys(save.owned).length <= 1 && save.credits === 150 && save.unlockedStage === 1;
+        if (localIsEmpty || idbSave.updatedAt > (save.updatedAt || 0)) {
+          save = idbSave;
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+          writeCookieSave(JSON.stringify(save));
+          if (typeof renderAllHangarUI === 'function') renderAllHangarUI();
+        }
+      } catch (_) {}
+    })();
 
     function encodeSaveCode() {
       const json = JSON.stringify(save);
@@ -3708,7 +3796,32 @@
     shieldBtn.addEventListener('pointerup', () => { state.isShielding = false; });
     shieldBtn.addEventListener('pointerleave', () => { state.isShielding = false; });
 
-    window.addEventListener('pagehide', () => { audio.stopVoice(); stopCamera(); });
+    // 重新整理按鈕：安全保存目前進度並強制拉取最新版本
+    document.getElementById('refresh-mecha-btn')?.addEventListener('click', () => {
+      persistSave();
+      window.location.replace(`mecha.html?r=${Date.now()}`);
+    });
+
+    // 讓 iOS「加入主畫面」返回大廳維持在同一個全螢幕 App 與同一份存檔空間，並保留戰鬥中已賺取的軍餉
+    function navigateHomeSafely(e) {
+      if (e) e.preventDefault();
+      if (state.phase === 'playing' && state.earnedBattleCredits > 0) {
+        const banked = Math.round(state.earnedBattleCredits * 0.6);
+        save.credits += banked;
+        state.earnedBattleCredits = 0;
+      }
+      persistSave();
+      audio.stopVoice();
+      stopCamera();
+      window.location.href = 'index.html';
+    }
+    document.getElementById('battle-exit-link')?.addEventListener('click', navigateHomeSafely);
+    document.getElementById('hangar-home-link')?.addEventListener('click', navigateHomeSafely);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') persistSave();
+    });
+    window.addEventListener('pagehide', () => { persistSave(); audio.stopVoice(); stopCamera(); });
 
     // 初始化
     renderAllHangarUI();

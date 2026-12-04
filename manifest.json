@@ -1,0 +1,11 @@
+{
+  "name": "我們的家庭互動遊樂場 Family Games",
+  "short_name": "家庭遊樂場",
+  "description": "專為 iPad 與全家設計的 AR 體感與互動小遊戲合集",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fdf6ec",
+  "theme_color": "#fdf6ec"
+}
