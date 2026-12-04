@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#ec4899" />
-  <title>👑 公主禮儀學院 | AR 魔法姿勢課</title>
+  <meta name="theme-color" content="#fdf6ec" />
+  <title>👑 公主禮儀學院 | AR 魔法鏡姿勢課</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
@@ -15,23 +15,26 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
     }
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at top, #fdf2f8, #fce7f3 45%, #fbcfe8 100%);
+      background-color: #fdf6ec;
+      color: #4a3728;
       touch-action: manipulation;
     }
     #stage {
       position: relative;
       width: 100vw;
-      height: 100vh;
+      height: 100dvh;
       overflow: hidden;
-      background: linear-gradient(160deg, #3b0764 0%, #831843 50%, #4c1d95 100%);
+      background: linear-gradient(180deg, #fff5f8 0%, #fdf6ec 55%, #f5e6d3 100%);
     }
     canvas#mirror-canvas {
       position: absolute;
@@ -40,271 +43,230 @@
       height: 100%;
       display: block;
     }
-    /* Royal Magic Mirror Vignette Frame */
+    /* Soft Warm Storybook Magic Mirror Border */
     .mirror-frame {
       pointer-events: none;
       position: fixed;
       inset: 0;
       z-index: 10;
-      box-shadow: inset 0 0 0 6px rgba(251, 191, 36, 0.72),
-                  inset 0 0 0 12px rgba(244, 114, 182, 0.35),
-                  inset 0 0 50px rgba(88, 28, 135, 0.45);
+      box-shadow:
+        inset 0 0 0 5px rgba(251, 191, 36, 0.72),
+        inset 0 0 0 10px rgba(244, 114, 182, 0.25),
+        inset 0 0 36px rgba(107, 83, 68, 0.22);
     }
-    .royal-card {
-      border: 3px solid #701a75;
-      box-shadow: 0 6px 0 #701a75, 0 14px 30px rgba(112, 26, 117, 0.25);
+    /* Storybook Cards & Tactile Buttons (Matching LuLu & Forest PingPong) */
+    .story-card {
+      border: 3px solid #6b5344;
+      box-shadow: 0 5px 0 #6b5344, 0 12px 26px rgba(107, 83, 68, 0.20);
     }
-    .royal-btn {
-      border: 3px solid #701a75;
-      box-shadow: 0 5px 0 #701a75;
+    .story-pill {
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 3px 0 #6b5344;
+    }
+    .story-btn {
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 4px 0 #6b5344;
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
-    .royal-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 #701a75;
-    }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    .float-slow {
-      animation: floatSlow 2.6s ease-in-out infinite;
+    .story-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #6b5344;
     }
     @keyframes popIn {
-      0% { transform: scale(0.55); opacity: 0; }
+      0% { transform: scale(0.6); opacity: 0; }
       70% { transform: scale(1.08); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
     .pop-in {
-      animation: popIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65); }
-      50% { box-shadow: 0 0 0 14px rgba(251, 191, 36, 0); }
-    }
-    .pulse-glow {
-      animation: pulseGlow 1.3s ease-in-out infinite;
-    }
-    .svg-pose-anim {
-      animation: floatSlow 2.2s ease-in-out infinite;
+      animation: popIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
   </style>
 </head>
 <body>
   <div id="stage">
-    <!-- Hidden Raw Camera Feed -->
     <video id="webcam-video" autoplay playsinline muted style="display:none;"></video>
-    <!-- Fullscreen Mirrored AR Magic Mirror Canvas -->
     <canvas id="mirror-canvas"></canvas>
-    <!-- Decorative Royal Mirror Frame -->
     <div class="mirror-frame"></div>
 
-    <!-- Top HUD -->
-    <div id="hud-top" class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex items-start justify-between gap-2 p-3 sm:p-5">
-      <!-- Score & Round Pill -->
-      <div class="pointer-events-auto flex items-center gap-2.5 sm:gap-4 rounded-2xl bg-white/95 px-3.5 py-2 sm:px-5 sm:py-2.5 royal-card">
-        <div class="flex flex-col items-center">
-          <span class="text-[10px] sm:text-xs font-black text-pink-600">關卡</span>
-          <span id="round-display" class="text-lg sm:text-2xl font-black text-purple-900 leading-none mt-0.5">1 / 5</span>
+    <!-- Minimal Clean Top HUD (85%+ mirror stays completely unobstructed!) -->
+    <div id="hud-top" class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex items-center justify-between gap-2 p-2.5 sm:p-4">
+      <!-- Left: Compact Stars Progress & Score -->
+      <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 rounded-2xl bg-[#fffdf8]/92 px-3 py-1.5 sm:px-4 sm:py-2 story-pill backdrop-blur-sm">
+        <div id="stars-strip" class="flex items-center gap-0.5 text-sm sm:text-base"></div>
+        <div class="h-5 w-[2px] bg-[#e6d5c3]"></div>
+        <div class="flex items-baseline gap-1">
+          <span class="text-[10px] sm:text-xs font-black text-amber-700">分數</span>
+          <span id="score-display" class="text-base sm:text-xl font-black text-[#4a3728] leading-none">0</span>
         </div>
-        <div class="h-8 w-[2px] bg-pink-200"></div>
-        <div class="flex flex-col items-center">
-          <span class="text-[10px] sm:text-xs font-black text-amber-600">優雅分數</span>
-          <span id="score-display" class="text-lg sm:text-2xl font-black text-purple-900 leading-none mt-0.5">0</span>
-        </div>
-        <div class="hidden sm:flex items-center gap-1 pl-1" id="stars-strip"></div>
       </div>
 
-      <!-- Right Controls -->
-      <div class="pointer-events-auto flex flex-wrap justify-end items-center gap-1.5 sm:gap-2">
-        <!-- Quick AR Headpiece Switcher -->
-        <button id="cycle-crown-btn" title="換頭飾" class="royal-btn rounded-xl bg-amber-300 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-black text-purple-950 hover:bg-amber-200">
-          👑 換頭飾
+      <!-- Right: Minimal 3-Button Action Cluster -->
+      <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+        <button id="replay-voice-btn" title="再唸一次題目" class="story-btn rounded-xl bg-rose-200 px-2.5 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-rose-100">
+          📢 <span class="hidden sm:inline">重聽</span>
         </button>
-        <button id="replay-voice-btn" title="再唸一次題目" class="royal-btn rounded-xl bg-pink-300 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-black text-purple-950 hover:bg-pink-200">
-          📢 再唸一次
+        <button id="cycle-crown-btn" title="切換 AR 頭飾" class="story-btn rounded-xl bg-amber-200 px-2.5 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-100">
+          👑
         </button>
-        <button id="mute-btn" title="聲音開關" class="royal-btn rounded-xl bg-white px-2.5 py-2 text-xs sm:text-sm font-black text-purple-950 hover:bg-pink-50">
-          🔊
+        <button id="pause-btn" title="設定 / 暫停" class="story-btn rounded-xl bg-[#fffdf8] px-2.5 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-50">
+          ⚙️
         </button>
-        <button id="pause-btn" title="暫停/設定" class="royal-btn rounded-xl bg-white px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-black text-purple-950 hover:bg-pink-50">
-          ⏸️ 設定
-        </button>
-        <a href="index.html" class="royal-btn rounded-xl bg-purple-200 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-black text-purple-950 hover:bg-purple-100 inline-flex items-center gap-1 no-underline">
-          🏠 <span class="hidden sm:inline">大廳</span>
-        </a>
       </div>
     </div>
 
-    <!-- Active Pose Demonstration Card (Left / Top-Left below HUD, big clear illustration for 6yo!) -->
-    <div id="pose-card-wrap" class="hidden pointer-events-none fixed left-3 top-20 sm:left-5 sm:top-24 z-20 flex flex-col items-center gap-2">
-      <div id="pose-card" class="w-40 sm:w-56 rounded-3xl bg-white/95 p-3 sm:p-4 text-center royal-card">
-        <div class="inline-block rounded-full bg-pink-100 px-2.5 py-0.5 text-[11px] sm:text-xs font-black text-pink-700 border border-pink-300">
-          ✨ 跟著小公主做
+    <!-- Compact Top-Center Active Pose Banner + Mini Countdown Ring -->
+    <div id="pose-banner-wrap" class="hidden pointer-events-none fixed top-14 sm:top-20 inset-x-0 z-20 flex justify-center px-3">
+      <div id="pose-banner" class="flex items-center gap-3 rounded-full bg-[#fffdf8]/92 pl-4 pr-2.5 py-1.5 story-card backdrop-blur-sm">
+        <div class="text-left">
+          <div id="pose-title" class="text-base sm:text-xl font-black text-[#4a3728] leading-tight">💖 頭頂大愛心</div>
+          <div id="pose-sub-status" class="text-[11px] sm:text-xs font-bold text-rose-500">跟著發光線條擺姿勢！</div>
         </div>
-        <!-- Animated SVG Princess Demonstration -->
-        <div id="pose-svg-container" class="my-1.5 flex items-center justify-center h-32 sm:h-44 svg-pose-anim"></div>
-        <div id="pose-title" class="text-base sm:text-xl font-black text-purple-950 leading-tight">頭頂大愛心</div>
-        <div id="pose-hint" class="mt-0.5 text-[11px] sm:text-xs font-bold text-pink-600 leading-snug">雙手舉高在頭上合在一起</div>
-      </div>
-    </div>
-
-    <!-- Right-Side Countdown & Hold 0.8s Elegance Meter -->
-    <div id="timer-panel" class="hidden pointer-events-none fixed right-3 top-20 sm:right-5 sm:top-24 z-20 flex flex-col items-center gap-2">
-      <div class="relative flex flex-col items-center justify-center w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white/95 royal-card">
-        <!-- SVG Progress Ring for 0.8s Hold -->
-        <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 120 120">
-          <circle cx="60" cy="60" r="50" fill="none" stroke="#fce7f3" stroke-width="10"></circle>
-          <circle id="hold-ring" cx="60" cy="60" r="50" fill="none" stroke="#f59e0b" stroke-width="10"
-                  stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
-        </svg>
-        <div id="countdown-num" class="text-3xl sm:text-5xl font-black text-purple-950 leading-none">5.0</div>
-        <div id="hold-status-text" class="mt-1 text-[10px] sm:text-xs font-black text-pink-600">擺出姿勢！</div>
-      </div>
-
-      <!-- Live Match Similarity Bar -->
-      <div class="w-28 sm:w-36 rounded-2xl bg-white/90 px-2.5 py-2 royal-card text-center">
-        <div class="flex items-center justify-between text-[10px] sm:text-xs font-black text-purple-900 mb-1">
-          <span>✨ 優雅度</span>
-          <span id="match-pct">0%</span>
-        </div>
-        <div class="h-3 w-full overflow-hidden rounded-full bg-pink-100 border border-pink-300">
-          <div id="match-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-pink-400 via-amber-400 to-emerald-400 transition-all duration-100"></div>
+        <!-- Compact Circular Timer + 0.8s Hold Ring -->
+        <div class="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 shrink-0">
+          <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="26" fill="#fff5f8" stroke="#f3d8c7" stroke-width="6"></circle>
+            <circle id="hold-ring" cx="32" cy="32" r="26" fill="none" stroke="#10b981" stroke-width="6"
+                    stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36"></circle>
+          </svg>
+          <span id="countdown-num" class="relative text-sm sm:text-base font-black text-[#4a3728]">5.0</span>
         </div>
       </div>
     </div>
 
-    <!-- Center Celebratory Feedback Banner -->
+    <!-- Center Celebratory Feedback Pop -->
     <div id="center-feedback" class="hidden pointer-events-none fixed inset-0 z-25 flex items-center justify-center px-4">
-      <div id="feedback-bubble" class="pop-in rounded-3xl bg-white/95 px-7 py-5 sm:px-10 sm:py-6 text-center royal-card max-w-md">
-        <div id="feedback-emoji" class="text-5xl sm:text-6xl mb-1">👑✨</div>
-        <div id="feedback-title" class="text-2xl sm:text-4xl font-black text-pink-600">完美小公主！</div>
-        <div id="feedback-sub" class="mt-1 text-base sm:text-xl font-black text-amber-500">+100 分 ⭐⭐⭐</div>
+      <div id="feedback-bubble" class="pop-in rounded-3xl bg-[#fffdf8]/95 px-7 py-5 text-center story-card max-w-xs sm:max-w-sm">
+        <div id="feedback-emoji" class="text-5xl mb-1">👑✨</div>
+        <div id="feedback-title" class="text-2xl sm:text-3xl font-black text-rose-500">完美小公主！</div>
+        <div id="feedback-sub" class="mt-1 text-base sm:text-lg font-black text-amber-600">+100 分 ⭐⭐⭐</div>
       </div>
     </div>
 
-    <!-- Bottom Status / Body Detection Guide -->
-    <div id="bottom-guide" class="pointer-events-none fixed bottom-4 inset-x-0 z-20 flex justify-center px-4">
-      <div id="bottom-guide-pill" class="rounded-full bg-purple-950/80 px-5 py-2 text-xs sm:text-sm font-black text-amber-200 backdrop-blur-sm border-2 border-amber-300/70 text-center">
-        ✨ 請站在鏡頭前約 1～1.5 公尺，讓上半身清楚入鏡喔！
+    <!-- Gentle Bottom Status Pill (Auto-hides when clear!) -->
+    <div id="bottom-guide" class="hidden pointer-events-none fixed bottom-4 inset-x-0 z-20 flex justify-center px-4">
+      <div id="bottom-guide-pill" class="rounded-full bg-[#4a3728]/85 px-5 py-2 text-xs sm:text-sm font-black text-amber-100 backdrop-blur-sm border-2 border-amber-300 text-center">
+        ✨ 請站到魔法鏡前面喔！
       </div>
     </div>
 
-    <!-- Start / Settings / Graduation Modal -->
-    <div id="modal-overlay" class="fixed inset-0 z-30 flex items-center justify-center bg-purple-950/75 p-4 backdrop-blur-sm">
-      <div class="w-full max-w-xl rounded-3xl bg-gradient-to-b from-white to-pink-50 p-5 sm:p-7 royal-card max-h-[93vh] overflow-y-auto">
-        <!-- Header -->
+    <!-- Storybook Start / Pause / Graduation Modal -->
+    <div id="modal-overlay" class="fixed inset-0 z-30 flex items-center justify-center bg-[#4a3728]/65 p-4 backdrop-blur-sm">
+      <div class="w-full max-w-md rounded-3xl bg-[#fffdf8] p-5 sm:p-6 story-card max-h-[92vh] overflow-y-auto">
+        <!-- Title Header -->
         <div class="text-center">
-          <div class="inline-block rounded-full bg-amber-300 px-3.5 py-1 text-xs font-black text-purple-950 border-2 border-purple-900 mb-2">
-            👑 AR 魔法鏡互動課
+          <div class="inline-block rounded-full bg-amber-200 px-3 py-0.5 text-xs font-black text-[#4a3728] border-2 border-[#6b5344] mb-1.5">
+            📱 建議將 iPad 直立擺放當全身魔法鏡
           </div>
-          <h1 id="modal-title" class="text-2xl sm:text-4xl font-black text-purple-950 tracking-tight">
-            ✨ 公主禮儀學院
+          <h1 id="modal-title" class="text-2xl sm:text-3xl font-black text-[#4a3728] tracking-tight">
+            👑 公主禮儀學院
           </h1>
-          <p id="modal-subtitle" class="mt-1.5 text-xs sm:text-sm font-bold text-pink-700">
-            聽語音老師唸題、看著示範小公主擺出優雅姿勢，穩住 0.8 秒就能滿分過關！
+          <p id="modal-subtitle" class="mt-1 text-xs sm:text-sm font-bold text-[#7c604c]">
+            聽小精靈唸題、把手放進發光線條裡，穩住 0.8 秒就能滿分過關！
           </p>
         </div>
 
-        <!-- Graduation Result Section (Hidden until game ends) -->
-        <div id="result-section" class="hidden mt-4 space-y-3">
-          <div class="rounded-2xl bg-gradient-to-r from-amber-100 via-pink-100 to-purple-100 p-4 text-center border-2 border-purple-900">
-            <div id="result-rank-badge" class="text-2xl sm:text-3xl font-black text-pink-600">👑 皇家星光大公主</div>
-            <div id="result-score-line" class="mt-1 text-base sm:text-lg font-black text-purple-950">總分：500 / 500 分</div>
-            <div id="result-pose-list" class="mt-2.5 flex flex-wrap justify-center gap-1.5"></div>
+        <!-- Graduation Result Section -->
+        <div id="result-section" class="hidden mt-3.5 space-y-3">
+          <div class="rounded-2xl bg-gradient-to-r from-amber-100 via-rose-100 to-amber-50 p-3.5 text-center border-2 border-[#6b5344]">
+            <div id="result-rank-badge" class="text-xl sm:text-2xl font-black text-rose-600">👑 皇家星光大公主</div>
+            <div id="result-score-line" class="mt-1 text-base font-black text-[#4a3728]">總分：500 / 500 分</div>
+            <div id="result-pose-list" class="mt-2 flex flex-wrap justify-center gap-1.5"></div>
           </div>
 
           <!-- Local Polaroid Keepsake -->
-          <div id="polaroid-box" class="hidden rounded-2xl bg-white p-3 border-2 border-pink-300 text-center shadow-md">
-            <div class="text-xs sm:text-sm font-black text-pink-600 mb-2">📸 今日最美公主拍立得（僅存本機，不上傳網路）</div>
-            <img id="polaroid-img" alt="公主拍立得紀念照" class="mx-auto max-h-56 rounded-xl border-2 border-amber-300 shadow" />
+          <div id="polaroid-box" class="hidden rounded-2xl bg-white p-3 border-2 border-[#d6bfa9] text-center">
+            <div class="text-xs font-black text-rose-500 mb-2">📸 今日最美公主拍立得（僅存本機，不上傳網路）</div>
+            <img id="polaroid-img" alt="公主拍立得紀念照" class="mx-auto max-h-52 rounded-xl border-2 border-amber-300 shadow" />
             <div class="mt-2.5 flex justify-center">
-              <button id="save-polaroid-btn" class="royal-btn rounded-xl bg-pink-400 px-4 py-2 text-xs sm:text-sm font-black text-white hover:bg-pink-500">
+              <button id="save-polaroid-btn" class="story-btn rounded-xl bg-rose-300 px-4 py-1.5 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-rose-200">
                 💾 儲存紀念照到相簿
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Resume Button when paused -->
-        <div id="resume-wrap" class="hidden mt-4">
-          <button id="resume-btn" class="royal-btn w-full rounded-2xl bg-emerald-400 py-3.5 px-4 text-base sm:text-lg font-black text-purple-950 hover:bg-emerald-300">
+        <!-- Resume + Quick Sound Toggle (When paused mid-lesson) -->
+        <div id="resume-wrap" class="hidden mt-3.5 flex gap-2">
+          <button id="resume-btn" class="story-btn flex-1 rounded-2xl bg-emerald-300 py-3 px-4 text-base font-black text-[#4a3728] hover:bg-emerald-200">
             ▶️ 繼續上課！
+          </button>
+          <button id="modal-mute-btn" class="story-btn rounded-2xl bg-[#f9f1e4] px-4 py-3 text-base font-black text-[#4a3728]">
+            🔊
           </button>
         </div>
 
         <!-- Settings Controls -->
-        <div id="settings-panel" class="mt-4 space-y-4">
-          <!-- 1. Choose Round Time -->
+        <div id="settings-panel" class="mt-4 space-y-3.5">
+          <!-- 1. Round Time -->
           <div>
-            <label class="block text-xs sm:text-sm font-black text-purple-950 mb-2">1. 每題挑戰秒數（穩住 0.8 秒就提早過關！）：</label>
+            <label class="block text-xs sm:text-sm font-black text-[#4a3728] mb-1.5">1. 每題挑戰秒數（語音唸完才開始倒數！）：</label>
             <div class="grid grid-cols-3 gap-2">
-              <button data-sec="8" class="sec-btn royal-btn flex flex-col items-center rounded-2xl bg-emerald-100 p-2.5 text-purple-950">
-                <span class="text-xl">🌸</span>
-                <span class="text-xs sm:text-sm font-black mt-0.5">輕鬆練習</span>
-                <span class="text-[11px] font-bold text-purple-700">8 秒</span>
+              <button data-sec="8" class="sec-btn story-btn flex flex-col items-center rounded-2xl bg-emerald-100 p-2 text-[#4a3728]">
+                <span class="text-lg">🌸</span>
+                <span class="text-xs font-black">輕鬆練習</span>
+                <span class="text-[11px] font-bold text-[#7c604c]">8 秒</span>
               </button>
-              <button data-sec="5" class="sec-btn royal-btn flex flex-col items-center rounded-2xl bg-amber-300 p-2.5 text-purple-950 ring-4 ring-purple-900 scale-105">
-                <span class="text-xl">👑</span>
-                <span class="text-xs sm:text-sm font-black mt-0.5">皇家舞會</span>
-                <span class="text-[11px] font-bold text-purple-900">5 秒 (推薦)</span>
+              <button data-sec="5" class="sec-btn story-btn flex flex-col items-center rounded-2xl bg-amber-200 p-2 text-[#4a3728] ring-4 ring-[#6b5344] scale-105">
+                <span class="text-lg">👑</span>
+                <span class="text-xs font-black">皇家舞會</span>
+                <span class="text-[11px] font-bold text-[#6b5344]">5 秒 (推薦)</span>
               </button>
-              <button data-sec="3.5" class="sec-btn royal-btn flex flex-col items-center rounded-2xl bg-pink-200 p-2.5 text-purple-950">
-                <span class="text-xl">⚡</span>
-                <span class="text-xs sm:text-sm font-black mt-0.5">快閃挑戰</span>
-                <span class="text-[11px] font-bold text-purple-800">3.5 秒</span>
+              <button data-sec="3.5" class="sec-btn story-btn flex flex-col items-center rounded-2xl bg-rose-100 p-2 text-[#4a3728]">
+                <span class="text-lg">⚡</span>
+                <span class="text-xs font-black">快閃挑戰</span>
+                <span class="text-[11px] font-bold text-[#7c604c]">3.5 秒</span>
               </button>
             </div>
           </div>
 
-          <!-- 2. Choose AR Headpiece -->
+          <!-- 2. AR Headpiece -->
           <div>
-            <label class="block text-xs sm:text-sm font-black text-purple-950 mb-2">2. 選擇今天的 AR 公主頭飾：</label>
-            <div class="grid grid-cols-4 gap-2">
-              <button data-crown="crown" class="crown-btn royal-btn flex flex-col items-center rounded-2xl bg-amber-200 p-2 text-purple-950 ring-4 ring-purple-900 scale-105">
-                <span class="text-2xl">👑</span>
-                <span class="text-[11px] font-black mt-0.5">金皇冠</span>
+            <label class="block text-xs sm:text-sm font-black text-[#4a3728] mb-1.5">2. 選擇今天的 AR 魔法頭飾：</label>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button data-crown="crown" class="crown-btn story-btn flex flex-col items-center rounded-2xl bg-amber-100 p-2 text-[#4a3728] ring-4 ring-[#6b5344] scale-105">
+                <span class="text-xl">👑</span>
+                <span class="text-[11px] font-black">金皇冠</span>
               </button>
-              <button data-crown="bow" class="crown-btn royal-btn flex flex-col items-center rounded-2xl bg-pink-100 p-2 text-purple-950">
-                <span class="text-2xl">🎀</span>
-                <span class="text-[11px] font-black mt-0.5">蝴蝶結</span>
+              <button data-crown="bow" class="crown-btn story-btn flex flex-col items-center rounded-2xl bg-rose-100 p-2 text-[#4a3728]">
+                <span class="text-xl">🎀</span>
+                <span class="text-[11px] font-black">蝴蝶結</span>
               </button>
-              <button data-crown="flower" class="crown-btn royal-btn flex flex-col items-center rounded-2xl bg-rose-100 p-2 text-purple-950">
-                <span class="text-2xl">🌸</span>
-                <span class="text-[11px] font-black mt-0.5">花仙環</span>
+              <button data-crown="flower" class="crown-btn story-btn flex flex-col items-center rounded-2xl bg-pink-100 p-2 text-[#4a3728]">
+                <span class="text-xl">🌸</span>
+                <span class="text-[11px] font-black">花仙環</span>
               </button>
-              <button data-crown="unicorn" class="crown-btn royal-btn flex flex-col items-center rounded-2xl bg-purple-100 p-2 text-purple-950">
-                <span class="text-2xl">🦄</span>
-                <span class="text-[11px] font-black mt-0.5">獨角獸</span>
+              <button data-crown="unicorn" class="crown-btn story-btn flex flex-col items-center rounded-2xl bg-purple-100 p-2 text-[#4a3728]">
+                <span class="text-xl">🦄</span>
+                <span class="text-[11px] font-black">獨角獸</span>
               </button>
             </div>
           </div>
 
-          <!-- 3. Lesson Length -->
-          <div class="flex items-center justify-between rounded-2xl bg-purple-50 px-3.5 py-2.5 border-2 border-purple-200">
-            <span class="text-xs sm:text-sm font-black text-purple-950">3. 每次課程題數：</span>
-            <div class="flex gap-2">
-              <button data-rounds="5" class="round-btn royal-btn rounded-xl bg-amber-300 px-3.5 py-1.5 text-xs font-black text-purple-950 ring-2 ring-purple-900">5 題</button>
-              <button data-rounds="8" class="round-btn royal-btn rounded-xl bg-white px-3.5 py-1.5 text-xs font-black text-purple-950">8 題</button>
+          <!-- 3. Lesson Rounds & Sound -->
+          <div class="flex items-center justify-between rounded-2xl bg-[#f9f1e4] px-3.5 py-2 border-2 border-[#d6bfa9]">
+            <span class="text-xs font-black text-[#4a3728]">3. 課程題數：</span>
+            <div class="flex items-center gap-1.5">
+              <button data-rounds="5" class="round-btn story-btn rounded-xl bg-amber-200 px-3 py-1 text-xs font-black text-[#4a3728] ring-2 ring-[#6b5344]">5 題</button>
+              <button data-rounds="8" class="round-btn story-btn rounded-xl bg-white px-3 py-1 text-xs font-black text-[#4a3728]">8 題</button>
             </div>
           </div>
         </div>
 
-        <!-- Model Loading Status -->
-        <div id="loading-status" class="hidden mt-4 rounded-2xl bg-amber-50 p-3 text-center border-2 border-amber-300 text-xs sm:text-sm font-black text-amber-800">
-          🪄 正在喚醒魔法鏡 AI 骨架精靈，請稍候幾秒...
+        <!-- Status Alerts -->
+        <div id="loading-status" class="hidden mt-3 rounded-2xl bg-amber-50 p-2.5 text-center border-2 border-amber-300 text-xs font-black text-amber-800">
+          🪄 正在喚醒魔法鏡精靈，請稍候幾秒...
         </div>
-        <div id="error-status" class="hidden mt-3 rounded-2xl bg-rose-50 p-3 text-center border-2 border-rose-300 text-xs font-bold text-rose-700"></div>
+        <div id="error-status" class="hidden mt-3 rounded-2xl bg-rose-50 p-2.5 text-center border-2 border-rose-300 text-xs font-bold text-rose-700"></div>
 
-        <!-- Start Buttons -->
-        <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
-          <button id="start-btn" class="royal-btn pulse-glow flex-1 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-500 py-3.5 px-5 text-base sm:text-lg font-black text-white hover:brightness-105">
-            ✨ 打開魔鏡開始上課！
+        <!-- Start Button -->
+        <div class="mt-4">
+          <button id="start-btn" class="story-btn w-full rounded-2xl bg-rose-300 py-3.5 px-5 text-base sm:text-lg font-black text-[#4a3728] hover:bg-rose-200">
+            ✨ 打開魔法鏡開始上課！
           </button>
         </div>
 
-        <div class="mt-3 text-center">
-          <a href="index.html" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black text-purple-500 hover:text-purple-900 no-underline py-1 px-3 rounded-lg hover:bg-purple-100">
+        <div class="mt-2.5 text-center">
+          <a href="index.html" class="inline-flex items-center gap-1 text-xs sm:text-sm font-black text-[#8c6e58] hover:text-[#4a3728] no-underline py-1 px-3 rounded-lg hover:bg-[#f3e5d0]">
             🏠 返回遊戲大廳
           </a>
         </div>
@@ -312,7 +274,7 @@
     </div>
   </div>
 
-  <!-- MediaPipe Tasks Vision (ES Module) -->
+  <!-- MediaPipe PoseLandmarker (ES Module) -->
   <script type="module">
     import {
       FilesetResolver,
@@ -321,32 +283,23 @@
 
     /**
      * ============================================================================
-     * 👑 公主禮儀學院 (Princess Etiquette Academy)
-     * 專為 6 歲小女生與 iPad 前置鏡頭站姿設計
-     * 包含：
-     * 1. MediaPipe Pose Landmarker (GPU 優先 + Safari 自動降級 CPU)
-     * 2. 即時 AR 頭飾渲染 (皇冠 / 蝴蝶結 / 花環 / 獨角獸) 與手部魔法星塵粒子
-     * 3. 10 款站姿公主禮儀動作辨識（身體比例正規化，大人小孩皆準確）
-     * 4. 語音老師 (Web Speech API zh-TW) + 可愛 SVG 示範動畫 + 0.8 秒穩住提早過關
-     * 5. 本機拍立得紀念照（純瀏覽器記憶體生成，完全不上傳）
+     * 👑 公主禮儀學院 v2 (繪本直立魔鏡 + 擬真小女孩語音 MP3 + 貼身 AR 姿勢引導線)
+     * 重大升級：
+     * 1. 超清爽直立魔鏡版面（拿掉擁擠大卡與底部長條，85%+ 完整鏡面視野）
+     * 2. 預錄可愛小女孩擬真中文語音 MP3 (audio/princess/*.mp3)，且等語音唸完才開始倒數！
+     * 3. 嚴格人體偵測防誤判（檢查肩眼與雙手腕可見度，沒人時暫停倒數、絕不假裝過關）
+     * 4. 身體對齊 AR 發光姿勢引導線（雙手到位即時變翠綠／金光，直覺零門檻！）
      * ============================================================================
      */
 
-    const HOLD_REQUIRED_SEC = 0.8;     // 穩住 0.8 秒即提早滿分過關
-    const MATCH_THRESHOLD = 0.72;      // 達標門檻（對 6 歲小朋友友善又準確）
-    const ANNOUNCE_DURATION_SEC = 1.6; // 唸題＋看示範緩衝時間
-    const FEEDBACK_DURATION_SEC = 1.8; // 過關稱讚時間
-
+    const HOLD_REQUIRED_SEC = 0.8;
+    const MATCH_THRESHOLD = 0.78;
+    const FEEDBACK_DURATION_SEC = 1.9;
     const CROWN_STYLES = ['crown', 'bow', 'flower', 'unicorn'];
-    const CROWN_LABELS = {
-      crown: '👑 金皇冠',
-      bow: '🎀 蝴蝶結',
-      flower: '🌸 花仙環',
-      unicorn: '🦄 獨角獸'
-    };
+    const CROWN_ICONS = { crown: '👑', bow: '🎀', flower: '🌸', unicorn: '🦄' };
 
     const state = {
-      phase: 'menu', // 'menu' | 'calibrating' | 'announce' | 'posing' | 'feedback' | 'gameover'
+      phase: 'menu', // 'menu' | 'waiting_person' | 'announce' | 'posing' | 'feedback' | 'gameover'
       isPaused: false,
       muted: false,
       roundSeconds: 5,
@@ -358,301 +311,196 @@
       totalScore: 0,
 
       phaseTimer: 0,
+      standReadyTimer: 0,
+      noPersonTimer: 0,
+      noPersonSpoken: false,
       holdProgress: 0,
       currentMatch: 0,
       bestMatchThisRound: 0,
+      personSeenDuringRound: false,
       lastTickInt: -1,
+      voiceFinished: false,
 
-      // 站姿基準校準（讓「優雅屈膝禮」可以準確感應蹲低）
+      // 動態站姿基準（每題唸題時同步微調，讓屈膝禮走動後依然精準）
       baselineShoulderY: null,
       baselineSamples: [],
 
-      // 拍立得紀念照（留存本局最高分瞬間）
+      // 拍立得（只在確實有偵測到人且達標時才拍攝）
       bestPolaroidDataUrl: null,
       bestPolaroidScore: -1,
-      bestPolaroidPoseName: '',
 
-      // 裝置與 AI 狀態
       cameraReady: false,
       modelReady: false,
-      isInitializing: false,
-      demoMode: false,
-      personDetected: false
+      isInitializing: false
     };
 
     // ----------------------------------------------------------------------------
-    // 1. 魔法音效合成器 (Web Audio API) & 語音老師 (Web Speech API)
+    // 1. 擬真可愛女童語音 MP3 播放器 + 魔法豎琴音效 (比照 LuLu 音質體驗)
     // ----------------------------------------------------------------------------
-    class MagicAudio {
+    class PrincessAudio {
       constructor() {
         this.ctx = null;
-        this.preferredVoice = null;
-        this._initVoices();
-      }
+        this.voice = new Audio();
+        this.voice.preload = 'auto';
+        this.onVoiceDone = null;
 
-      _initVoices() {
-        if (!('speechSynthesis' in window)) return;
-        const pickVoice = () => {
-          const voices = window.speechSynthesis.getVoices();
-          // 優先挑台灣中文女聲（如 Meijia / Google 國語 / Microsoft HsiaoChen）
-          this.preferredVoice =
-            voices.find(v => /zh[-_]TW/i.test(v.lang) && /meijia|hsiaochen|female|google/i.test(v.name)) ||
-            voices.find(v => /zh[-_]TW/i.test(v.lang)) ||
-            voices.find(v => /zh/i.test(v.lang)) ||
-            null;
-        };
-        pickVoice();
-        window.speechSynthesis.onvoiceschanged = pickVoice;
+        this.voice.addEventListener('ended', () => {
+          if (this.onVoiceDone) {
+            const cb = this.onVoiceDone;
+            this.onVoiceDone = null;
+            cb();
+          }
+        });
+        this.voice.addEventListener('error', () => {
+          if (this.onVoiceDone) {
+            const cb = this.onVoiceDone;
+            this.onVoiceDone = null;
+            cb();
+          }
+        });
       }
 
       unlock() {
         if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
         }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-        // iOS Safari 解鎖語音合成
-        if ('speechSynthesis' in window) {
-          try {
-            const silent = new SpeechSynthesisUtterance('');
-            silent.volume = 0;
-            window.speechSynthesis.speak(silent);
-          } catch (_) {}
-        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        // iOS Safari 解鎖 HTMLAudioElement
+        try {
+          this.voice.muted = true;
+          this.voice.src = 'audio/princess/crown_change.mp3';
+          const p = this.voice.play();
+          if (p && p.then) {
+            p.then(() => {
+              this.voice.pause();
+              this.voice.currentTime = 0;
+              this.voice.muted = false;
+            }).catch(() => { this.voice.muted = false; });
+          } else {
+            this.voice.muted = false;
+          }
+        } catch (_) { this.voice.muted = false; }
       }
 
-      speak(text) {
-        if (state.muted || !('speechSynthesis' in window)) return;
+      stopVoice() {
+        this.onVoiceDone = null;
         try {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'zh-TW';
-          if (this.preferredVoice) u.voice = this.preferredVoice;
-          u.rate = 0.98;
-          u.pitch = 1.15;
-          u.volume = 1.0;
-          window.speechSynthesis.speak(u);
+          this.voice.pause();
+          this.voice.currentTime = 0;
         } catch (_) {}
       }
 
-      stopSpeech() {
-        if ('speechSynthesis' in window) {
-          try { window.speechSynthesis.cancel(); } catch (_) {}
+      playClip(clipId, onEnded = null) {
+        this.stopVoice();
+        if (state.muted) {
+          if (onEnded) setTimeout(onEnded, 900);
+          return;
+        }
+        this.onVoiceDone = onEnded;
+        this.voice.muted = false;
+        this.voice.volume = 1.0;
+        this.voice.src = `audio/princess/${clipId}.mp3`;
+        this.voice.currentTime = 0;
+        const p = this.voice.play();
+        if (p && p.catch) {
+          p.catch(() => {
+            if (this.onVoiceDone) {
+              const cb = this.onVoiceDone;
+              this.onVoiceDone = null;
+              cb();
+            }
+          });
         }
       }
 
-      // 魔法豎琴音階（過關 / 開場）
       playSparkleChime() {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-        notes.forEach((f, i) => {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(f, now + i * 0.065);
-          gain.gain.setValueAtTime(0.22, now + i * 0.065);
-          gain.gain.exponentialRampToValueAtTime(0.005, now + i * 0.065 + 0.35);
+          osc.frequency.setValueAtTime(f, now + i * 0.06);
+          gain.gain.setValueAtTime(0.2, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + i * 0.06 + 0.32);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
-          osc.start(now + i * 0.065);
-          osc.stop(now + i * 0.065 + 0.36);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.34);
         });
       }
 
-      // 溫柔鼓勵音效
-      playGentleEncourage() {
-        if (!this.ctx || state.muted) return;
-        const now = this.ctx.currentTime;
-        [440, 523.25, 659.25].forEach((f, i) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now + i * 0.09);
-          gain.gain.setValueAtTime(0.18, now + i * 0.09);
-          gain.gain.exponentialRampToValueAtTime(0.005, now + i * 0.09 + 0.28);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now + i * 0.09);
-          osc.stop(now + i * 0.09 + 0.3);
-        });
-      }
-
-      // 集氣魔法滴答音（當姿勢達標正在穩住 0.8 秒時）
       playHoldSpark(progress) {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(620 + progress * 520, now);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.004, now + 0.09);
+        osc.frequency.setValueAtTime(640 + progress * 540, now);
+        gain.gain.setValueAtTime(0.085, now);
+        gain.gain.exponentialRampToValueAtTime(0.003, now + 0.09);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
         osc.stop(now + 0.1);
       }
 
-      // 倒數輕提示音
-      playCountdownTick(urgent = false) {
+      playTick(urgent = false) {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(urgent ? 880 : 660, now);
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.004, now + 0.08);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.003, now + 0.075);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.09);
+        osc.stop(now + 0.08);
       }
 
-      // 畢業典禮皇家號角
+      playSoftNotice() {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        [440, 523.25].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + i * 0.09);
+          gain.gain.setValueAtTime(0.14, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + i * 0.09 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.24);
+        });
+      }
+
       playGraduationFanfare() {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
-        const seq = [
-          [523.25, 0], [659.25, 0.12], [783.99, 0.24],
-          [1046.5, 0.38], [783.99, 0.52], [1046.5, 0.66]
-        ];
-        seq.forEach(([f, t]) => {
+        [[523.25, 0], [659.25, 0.11], [783.99, 0.22], [1046.5, 0.36], [783.99, 0.49], [1046.5, 0.62]].forEach(([f, t]) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(f, now + t);
-          gain.gain.setValueAtTime(0.24, now + t);
-          gain.gain.exponentialRampToValueAtTime(0.005, now + t + 0.35);
+          gain.gain.setValueAtTime(0.22, now + t);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + t + 0.34);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now + t);
-          osc.stop(now + t + 0.38);
+          osc.stop(now + t + 0.36);
         });
       }
     }
 
-    const audio = new MagicAudio();
+    const audio = new PrincessAudio();
 
     // ----------------------------------------------------------------------------
-    // 2. 可愛公主 SVG 示範圖產生器（讓 6 歲小朋友一看就秒懂！）
+    // 2. 嚴格人體骨架驗證 + 乘法式精準姿勢評分 + 貼身 AR 引導線座標定義
     // ----------------------------------------------------------------------------
-    function buildPrincessSVG(poseId) {
-      // 基礎小公主（圓臉、笑眼、粉紅蓬蓬裙、頭上小金冠），依照不同姿勢畫出對應手臂與裙襬動態
-      const armsByPose = {
-        big_heart: `
-          <!-- 雙手舉高在頭頂合成大愛心 -->
-          <path d="M58 92 Q25 65 44 36 Q58 20 80 34" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <path d="M102 92 Q135 65 116 36 Q102 20 80 34" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <path d="M80 28 C72 15 56 22 64 34 L80 48 L96 34 C104 22 88 15 80 28 Z" fill="#f43f5e" opacity="0.9"/>
-        `,
-        wear_crown: `
-          <!-- 雙手舉在頭頂兩側微彎像戴皇冠 -->
-          <path d="M58 94 Q28 76 46 42" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <path d="M102 94 Q132 76 114 42" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <circle cx="46" cy="40" r="6" fill="#fde047"/>
-          <circle cx="114" cy="40" r="6" fill="#fde047"/>
-        `,
-        curtsy: `
-          <!-- 優雅提裙微蹲 -->
-          <path d="M58 98 Q40 118 32 132" fill="none" stroke="#fed7aa" stroke-width="10" stroke-linecap="round"/>
-          <path d="M102 98 Q120 118 128 132" fill="none" stroke="#fed7aa" stroke-width="10" stroke-linecap="round"/>
-          <path d="M24 128 L38 142 M136 128 L122 142" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
-          <text x="16" y="106" font-size="18">⬇️</text>
-          <text x="128" y="106" font-size="18">⬇️</text>
-        `,
-        royal_wave: `
-          <!-- 一手高舉揮手，一手自然叉腰 -->
-          <path d="M58 94 Q32 72 34 32" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <path d="M102 94 Q124 108 106 122" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <path d="M20 26 Q14 34 20 42 M46 22 Q54 30 48 38" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
-        `,
-        hands_on_hips: `
-          <!-- 雙手自信叉腰 -->
-          <path d="M58 94 Q26 110 56 122" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <path d="M102 94 Q134 110 104 122" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <text x="16" y="88" font-size="16">✨</text>
-          <text x="126" y="88" font-size="16">✨</text>
-        `,
-        swan_wings: `
-          <!-- 雙手水平平舉展開 -->
-          <path d="M58 94 L16 90" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <path d="M102 94 L144 90" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <text x="8" y="76" font-size="16">🪶</text>
-          <text x="132" y="76" font-size="16">🪶</text>
-        `,
-        star_wish: `
-          <!-- 雙手在胸前合十許願 -->
-          <path d="M58 94 Q50 112 76 108" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <path d="M102 94 Q110 112 84 108" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <text x="70" y="100" font-size="22">⭐</text>
-        `,
-        magic_wand: `
-          <!-- 一手斜舉仙女棒，一手叉腰 -->
-          <path d="M58 94 Q34 108 56 122" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <path d="M102 94 L136 46" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <line x1="136" y1="46" x2="148" y2="26" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
-          <text x="134" y="28" font-size="20">🌟</text>
-        `,
-        flower_cheeks: `
-          <!-- 雙手捧在臉頰旁微笑 -->
-          <path d="M58 94 Q38 84 56 72" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <path d="M102 94 Q122 84 104 72" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <text x="34" y="68" font-size="16">🌸</text>
-          <text x="108" y="68" font-size="16">🌸</text>
-        `,
-        ballet_pose: `
-          <!-- 一手高舉弧線過頭，一手側平舉 -->
-          <path d="M58 94 Q36 52 72 28" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <path d="M102 94 L144 90" fill="none" stroke="#fed7aa" stroke-width="11" stroke-linecap="round"/>
-          <text x="128" y="76" font-size="16">🩰</text>
-        `
-      };
-
-      const bodyShiftY = poseId === 'curtsy' ? 12 : 0;
-
-      return `
-        <svg viewBox="0 0 160 175" class="w-full h-full drop-shadow-sm">
-          <g transform="translate(0, ${bodyShiftY})">
-            <!-- 頭髮背影 -->
-            <ellipse cx="80" cy="68" rx="30" ry="30" fill="#7c2d12"/>
-            <ellipse cx="55" cy="84" rx="11" ry="18" fill="#7c2d12"/>
-            <ellipse cx="105" cy="84" rx="11" ry="18" fill="#7c2d12"/>
-
-            <!-- 蓬蓬裙 -->
-            <path d="M62 94 L98 94 L124 156 Q80 166 36 156 Z" fill="#f472b6" stroke="#be185d" stroke-width="3"/>
-            <path d="M65 94 L95 94 L103 122 L57 122 Z" fill="#ec4899"/>
-            <ellipse cx="80" cy="122" rx="23" ry="5" fill="#fde047"/>
-
-            <!-- 手臂（依姿勢變換） -->
-            ${armsByPose[poseId] || ''}
-
-            <!-- 頭部與可愛表情 -->
-            <circle cx="80" cy="66" r="23" fill="#fed7aa" stroke="#9a3412" stroke-width="2.5"/>
-            <!-- 瀏海 -->
-            <path d="M57 62 Q68 44 80 54 Q92 44 103 62 Q94 42 80 42 Q66 42 57 62 Z" fill="#7c2d12"/>
-            <!-- 眼睛與腮紅 -->
-            <circle cx="71" cy="66" r="3.2" fill="#1e1b4b"/>
-            <circle cx="89" cy="66" r="3.2" fill="#1e1b4b"/>
-            <circle cx="64" cy="72" r="4" fill="#fb7185" opacity="0.55"/>
-            <circle cx="96" cy="72" r="4" fill="#fb7185" opacity="0.55"/>
-            <!-- 微笑 -->
-            <path d="M73 74 Q80 81 87 74" fill="none" stroke="#9f1239" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- 小金皇冠 -->
-            <polygon points="67,44 72,30 80,38 88,30 93,44" fill="#facc15" stroke="#a16207" stroke-width="2"/>
-            <circle cx="80" cy="39" r="2.2" fill="#ec4899"/>
-          </g>
-        </svg>
-      `;
-    }
-
-    // ----------------------------------------------------------------------------
-    // 3. 10 款站姿公主禮儀動作定義與骨架評分演算法
-    // ----------------------------------------------------------------------------
-    // 輔助函式：計算分數（線性夾緊到 0~1）
     const clamp01 = v => Math.max(0, Math.min(1, v));
     const rangeScore = (val, goodMin, goodMax, margin) => {
       if (val >= goodMin && val <= goodMax) return 1;
@@ -660,7 +508,9 @@
       return clamp01(1 - (val - goodMax) / margin);
     };
 
+    // 嚴格驗證是否真的有人站在鏡頭前（杜絕背景椅子/沒人誤判！）
     function extractBodyMetrics(lm) {
+      if (!lm || lm.length < 25) return null;
       const nose = lm[0];
       const lEye = lm[2], rEye = lm[5];
       const lShoulder = lm[11], rShoulder = lm[12];
@@ -668,21 +518,41 @@
       const lWrist = lm[15], rWrist = lm[16];
       const lHip = lm[23], rHip = lm[24];
 
-      // 確認基本身體點可見
-      const coreVis = Math.min(lShoulder.visibility ?? 1, rShoulder.visibility ?? 1, nose.visibility ?? 1);
-      if (coreVis < 0.35) return null;
+      // 1. 頭、眼、雙肩必須清楚可見 (visibility >= 0.60)
+      const coreVis = Math.min(
+        nose.visibility ?? 0,
+        lEye.visibility ?? 0,
+        rEye.visibility ?? 0,
+        lShoulder.visibility ?? 0,
+        rShoulder.visibility ?? 0
+      );
+      if (coreVis < 0.60) return null;
+
+      // 2. 雙手肘與雙手腕至少有一定可見度，避免 MediaPipe 憑空腦補假手臂
+      const armVis = Math.min(
+        lElbow.visibility ?? 0,
+        rElbow.visibility ?? 0,
+        lWrist.visibility ?? 0,
+        rWrist.visibility ?? 0
+      );
+      if (armVis < 0.42) return null;
 
       const sMidX = (lShoulder.x + rShoulder.x) / 2;
       const sMidY = (lShoulder.y + rShoulder.y) / 2;
-      const sw = Math.max(0.08, Math.hypot(lShoulder.x - rShoulder.x, lShoulder.y - rShoulder.y));
-
-      const hipVis = Math.min(lHip.visibility ?? 0.5, rHip.visibility ?? 0.5);
-      const hMidX = hipVis > 0.3 ? (lHip.x + rHip.x) / 2 : sMidX;
-      const hMidY = hipVis > 0.3 ? (lHip.y + rHip.y) / 2 : sMidY + sw * 1.45;
-      const torsoH = Math.max(sw * 0.9, hMidY - sMidY);
-
+      const sw = Math.hypot(lShoulder.x - rShoulder.x, lShoulder.y - rShoulder.y);
       const eyeY = (lEye.y + rEye.y) / 2;
-      const headTopY = eyeY - sw * 0.32;
+
+      // 3. 人體幾何合理性檢查（排除非人類雜物）
+      if (sw < 0.07 || sw > 0.62) return null;
+      if (eyeY >= sMidY - sw * 0.12) return null; // 頭必須在肩膀上面
+      if (Math.abs(lShoulder.y - rShoulder.y) > sw * 0.55) return null; // 肩膀不能過度歪斜
+      if (sMidX < 0.08 || sMidX > 0.92 || sMidY < 0.12 || sMidY > 0.86) return null;
+
+      const hipVis = Math.min(lHip.visibility ?? 0, rHip.visibility ?? 0);
+      const hMidX = hipVis > 0.45 ? (lHip.x + rHip.x) / 2 : sMidX;
+      const hMidY = hipVis > 0.45 ? (lHip.y + rHip.y) / 2 : sMidY + sw * 1.45;
+      const torsoH = Math.max(sw * 0.95, hMidY - sMidY);
+      const headTopY = eyeY - sw * 0.34;
 
       return {
         nose, lEye, rEye,
@@ -691,180 +561,249 @@
       };
     }
 
+    // 10 款站姿公主動作：每個皆含 tier(由簡入難)、嚴格乘法評分(score, leftOk, rightOk)、以及 AR 引導線相對座標！
+    // 注意：guide 座標皆以 (dx, dy) 表示「相對於鏡像畫面中肩膀中心、以肩寬 sw 為單位」的位置 (dx<0 畫面左、dx>0 畫面右、dy<0 上方、dy>0 下方)
     const PRINCESS_POSES = [
       {
+        id: 'swan_wings',
+        tier: 1,
+        name: '天鵝展翅',
+        emoji: '🩰',
+        clip: 'pose_swan_wings',
+        guide: {
+          leftElbow: [-1.05, 0.02], leftWrist: [-1.62, -0.02],
+          rightElbow: [1.05, 0.02], rightWrist: [1.62, -0.02],
+          deco: 'wings'
+        },
+        evaluate(m) {
+          const lWide = rangeScore(Math.abs(m.lWrist.x - m.sMidX) / m.sw, 1.15, 2.5, 0.45);
+          const rWide = rangeScore(Math.abs(m.rWrist.x - m.sMidX) / m.sw, 1.15, 2.5, 0.45);
+          const lLvl = rangeScore(Math.abs(m.lWrist.y - m.sMidY) / m.sw, 0, 0.42, 0.35);
+          const rLvl = rangeScore(Math.abs(m.rWrist.y - m.sMidY) / m.sw, 0, 0.42, 0.35);
+          const lOk = lWide * lLvl;
+          const rOk = rWide * rLvl;
+          return { score: Math.sqrt(lOk * rOk), leftOk: lOk >= 0.75, rightOk: rOk >= 0.75 };
+        }
+      },
+      {
         id: 'big_heart',
+        tier: 1,
         name: '頭頂大愛心',
         emoji: '💖',
-        hint: '雙手舉高在頭上碰在一起！',
-        voice: '請擺出，頭頂大愛心！雙手舉高在頭頂上，碰在一起！',
+        clip: 'pose_big_heart',
+        guide: {
+          leftElbow: [-0.88, -0.62], leftWrist: [-0.14, -1.28],
+          rightElbow: [0.88, -0.62], rightWrist: [0.14, -1.28],
+          deco: 'heart'
+        },
         evaluate(m) {
-          // 雙手舉過頭頂 + 雙手腕靠近 + 手肘張開
-          const lHigh = rangeScore(m.headTopY - m.lWrist.y, 0.02 * m.sw, 1.8 * m.sw, 0.65 * m.sw);
-          const rHigh = rangeScore(m.headTopY - m.rWrist.y, 0.02 * m.sw, 1.8 * m.sw, 0.65 * m.sw);
-          const wristGap = Math.hypot(m.lWrist.x - m.rWrist.x, m.lWrist.y - m.rWrist.y) / m.sw;
-          const handsClose = rangeScore(wristGap, 0, 0.85, 0.85);
-          const elbowSpan = Math.abs(m.lElbow.x - m.rElbow.x) / m.sw;
-          const elbowsOpen = rangeScore(elbowSpan, 1.0, 3.2, 0.7);
-          return lHigh * 0.32 + rHigh * 0.32 + handsClose * 0.26 + elbowsOpen * 0.10;
-        }
-      },
-      {
-        id: 'wear_crown',
-        name: '戴上皇冠',
-        emoji: '👑',
-        hint: '雙手舉在頭頂兩側微彎！',
-        voice: '請擺出，戴上皇冠！雙手輕輕舉在頭頂旁邊，像戴皇冠一樣！',
-        evaluate(m) {
-          const lHigh = rangeScore(m.eyeY - m.lWrist.y, -0.05 * m.sw, 1.15 * m.sw, 0.55 * m.sw);
-          const rHigh = rangeScore(m.eyeY - m.rWrist.y, -0.05 * m.sw, 1.15 * m.sw, 0.55 * m.sw);
-          const wristGap = Math.abs(m.lWrist.x - m.rWrist.x) / m.sw;
-          const crownWidth = rangeScore(wristGap, 0.65, 2.15, 0.6);
-          const elbowsLower = (m.lElbow.y > m.lWrist.y && m.rElbow.y > m.rWrist.y) ? 1 : 0.4;
-          return lHigh * 0.32 + rHigh * 0.32 + crownWidth * 0.26 + elbowsLower * 0.10;
-        }
-      },
-      {
-        id: 'curtsy',
-        name: '優雅屈膝禮',
-        emoji: '🎀',
-        hint: '雙手往兩側拉起裙子＋微微蹲低！',
-        voice: '請擺出，優雅屈膝禮！雙手輕輕往旁邊拉起裙子，微微蹲下來行禮！',
-        evaluate(m) {
-          // 雙手比平常站姿更往兩側打開（提蓬蓬裙）
-          const lOut = rangeScore(Math.abs(m.lWrist.x - m.sMidX) / m.sw, 0.88, 2.0, 0.35);
-          const rOut = rangeScore(Math.abs(m.rWrist.x - m.sMidX) / m.sw, 0.88, 2.0, 0.35);
-          const lLow = rangeScore((m.lWrist.y - m.sMidY) / m.torsoH, 0.45, 1.35, 0.4);
-          const rLow = rangeScore((m.rWrist.y - m.sMidY) / m.torsoH, 0.45, 1.35, 0.4);
-          const skirtScore = (lOut + rOut) * 0.35 + (lLow + rLow) * 0.15;
-          // 身體明顯微微蹲低（對比站姿基準肩高）
-          let dipScore = 0.65;
-          if (state.baselineShoulderY !== null) {
-            const dropRatio = (m.sMidY - state.baselineShoulderY) / m.sw;
-            dipScore = rangeScore(dropRatio, 0.20, 1.6, 0.16);
-          }
-          // 提裙與微蹲兩者都做到才拿高分，避免單純站著誤判
-          return skirtScore * 0.45 + dipScore * 0.55;
+          // 必須「雙手都高過頭頂」AND「雙手在頭頂靠攏」才得分！
+          const lHigh = rangeScore((m.headTopY - m.lWrist.y) / m.sw, 0.04, 1.7, 0.45);
+          const rHigh = rangeScore((m.headTopY - m.rWrist.y) / m.sw, 0.04, 1.7, 0.45);
+          const gap = Math.hypot(m.lWrist.x - m.rWrist.x, m.lWrist.y - m.rWrist.y) / m.sw;
+          const close = rangeScore(gap, 0, 0.72, 0.48);
+          const elbowOut = rangeScore(Math.abs(m.lElbow.x - m.rElbow.x) / m.sw, 1.05, 3.0, 0.45);
+          const bothHigh = Math.min(lHigh, rHigh);
+          const score = Math.pow(bothHigh * close, 0.5) * (0.8 + 0.2 * elbowOut);
+          return { score, leftOk: lHigh >= 0.78 && close >= 0.65, rightOk: rHigh >= 0.78 && close >= 0.65 };
         }
       },
       {
         id: 'royal_wave',
-        name: '公主揮手致意',
+        tier: 1,
+        name: '公主揮揮手',
         emoji: '👋',
-        hint: '高舉一隻手，跟大家優雅揮揮手！',
-        voice: '請擺出，公主揮手！舉起一隻手高高的，跟大家優雅揮揮手！',
+        clip: 'pose_royal_wave',
+        symmetricFlip: true,
+        guide: {
+          leftElbow: [-0.82, -0.45], leftWrist: [-0.92, -1.18],
+          rightElbow: [0.68, 0.48], rightWrist: [0.58, 1.05],
+          deco: 'wave'
+        },
         evaluate(m) {
-          // 任一隻手高舉過眼/頭，另一手放低
-          const leftUp = rangeScore((m.nose.y - m.lWrist.y) / m.sw, 0.05, 2.0, 0.65);
-          const rightDown = rangeScore((m.rWrist.y - m.sMidY) / m.torsoH, 0.25, 1.5, 0.5);
-          const scoreA = leftUp * 0.68 + rightDown * 0.32;
-
-          const rightUp = rangeScore((m.nose.y - m.rWrist.y) / m.sw, 0.05, 2.0, 0.65);
-          const leftDown = rangeScore((m.lWrist.y - m.sMidY) / m.torsoH, 0.25, 1.5, 0.5);
-          const scoreB = rightUp * 0.68 + leftDown * 0.32;
-
-          return Math.max(scoreA, scoreB);
+          const check = (upW, downW) => {
+            const up = rangeScore((m.eyeY - upW.y) / m.sw, 0.12, 1.9, 0.45);
+            const down = rangeScore((downW.y - m.sMidY) / m.torsoH, 0.35, 1.5, 0.35);
+            return { s: Math.sqrt(up * down), upOk: up >= 0.78, downOk: down >= 0.72 };
+          };
+          const a = check(m.lWrist, m.rWrist);
+          const b = check(m.rWrist, m.lWrist);
+          if (a.s >= b.s) return { score: a.s, leftOk: a.upOk, rightOk: a.downOk, flipped: false };
+          return { score: b.s, leftOk: b.downOk, rightOk: b.upOk, flipped: true };
         }
       },
       {
-        id: 'hands_on_hips',
-        name: '自信小公主',
-        emoji: '🦋',
-        hint: '雙手叉在腰上、抬頭挺胸！',
-        voice: '請擺出，自信小公主！雙手叉在腰上，抬頭挺胸！',
+        id: 'wear_crown',
+        tier: 1,
+        name: '戴上皇冠',
+        emoji: '👑',
+        clip: 'pose_wear_crown',
+        guide: {
+          leftElbow: [-0.95, -0.35], leftWrist: [-0.56, -0.98],
+          rightElbow: [0.95, -0.35], rightWrist: [0.56, -0.98],
+          deco: 'crown_hands'
+        },
         evaluate(m) {
-          const lWaistY = rangeScore((m.lWrist.y - m.sMidY) / m.torsoH, 0.55, 1.18, 0.35);
-          const rWaistY = rangeScore((m.rWrist.y - m.sMidY) / m.torsoH, 0.55, 1.18, 0.35);
-          const lNearBody = rangeScore(Math.abs(m.lWrist.x - m.sMidX) / m.sw, 0.18, 0.75, 0.32);
-          const rNearBody = rangeScore(Math.abs(m.rWrist.x - m.sMidX) / m.sw, 0.18, 0.75, 0.32);
-          // 核心特徵：雙手肘必須明顯比手腕更往外張開（呈叉腰三角形）
-          const elbowSpan = Math.abs(m.lElbow.x - m.rElbow.x);
-          const wristSpan = Math.abs(m.lWrist.x - m.rWrist.x);
-          const triangleRatio = (elbowSpan - wristSpan) / m.sw;
-          const triangleScore = rangeScore(triangleRatio, 0.45, 2.2, 0.38);
-          return triangleScore * (0.45 + 0.275 * ((lWaistY + rWaistY) / 2) + 0.275 * ((lNearBody + rNearBody) / 2));
-        }
-      },
-      {
-        id: 'swan_wings',
-        name: '天鵝展翅',
-        emoji: '🩰',
-        hint: '雙手像翅膀一樣往左右平平張開！',
-        voice: '請擺出，天鵝展翅！雙手像小天鵝的翅膀一樣，往左右平平打開！',
-        evaluate(m) {
-          const span = Math.abs(m.lWrist.x - m.rWrist.x) / m.sw;
-          const wideScore = rangeScore(span, 2.25, 4.6, 0.85);
-          const lLevel = rangeScore(Math.abs(m.lWrist.y - m.sMidY) / m.sw, 0, 0.58, 0.55);
-          const rLevel = rangeScore(Math.abs(m.rWrist.y - m.sMidY) / m.sw, 0, 0.58, 0.55);
-          return wideScore * 0.48 + lLevel * 0.26 + rLevel * 0.26;
+          const lHigh = rangeScore((m.eyeY - m.lWrist.y) / m.sw, 0.0, 1.15, 0.42);
+          const rHigh = rangeScore((m.eyeY - m.rWrist.y) / m.sw, 0.0, 1.15, 0.42);
+          const gap = Math.abs(m.lWrist.x - m.rWrist.x) / m.sw;
+          const width = rangeScore(gap, 0.75, 1.95, 0.42);
+          const bent = (m.lElbow.y > m.lWrist.y && m.rElbow.y > m.rWrist.y) ? 1 : 0.45;
+          const score = Math.sqrt(Math.min(lHigh, rHigh) * width) * (0.8 + 0.2 * bent);
+          return { score, leftOk: lHigh >= 0.75 && width >= 0.65, rightOk: rHigh >= 0.75 && width >= 0.65 };
         }
       },
       {
         id: 'star_wish',
+        tier: 2,
         name: '星空許願',
         emoji: '🙏',
-        hint: '雙手在胸前合在一起許個願！',
-        voice: '請擺出，星空許願！雙手在胸前靠在一起，許個願望吧！',
+        clip: 'pose_star_wish',
+        guide: {
+          leftElbow: [-0.66, 0.56], leftWrist: [-0.10, 0.36],
+          rightElbow: [0.66, 0.56], rightWrist: [0.10, 0.36],
+          deco: 'wish_star'
+        },
         evaluate(m) {
-          const wristDist = Math.hypot(m.lWrist.x - m.rWrist.x, m.lWrist.y - m.rWrist.y) / m.sw;
-          const closeScore = rangeScore(wristDist, 0, 0.62, 0.65);
+          const dist = Math.hypot(m.lWrist.x - m.rWrist.x, m.lWrist.y - m.rWrist.y) / m.sw;
+          const close = rangeScore(dist, 0, 0.48, 0.38);
           const avgY = (m.lWrist.y + m.rWrist.y) / 2;
           const avgX = (m.lWrist.x + m.rWrist.x) / 2;
-          const chestY = rangeScore((avgY - m.sMidY) / m.torsoH, -0.15, 0.78, 0.42);
-          const centerX = rangeScore(Math.abs(avgX - m.sMidX) / m.sw, 0, 0.55, 0.5);
-          return closeScore * 0.48 + chestY * 0.34 + centerX * 0.18;
+          const chestY = rangeScore((avgY - m.sMidY) / m.torsoH, -0.08, 0.68, 0.32);
+          const center = rangeScore(Math.abs(avgX - m.sMidX) / m.sw, 0, 0.42, 0.35);
+          const score = Math.pow(close * chestY * center, 1 / 3);
+          return { score, leftOk: close >= 0.75 && chestY >= 0.72, rightOk: close >= 0.75 && chestY >= 0.72 };
         }
       },
       {
-        id: 'magic_wand',
-        name: '仙女棒施法',
-        emoji: '🌟',
-        hint: '一隻手斜高舉施法、另一隻手叉腰！',
-        voice: '請擺出，仙女棒施法！一隻手斜斜舉高發射魔法，另一隻手放在腰上！',
+        id: 'hands_on_hips',
+        tier: 2,
+        name: '自信小公主',
+        emoji: '🦋',
+        clip: 'pose_hands_on_hips',
+        guide: {
+          leftElbow: [-1.02, 0.68], leftWrist: [-0.52, 1.15],
+          rightElbow: [1.02, 0.68], rightWrist: [0.52, 1.15],
+          deco: 'hips'
+        },
         evaluate(m) {
-          const evalSide = (upW, downW) => {
-            const high = rangeScore((m.sMidY - upW.y) / m.sw, 0.35, 2.2, 0.55);
-            const diag = rangeScore(Math.abs(upW.x - m.sMidX) / m.sw, 0.65, 2.2, 0.5);
-            const down = rangeScore((downW.y - m.sMidY) / m.torsoH, 0.32, 1.45, 0.45);
-            return high * (0.45 + 0.30 * diag + 0.25 * down);
-          };
-          return Math.max(evalSide(m.lWrist, m.rWrist), evalSide(m.rWrist, m.lWrist));
+          const lY = rangeScore((m.lWrist.y - m.sMidY) / m.torsoH, 0.58, 1.18, 0.32);
+          const rY = rangeScore((m.rWrist.y - m.sMidY) / m.torsoH, 0.58, 1.18, 0.32);
+          const lX = rangeScore(Math.abs(m.lWrist.x - m.sMidX) / m.sw, 0.20, 0.72, 0.28);
+          const rX = rangeScore(Math.abs(m.rWrist.x - m.sMidX) / m.sw, 0.20, 0.72, 0.28);
+          // 核心特徵：手肘必須明顯比手腕更往外張開！
+          const lTri = rangeScore((Math.abs(m.lElbow.x - m.sMidX) - Math.abs(m.lWrist.x - m.sMidX)) / m.sw, 0.22, 1.2, 0.2);
+          const rTri = rangeScore((Math.abs(m.rElbow.x - m.sMidX) - Math.abs(m.rWrist.x - m.sMidX)) / m.sw, 0.22, 1.2, 0.2);
+          const lOk = lY * lX * lTri;
+          const rOk = rY * rX * rTri;
+          return { score: Math.sqrt(lOk * rOk), leftOk: lOk >= 0.72, rightOk: rOk >= 0.72 };
         }
       },
       {
         id: 'flower_cheeks',
+        tier: 2,
         name: '花朵托腮微笑',
         emoji: '🌸',
-        hint: '雙手輕輕捧在臉頰旁邊笑一個！',
-        voice: '請擺出，花朵微笑！雙手輕輕捧在臉頰旁邊，露出最可愛的笑容！',
+        clip: 'pose_flower_cheeks',
+        guide: {
+          leftElbow: [-0.72, 0.28], leftWrist: [-0.36, -0.45],
+          rightElbow: [0.72, 0.28], rightWrist: [0.36, -0.45],
+          deco: 'cheeks'
+        },
         evaluate(m) {
-          const lY = rangeScore(Math.abs(m.lWrist.y - m.nose.y) / m.sw, 0, 0.55, 0.5);
-          const rY = rangeScore(Math.abs(m.rWrist.y - m.nose.y) / m.sw, 0, 0.55, 0.5);
-          const lX = rangeScore(Math.abs(m.lWrist.x - m.nose.x) / m.sw, 0.12, 1.0, 0.55);
-          const rX = rangeScore(Math.abs(m.rWrist.x - m.nose.x) / m.sw, 0.12, 1.0, 0.55);
-          return (lY + rY) * 0.27 + (lX + rX) * 0.23;
+          const lY = rangeScore(Math.abs(m.lWrist.y - m.nose.y) / m.sw, 0, 0.42, 0.35);
+          const rY = rangeScore(Math.abs(m.rWrist.y - m.nose.y) / m.sw, 0, 0.42, 0.35);
+          const lX = rangeScore(Math.abs(m.lWrist.x - m.nose.x) / m.sw, 0.14, 0.85, 0.35);
+          const rX = rangeScore(Math.abs(m.rWrist.x - m.nose.x) / m.sw, 0.14, 0.85, 0.35);
+          const lOk = lY * lX;
+          const rOk = rY * rX;
+          return { score: Math.sqrt(lOk * rOk), leftOk: lOk >= 0.74, rightOk: rOk >= 0.74 };
+        }
+      },
+      {
+        id: 'magic_wand',
+        tier: 2,
+        name: '仙女棒施法',
+        emoji: '🌟',
+        clip: 'pose_magic_wand',
+        symmetricFlip: true,
+        guide: {
+          leftElbow: [-0.95, -0.35], leftWrist: [-1.45, -1.02],
+          rightElbow: [0.95, 0.65], rightWrist: [0.54, 1.12],
+          deco: 'wand'
+        },
+        evaluate(m) {
+          const check = (upW, downW) => {
+            const high = rangeScore((m.sMidY - upW.y) / m.sw, 0.42, 2.2, 0.45);
+            const diag = rangeScore(Math.abs(upW.x - m.sMidX) / m.sw, 0.72, 2.2, 0.42);
+            const down = rangeScore((downW.y - m.sMidY) / m.torsoH, 0.38, 1.45, 0.35);
+            return { s: Math.pow(high * diag * down, 1 / 3), upOk: high * diag >= 0.72, downOk: down >= 0.72 };
+          };
+          const a = check(m.lWrist, m.rWrist);
+          const b = check(m.rWrist, m.lWrist);
+          if (a.s >= b.s) return { score: a.s, leftOk: a.upOk, rightOk: a.downOk, flipped: false };
+          return { score: b.s, leftOk: b.downOk, rightOk: b.upOk, flipped: true };
         }
       },
       {
         id: 'ballet_pose',
+        tier: 3,
         name: '優雅芭蕾姿',
         emoji: '💃',
-        hint: '一手舉過頭頂、另一手平平伸直！',
-        voice: '請擺出，優雅芭蕾姿！一隻手舉高在頭頂，另一隻手往旁邊平平伸直！',
+        clip: 'pose_ballet_pose',
+        symmetricFlip: true,
+        guide: {
+          leftElbow: [-0.72, -0.68], leftWrist: [-0.15, -1.32],
+          rightElbow: [1.05, 0.04], rightWrist: [1.62, 0.0],
+          deco: 'ballet'
+        },
         evaluate(m) {
-          const evalSide = (upW, sideW) => {
-            const up = rangeScore((m.nose.y - upW.y) / m.sw, 0.08, 2.2, 0.6);
-            const sideLevel = rangeScore(Math.abs(sideW.y - m.sMidY) / m.sw, 0, 0.62, 0.52);
-            const sideWide = rangeScore(Math.abs(sideW.x - m.sMidX) / m.sw, 1.0, 2.5, 0.55);
-            return up * 0.42 + sideLevel * 0.30 + sideWide * 0.28;
+          const check = (upW, sideW) => {
+            const up = rangeScore((m.eyeY - upW.y) / m.sw, 0.14, 2.1, 0.45);
+            const sLvl = rangeScore(Math.abs(sideW.y - m.sMidY) / m.sw, 0, 0.46, 0.38);
+            const sWide = rangeScore(Math.abs(sideW.x - m.sMidX) / m.sw, 1.05, 2.5, 0.45);
+            return { s: Math.pow(up * sLvl * sWide, 1 / 3), upOk: up >= 0.78, sideOk: sLvl * sWide >= 0.72 };
           };
-          return Math.max(evalSide(m.lWrist, m.rWrist), evalSide(m.rWrist, m.lWrist));
+          const a = check(m.lWrist, m.rWrist);
+          const b = check(m.rWrist, m.lWrist);
+          if (a.s >= b.s) return { score: a.s, leftOk: a.upOk, rightOk: a.sideOk, flipped: false };
+          return { score: b.s, leftOk: b.sideOk, rightOk: b.upOk, flipped: true };
+        }
+      },
+      {
+        id: 'curtsy',
+        tier: 3,
+        name: '優雅屈膝禮',
+        emoji: '🎀',
+        clip: 'pose_curtsy',
+        guide: {
+          leftElbow: [-0.88, 0.56], leftWrist: [-1.18, 1.12],
+          rightElbow: [0.88, 0.56], rightWrist: [1.18, 1.12],
+          deco: 'curtsy'
+        },
+        evaluate(m) {
+          const lOut = rangeScore(Math.abs(m.lWrist.x - m.sMidX) / m.sw, 0.88, 2.0, 0.32);
+          const rOut = rangeScore(Math.abs(m.rWrist.x - m.sMidX) / m.sw, 0.88, 2.0, 0.32);
+          const lLow = rangeScore((m.lWrist.y - m.sMidY) / m.torsoH, 0.45, 1.35, 0.35);
+          const rLow = rangeScore((m.rWrist.y - m.sMidY) / m.torsoH, 0.45, 1.35, 0.35);
+          const skirtL = lOut * lLow;
+          const skirtR = rOut * rLow;
+          let dip = 0;
+          if (state.baselineShoulderY !== null) {
+            const dropRatio = (m.sMidY - state.baselineShoulderY) / m.sw;
+            dip = rangeScore(dropRatio, 0.22, 1.6, 0.16);
+          } else {
+            dip = 0.7;
+          }
+          // 提裙 AND 真的微微蹲低才算過關！
+          const score = Math.sqrt(Math.sqrt(skirtL * skirtR) * dip);
+          return { score, leftOk: skirtL >= 0.72 && dip >= 0.7, rightOk: skirtR >= 0.72 && dip >= 0.7 };
         }
       }
     ];
 
     // ----------------------------------------------------------------------------
-    // 4. AR 魔法鏡畫布、AR 頭飾渲染 & 星星愛心粒子系統
+    // 3. 魔鏡畫布、AR 頭飾、貼身姿勢引導線 (取代舊版圓圈！) & 慶祝粒子
     // ----------------------------------------------------------------------------
     const video = document.getElementById('webcam-video');
     const canvas = document.getElementById('mirror-canvas');
@@ -876,40 +815,35 @@
     let lastDetectTs = 0;
     let latestLandmarks = null;
 
-    // 平滑化後的 AR 頭飾位置（防止微小抖動）
     const smoothHead = { ready: false, x: 0, y: 0, width: 100, angle: 0 };
-
-    // 魔法粒子池
+    const smoothAnchor = { ready: false, x: 0, y: 0, swPx: 140 };
     const particles = [];
 
-    function spawnParticles(x, y, count = 10, burst = false) {
-      const colors = ['#facc15', '#f472b6', '#c084fc', '#38bdf8', '#fb7185', '#fef08a'];
-      const shapes = ['star', 'heart', 'dot'];
+    function spawnParticles(x, y, count = 12, burst = false) {
+      const colors = ['#fde047', '#f472b6', '#fb923c', '#34d399', '#38bdf8', '#c084fc'];
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = burst ? (90 + Math.random() * 240) : (20 + Math.random() * 65);
+        const spd = burst ? (90 + Math.random() * 250) : (25 + Math.random() * 75);
         particles.push({
-          x,
-          y,
+          x, y,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd - (burst ? 90 : 35),
-          size: burst ? (8 + Math.random() * 10) : (5 + Math.random() * 6),
-          life: burst ? (0.75 + Math.random() * 0.55) : (0.5 + Math.random() * 0.4),
-          maxLife: 1.1,
+          size: burst ? (9 + Math.random() * 10) : (5 + Math.random() * 6),
+          life: burst ? (0.75 + Math.random() * 0.5) : (0.5 + Math.random() * 0.35),
           color: colors[Math.floor(Math.random() * colors.length)],
-          shape: shapes[Math.floor(Math.random() * shapes.length)],
+          shape: Math.random() < 0.55 ? 'star' : 'heart',
           rot: Math.random() * Math.PI * 2,
           vrot: (Math.random() - 0.5) * 6
         });
       }
-      if (particles.length > 220) particles.splice(0, particles.length - 220);
+      if (particles.length > 200) particles.splice(0, particles.length - 200);
     }
 
     function drawStar(c, r) {
       c.beginPath();
       for (let i = 0; i < 5; i++) {
         const a1 = (i * 4 * Math.PI) / 5 - Math.PI / 2;
-        const a2 = a1 + (2 * Math.PI) / 10;
+        const a2 = a1 + Math.PI / 5;
         if (i === 0) c.moveTo(Math.cos(a1) * r, Math.sin(a1) * r);
         else c.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
         c.lineTo(Math.cos(a2) * r * 0.45, Math.sin(a2) * r * 0.45);
@@ -930,52 +864,174 @@
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.life -= dt;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vy += 120 * dt;
+        p.vy += 140 * dt;
         p.rot += p.vrot * dt;
-
-        const alpha = clamp01(p.life / 0.5);
         ctx.save();
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = clamp01(p.life * 2);
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
         ctx.fillStyle = p.color;
         if (p.shape === 'star') drawStar(ctx, p.size);
-        else if (p.shape === 'heart') drawHeart(ctx, p.size);
-        else {
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        else drawHeart(ctx, p.size);
         ctx.restore();
       }
     }
 
-    // 繪製 4 種精緻 AR 頭飾（已對準頭部座標、寬度與傾斜角）
+    // 繪製「貼身 AR 姿勢引導線」——直接顯示目標手臂線條＋發光星星目標點！
+    function drawARPoseGuideLines(pose, evalResult, now) {
+      const cw = canvas.width;
+      const ch = canvas.height;
+      // 若已偵測到人就緊密對齊她的肩膀中心與肩寬；若暫時沒偵測到就置中柔和顯示
+      const ax = smoothAnchor.ready ? smoothAnchor.x : cw * 0.5;
+      const ay = smoothAnchor.ready ? smoothAnchor.y : ch * 0.48;
+      const sw = smoothAnchor.ready ? smoothAnchor.swPx : Math.min(cw, ch) * 0.23;
+
+      const g = pose.guide;
+      const flipX = (pose.symmetricFlip && evalResult && evalResult.flipped) ? -1 : 1;
+      const toPt = ([dx, dy]) => ({ x: ax + dx * flipX * sw, y: ay + dy * sw });
+
+      const shL = { x: ax - 0.5 * flipX * sw, y: ay };
+      const shR = { x: ax + 0.5 * flipX * sw, y: ay };
+      const elL = toPt(g.leftElbow);
+      const wrL = toPt(g.leftWrist);
+      const elR = toPt(g.rightElbow);
+      const wrR = toPt(g.rightWrist);
+
+      // 注意：鏡像對映後，當 flipX = 1，guide.left 對應畫面左、right 對應畫面右
+      // 評分結果中 leftOk/rightOk 依賴解剖左右，這裡取對應側的亮燈狀態
+      const screenLeftLit = evalResult ? (flipX === 1 ? evalResult.rightOk : evalResult.leftOk) : false;
+      const screenRightLit = evalResult ? (flipX === 1 ? evalResult.leftOk : evalResult.rightOk) : false;
+      const bothLit = evalResult && evalResult.score >= MATCH_THRESHOLD;
+      const pulse = 1 + Math.sin(now * 0.009) * 0.1;
+
+      const drawGuideArm = (sh, el, wr, isLit) => {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        // 外發光光暈
+        ctx.strokeStyle = isLit ? 'rgba(52, 211, 153, 0.95)' : 'rgba(255, 245, 248, 0.85)';
+        ctx.shadowColor = isLit ? '#10b981' : '#f472b6';
+        ctx.shadowBlur = isLit ? 22 : 14;
+        ctx.lineWidth = Math.max(6, sw * 0.065);
+        ctx.setLineDash([Math.max(12, sw * 0.12), Math.max(9, sw * 0.09)]);
+        ctx.beginPath();
+        ctx.moveTo(sh.x, sh.y);
+        ctx.quadraticCurveTo(el.x, el.y, wr.x, wr.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 手腕目標星星圓圈（「把手放到這裡！」）
+        const targetR = Math.max(18, sw * 0.19) * (isLit ? 1.12 : pulse);
+        ctx.fillStyle = isLit ? 'rgba(52, 211, 153, 0.35)' : 'rgba(251, 191, 36, 0.25)';
+        ctx.strokeStyle = isLit ? '#34d399' : '#fde047';
+        ctx.lineWidth = Math.max(3.5, sw * 0.032);
+        ctx.beginPath();
+        ctx.arc(wr.x, wr.y, targetR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isLit ? '#ffffff' : '#fef08a';
+        ctx.translate(wr.x, wr.y);
+        drawStar(ctx, targetR * 0.52);
+        ctx.restore();
+      };
+
+      // 繪製左右手臂姿勢引導虛線
+      drawGuideArm(shL, elL, wrL, bothLit || screenLeftLit);
+      drawGuideArm(shR, elR, wrR, bothLit || screenRightLit);
+
+      // 依動作加一點超直覺的魔法圖案提示（愛心 / 下蹲箭頭 / 星星）
+      ctx.save();
+      ctx.strokeStyle = bothLit ? '#34d399' : 'rgba(253, 224, 71, 0.9)';
+      ctx.fillStyle = bothLit ? 'rgba(52, 211, 153, 0.35)' : 'rgba(244, 114, 182, 0.35)';
+      ctx.lineWidth = 4;
+      if (g.deco === 'heart') {
+        ctx.translate(ax, ay - sw * 1.32);
+        drawHeart(ctx, sw * 0.32 * pulse);
+      } else if (g.deco === 'curtsy') {
+        // 往下微蹲的發光雙箭頭提示
+        const dropY = Math.sin(now * 0.008) * 10;
+        [-0.95, 0.95].forEach(side => {
+          const x = ax + side * sw;
+          const y = ay + sw * 0.35 + dropY;
+          ctx.beginPath();
+          ctx.moveTo(x, y - 16);
+          ctx.lineTo(x, y + 18);
+          ctx.lineTo(x - 12, y + 6);
+          ctx.moveTo(x, y + 18);
+          ctx.lineTo(x + 12, y + 6);
+          ctx.stroke();
+        });
+      } else if (g.deco === 'wish_star') {
+        ctx.translate(ax, ay + sw * 0.36);
+        drawStar(ctx, sw * 0.22 * pulse);
+      }
+      ctx.restore();
+    }
+
+    // 站姿待機人形發光引導輪廓（僅在開場等待人站進來時顯示，取代原本的單調橢圓圈！）
+    function drawStandReadySilhouette(now) {
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const cx = cw / 2;
+      const headY = ch * 0.27;
+      const headR = Math.min(cw, ch) * 0.085;
+      const shY = headY + headR * 1.45;
+      const shW = headR * 1.8;
+      const hipY = shY + headR * 2.5;
+      const pulse = 0.72 + Math.sin(now * 0.006) * 0.25;
+
+      ctx.save();
+      ctx.strokeStyle = `rgba(253, 224, 71, ${pulse})`;
+      ctx.shadowColor = '#f472b6';
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = 4.5;
+      ctx.setLineDash([12, 10]);
+      ctx.lineCap = 'round';
+
+      // 頭＋小皇冠輪廓
+      ctx.beginPath();
+      ctx.arc(cx, headY, headR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 公主蓬蓬裙上半身與雙臂輪廓
+      ctx.beginPath();
+      ctx.moveTo(cx - shW, shY + headR * 1.5);
+      ctx.quadraticCurveTo(cx - shW * 1.05, shY, cx - shW * 0.45, shY);
+      ctx.lineTo(cx + shW * 0.45, shY);
+      ctx.quadraticCurveTo(cx + shW * 1.05, shY, cx + shW, shY + headR * 1.5);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx - shW * 0.55, shY + headR * 0.3);
+      ctx.lineTo(cx - shW * 1.05, hipY + headR * 0.8);
+      ctx.quadraticCurveTo(cx, hipY + headR * 1.25, cx + shW * 1.05, hipY + headR * 0.8);
+      ctx.lineTo(cx + shW * 0.55, shY + headR * 0.3);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 繪製 4 種精緻 AR 頭飾
     function drawARHeadpiece(x, y, headW, angle, style) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
-      const w = headW * 0.92;
+      const w = headW * 0.94;
       const h = w * 0.58;
-      const shimmer = 0.7 + 0.3 * Math.sin(performance.now() * 0.008);
+      const shimmer = 0.72 + 0.28 * Math.sin(performance.now() * 0.008);
 
       if (style === 'crown') {
-        // 👑 皇家金皇冠
         const grad = ctx.createLinearGradient(0, -h, 0, 8);
         grad.addColorStop(0, '#fef08a');
         grad.addColorStop(0.5, '#facc15');
         grad.addColorStop(1, '#d97706');
         ctx.fillStyle = grad;
-        ctx.strokeStyle = '#92400e';
+        ctx.strokeStyle = '#6b5344';
         ctx.lineWidth = Math.max(2.5, w * 0.032);
         ctx.lineJoin = 'round';
-
         ctx.beginPath();
         ctx.moveTo(-w * 0.48, 6);
         ctx.lineTo(-w * 0.56, -h * 0.72);
@@ -985,184 +1041,80 @@
         ctx.lineTo(w * 0.56, -h * 0.72);
         ctx.lineTo(w * 0.48, 6);
         ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.fill(); ctx.stroke();
 
-        // 底座飾帶
         ctx.fillStyle = '#fde047';
-        ctx.beginPath();
-        ctx.roundRect(-w * 0.5, -2, w, h * 0.22, 6);
-        ctx.fill();
-        ctx.stroke();
-
-        // 頂端珍珠
+        ctx.beginPath(); ctx.roundRect(-w * 0.5, -2, w, h * 0.22, 6); ctx.fill(); ctx.stroke();
         [[-w * 0.56, -h * 0.74], [0, -h * 1.07], [w * 0.56, -h * 0.74]].forEach(([px, py]) => {
-          ctx.fillStyle = '#fffbeb';
-          ctx.beginPath();
-          ctx.arc(px, py, w * 0.065, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          ctx.fillStyle = '#fffdf8';
+          ctx.beginPath(); ctx.arc(px, py, w * 0.065, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         });
-
-        // 紅藍寶石
-        ctx.fillStyle = '#ec4899';
+        ctx.fillStyle = '#f43f5e';
         ctx.beginPath();
-        ctx.moveTo(0, -h * 0.58);
-        ctx.lineTo(w * 0.09, -h * 0.34);
-        ctx.lineTo(0, -h * 0.14);
-        ctx.lineTo(-w * 0.09, -h * 0.34);
-        ctx.closePath();
-        ctx.fill();
-
-        [-w * 0.28, w * 0.28].forEach(gx => {
-          ctx.fillStyle = '#38bdf8';
-          ctx.beginPath();
-          ctx.arc(gx, -h * 0.2, w * 0.05, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // 閃亮星光
-        ctx.fillStyle = `rgba(255, 255, 255, ${shimmer})`;
-        ctx.save();
-        ctx.translate(0, -h * 1.05);
-        drawStar(ctx, w * 0.09 * shimmer);
-        ctx.restore();
+        ctx.moveTo(0, -h * 0.58); ctx.lineTo(w * 0.09, -h * 0.34);
+        ctx.lineTo(0, -h * 0.14); ctx.lineTo(-w * 0.09, -h * 0.34);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = `rgba(255,255,255,${shimmer})`;
+        ctx.save(); ctx.translate(0, -h * 1.05); drawStar(ctx, w * 0.09 * shimmer); ctx.restore();
 
       } else if (style === 'bow') {
-        // 🎀 夢幻粉紅大蝴蝶結
-        ctx.strokeStyle = '#9d174d';
+        ctx.strokeStyle = '#6b5344';
         ctx.lineWidth = Math.max(2.5, w * 0.03);
         const grad = ctx.createLinearGradient(-w * 0.6, -h, w * 0.6, 0);
-        grad.addColorStop(0, '#f9a8d4');
-        grad.addColorStop(0.5, '#f472b6');
-        grad.addColorStop(1, '#ec4899');
+        grad.addColorStop(0, '#fbcfe8'); grad.addColorStop(0.5, '#f472b6'); grad.addColorStop(1, '#ec4899');
         ctx.fillStyle = grad;
-
-        // 左翼
-        ctx.beginPath();
-        ctx.moveTo(0, -h * 0.32);
-        ctx.bezierCurveTo(-w * 0.35, -h * 1.05, -w * 0.75, -h * 0.65, -w * 0.56, -h * 0.05);
-        ctx.bezierCurveTo(-w * 0.42, h * 0.12, -w * 0.15, -h * 0.06, 0, -h * 0.24);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // 右翼
-        ctx.beginPath();
-        ctx.moveTo(0, -h * 0.32);
-        ctx.bezierCurveTo(w * 0.35, -h * 1.05, w * 0.75, -h * 0.65, w * 0.56, -h * 0.05);
-        ctx.bezierCurveTo(w * 0.42, h * 0.12, w * 0.15, -h * 0.06, 0, -h * 0.24);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // 中央珍珠結
-        ctx.fillStyle = '#fdf2f8';
-        ctx.beginPath();
-        ctx.arc(0, -h * 0.3, w * 0.13, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        [-1, 1].forEach(dir => {
+          ctx.beginPath();
+          ctx.moveTo(0, -h * 0.32);
+          ctx.bezierCurveTo(dir * w * 0.35, -h * 1.05, dir * w * 0.75, -h * 0.65, dir * w * 0.56, -h * 0.05);
+          ctx.bezierCurveTo(dir * w * 0.42, h * 0.12, dir * w * 0.15, -h * 0.06, 0, -h * 0.24);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+        ctx.fillStyle = '#fffdf8';
+        ctx.beginPath(); ctx.arc(0, -h * 0.3, w * 0.13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
       } else if (style === 'flower') {
-        // 🌸 花仙子花環
         ctx.strokeStyle = '#16a34a';
         ctx.lineWidth = Math.max(4, w * 0.06);
-        ctx.beginPath();
-        ctx.arc(0, h * 0.6, w * 0.65, Math.PI * 1.18, Math.PI * 1.82);
-        ctx.stroke();
-
-        const flowerSpecs = [
-          [-w * 0.46, -h * 0.12, '#f9a8d4', 0.14],
-          [-w * 0.24, -h * 0.34, '#fde047', 0.15],
-          [0, -h * 0.42, '#f472b6', 0.18],
-          [w * 0.24, -h * 0.34, '#c084fc', 0.15],
-          [w * 0.46, -h * 0.12, '#fb7185', 0.14]
-        ];
-        flowerSpecs.forEach(([fx, fy, col, scale]) => {
-          const r = w * scale;
+        ctx.beginPath(); ctx.arc(0, h * 0.6, w * 0.65, Math.PI * 1.18, Math.PI * 1.82); ctx.stroke();
+        [[-0.46, -0.12, '#f9a8d4', 0.14], [-0.24, -0.34, '#fde047', 0.15], [0, -0.42, '#f472b6', 0.18], [0.24, -0.34, '#c084fc', 0.15], [0.46, -0.12, '#fb7185', 0.14]].forEach(([fx, fy, col, sc]) => {
+          const r = w * sc;
           ctx.fillStyle = col;
           for (let p = 0; p < 5; p++) {
             const a = (p * Math.PI * 2) / 5;
-            ctx.beginPath();
-            ctx.arc(fx + Math.cos(a) * r * 0.55, fy + Math.sin(a) * r * 0.55, r * 0.46, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(fx * w + Math.cos(a) * r * 0.55, fy * h + Math.sin(a) * r * 0.55, r * 0.46, 0, Math.PI * 2); ctx.fill();
           }
           ctx.fillStyle = '#fef08a';
-          ctx.beginPath();
-          ctx.arc(fx, fy, r * 0.32, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(fx * w, fy * h, r * 0.32, 0, Math.PI * 2); ctx.fill();
         });
 
       } else if (style === 'unicorn') {
-        // 🦄 獨角獸彩虹髮箍
-        ctx.strokeStyle = '#7e22ce';
+        ctx.strokeStyle = '#6b5344';
         ctx.lineWidth = Math.max(2.5, w * 0.03);
-
-        // 可愛雙耳
         [-1, 1].forEach(dir => {
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.moveTo(dir * w * 0.22, -h * 0.1);
-          ctx.lineTo(dir * w * 0.48, -h * 0.78);
-          ctx.lineTo(dir * w * 0.52, -h * 0.02);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
+          ctx.fillStyle = '#fffdf8';
+          ctx.beginPath(); ctx.moveTo(dir * w * 0.22, -h * 0.1); ctx.lineTo(dir * w * 0.48, -h * 0.78); ctx.lineTo(dir * w * 0.52, -h * 0.02); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#f9a8d4';
-          ctx.beginPath();
-          ctx.moveTo(dir * w * 0.29, -h * 0.14);
-          ctx.lineTo(dir * w * 0.44, -h * 0.58);
-          ctx.lineTo(dir * w * 0.46, -h * 0.08);
-          ctx.closePath();
-          ctx.fill();
+          ctx.beginPath(); ctx.moveTo(dir * w * 0.29, -h * 0.14); ctx.lineTo(dir * w * 0.44, -h * 0.58); ctx.lineTo(dir * w * 0.46, -h * 0.08); ctx.closePath(); ctx.fill();
         });
-
-        // 螺旋金獨角
         const hornGrad = ctx.createLinearGradient(0, -h * 1.45, 0, -h * 0.1);
-        hornGrad.addColorStop(0, '#fef08a');
-        hornGrad.addColorStop(0.5, '#f9a8d4');
-        hornGrad.addColorStop(1, '#c084fc');
+        hornGrad.addColorStop(0, '#fef08a'); hornGrad.addColorStop(0.5, '#f9a8d4'); hornGrad.addColorStop(1, '#c084fc');
         ctx.fillStyle = hornGrad;
-        ctx.beginPath();
-        ctx.moveTo(-w * 0.13, -h * 0.15);
-        ctx.lineTo(0, -h * 1.48);
-        ctx.lineTo(w * 0.13, -h * 0.15);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // 底部小花點綴
-        [[-w * 0.18, -h * 0.12, '#f472b6'], [0, -h * 0.18, '#38bdf8'], [w * 0.18, -h * 0.12, '#facc15']].forEach(([fx, fy, col]) => {
-          ctx.fillStyle = col;
-          ctx.beginPath();
-          ctx.arc(fx, fy, w * 0.09, 0, Math.PI * 2);
-          ctx.fill();
-        });
+        ctx.beginPath(); ctx.moveTo(-w * 0.13, -h * 0.15); ctx.lineTo(0, -h * 1.48); ctx.lineTo(w * 0.13, -h * 0.15); ctx.closePath(); ctx.fill(); ctx.stroke();
       }
-
       ctx.restore();
     }
 
-    // 將 MediaPipe 原始影像座標轉為鏡像滿版 Canvas 座標
     function getVideoCoverLayout() {
-      const cw = canvas.width;
-      const ch = canvas.height;
-      const vw = video.videoWidth || 640;
-      const vh = video.videoHeight || 480;
+      const cw = canvas.width, ch = canvas.height;
+      const vw = video.videoWidth || 640, vh = video.videoHeight || 480;
       const scale = Math.max(cw / vw, ch / vh);
-      const dw = vw * scale;
-      const dh = vh * scale;
-      const ox = (cw - dw) / 2;
-      const oy = (ch - dh) / 2;
-      return { cw, ch, vw, vh, dw, dh, ox, oy };
+      const dw = vw * scale, dh = vh * scale;
+      return { cw, ch, vw, vh, dw, dh, ox: (cw - dw) / 2, oy: (ch - dh) / 2 };
     }
 
-    function landmarkToCanvas(lm, layout) {
-      return {
-        x: layout.cw - (layout.ox + lm.x * layout.dw),
-        y: layout.oy + lm.y * layout.dh
-      };
+    function lmToCanvas(lm, layout) {
+      return { x: layout.cw - (layout.ox + lm.x * layout.dw), y: layout.oy + lm.y * layout.dh };
     }
 
     function resizeCanvas() {
@@ -1174,7 +1126,7 @@
     window.addEventListener('resize', resizeCanvas);
 
     // ----------------------------------------------------------------------------
-    // 5. 初始化鏡頭與 MediaPipe PoseLandmarker (Safari GPU -> CPU 自動降級)
+    // 4. 初始化鏡頭與高門檻 MediaPipe PoseLandmarker (Safari GPU -> CPU 降級)
     // ----------------------------------------------------------------------------
     async function initCameraAndModel() {
       if (state.cameraReady && state.modelReady) return true;
@@ -1187,21 +1139,15 @@
       loadingEl.classList.remove('hidden');
       errorEl.classList.add('hidden');
       startBtn.disabled = true;
-      startBtn.classList.add('opacity-60');
 
       try {
-        // 1. 開啟前置鏡頭
         if (!state.cameraReady) {
           loadingEl.textContent = '📷 正在開啟魔法鏡前置鏡頭...';
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            throw new Error('目前瀏覽器不支援相機存取，請使用 iPad Safari 或 Chrome 開啟');
+            throw new Error('目前瀏覽器不支援相機存取');
           }
           mediaStream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: 'user',
-              width: { ideal: 1280 },
-              height: { ideal: 720 }
-            },
+            video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
             audio: false
           });
           video.srcObject = mediaStream;
@@ -1209,33 +1155,30 @@
           state.cameraReady = true;
         }
 
-        // 2. 載入 MediaPipe PoseLandmarker Lite
         if (!state.modelReady) {
-          loadingEl.textContent = '🪄 正在喚醒魔法鏡 AI 骨架精靈（首次載入約 3～6 秒）...';
+          loadingEl.textContent = '🪄 正在喚醒魔法鏡精靈（首次約 3～5 秒）...';
           const vision = await FilesetResolver.forVisionTasks(
             'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
           );
           const modelUrl =
             'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
-
+          const opts = {
+            runningMode: 'VIDEO',
+            numPoses: 1,
+            minPoseDetectionConfidence: 0.65,
+            minPosePresenceConfidence: 0.65,
+            minTrackingConfidence: 0.60
+          };
           try {
             poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
-              baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' },
-              runningMode: 'VIDEO',
-              numPoses: 1,
-              minPoseDetectionConfidence: 0.45,
-              minPosePresenceConfidence: 0.45,
-              minTrackingConfidence: 0.45
+              ...opts,
+              baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' }
             });
           } catch (gpuErr) {
-            console.warn('GPU delegate failed, falling back to CPU:', gpuErr);
+            console.warn('GPU delegate failed, fallback CPU:', gpuErr);
             poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
-              baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
-              runningMode: 'VIDEO',
-              numPoses: 1,
-              minPoseDetectionConfidence: 0.45,
-              minPosePresenceConfidence: 0.45,
-              minTrackingConfidence: 0.45
+              ...opts,
+              baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' }
             });
           }
           state.modelReady = true;
@@ -1243,17 +1186,14 @@
 
         loadingEl.classList.add('hidden');
         startBtn.disabled = false;
-        startBtn.classList.remove('opacity-60');
         state.isInitializing = false;
         return true;
-
       } catch (err) {
         console.error(err);
         loadingEl.classList.add('hidden');
-        errorEl.textContent = `無法開啟鏡頭或載入魔法精靈：${err.message || '請確認已允許相機權限並連線網路'}`;
+        errorEl.textContent = `無法開啟鏡頭或載入魔法精靈：${err.message || '請允許相機權限並確認連線'}`;
         errorEl.classList.remove('hidden');
         startBtn.disabled = false;
-        startBtn.classList.remove('opacity-60');
         state.isInitializing = false;
         return false;
       }
@@ -1269,65 +1209,48 @@
     }
 
     // ----------------------------------------------------------------------------
-    // 6. 拍立得紀念照（純本機 Canvas 生成，完全不外傳）
+    // 5. 本機拍立得紀念照（只在有拍到人且過關時才截圖）
     // ----------------------------------------------------------------------------
     function capturePolaroid(poseName) {
       try {
         const snap = document.createElement('canvas');
-        const pw = 640;
-        const ph = 760;
-        snap.width = pw;
-        snap.height = ph;
+        const pw = 640, ph = 760;
+        snap.width = pw; snap.height = ph;
         const sctx = snap.getContext('2d');
-
-        // 夢幻拍立得白底
-        sctx.fillStyle = '#fffafc';
+        sctx.fillStyle = '#fffdf8';
         sctx.fillRect(0, 0, pw, ph);
 
-        // 裁切中央方形/4:3 畫面
-        const pad = 28;
-        const imgW = pw - pad * 2;
-        const imgH = 560;
-        const srcAspect = canvas.width / canvas.height;
-        const dstAspect = imgW / imgH;
+        const pad = 28, imgW = pw - pad * 2, imgH = 560;
+        const srcA = canvas.width / canvas.height, dstA = imgW / imgH;
         let sx = 0, sy = 0, sw = canvas.width, sh = canvas.height;
-        if (srcAspect > dstAspect) {
-          sw = canvas.height * dstAspect;
-          sx = (canvas.width - sw) / 2;
-        } else {
-          sh = canvas.width / dstAspect;
-          sy = (canvas.height - sh) / 2;
-        }
+        if (srcA > dstA) { sw = canvas.height * dstA; sx = (canvas.width - sw) / 2; }
+        else { sh = canvas.width / dstA; sy = (canvas.height - sh) / 2; }
         sctx.drawImage(canvas, sx, sy, sw, sh, pad, pad, imgW, imgH);
 
-        // 金邊框
-        sctx.strokeStyle = '#f472b6';
-        sctx.lineWidth = 6;
+        sctx.strokeStyle = '#6b5344';
+        sctx.lineWidth = 5;
         sctx.strokeRect(pad, pad, imgW, imgH);
 
-        // 底部可愛簽名區
-        sctx.fillStyle = '#831843';
+        sctx.fillStyle = '#4a3728';
         sctx.font = 'bold 34px "Noto Sans TC", sans-serif';
         sctx.textAlign = 'center';
         sctx.fillText(`👑 ${poseName} ✨`, pw / 2, pad + imgH + 66);
 
-        sctx.fillStyle = '#db2777';
-        sctx.font = 'bold 22px "Noto Sans TC", sans-serif';
-        const today = new Date();
-        const dateStr = `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}`;
-        sctx.fillText(`公主禮儀學院 · ${dateStr}`, pw / 2, pad + imgH + 112);
+        sctx.fillStyle = '#9b7e68';
+        sctx.font = 'bold 21px "Noto Sans TC", sans-serif';
+        const d = new Date();
+        sctx.fillText(`公主禮儀學院 · ${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`, pw / 2, pad + imgH + 112);
 
         state.bestPolaroidDataUrl = snap.toDataURL('image/png');
-        state.bestPolaroidPoseName = poseName;
       } catch (e) {
         console.warn('Polaroid capture skipped:', e);
       }
     }
 
     // ----------------------------------------------------------------------------
-    // 7. 遊戲流程狀態機（校準 -> 唸題 -> 擺姿勢計時 + 0.8s 提早過關 -> 稱讚 -> 結算）
+    // 6. 課程排程（由簡入難）與遊戲狀態機
     // ----------------------------------------------------------------------------
-    function shuffleArray(arr) {
+    function shuffle(arr) {
       const a = [...arr];
       for (let i = a.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1336,48 +1259,75 @@
       return a;
     }
 
+    function buildProgressiveQueue(total) {
+      const t1 = shuffle(PRINCESS_POSES.filter(p => p.tier === 1));
+      const t2 = shuffle(PRINCESS_POSES.filter(p => p.tier === 2));
+      const t3 = shuffle(PRINCESS_POSES.filter(p => p.tier === 3));
+      // 第 1 題一定是簡單動作幫孩子建立信心，接著混合中階與進階動作！
+      const ordered = [t1[0], t1[1], ...shuffle([...t1.slice(2), ...t2, ...t3])];
+      return ordered.slice(0, total);
+    }
+
+    function setBottomGuide(text) {
+      const wrap = document.getElementById('bottom-guide');
+      const pill = document.getElementById('bottom-guide-pill');
+      if (!text) {
+        wrap.classList.add('hidden');
+      } else {
+        pill.textContent = text;
+        wrap.classList.remove('hidden');
+      }
+    }
+
     function updateHUD() {
-      const cur = Math.min(state.currentRoundIndex + 1, state.totalRounds);
-      document.getElementById('round-display').textContent = `${cur} / ${state.totalRounds}`;
       document.getElementById('score-display').textContent = state.totalScore;
       const strip = document.getElementById('stars-strip');
       strip.innerHTML = '';
       for (let i = 0; i < state.totalRounds; i++) {
         const r = state.results[i];
-        const span = document.createElement('span');
-        span.className = 'text-base';
-        span.textContent = r ? (r.stars >= 3 ? '👑' : r.stars === 2 ? '⭐' : '🌸') : '⚪';
-        strip.appendChild(span);
+        const sp = document.createElement('span');
+        if (!r) sp.textContent = i === state.currentRoundIndex && state.phase !== 'waiting_person' ? '🌟' : '⚪';
+        else if (r.stars >= 3) sp.textContent = '👑';
+        else if (r.stars === 2) sp.textContent = '⭐';
+        else sp.textContent = '🎀';
+        strip.appendChild(sp);
       }
     }
 
+    function updateHoldRingUI(countdownVal, holdRatio, statusText) {
+      document.getElementById('countdown-num').textContent = countdownVal;
+      document.getElementById('pose-sub-status').textContent = statusText;
+      const circ = 163.36;
+      const ring = document.getElementById('hold-ring');
+      ring.style.strokeDashoffset = String(circ * (1 - clamp01(holdRatio)));
+      ring.style.stroke = holdRatio > 0.05 ? '#10b981' : '#f59e0b';
+    }
+
     function startLesson() {
-      state.roundQueue = shuffleArray(PRINCESS_POSES).slice(0, state.totalRounds);
+      state.roundQueue = buildProgressiveQueue(state.totalRounds);
       state.currentRoundIndex = 0;
       state.results = [];
       state.totalScore = 0;
       state.isPaused = false;
+      state.standReadyTimer = 0;
       state.baselineShoulderY = null;
       state.baselineSamples = [];
       state.bestPolaroidDataUrl = null;
       state.bestPolaroidScore = -1;
-      state.bestPolaroidPoseName = '';
 
       document.getElementById('modal-overlay').classList.add('hidden');
       document.getElementById('result-section').classList.add('hidden');
       document.getElementById('resume-wrap').classList.add('hidden');
-      document.getElementById('pose-card-wrap').classList.add('hidden');
-      document.getElementById('timer-panel').classList.add('hidden');
+      document.getElementById('pose-banner-wrap').classList.add('hidden');
       document.getElementById('center-feedback').classList.add('hidden');
 
       updateHUD();
 
-      // 進入站姿準備與高度校準 (2.4 秒)
-      state.phase = 'calibrating';
-      state.phaseTimer = 2.4;
-      document.getElementById('bottom-guide-pill').textContent = '👑 準備好囉！請站直看著魔法鏡，戴上妳的皇冠吧！';
+      // 必須真的偵測到小公主站進魔法鏡才正式開課！
+      state.phase = 'waiting_person';
+      setBottomGuide('✨ 請站進畫面中央的發光輪廓裡，魔鏡看到妳就開始囉！');
       audio.playSparkleChime();
-      audio.speak('歡迎來到公主禮儀學院！請站直看著魔法鏡，我們要開始上課囉！');
+      audio.playClip('welcome');
     }
 
     function startRound(idx) {
@@ -1389,77 +1339,78 @@
       const pose = state.roundQueue[idx];
 
       state.phase = 'announce';
-      state.phaseTimer = ANNOUNCE_DURATION_SEC;
+      state.phaseTimer = 4.6; // 最長保護時間，實際等 MP3 唸完立刻進入 posing！
+      state.voiceFinished = false;
       state.holdProgress = 0;
       state.currentMatch = 0;
       state.bestMatchThisRound = 0;
+      state.personSeenDuringRound = false;
+      state.noPersonTimer = 0;
+      state.noPersonSpoken = false;
       state.lastTickInt = -1;
+      state.baselineSamples = [];
 
       updateHUD();
-
-      // 顯示大型可愛公主示範卡
-      document.getElementById('pose-svg-container').innerHTML = buildPrincessSVG(pose.id);
       document.getElementById('pose-title').textContent = `${pose.emoji} ${pose.name}`;
-      document.getElementById('pose-hint').textContent = pose.hint;
-      const cardWrap = document.getElementById('pose-card-wrap');
-      cardWrap.classList.remove('hidden');
-      document.getElementById('pose-card').classList.remove('pop-in');
-      void document.getElementById('pose-card').offsetWidth;
-      document.getElementById('pose-card').classList.add('pop-in');
-
-      document.getElementById('timer-panel').classList.remove('hidden');
-      document.getElementById('countdown-num').textContent = state.roundSeconds.toFixed(1);
-      document.getElementById('hold-status-text').textContent = '聽老師說題目';
-      document.getElementById('hold-ring').style.strokeDashoffset = '314.16';
-      document.getElementById('match-pct').textContent = '0%';
-      document.getElementById('match-bar').style.width = '0%';
+      document.getElementById('pose-banner-wrap').classList.remove('hidden');
       document.getElementById('center-feedback').classList.add('hidden');
-      document.getElementById('bottom-guide-pill').textContent = `📢 第 ${idx + 1} 課：${pose.name} — ${pose.hint}`;
+      setBottomGuide(null);
+      updateHoldRingUI('👂', 0, '聽小精靈說題目...');
 
-      // 語音老師親切唸題
-      audio.speak(`第${idx + 1}題！${pose.voice}`);
+      // 播放真實擬真童聲 MP3，播完才正式啟動 5 秒倒數！
+      audio.playClip(pose.clip, () => {
+        if (state.phase === 'announce' && state.currentRoundIndex === idx) {
+          state.voiceFinished = true;
+        }
+      });
+    }
+
+    function enterPosingPhase() {
+      // 若唸題時有採樣到直立肩高，更新為本題動態基準（讓屈膝禮超準！）
+      if (state.baselineSamples.length >= 4) {
+        const sorted = [...state.baselineSamples].sort((a, b) => a - b);
+        state.baselineShoulderY = sorted[Math.floor(sorted.length * 0.35)]; // 取偏高(直立)值
+      }
+      state.phase = 'posing';
+      state.phaseTimer = state.roundSeconds;
+      updateHoldRingUI(state.roundSeconds.toFixed(1), state.holdProgress / HOLD_REQUIRED_SEC, '把手放進發光線條裡！');
     }
 
     function completeRound(earlyPerfect) {
       const pose = state.roundQueue[state.currentRoundIndex];
-      let points, stars, emoji, title, voiceLine;
+      let points, stars, emoji, title, sub, clipId;
 
       if (earlyPerfect) {
         points = 100;
         stars = 3;
         emoji = '👑✨';
         title = '完美小公主！';
-        const praises = ['太優雅了！滿分一百分！', '哇！真是完美的皇家公主！', '太棒了！動作好標準喔！'];
-        voiceLine = praises[Math.floor(Math.random() * praises.length)];
+        sub = '+100 分 ⭐⭐⭐';
+        clipId = `perfect_${Math.floor(Math.random() * 3)}`;
         audio.playSparkleChime();
-        // 大量慶祝星星爆發
-        spawnParticles(canvas.width * 0.5, canvas.height * 0.35, 36, true);
-      } else if (state.bestMatchThisRound >= 0.58) {
-        points = 85;
+        spawnParticles(canvas.width * 0.5, canvas.height * 0.35, 38, true);
+      } else if (state.personSeenDuringRound && state.bestMatchThisRound >= 0.62) {
+        points = 80;
         stars = 2;
         emoji = '🌸⭐';
         title = '優雅小公主！';
-        voiceLine = '好優雅喔！差一點點就滿分了！';
-        audio.playGentleEncourage();
+        sub = '+80 分 ⭐⭐';
+        clipId = `good_${Math.floor(Math.random() * 2)}`;
+        audio.playSoftNotice();
         spawnParticles(canvas.width * 0.5, canvas.height * 0.4, 20, true);
-      } else if (state.bestMatchThisRound >= 0.35) {
-        points = 70;
-        stars = 1;
-        emoji = '🎀🌷';
-        title = '很棒的嘗試！';
-        voiceLine = '很棒喔！我們來看看下一題吧！';
-        audio.playGentleEncourage();
       } else {
-        points = 50;
-        stars = 1;
-        emoji = '💖🌟';
-        title = '可愛小公主加油！';
-        voiceLine = '沒關係，下一題一定可以的！';
-        audio.playGentleEncourage();
+        // 誠實未達標：絕不假裝過關，但保持溫柔鼓勵！
+        points = 0;
+        stars = 0;
+        emoji = '🎀🌷';
+        title = '差一點點喔！';
+        sub = '下一題再試試看 ✨';
+        clipId = `try_again_${Math.floor(Math.random() * 2)}`;
+        audio.playSoftNotice();
       }
 
-      // 記錄拍立得紀念照（保留本局最高分那張）
-      if (points >= state.bestPolaroidScore && state.cameraReady) {
+      // 只在確實過關(>= 80分)且鏡頭有人時留存最美拍立得！
+      if (points >= 80 && points >= state.bestPolaroidScore && state.cameraReady) {
         state.bestPolaroidScore = points;
         capturePolaroid(pose.name);
       }
@@ -1468,45 +1419,44 @@
       state.results.push({ name: pose.name, emoji: pose.emoji, points, stars });
       updateHUD();
 
-      // 顯示中央稱讚卡片
       document.getElementById('feedback-emoji').textContent = emoji;
       document.getElementById('feedback-title').textContent = title;
-      document.getElementById('feedback-sub').textContent = `+${points} 分 ${'⭐'.repeat(stars)}`;
+      document.getElementById('feedback-sub').textContent = sub;
       const fb = document.getElementById('center-feedback');
       fb.classList.remove('hidden');
       const bubble = document.getElementById('feedback-bubble');
       bubble.classList.remove('pop-in');
       void bubble.offsetWidth;
       bubble.classList.add('pop-in');
+      setBottomGuide(null);
 
-      audio.speak(voiceLine);
-
+      audio.playClip(clipId);
       state.phase = 'feedback';
       state.phaseTimer = FEEDBACK_DURATION_SEC;
     }
 
     function finishLesson() {
       state.phase = 'gameover';
-      document.getElementById('pose-card-wrap').classList.add('hidden');
-      document.getElementById('timer-panel').classList.add('hidden');
+      document.getElementById('pose-banner-wrap').classList.add('hidden');
       document.getElementById('center-feedback').classList.add('hidden');
+      setBottomGuide(null);
 
       const maxScore = state.totalRounds * 100;
       const ratio = state.totalScore / maxScore;
-      let rankBadge, congratsSpeech;
-      if (ratio >= 0.9) {
+      let rankBadge, gradClip;
+      if (ratio >= 0.85) {
         rankBadge = '👑 皇家星光大公主';
-        congratsSpeech = `恭喜畢業！妳獲得了${state.totalScore}分，是最閃亮的皇家星光大公主！`;
-      } else if (ratio >= 0.72) {
+        gradClip = 'grad_star';
+      } else if (ratio >= 0.55) {
         rankBadge = '🌸 優雅花朵公主';
-        congratsSpeech = `太棒了！妳獲得了${state.totalScore}分，是超可愛的優雅花朵公主！`;
+        gradClip = 'grad_flower';
       } else {
-        rankBadge = '🎀 閃亮見習公主';
-        congratsSpeech = `好厲害！妳完成了今天的禮儀課，獲得${state.totalScore}分！再來玩一次吧！`;
+        rankBadge = '🎀 可愛見習公主';
+        gradClip = 'grad_cute';
       }
 
       document.getElementById('modal-title').textContent = '🎉 公主禮儀課畢業！';
-      document.getElementById('modal-subtitle').textContent = '看看今天的優雅成績單與魔法拍立得吧！';
+      document.getElementById('modal-subtitle').textContent = '看看今天的成績單與魔法拍立得吧！';
       document.getElementById('result-rank-badge').textContent = rankBadge;
       document.getElementById('result-score-line').textContent = `總分：${state.totalScore} / ${maxScore} 分`;
 
@@ -1514,8 +1464,8 @@
       listEl.innerHTML = '';
       state.results.forEach(r => {
         const chip = document.createElement('span');
-        chip.className = 'rounded-full bg-white px-2.5 py-1 text-xs font-black text-purple-900 border border-pink-300 shadow-sm';
-        chip.textContent = `${r.emoji} ${r.name} ${'⭐'.repeat(r.stars)}`;
+        chip.className = 'rounded-full bg-white px-2.5 py-1 text-xs font-black text-[#4a3728] border border-[#d6bfa9]';
+        chip.textContent = `${r.emoji} ${r.name} ${r.stars > 0 ? '⭐'.repeat(r.stars) : '🌷'}`;
         listEl.appendChild(chip);
       });
 
@@ -1533,69 +1483,233 @@
       document.getElementById('modal-overlay').classList.remove('hidden');
 
       audio.playGraduationFanfare();
-      setTimeout(() => audio.speak(congratsSpeech), 450);
+      setTimeout(() => audio.playClip(gradClip), 520);
     }
 
     // ----------------------------------------------------------------------------
-    // 8. 主渲染與偵測迴圈
+    // 7. 主渲染與嚴格偵測迴圈
     // ----------------------------------------------------------------------------
     let lastFrameTime = performance.now();
     let holdSparkCooldown = 0;
+    let handSparkTimer = 0;
 
-    function updateGameLogic(dt, metrics) {
-      if (state.isPaused || state.phase === 'menu' || state.phase === 'gameover') return;
+    function renderLoop(now) {
+      requestAnimationFrame(renderLoop);
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
 
-      if (state.phase === 'calibrating') {
+      const cw = canvas.width;
+      const ch = canvas.height;
+      let metrics = null;
+      let evalResult = null;
+
+      if (state.cameraReady && video.readyState >= 2 && video.videoWidth > 0) {
+        const layout = getVideoCoverLayout();
+        // 1. 繪製滿版鏡像魔鏡畫面
+        ctx.save();
+        ctx.translate(cw, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, layout.ox, layout.oy, layout.dw, layout.dh);
+        ctx.restore();
+
+        // 2. 執行 MediaPipe 骨架偵測
+        if (poseLandmarker && video.currentTime !== lastVideoTime) {
+          lastVideoTime = video.currentTime;
+          let ts = Math.floor(now);
+          if (ts <= lastDetectTs) ts = lastDetectTs + 1;
+          lastDetectTs = ts;
+          try {
+            const res = poseLandmarker.detectForVideo(video, ts);
+            latestLandmarks = (res && res.landmarks && res.landmarks.length > 0) ? res.landmarks[0] : null;
+          } catch (err) {
+            console.warn('Pose frame warning:', err);
+          }
+        }
+
+        // 3. 嚴格檢查是否為真實入鏡人體
+        if (latestLandmarks) {
+          metrics = extractBodyMetrics(latestLandmarks);
+        }
+
+        if (metrics) {
+          const lEyePt = lmToCanvas(metrics.lEye, layout);
+          const rEyePt = lmToCanvas(metrics.rEye, layout);
+          const lShPt = lmToCanvas(metrics.lShoulder, layout);
+          const rShPt = lmToCanvas(metrics.rShoulder, layout);
+          const lWrPt = lmToCanvas(metrics.lWrist, layout);
+          const rWrPt = lmToCanvas(metrics.rWrist, layout);
+
+          // 平滑更新身體中心錨點（給 AR 姿勢引導線使用）
+          const midX = (lShPt.x + rShPt.x) / 2;
+          const midY = (lShPt.y + rShPt.y) / 2;
+          const swPx = Math.hypot(rShPt.x - lShPt.x, rShPt.y - lShPt.y);
+          const lerpA = 1 - Math.pow(1 - 0.25, dt * 60);
+          if (!smoothAnchor.ready) {
+            smoothAnchor.x = midX; smoothAnchor.y = midY; smoothAnchor.swPx = swPx; smoothAnchor.ready = true;
+          } else {
+            smoothAnchor.x += (midX - smoothAnchor.x) * lerpA;
+            smoothAnchor.y += (midY - smoothAnchor.y) * lerpA;
+            smoothAnchor.swPx += (swPx - smoothAnchor.swPx) * lerpA;
+          }
+
+          // 平滑更新頭頂 AR 頭飾
+          const eyeMidX = (lEyePt.x + rEyePt.x) / 2;
+          const eyeMidY = (lEyePt.y + rEyePt.y) / 2;
+          const eyeDist = Math.hypot(rEyePt.x - lEyePt.x, rEyePt.y - lEyePt.y);
+          const estHeadW = Math.max(eyeDist * 2.55, swPx * 0.62);
+          const headAngle = Math.atan2(rEyePt.y - lEyePt.y, rEyePt.x - lEyePt.x);
+          const crownOffset = estHeadW * 0.56;
+          const targetX = eyeMidX + Math.sin(headAngle) * crownOffset;
+          const targetY = eyeMidY - Math.cos(headAngle) * crownOffset;
+
+          const lerpH = 1 - Math.pow(1 - 0.34, dt * 60);
+          if (!smoothHead.ready) {
+            smoothHead.x = targetX; smoothHead.y = targetY; smoothHead.width = estHeadW; smoothHead.angle = headAngle; smoothHead.ready = true;
+          } else {
+            smoothHead.x += (targetX - smoothHead.x) * lerpH;
+            smoothHead.y += (targetY - smoothHead.y) * lerpH;
+            smoothHead.width += (estHeadW - smoothHead.width) * lerpH;
+            smoothHead.angle += (headAngle - smoothHead.angle) * lerpH;
+          }
+
+          // 繪製 AR 頭飾
+          drawARHeadpiece(smoothHead.x, smoothHead.y, smoothHead.width, smoothHead.angle, state.crownStyle);
+
+          // 雙手手腕魔法亮星（清楚知道自己的手在哪裡，方便放進發光目標圈！）
+          [lWrPt, rWrPt].forEach(pt => {
+            ctx.save();
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.9)';
+            ctx.shadowColor = '#f472b6';
+            ctx.shadowBlur = 14;
+            ctx.translate(pt.x, pt.y);
+            drawStar(ctx, Math.max(10, estHeadW * 0.095));
+            ctx.restore();
+          });
+
+          handSparkTimer -= dt;
+          if (handSparkTimer <= 0 && (state.phase === 'posing' || state.phase === 'announce')) {
+            handSparkTimer = 0.16;
+            spawnParticles(lWrPt.x, lWrPt.y, 1, false);
+            spawnParticles(rWrPt.x, rWrPt.y, 1, false);
+          }
+        } else {
+          smoothHead.ready = false;
+          smoothAnchor.ready = false;
+        }
+
+        // 4. 更新遊戲狀態與評分
+        if (!state.isPaused) {
+          evalResult = stepGameState(dt, metrics);
+        }
+
+        // 5. 繪製貼身 AR 姿勢引導線（或開場站位人形線）
+        if (state.phase === 'waiting_person') {
+          drawStandReadySilhouette(now);
+        } else if (state.phase === 'announce' || state.phase === 'posing') {
+          const pose = state.roundQueue[state.currentRoundIndex];
+          if (pose) drawARPoseGuideLines(pose, evalResult, now);
+        }
+      } else {
+        // 柔和繪本暖粉魔鏡待機背景
+        const bg = ctx.createLinearGradient(0, 0, 0, ch);
+        bg.addColorStop(0, '#ffe4ef');
+        bg.addColorStop(0.55, '#fdf6ec');
+        bg.addColorStop(1, '#f5e2cc');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+
+      updateAndDrawParticles(dt);
+    }
+
+    function stepGameState(dt, metrics) {
+      if (state.phase === 'waiting_person') {
         if (metrics) {
           state.baselineSamples.push(metrics.sMidY);
-          if (state.baselineSamples.length > 30) state.baselineSamples.shift();
-        }
-        state.phaseTimer -= dt;
-        if (state.phaseTimer <= 0) {
-          if (state.baselineSamples.length > 0) {
+          if (state.baselineSamples.length > 24) state.baselineSamples.shift();
+          state.standReadyTimer += dt;
+          const left = Math.max(0.1, 1.3 - state.standReadyTimer);
+          setBottomGuide(`👑 看到小公主囉！保持站好 ${left.toFixed(1)} 秒就開始！`);
+          if (state.standReadyTimer >= 1.3) {
             const sum = state.baselineSamples.reduce((a, b) => a + b, 0);
             state.baselineShoulderY = sum / state.baselineSamples.length;
+            audio.playClip('ready_go', () => {
+              if (state.phase === 'waiting_person') startRound(0);
+            });
+            // 若 2.4 秒內音檔沒回呼也自動進入第 1 題
+            setTimeout(() => {
+              if (state.phase === 'waiting_person') startRound(0);
+            }, 2400);
+            state.standReadyTimer = -99; // 防止重複觸發
           }
-          startRound(0);
+        } else {
+          if (state.standReadyTimer > 0) state.standReadyTimer = Math.max(0, state.standReadyTimer - dt * 1.5);
+          setBottomGuide('✨ 請站進畫面中央的發光輪廓裡，魔鏡看到妳就開始囉！');
         }
-        return;
+        return null;
       }
 
       if (state.phase === 'announce') {
+        const pose = state.roundQueue[state.currentRoundIndex];
         state.phaseTimer -= dt;
-        // 在唸題階段若小朋友已經提早擺好動作，也即時顯示優雅度回饋！
+        let evalRes = null;
         if (metrics) {
-          const pose = state.roundQueue[state.currentRoundIndex];
-          const score = pose.evaluate(metrics);
-          updateMatchMeterUI(score, 0);
+          state.personSeenDuringRound = true;
+          state.baselineSamples.push(metrics.sMidY);
+          evalRes = pose.evaluate(metrics);
+          // 搶先擺對動作就直接啟動 0.8s 集氣！
+          if (evalRes.score >= MATCH_THRESHOLD) {
+            state.holdProgress = Math.min(HOLD_REQUIRED_SEC, state.holdProgress + dt);
+            updateHoldRingUI('✨', state.holdProgress / HOLD_REQUIRED_SEC, '✨ 搶先擺對！穩住！');
+            if (state.holdProgress >= HOLD_REQUIRED_SEC) {
+              completeRound(true);
+              return evalRes;
+            }
+          }
         }
-        if (state.phaseTimer <= 0) {
-          state.phase = 'posing';
-          state.phaseTimer = state.roundSeconds;
-          document.getElementById('hold-status-text').textContent = '擺出姿勢！';
+        if (state.voiceFinished || state.phaseTimer <= 0) {
+          enterPosingPhase();
         }
-        return;
+        return evalRes;
       }
 
       if (state.phase === 'posing') {
         const pose = state.roundQueue[state.currentRoundIndex];
-        state.phaseTimer = Math.max(0, state.phaseTimer - dt);
 
-        // 最後 2 秒輕柔倒數提示音
+        // 嚴格防呆：鏡頭沒拍到人時「暫停倒數」並清零集氣，絕不空轉假過關！
+        if (!metrics) {
+          state.noPersonTimer += dt;
+          state.holdProgress = Math.max(0, state.holdProgress - dt * 2.5);
+          state.currentMatch = 0;
+          if (state.noPersonTimer > 0.55) {
+            setBottomGuide('👀 魔法鏡看不到小公主喔！請站回中間吧～（已暫停倒數）');
+            updateHoldRingUI('👀', 0, '找不到小公主...');
+            if (!state.noPersonSpoken && state.noPersonTimer > 1.8) {
+              state.noPersonSpoken = true;
+              audio.playClip('no_person');
+            }
+          }
+          return null;
+        }
+
+        // 偵測到真實小公主 -> 正常倒數與嚴格評分
+        state.noPersonTimer = 0;
+        state.personSeenDuringRound = true;
+        setBottomGuide(null);
+
+        state.phaseTimer = Math.max(0, state.phaseTimer - dt);
         const secCeil = Math.ceil(state.phaseTimer);
         if (secCeil <= 2 && secCeil > 0 && secCeil !== state.lastTickInt) {
           state.lastTickInt = secCeil;
-          audio.playCountdownTick(secCeil === 1);
+          audio.playTick(secCeil === 1);
         }
 
-        const rawScore = metrics ? pose.evaluate(metrics) : 0;
-        // 平滑優雅度數值
-        state.currentMatch = state.currentMatch * 0.55 + rawScore * 0.45;
+        const evalRes = pose.evaluate(metrics);
+        state.currentMatch = state.currentMatch * 0.5 + evalRes.score * 0.5;
         if (state.currentMatch > state.bestMatchThisRound) {
           state.bestMatchThisRound = state.currentMatch;
         }
 
-        // 「穩住 0.8 秒即提早過關」核心邏輯！
         if (state.currentMatch >= MATCH_THRESHOLD) {
           state.holdProgress = Math.min(HOLD_REQUIRED_SEC, state.holdProgress + dt);
           holdSparkCooldown -= dt;
@@ -1606,26 +1720,21 @@
               spawnParticles(smoothHead.x, smoothHead.y - smoothHead.width * 0.25, 4, false);
             }
           }
-          document.getElementById('hold-status-text').textContent = '✨ 穩住！好棒！';
+          updateHoldRingUI(state.phaseTimer.toFixed(1), state.holdProgress / HOLD_REQUIRED_SEC, '✨ 穩住！好優雅！');
           if (state.holdProgress >= HOLD_REQUIRED_SEC) {
-            updateMatchMeterUI(1, 1);
             completeRound(true);
-            return;
+            return evalRes;
           }
         } else {
-          // 輕微晃掉不會瞬間歸零，溫柔緩降讓小朋友有容錯感
-          state.holdProgress = Math.max(0, state.holdProgress - dt * 1.1);
-          document.getElementById('hold-status-text').textContent =
-            state.currentMatch >= 0.48 ? '快對囉！再一點！' : '擺出姿勢！';
+          state.holdProgress = Math.max(0, state.holdProgress - dt * 1.4);
+          const hintTxt = state.currentMatch >= 0.52 ? '快對囉！再對準發光星星！' : '把手放進發光線條裡！';
+          updateHoldRingUI(state.phaseTimer.toFixed(1), state.holdProgress / HOLD_REQUIRED_SEC, hintTxt);
         }
-
-        document.getElementById('countdown-num').textContent = state.phaseTimer.toFixed(1);
-        updateMatchMeterUI(state.currentMatch, state.holdProgress / HOLD_REQUIRED_SEC);
 
         if (state.phaseTimer <= 0) {
           completeRound(false);
         }
-        return;
+        return evalRes;
       }
 
       if (state.phase === 'feedback') {
@@ -1634,177 +1743,31 @@
           startRound(state.currentRoundIndex + 1);
         }
       }
-    }
-
-    function updateMatchMeterUI(score, holdRatio) {
-      const pct = Math.round(clamp01(score) * 100);
-      document.getElementById('match-pct').textContent = `${pct}%`;
-      document.getElementById('match-bar').style.width = `${pct}%`;
-
-      const circ = 314.16;
-      const ring = document.getElementById('hold-ring');
-      ring.style.strokeDashoffset = String(circ * (1 - clamp01(holdRatio)));
-      ring.style.stroke = holdRatio > 0.05 ? '#10b981' : '#f59e0b';
-    }
-
-    let handSparkTimer = 0;
-
-    function renderLoop(now) {
-      requestAnimationFrame(renderLoop);
-      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
-      lastFrameTime = now;
-
-      const cw = canvas.width;
-      const ch = canvas.height;
-
-      // 1. 繪製鏡像前置鏡頭畫面（或夢幻魔鏡待機背景）
-      if (state.cameraReady && video.readyState >= 2 && video.videoWidth > 0) {
-        const layout = getVideoCoverLayout();
-        ctx.save();
-        ctx.translate(cw, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(video, layout.ox, layout.oy, layout.dw, layout.dh);
-        ctx.restore();
-
-        // 2. 執行 MediaPipe 即時骨架偵測（確保嚴格遞增時間戳以相容 Safari）
-        if (poseLandmarker && video.currentTime !== lastVideoTime) {
-          lastVideoTime = video.currentTime;
-          let ts = Math.floor(now);
-          if (ts <= lastDetectTs) ts = lastDetectTs + 1;
-          lastDetectTs = ts;
-          try {
-            const res = poseLandmarker.detectForVideo(video, ts);
-            latestLandmarks = (res && res.landmarks && res.landmarks.length > 0) ? res.landmarks[0] : null;
-          } catch (err) {
-            console.warn('Pose detect frame error:', err);
-          }
-        }
-
-        // 3. 解析身體指標、繪製 AR 頭飾與手腕魔法星點
-        let metrics = null;
-        if (latestLandmarks) {
-          metrics = extractBodyMetrics(latestLandmarks);
-        }
-
-        if (metrics) {
-          state.personDetected = true;
-          const lEyePt = landmarkToCanvas(metrics.lEye, layout);
-          const rEyePt = landmarkToCanvas(metrics.rEye, layout);
-          const nosePt = landmarkToCanvas(metrics.nose, layout);
-          const lShPt = landmarkToCanvas(metrics.lShoulder, layout);
-          const rShPt = landmarkToCanvas(metrics.rShoulder, layout);
-          const lWrPt = landmarkToCanvas(metrics.lWrist, layout);
-          const rWrPt = landmarkToCanvas(metrics.rWrist, layout);
-
-          // 計算頭部頂端位置與傾斜角
-          const eyeMidX = (lEyePt.x + rEyePt.x) / 2;
-          const eyeMidY = (lEyePt.y + rEyePt.y) / 2;
-          const eyeDist = Math.hypot(rEyePt.x - lEyePt.x, rEyePt.y - lEyePt.y);
-          const shoulderDist = Math.hypot(rShPt.x - lShPt.x, rShPt.y - lShPt.y);
-          const estHeadW = Math.max(eyeDist * 2.55, shoulderDist * 0.62);
-          // 鏡像後 rEyePt 在右側、lEyePt 在左側
-          const headAngle = Math.atan2(rEyePt.y - lEyePt.y, rEyePt.x - lEyePt.x);
-          // 往額頭上方偏移擺放皇冠
-          const crownOffset = estHeadW * 0.56;
-          const targetX = eyeMidX + Math.sin(headAngle) * crownOffset;
-          const targetY = eyeMidY - Math.cos(headAngle) * crownOffset;
-
-          if (!smoothHead.ready) {
-            smoothHead.x = targetX;
-            smoothHead.y = targetY;
-            smoothHead.width = estHeadW;
-            smoothHead.angle = headAngle;
-            smoothHead.ready = true;
-          } else {
-            const lerp = 1 - Math.pow(1 - 0.35, dt * 60);
-            smoothHead.x += (targetX - smoothHead.x) * lerp;
-            smoothHead.y += (targetY - smoothHead.y) * lerp;
-            smoothHead.width += (estHeadW - smoothHead.width) * lerp;
-            smoothHead.angle += (headAngle - smoothHead.angle) * lerp;
-          }
-
-          // 繪製即時 AR 頭飾！
-          drawARHeadpiece(smoothHead.x, smoothHead.y, smoothHead.width, smoothHead.angle, state.crownStyle);
-
-          // 雙手手腕柔和魔法星光
-          [lWrPt, rWrPt].forEach(pt => {
-            ctx.save();
-            ctx.fillStyle = 'rgba(253, 224, 71, 0.82)';
-            ctx.shadowColor = '#f472b6';
-            ctx.shadowBlur = 14;
-            ctx.translate(pt.x, pt.y);
-            drawStar(ctx, Math.max(9, estHeadW * 0.09));
-            ctx.restore();
-          });
-
-          // 擺姿勢時從雙手噴出淡淡魔法星塵
-          handSparkTimer -= dt;
-          if (handSparkTimer <= 0 && (state.phase === 'posing' || state.phase === 'announce')) {
-            handSparkTimer = 0.14;
-            spawnParticles(lWrPt.x, lWrPt.y, 1, false);
-            spawnParticles(rWrPt.x, rWrPt.y, 1, false);
-          }
-
-          // 校準中在畫面中央顯示溫柔的站位框線提示
-          if (state.phase === 'calibrating') {
-            ctx.save();
-            ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
-            ctx.lineWidth = 4;
-            ctx.setLineDash([12, 10]);
-            ctx.beginPath();
-            ctx.ellipse(cw / 2, ch * 0.52, Math.min(cw, ch) * 0.25, ch * 0.36, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-          }
-        } else {
-          state.personDetected = false;
-          smoothHead.ready = false;
-          if (state.phase === 'posing') {
-            document.getElementById('bottom-guide-pill').textContent = '👀 魔法鏡看不到小公主喔！請往中間站一點～';
-          }
-        }
-
-        // 4. 更新遊戲狀態機
-        updateGameLogic(dt, metrics);
-
-      } else {
-        // 待機夢幻紫色魔法鏡背景
-        const bg = ctx.createRadialGradient(cw / 2, ch * 0.35, 20, cw / 2, ch / 2, Math.max(cw, ch) * 0.75);
-        bg.addColorStop(0, '#a21caf');
-        bg.addColorStop(0.55, '#581c87');
-        bg.addColorStop(1, '#2e1065');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, cw, ch);
-      }
-
-      // 5. 繪製星塵與愛心慶祝粒子
-      updateAndDrawParticles(dt);
+      return null;
     }
 
     // ----------------------------------------------------------------------------
-    // 9. UI 事件綁定
+    // 8. UI 事件綁定
     // ----------------------------------------------------------------------------
-    // 選擇秒數
     const secButtons = document.querySelectorAll('.sec-btn');
     secButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         audio.unlock();
-        secButtons.forEach(b => b.classList.remove('ring-4', 'ring-purple-900', 'scale-105'));
-        btn.classList.add('ring-4', 'ring-purple-900', 'scale-105');
+        secButtons.forEach(b => b.classList.remove('ring-4', 'ring-[#6b5344]', 'scale-105'));
+        btn.classList.add('ring-4', 'ring-[#6b5344]', 'scale-105');
         state.roundSeconds = parseFloat(btn.dataset.sec);
       });
     });
 
-    // 選擇 AR 頭飾
     const crownButtons = document.querySelectorAll('.crown-btn');
     function syncCrownUI() {
       crownButtons.forEach(b => {
         const active = b.dataset.crown === state.crownStyle;
         b.classList.toggle('ring-4', active);
-        b.classList.toggle('ring-purple-900', active);
+        b.classList.toggle('ring-[#6b5344]', active);
         b.classList.toggle('scale-105', active);
       });
-      document.getElementById('cycle-crown-btn').textContent = `${CROWN_LABELS[state.crownStyle]}`;
+      document.getElementById('cycle-crown-btn').textContent = CROWN_ICONS[state.crownStyle];
     }
     crownButtons.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1816,64 +1779,58 @@
 
     document.getElementById('cycle-crown-btn').addEventListener('click', () => {
       audio.unlock();
-      const nextIdx = (CROWN_STYLES.indexOf(state.crownStyle) + 1) % CROWN_STYLES.length;
-      state.crownStyle = CROWN_STYLES[nextIdx];
+      const idx = (CROWN_STYLES.indexOf(state.crownStyle) + 1) % CROWN_STYLES.length;
+      state.crownStyle = CROWN_STYLES[idx];
       syncCrownUI();
-      if (smoothHead.ready) {
-        spawnParticles(smoothHead.x, smoothHead.y, 14, true);
+      if (smoothHead.ready) spawnParticles(smoothHead.x, smoothHead.y, 16, true);
+      audio.playHoldSpark(0.85);
+      if (state.phase === 'waiting_person' || state.phase === 'menu') {
+        audio.playClip('crown_change');
       }
-      audio.playHoldSpark(0.8);
     });
 
-    // 選擇題數
     const roundButtons = document.querySelectorAll('.round-btn');
     roundButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         audio.unlock();
         roundButtons.forEach(b => {
-          b.classList.remove('bg-amber-300', 'ring-2', 'ring-purple-900');
+          b.classList.remove('bg-amber-200', 'ring-2', 'ring-[#6b5344]');
           b.classList.add('bg-white');
         });
         btn.classList.remove('bg-white');
-        btn.classList.add('bg-amber-300', 'ring-2', 'ring-purple-900');
+        btn.classList.add('bg-amber-200', 'ring-2', 'ring-[#6b5344]');
         state.totalRounds = parseInt(btn.dataset.rounds, 10);
       });
     });
 
-    // 開始上課
     document.getElementById('start-btn').addEventListener('click', async () => {
       audio.unlock();
       const ok = await initCameraAndModel();
-      if (ok) {
-        startLesson();
-      }
+      if (ok) startLesson();
     });
 
-    // 再唸一次題目
     document.getElementById('replay-voice-btn').addEventListener('click', () => {
       audio.unlock();
       const pose = state.roundQueue[state.currentRoundIndex];
       if (pose && (state.phase === 'announce' || state.phase === 'posing')) {
-        audio.speak(pose.voice);
+        audio.playClip(pose.clip);
       }
     });
 
-    // 聲音開關
-    document.getElementById('mute-btn').addEventListener('click', () => {
+    document.getElementById('modal-mute-btn').addEventListener('click', () => {
       audio.unlock();
       state.muted = !state.muted;
-      document.getElementById('mute-btn').textContent = state.muted ? '🔇' : '🔊';
-      if (state.muted) audio.stopSpeech();
+      document.getElementById('modal-mute-btn').textContent = state.muted ? '🔇' : '🔊';
+      if (state.muted) audio.stopVoice();
     });
 
-    // 暫停與設定
     document.getElementById('pause-btn').addEventListener('click', () => {
       audio.unlock();
       if (state.phase !== 'menu' && state.phase !== 'gameover') {
         state.isPaused = true;
-        audio.stopSpeech();
-        document.getElementById('modal-title').textContent = '⏸️ 課間休息一下';
-        document.getElementById('modal-subtitle').textContent = '可以換個喜歡的頭飾或調整秒數，再繼續上課！';
+        audio.stopVoice();
+        document.getElementById('modal-title').textContent = '⏸️ 休息一下';
+        document.getElementById('modal-subtitle').textContent = '可以換喜歡的頭飾、調秒數或靜音喔！';
         document.getElementById('result-section').classList.add('hidden');
         document.getElementById('resume-wrap').classList.remove('hidden');
         document.getElementById('start-btn').textContent = '🔄 重新開始新課程';
@@ -1883,7 +1840,6 @@
       }
     });
 
-    // 繼續上課
     document.getElementById('resume-btn').addEventListener('click', () => {
       audio.unlock();
       state.isPaused = false;
@@ -1891,7 +1847,6 @@
       document.getElementById('modal-overlay').classList.add('hidden');
     });
 
-    // 儲存拍立得紀念照
     document.getElementById('save-polaroid-btn').addEventListener('click', () => {
       if (!state.bestPolaroidDataUrl) return;
       const a = document.createElement('a');
@@ -1902,9 +1857,8 @@
       document.body.removeChild(a);
     });
 
-    // 離開頁面自動關閉鏡頭與語音
     window.addEventListener('pagehide', () => {
-      audio.stopSpeech();
+      audio.stopVoice();
       stopCamera();
     });
 
