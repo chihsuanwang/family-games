@@ -90,8 +90,8 @@
 </head>
 <body>
   <div id="game-stage">
-    <!-- Hidden Raw Video for MediaPipe HandLandmarker -->
-    <video id="webcam-video" autoplay playsinline muted style="display:none;"></video>
+    <!-- Hidden Raw Video for MediaPipe HandLandmarker (avoid display:none so iOS Safari keeps decoding frames) -->
+    <video id="webcam-video" autoplay playsinline webkit-playsinline muted style="position:fixed;left:-9999px;top:0;width:16px;height:12px;opacity:0.001;pointer-events:none;"></video>
 
     <!-- Main 2.5D Storybook Illustrated Canvas -->
     <canvas id="game-canvas"></canvas>
@@ -168,27 +168,29 @@
         <button id="pip-toggle-btn" title="收合鏡頭小窗" class="absolute top-1.5 right-1.5 rounded-full bg-[#4a3728]/80 px-1.5 py-0.5 text-[10px] font-black text-white hover:bg-[#4a3728]">
           ✕
         </button>
-        <div id="hand-hint-label" class="absolute bottom-1.5 left-1.5 right-1.5 rounded-lg bg-[#4a3728]/75 px-1.5 py-0.5 text-center text-[10px] font-bold text-amber-200 truncate">
-          張開手掌放在綠框內
+        <div id="hand-hint-label" class="absolute bottom-1.5 left-1.5 right-1.5 rounded-lg bg-[#4a3728]/80 px-1.5 py-0.5 text-center text-[10px] font-bold text-amber-200 truncate">
+          舉起手掌或左右揮動
         </div>
       </div>
       <button id="pip-restore-btn" class="hidden story-btn rounded-xl bg-[#fffdf8]/95 px-3 py-1.5 text-xs font-black text-[#4a3728]">
-        🖐️ 顯示手掌視窗
+        🖐️ 顯示鏡頭視窗
       </button>
     </div>
 
-    <!-- Bottom-Left Cozy Guide Card -->
-    <div id="guide-card" class="pointer-events-none fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-20 hidden sm:flex flex-col gap-1 rounded-2xl bg-[#fffdf8]/90 px-3.5 py-2.5 text-xs text-[#5d4635] story-card max-w-[270px]">
-      <div id="guide-title" class="font-black text-[#4a3728] mb-0.5">🏓 可愛桌球小秘笈：</div>
-      <div>• <b>手掌平穩移動</b> ➔ 🛡️ 穩穩接住漂亮回擊</div>
-      <div>• <b>對準金色時機圈快速揮動</b> ➔ 🔥 星星加速球！</div>
-      <div>• <b>連續對拉 6 拍</b> ➔ 🌈 進化彩虹流星球！</div>
+    <!-- Bottom-Left Cozy Guide Card (Responsive for both Mobile & iPad) -->
+    <div id="guide-card" class="pointer-events-none fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-20 flex flex-col gap-0.5 sm:gap-1 rounded-2xl bg-[#fffdf8]/92 px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-[10px] sm:text-xs text-[#5d4635] story-card max-w-[195px] sm:max-w-[270px]">
+      <div id="guide-title" class="font-black text-[#4a3728] mb-0.5">🖐️ 手掌體感怎麼玩：</div>
+      <div class="sm:hidden">• <b>鏡頭前舉手／左右揮</b> ➔ 控拍</div>
+      <div class="sm:hidden">• <b>快揮</b> ➔ 🔥 加速球（也可手指滑）</div>
+      <div class="hidden sm:block">• <b>鏡頭前張掌或揮手</b> ➔ 🛡️ 精準跟隨控拍</div>
+      <div class="hidden sm:block">• <b>對準金色時機圈快揮</b> ➔ 🔥 星星加速球！</div>
+      <div class="hidden sm:block">• <b>連續對拉 6 拍</b> ➔ 🌈 進化彩虹流星球！</div>
     </div>
 
     <!-- Serve Prompt Pill -->
-    <div id="serve-prompt" class="pointer-events-none fixed inset-x-0 bottom-16 sm:bottom-12 z-20 flex justify-center hidden px-4">
-      <div id="serve-prompt-text" class="animate-bounce rounded-full bg-amber-200 px-6 py-2.5 text-sm sm:text-base font-black text-[#4a3728] story-card text-center">
-        👋 對著鏡頭揮一下手掌（或點畫面）發球！
+    <div id="serve-prompt" class="pointer-events-none fixed inset-x-0 bottom-36 sm:bottom-12 z-20 flex justify-center hidden px-4">
+      <div id="serve-prompt-text" class="animate-bounce rounded-full bg-amber-200 px-5 py-2 text-xs sm:text-base font-black text-[#4a3728] story-card text-center">
+        👋 對著鏡頭左右揮手（或點畫面）發球！
       </div>
     </div>
 
@@ -198,13 +200,13 @@
         <!-- Header -->
         <div class="text-center">
           <div class="inline-block rounded-full bg-amber-200 px-3 py-0.5 text-xs font-black text-[#4a3728] border-2 border-[#6b5344] mb-1.5">
-            🌳 森林繪本 2.5D · AI 手掌精準鎖定
+            🌳 森林繪本 2.5D · AI 手掌＋揮動雙追蹤
           </div>
           <h1 id="modal-title" class="text-2xl sm:text-3xl font-black text-[#4a3728] tracking-tight">
             🏓 森林動物乒乓大賽
           </h1>
           <p id="modal-subtitle" class="mt-1 text-xs sm:text-sm font-bold text-[#7c604c]">
-            精準鎖定手掌中心、不亂跳！選一位可愛動物朋友一起打球吧！
+            📱 把手機立在桌上，在鏡頭前舉手／左右揮就能控拍！也支援隨時用手指滑動接球～
           </p>
         </div>
 
@@ -611,33 +613,102 @@
       }
     }
 
+    const IS_IOS_WEBKIT =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
     class HandMotionController {
       constructor() {
         this.video = document.getElementById('webcam-video');
         this.pipCanvas = document.getElementById('tracking-canvas');
         this.pipCtx = this.pipCanvas.getContext('2d');
         this.stream = null;
+        this.vision = null;
         this.landmarker = null;
+        this.delegate = IS_IOS_WEBKIT ? 'CPU' : 'GPU';
+        this.detectErrors = 0;
+        this.isSwitchingCpu = false;
         this.lastVideoTime = -1;
         this.lastDetectTs = 0;
 
+        // 輕量 64x48 畫面動態偵測緩衝（快速揮手／握拳時接手追拍，不卡死！）
+        this.motionW = 64;
+        this.motionH = 48;
+        this.motionCanvas = document.createElement('canvas');
+        this.motionCanvas.width = this.motionW;
+        this.motionCanvas.height = this.motionH;
+        this.motionCtx = this.motionCanvas.getContext('2d', { willReadFrequently: true });
+        this.prevLuma = null;
+
         // One-Euro Filter：靜止超穩零抖動、快揮瞬間跟手！
-        this.filterX = new OneEuroFilter(1.7, 0.022, 1.0);
-        this.filterY = new OneEuroFilter(1.7, 0.022, 1.0);
+        this.filterX = new OneEuroFilter(1.7, 0.025, 1.0);
+        this.filterY = new OneEuroFilter(1.7, 0.025, 1.0);
 
         this.normX = 0.5;
         this.normY = 0.55;
         this.velX = 0;
         this.velY = 0;
         this.handVisible = false;
+        this.trackingSource = 'none'; // 'hand' | 'motion' | 'touch' | 'none'
+        this.latestHand = null;
+        this.lastMotionHold = 0;
         this.detectedStroke = 'block';
         this.strokeHoldTimer = 0;
         this.lastPointerMoveAt = 0;
+        this.touchOverrideUntil = 0;
         this.trailPoints = [];
       }
 
+      _getVideoCoverCrop(targetW, targetH) {
+        const vw = this.video.videoWidth || 640;
+        const vh = this.video.videoHeight || 480;
+        const videoRatio = vw / vh;
+        const targetRatio = targetW / targetH;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (videoRatio > targetRatio) {
+          sw = vh * targetRatio;
+          sx = (vw - sw) / 2;
+        } else {
+          sh = vw / targetRatio;
+          sy = (vh - sh) / 2;
+        }
+        return { sx, sy, sw, sh, vw, vh };
+      }
+
+      async _createLandmarker(vision, delegate) {
+        const modelUrl =
+          'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+        return HandLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: modelUrl, delegate },
+          runningMode: 'VIDEO',
+          numHands: 2,
+          minHandDetectionConfidence: 0.35,
+          minHandPresenceConfidence: 0.35,
+          minTrackingConfidence: 0.35
+        });
+      }
+
+      async _fallbackToCpuRuntime() {
+        if (this.isSwitchingCpu || this.delegate === 'CPU' || !this.vision) return;
+        this.isSwitchingCpu = true;
+        try {
+          console.warn('HandLandmarker runtime GPU error, switching to CPU...');
+          if (this.landmarker && this.landmarker.close) this.landmarker.close();
+          this.landmarker = await this._createLandmarker(this.vision, 'CPU');
+          this.delegate = 'CPU';
+          this.detectErrors = 0;
+        } catch (err) {
+          console.warn('HandLandmarker CPU runtime switch failed:', err);
+          this.landmarker = null;
+        } finally {
+          this.isSwitchingCpu = false;
+        }
+      }
+
       async initCameraAndHandModel() {
-        if (state.cameraReady && state.modelReady) return true;
+        if (state.cameraReady && (state.modelReady || this.landmarker === null && state.inputMode === 'camera')) {
+          if (state.modelReady) return true;
+        }
         if (state.isInitializing) return false;
         state.isInitializing = true;
 
@@ -658,37 +729,44 @@
             });
             this.video.srcObject = this.stream;
             await this.video.play();
+            // 等待手機鏡頭真正輸出寬高
+            await new Promise(resolve => {
+              if (this.video.readyState >= 2 && this.video.videoWidth > 0) return resolve();
+              const onReady = () => {
+                if (this.video.videoWidth > 0) {
+                  this.video.removeEventListener('loadeddata', onReady);
+                  resolve();
+                }
+              };
+              this.video.addEventListener('loadeddata', onReady);
+              setTimeout(resolve, 1800);
+            });
+            this.prevLuma = null;
             state.cameraReady = true;
           }
 
           if (!state.modelReady) {
             loadingEl.textContent = '🖐️ 正在喚醒 AI 手掌鎖定精靈（首次約 3～5 秒）...';
-            const vision = await FilesetResolver.forVisionTasks(
-              'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
-            );
-            const modelUrl =
-              'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
             try {
-              this.landmarker = await HandLandmarker.createFromOptions(vision, {
-                baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' },
-                runningMode: 'VIDEO',
-                numHands: 1,
-                minHandDetectionConfidence: 0.45,
-                minHandPresenceConfidence: 0.45,
-                minTrackingConfidence: 0.45
-              });
-            } catch (gpuErr) {
-              console.warn('HandLandmarker GPU failed, fallback CPU:', gpuErr);
-              this.landmarker = await HandLandmarker.createFromOptions(vision, {
-                baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
-                runningMode: 'VIDEO',
-                numHands: 1,
-                minHandDetectionConfidence: 0.45,
-                minHandPresenceConfidence: 0.45,
-                minTrackingConfidence: 0.45
-              });
+              this.vision = await FilesetResolver.forVisionTasks(
+                'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+              );
+              const preferred = IS_IOS_WEBKIT ? 'CPU' : 'GPU';
+              try {
+                this.landmarker = await this._createLandmarker(this.vision, preferred);
+                this.delegate = preferred;
+              } catch (prefErr) {
+                console.warn(`HandLandmarker ${preferred} failed, fallback CPU:`, prefErr);
+                this.landmarker = await this._createLandmarker(this.vision, 'CPU');
+                this.delegate = 'CPU';
+              }
+              state.modelReady = true;
+            } catch (modelErr) {
+              // 若 MediaPipe WASM 載入受限，只要鏡頭已開啟，仍可用動態重心追拍！
+              console.warn('HandLandmarker unavailable, using optical motion tracker:', modelErr);
+              this.landmarker = null;
+              state.modelReady = true;
             }
-            state.modelReady = true;
           }
 
           loadingEl.classList.add('hidden');
@@ -698,7 +776,7 @@
         } catch (err) {
           console.warn('Camera/HandLandmarker init error:', err);
           loadingEl.classList.add('hidden');
-          errEl.textContent = `無法開啟鏡頭或載入 AI 手掌追蹤（${err.message || '權限未授權'}），將改用觸控/滑鼠模式！`;
+          errEl.textContent = `無法開啟鏡頭（${err.message || '權限未授權'}），將改用觸控／滑鼠模式！`;
           errEl.classList.remove('hidden');
           state.isInitializing = false;
           return false;
@@ -711,6 +789,7 @@
           this.stream = null;
         }
         this.video.srcObject = null;
+        this.prevLuma = null;
         state.cameraReady = false;
       }
 
@@ -735,22 +814,95 @@
 
         if (active && state.inputMode === 'camera') {
           dot.className = 'h-2 w-2 rounded-full bg-emerald-400 animate-pulse';
-          text.textContent = '手掌鎖定中';
-          modeBtn.textContent = '🖐️ 手掌追蹤';
+          text.textContent = this.landmarker ? '手掌+揮動追蹤' : '揮動動態追蹤';
+          modeBtn.textContent = '🖐️ 體感模式';
           modeBtn.className = 'story-btn rounded-xl bg-emerald-200 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-emerald-100';
-          promptText.textContent = '👋 對著鏡頭揮一下手掌（或點畫面）發球！';
-          guideTitle.textContent = '🖐️ AI 手掌追蹤小秘笈：';
+          promptText.textContent = '👋 對著鏡頭左右揮手（或點畫面）發球！';
+          guideTitle.textContent = '🖐️ 手掌體感怎麼玩：';
           state.pipCollapsed = false;
         } else {
           dot.className = 'h-2 w-2 rounded-full bg-amber-400';
           text.textContent = '觸控/滑鼠模式';
           modeBtn.textContent = '👆 觸控/滑鼠';
           modeBtn.className = 'story-btn rounded-xl bg-sky-200 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-sky-100';
-          promptText.textContent = '👆 點擊畫面發球，滑動控制可愛球拍！';
-          guideTitle.textContent = '👆 觸控／滑鼠小秘笈：';
+          promptText.textContent = '👆 點擊畫面發球，手指滑動控制球拍！';
+          guideTitle.textContent = '👆 觸控／滑鼠怎麼玩：';
           state.pipCollapsed = true;
         }
         this.syncPipVisibility();
+      }
+
+      _sampleMotionCentroid(crop) {
+        const mw = this.motionW;
+        const mh = this.motionH;
+        // 繪製鏡像縮圖並計算影格亮度差
+        this.motionCtx.save();
+        this.motionCtx.scale(-1, 1);
+        this.motionCtx.drawImage(this.video, crop.sx, crop.sy, crop.sw, crop.sh, -mw, 0, mw, mh);
+        this.motionCtx.restore();
+
+        const data = this.motionCtx.getImageData(0, 0, mw, mh).data;
+        const total = mw * mh;
+        const luma = new Uint8Array(total);
+        for (let i = 0, p = 0; i < total; i++, p += 4) {
+          luma[i] = (data[p] * 77 + data[p + 1] * 150 + data[p + 2] * 29) >> 8;
+        }
+
+        if (!this.prevLuma) {
+          this.prevLuma = luma;
+          return null;
+        }
+
+        let sumW = 0, sumX = 0, sumY = 0, changed = 0;
+        for (let y = 2; y < mh - 2; y++) {
+          const row = y * mw;
+          for (let x = 2; x < mw - 2; x++) {
+            const idx = row + x;
+            const diff = Math.abs(luma[idx] - this.prevLuma[idx]);
+            if (diff > 24) {
+              const w = diff - 20;
+              sumW += w;
+              sumX += (x / (mw - 1)) * w;
+              sumY += (y / (mh - 1)) * w;
+              changed++;
+            }
+          }
+        }
+        this.prevLuma = luma;
+
+        const changedRatio = changed / total;
+        // 過濾太微弱雜訊，並排除整支手機晃動 (>42% 畫面同時變動)
+        if (changed >= 14 && changedRatio < 0.42 && sumW > 260) {
+          return { x: sumX / sumW, y: sumY / sumW, strength: changedRatio };
+        }
+        return null;
+      }
+
+      _applyMappedTarget(rawMirroredX, rawY, dt, source) {
+        const span = 0.68 / state.sensitivity;
+        const mappedX = Math.max(0.03, Math.min(0.97, 0.5 + (rawMirroredX - 0.5) / span));
+        const mappedY = Math.max(0.08, Math.min(0.92, 0.5 + (rawY - 0.52) / span));
+
+        const prevX = this.normX;
+        const prevY = this.normY;
+
+        // One-Euro Filter + 單幀最大位移保護（快揮跟得上，靜止零抖動）
+        const filtX = this.filterX.filter(mappedX, dt);
+        const filtY = this.filterY.filter(mappedY, dt);
+        const maxStep = (source === 'motion' ? 0.28 : 0.24) * (dt * 60);
+        this.normX += Math.max(-maxStep, Math.min(maxStep, filtX - this.normX));
+        this.normY += Math.max(-maxStep, Math.min(maxStep, filtY - this.normY));
+
+        const safeDt = Math.max(0.012, dt);
+        const instVx = (this.normX - prevX) / safeDt;
+        const instVy = (this.normY - prevY) / safeDt;
+        this.velX = this.velX * 0.5 + instVx * 0.5;
+        this.velY = this.velY * 0.5 + instVy * 0.5;
+
+        this.handVisible = true;
+        this.trackingSource = source;
+        this._classifyStroke();
+        this.applyToPlayerPaddle();
       }
 
       update(dt, now) {
@@ -761,8 +913,10 @@
             this.detectedStroke = 'block';
           }
         }
+        if (this.lastMotionHold > 0) this.lastMotionHold = Math.max(0, this.lastMotionHold - dt);
 
-        if (state.inputMode === 'touch' && now - this.lastPointerMoveAt > 65) {
+        const touchActive = now < this.touchOverrideUntil;
+        if ((state.inputMode === 'touch' || touchActive) && now - this.lastPointerMoveAt > 65) {
           const decay = Math.pow(0.74, dt * 60);
           this.velX *= decay;
           this.velY *= decay;
@@ -773,70 +927,87 @@
         const ch = this.pipCanvas.height;
 
         if (state.cameraReady && this.video.readyState >= 2 && this.video.videoWidth > 0) {
-          // 1. 繪製鏡像 PIP 小窗
+          const crop = this._getVideoCoverCrop(cw, ch);
+
+          // 1. 繪製等比例不變形鏡像 PIP 小窗
           if (!state.pipCollapsed) {
             this.pipCtx.save();
             this.pipCtx.scale(-1, 1);
-            this.pipCtx.drawImage(this.video, -cw, 0, cw, ch);
+            this.pipCtx.drawImage(this.video, crop.sx, crop.sy, crop.sw, crop.sh, -cw, 0, cw, ch);
             this.pipCtx.restore();
           }
 
-          // 2. MediaPipe HandLandmarker 偵測手掌中心（完全忽略臉、身體與背景！）
-          if (state.inputMode === 'camera' && this.landmarker && this.video.currentTime !== this.lastVideoTime) {
+          // 2. 體感追蹤：兼容 iOS/手機 MediaStream（不依賴 currentTime 一定變動）
+          const frameAdvanced = (this.video.currentTime !== this.lastVideoTime) || (now - this.lastDetectTs >= 33);
+          if (state.inputMode === 'camera' && !touchActive && frameAdvanced) {
             this.lastVideoTime = this.video.currentTime;
             let ts = Math.floor(now);
             if (ts <= this.lastDetectTs) ts = this.lastDetectTs + 1;
             this.lastDetectTs = ts;
 
-            try {
-              const res = this.landmarker.detectForVideo(this.video, ts);
-              if (res && res.landmarks && res.landmarks.length > 0) {
-                const hand = res.landmarks[0];
-                // 取掌心 4 點平均（手腕0 + 食指根5 + 中指根9 + 小指根17），比單指尖穩 5 倍！
-                const rawMirroredX = 1 - (hand[0].x + hand[5].x + hand[9].x + hand[17].x) / 4;
-                const rawY = (hand[0].y + hand[5].y + hand[9].y + hand[17].y) / 4;
+            // 同步更新動態偵測緩衝，以便快揮或握拳時瞬間無縫接手
+            const motion = this._sampleMotionCentroid(crop);
+            let handFound = false;
+            this.latestHand = null;
 
-                // 舒適操作框映射（中央 62% 畫面對應全桌，且可隨靈敏度調整，不會過敏暴衝）
-                const span = 0.64 / state.sensitivity;
-                const mappedX = Math.max(0.03, Math.min(0.97, 0.5 + (rawMirroredX - 0.5) / span));
-                const mappedY = Math.max(0.08, Math.min(0.92, 0.5 + (rawY - 0.52) / span));
+            if (this.landmarker && !this.isSwitchingCpu) {
+              try {
+                const res = this.landmarker.detectForVideo(this.video, ts);
+                this.detectErrors = 0;
+                if (res && res.landmarks && res.landmarks.length > 0) {
+                  // 若雙手都入鏡，優先選離上次追蹤點較近（或最靠近中央）的那隻手，左右手都能順暢控拍
+                  let chosen = res.landmarks[0];
+                  if (res.landmarks.length > 1) {
+                    let bestScore = Infinity;
+                    for (const h of res.landmarks) {
+                      const cx = 1 - (h[0].x + h[5].x + h[9].x + h[17].x) / 4;
+                      const cy = (h[0].y + h[5].y + h[9].y + h[17].y) / 4;
+                      // 轉為 cover 裁切後相對座標
+                      const normCropX = (cx * crop.vw - (crop.vw - crop.sx - crop.sw)) / crop.sw;
+                      const normCropY = (cy * crop.vh - crop.sy) / crop.sh;
+                      const dist = Math.hypot(normCropX - this.normX, normCropY - this.normY);
+                      if (dist < bestScore) { bestScore = dist; chosen = h; }
+                    }
+                  }
+                  this.latestHand = chosen;
+                  const rawX = (chosen[0].x + chosen[5].x + chosen[9].x + chosen[17].x) / 4;
+                  const rawY = (chosen[0].y + chosen[5].y + chosen[9].y + chosen[17].y) / 4;
+                  // 映射到 cover 裁切座標並鏡像，與畫面所見 100% 對齊
+                  const cropX = (rawX * crop.vw - crop.sx) / crop.sw;
+                  const cropY = (rawY * crop.vh - crop.sy) / crop.sh;
+                  const mirroredX = 1 - cropX;
 
-                const prevX = this.normX;
-                const prevY = this.normY;
-
-                // One-Euro Filter + 單幀最大位移保護（杜絕任何瞬移亂跳）
-                const filtX = this.filterX.filter(mappedX, dt);
-                const filtY = this.filterY.filter(mappedY, dt);
-                const maxStep = 0.22 * (dt * 60);
-                this.normX += Math.max(-maxStep, Math.min(maxStep, filtX - this.normX));
-                this.normY += Math.max(-maxStep, Math.min(maxStep, filtY - this.normY));
-
-                const safeDt = Math.max(0.012, dt);
-                const instVx = (this.normX - prevX) / safeDt;
-                const instVy = (this.normY - prevY) / safeDt;
-                this.velX = this.velX * 0.55 + instVx * 0.45;
-                this.velY = this.velY * 0.55 + instVy * 0.45;
-
-                this.handVisible = true;
-                this._classifyStroke();
-                this.applyToPlayerPaddle();
-
-                const lbl = document.getElementById('hand-hint-label');
-                lbl.textContent =
-                  this.detectedStroke === 'drive' ? '🔥 星星加速揮拍！' :
-                  this.detectedStroke === 'slice' ? '❄️ 輕柔下旋切球' : '✅ 已鎖定手掌（超穩！）';
-              } else {
-                // 手離開畫面時：球拍安靜停在原地，不亂跳！
-                this.handVisible = false;
-                const decay = Math.pow(0.75, dt * 60);
-                this.velX *= decay;
-                this.velY *= decay;
-                this.applyToPlayerPaddle();
-                const lbl = document.getElementById('hand-hint-label');
-                lbl.textContent = '👋 請把手掌舉到鏡頭前';
+                  this._applyMappedTarget(mirroredX, cropY, dt, 'hand');
+                  handFound = true;
+                }
+              } catch (err) {
+                this.detectErrors++;
+                console.warn('Hand detect frame warning:', err);
+                if (this.detectErrors >= 3 && this.delegate === 'GPU') {
+                  this._fallbackToCpuRuntime();
+                }
               }
-            } catch (err) {
-              console.warn('Hand detect frame warning:', err);
+            }
+
+            const lbl = document.getElementById('hand-hint-label');
+            if (handFound) {
+              lbl.textContent =
+                this.detectedStroke === 'drive' ? '🔥 星星加速揮拍！' :
+                this.detectedStroke === 'slice' ? '❄️ 輕柔下旋切球' : '✅ AI 已鎖定手掌！';
+            } else if (motion) {
+              // 握拳、側手、或快速左右揮手時：用動態重心自動追拍！
+              this._applyMappedTarget(motion.x, motion.y, dt, 'motion');
+              this.lastMotionHold = 0.25;
+              lbl.textContent =
+                this.detectedStroke === 'drive' ? '🔥 揮手加速反擊！' : '⚡ 揮手動態追拍中！';
+            } else if (this.lastMotionHold <= 0) {
+              this.handVisible = false;
+              this.trackingSource = 'none';
+              const decay = Math.pow(0.75, dt * 60);
+              this.velX *= decay;
+              this.velY *= decay;
+              this.applyToPlayerPaddle();
+              lbl.textContent = '👋 在鏡頭前舉手或左右揮動';
             }
           }
         } else if (!state.pipCollapsed) {
@@ -851,9 +1022,8 @@
 
       _classifyStroke() {
         const speed = Math.hypot(this.velX, this.velY);
-        // 提高門檻避免日常微動誤觸，想發動加速球時用力揮動就很明顯！
-        if (speed > 2.2) {
-          if (this.velY > 1.35 && Math.abs(this.velY) > Math.abs(this.velX) * 0.9) {
+        if (speed > 2.0) {
+          if (this.velY > 1.3 && Math.abs(this.velY) > Math.abs(this.velX) * 0.9) {
             this.detectedStroke = 'slice';
             this.strokeHoldTimer = 0.28;
           } else {
@@ -869,6 +1039,10 @@
         this.velX = this.velX * 0.4 + vx * 0.6;
         this.velY = this.velY * 0.4 + vy * 0.6;
         this.lastPointerMoveAt = performance.now();
+        if (state.inputMode === 'camera') {
+          this.touchOverrideUntil = this.lastPointerMoveAt + 1100;
+          this.trackingSource = 'touch';
+        }
         this._classifyStroke();
         this.applyToPlayerPaddle();
       }
@@ -884,18 +1058,37 @@
 
       _drawPipOverlay(cw, ch) {
         // 繪製舒適手掌區框線
-        const span = Math.min(0.9, 0.64 / state.sensitivity);
+        const span = Math.min(0.9, 0.68 / state.sensitivity);
         const bx = cw * (0.5 - span / 2);
         const by = ch * (0.52 - span / 2);
         const bw = cw * span;
         const bh = ch * span;
-        this.pipCtx.strokeStyle = this.handVisible ? 'rgba(52, 211, 153, 0.8)' : 'rgba(251, 191, 36, 0.65)';
+        this.pipCtx.strokeStyle =
+          this.trackingSource === 'hand' ? 'rgba(52, 211, 153, 0.88)' :
+          this.trackingSource === 'motion' ? 'rgba(56, 189, 248, 0.88)' :
+          'rgba(251, 191, 36, 0.65)';
         this.pipCtx.lineWidth = 2;
         this.pipCtx.setLineDash([5, 4]);
         this.pipCtx.strokeRect(bx, by, bw, bh);
         this.pipCtx.setLineDash([]);
 
-        // 掌心星光點
+        // 若 AI 偵測到手掌，直接把關鍵點畫在小窗上，一眼確認有抓到！
+        if (this.latestHand && this.video.videoWidth > 0) {
+          const crop = this._getVideoCoverCrop(cw, ch);
+          this.pipCtx.fillStyle = '#34d399';
+          const keyPts = [0, 4, 5, 8, 9, 12, 16, 17, 20];
+          for (const idx of keyPts) {
+            const lm = this.latestHand[idx];
+            if (!lm) continue;
+            const lx = (1 - (lm.x * crop.vw - crop.sx) / crop.sw) * cw;
+            const ly = ((lm.y * crop.vh - crop.sy) / crop.sh) * ch;
+            this.pipCtx.beginPath();
+            this.pipCtx.arc(lx, ly, 2.4, 0, Math.PI * 2);
+            this.pipCtx.fill();
+          }
+        }
+
+        // 掌心／動態追拍星光點
         const px = this.normX * cw;
         const py = this.normY * ch;
         this.trailPoints.push({ x: px, y: py });
@@ -907,7 +1100,9 @@
           for (let i = 1; i < this.trailPoints.length; i++) {
             this.pipCtx.lineTo(this.trailPoints[i].x, this.trailPoints[i].y);
           }
-          this.pipCtx.strokeStyle = this.detectedStroke === 'drive' ? '#fb923c' : '#34d399';
+          this.pipCtx.strokeStyle =
+            this.detectedStroke === 'drive' ? '#fb923c' :
+            this.trackingSource === 'motion' ? '#38bdf8' : '#34d399';
           this.pipCtx.lineWidth = 3.5;
           this.pipCtx.lineCap = 'round';
           this.pipCtx.stroke();
@@ -915,7 +1110,10 @@
 
         this.pipCtx.beginPath();
         this.pipCtx.arc(px, py, 7, 0, Math.PI * 2);
-        this.pipCtx.fillStyle = this.handVisible || state.inputMode === 'touch' ? '#fbbf24' : '#cbd5e1';
+        this.pipCtx.fillStyle =
+          this.trackingSource === 'hand' ? '#34d399' :
+          this.trackingSource === 'motion' ? '#38bdf8' :
+          this.handVisible || state.inputMode === 'touch' ? '#fbbf24' : '#cbd5e1';
         this.pipCtx.fill();
         this.pipCtx.lineWidth = 2;
         this.pipCtx.strokeStyle = '#6b5344';
@@ -2319,7 +2517,7 @@
           ball.y = playerPaddle.y + 0.04;
           ball.z = playerPaddle.z - 0.10;
           // 手掌明顯揮動時自動發球
-          if (Math.hypot(playerPaddle.vx, playerPaddle.vy) > 2.4) {
+          if (Math.hypot(playerPaddle.vx, playerPaddle.vy) > 1.8) {
             executePlayerServe();
           }
         } else {
@@ -2354,8 +2552,10 @@
       return Boolean(target && target.closest('button, a, input, #modal-overlay, #hud-top, #pip-container'));
     }
 
-    function handlePointer(clientX, clientY) {
-      if (state.inputMode !== 'touch' || state.isPaused) return;
+    function handlePointer(clientX, clientY, isActiveDrag = false) {
+      if (state.isPaused) return;
+      // 體感模式下也支援「手指按住滑動」隨時救援控拍（不影響桌機滑鼠懸停）
+      if (state.inputMode !== 'touch' && !isActiveDrag) return;
       const now = performance.now();
       const dt = Math.max(0.008, (now - lastPtrTime) / 1000);
       const nx = clientX / window.innerWidth;
@@ -2368,7 +2568,8 @@
 
     window.addEventListener('pointermove', e => {
       if (isInteractiveUI(e.target)) return;
-      handlePointer(e.clientX, e.clientY);
+      const isDrag = e.pointerType === 'touch' || e.buttons > 0;
+      handlePointer(e.clientX, e.clientY, isDrag);
     }, { passive: true });
 
     window.addEventListener('pointerdown', e => {
@@ -2377,7 +2578,7 @@
       lastNx = e.clientX / window.innerWidth;
       lastNy = e.clientY / window.innerHeight;
       lastPtrTime = performance.now();
-      handlePointer(e.clientX, e.clientY);
+      handlePointer(e.clientX, e.clientY, true);
 
       if (state.isPlaying && !state.isPaused && state.ballState === 'waiting_serve' && state.server === 'player') {
         executePlayerServe();

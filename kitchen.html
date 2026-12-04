@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#fdf6ec" />
+  <title>🍳 小小主廚的愛心廚房 | 繪本料理扮家家酒</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #fdf6ec;
+      color: #4a3728;
+      touch-action: manipulation;
+    }
+    #app-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.45s ease;
+    }
+    /* Cozy Storybook Kitchen Backgrounds per Stage */
+    .bg-guest {
+      background:
+        radial-gradient(circle at 20px 20px, rgba(255,255,255,0.5) 2.5px, transparent 2.5px) 0 0 / 36px 36px,
+        linear-gradient(180deg, #fff5e6 0%, #fdebd2 66%, #e7c7a2 66%, #dbb58a 100%);
+    }
+    .bg-shop {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.34) 0 34px, transparent 34px 68px),
+        linear-gradient(180deg, #fef9e7 0%, #f9edd0 68%, #d9b68c 68%, #caa174 100%);
+    }
+    .bg-wash {
+      background:
+        linear-gradient(0deg, rgba(255,255,255,0.3) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(180deg, #dff4ff 0%, #c8e9fb 66%, #9dd0ee 66%, #83bee3 100%);
+    }
+    .bg-cut {
+      background:
+        radial-gradient(circle at 18px 18px, rgba(255,255,255,0.4) 2px, transparent 2px) 0 0 / 32px 32px,
+        linear-gradient(180deg, #ecfdf5 0%, #d1fae5 64%, #e5c399 64%, #d5ad7c 100%);
+    }
+    .bg-cook {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.25) 0 36px, transparent 36px 72px),
+        linear-gradient(180deg, #fff7ed 0%, #ffedd5 64%, #e2bd93 64%, #cfa476 100%);
+    }
+    .bg-serve {
+      background:
+        radial-gradient(circle at 20px 20px, rgba(255,255,255,0.48) 2.5px, transparent 2.5px) 0 0 / 34px 34px,
+        linear-gradient(180deg, #fff1f5 0%, #fce1eb 65%, #e6c2a0 65%, #d6ad86 100%);
+    }
+
+    /* Storybook Borders & Buttons (Unified with LuLu) */
+    .story-card {
+      border: 3px solid #6b5344;
+      box-shadow: 0 5px 0 #6b5344, 0 12px 24px rgba(107, 83, 68, 0.14);
+    }
+    .story-pill {
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 3px 0 #6b5344;
+    }
+    .story-btn {
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 4px 0 #6b5344;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .story-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #6b5344;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .bob-anim { animation: gentleBob 2.4s ease-in-out infinite; }
+
+    @keyframes chewAnim {
+      0%, 100% { transform: scale(1, 1); }
+      35% { transform: scale(1.06, 0.94); }
+      70% { transform: scale(0.96, 1.05); }
+    }
+    .chew-anim { animation: chewAnim 0.42s ease-in-out infinite; }
+
+    @keyframes cheerJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-14px) scale(1.04); }
+    }
+    .cheer-anim { animation: cheerJump 0.65s ease-in-out infinite; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    @keyframes steamRise {
+      0% { transform: translateY(6px) scale(0.8); opacity: 0; }
+      40% { opacity: 0.85; }
+      100% { transform: translateY(-34px) scale(1.25); opacity: 0; }
+    }
+    .steam-dot { animation: steamRise 1.6s ease-out infinite; }
+
+    @keyframes floatUpFade {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-56px) scale(1.25); opacity: 0; }
+    }
+    .fx-float {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: floatUpFade 0.85s ease-out forwards;
+    }
+
+    /* Interactive Touch Areas */
+    .touch-zone {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="bg-guest">
+    <!-- Top Header HUD -->
+    <header class="shrink-0 z-20 flex items-center justify-between gap-2 px-3 py-2.5 sm:px-5 sm:py-3">
+      <!-- Left: Stage Indicator & Coin Wallet -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 rounded-2xl bg-[#fffdf8]/95 px-3 py-1.5 story-pill">
+          <span class="text-base sm:text-lg">🍳</span>
+          <span id="stage-label" class="text-xs sm:text-sm font-black text-[#4a3728] whitespace-nowrap">1. 選試吃家人</span>
+        </div>
+        <div class="flex items-center gap-1 rounded-2xl bg-amber-100 px-3 py-1.5 story-pill">
+          <span class="text-sm sm:text-base">🪙</span>
+          <span id="coin-display" class="text-xs sm:text-sm font-black text-amber-800">12</span>
+        </div>
+      </div>
+
+      <!-- Right: Recipe Book, Sound, Home -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="recipe-book-btn" class="story-btn rounded-xl bg-rose-100 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-rose-200">
+          📖 食譜 <span id="recipe-count-badge" class="text-rose-600">0/12</span>
+        </button>
+        <button id="mute-btn" title="聲音開關" class="story-btn rounded-xl bg-[#fffdf8] px-2.5 py-1.5 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-50">
+          🔊
+        </button>
+        <a href="index.html" class="story-btn rounded-xl bg-amber-200 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-100 inline-flex items-center gap-1 no-underline">
+          🏠 <span class="hidden sm:inline">大廳</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Warm Narrator Speech Bubble -->
+    <div class="shrink-0 z-10 flex justify-center px-3 pb-1.5">
+      <div id="speech-bubble" class="rounded-full bg-[#fffdf8]/95 px-4 py-1.5 sm:px-5 sm:py-2 story-pill text-center max-w-xl">
+        <span id="speech-text" class="text-xs sm:text-sm font-black text-[#4a3728]">歡迎來到小小主廚的愛心廚房！今天想煮給哪一位家人吃呢？</span>
+      </div>
+    </div>
+
+    <!-- Main Dynamic Stage Container -->
+    <main id="stage-main" class="relative flex-1 flex flex-col items-center justify-center px-3 pb-3 sm:px-6 sm:pb-5 overflow-hidden">
+
+      <!-- ================= STAGE 1: SELECT FAMILY GUEST ================= -->
+      <section id="view-guest" class="w-full max-w-3xl flex flex-col items-center justify-center gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full">
+          <button data-guest="dad" class="guest-card story-card rounded-3xl bg-[#fffdf8] p-3 sm:p-4 flex flex-col items-center hover:bg-sky-50 active:translate-y-1 transition">
+            <div id="avatar-card-dad" class="w-24 h-24 sm:w-28 sm:h-28 bob-anim"></div>
+            <div class="mt-1 text-base sm:text-lg font-black text-[#4a3728]">👨 溫柔爸爸</div>
+            <div class="text-[11px] font-bold text-sky-700 mt-0.5">最愛香濃咖哩・蛋包飯</div>
+          </button>
+          <button data-guest="mom" class="guest-card story-card rounded-3xl bg-[#fffdf8] p-3 sm:p-4 flex flex-col items-center hover:bg-rose-50 active:translate-y-1 transition">
+            <div id="avatar-card-mom" class="w-24 h-24 sm:w-28 sm:h-28 bob-anim"></div>
+            <div class="mt-1 text-base sm:text-lg font-black text-[#4a3728]">👩 氣質媽媽</div>
+            <div class="text-[11px] font-bold text-rose-600 mt-0.5">最愛彩虹沙拉・番茄濃湯</div>
+          </button>
+          <button data-guest="girl" class="guest-card story-card rounded-3xl bg-[#fffdf8] p-3 sm:p-4 flex flex-col items-center hover:bg-pink-50 active:translate-y-1 transition">
+            <div id="avatar-card-girl" class="w-24 h-24 sm:w-28 sm:h-28 bob-anim"></div>
+            <div class="mt-1 text-base sm:text-lg font-black text-[#4a3728]">👧 可愛小女孩</div>
+            <div class="text-[11px] font-bold text-pink-600 mt-0.5">最愛草莓鬆餅・玉米濃湯</div>
+          </button>
+          <button data-guest="boy" class="guest-card story-card rounded-3xl bg-[#fffdf8] p-3 sm:p-4 flex flex-col items-center hover:bg-amber-50 active:translate-y-1 transition">
+            <div id="avatar-card-boy" class="w-24 h-24 sm:w-28 sm:h-28 bob-anim"></div>
+            <div class="mt-1 text-base sm:text-lg font-black text-[#4a3728]">👦 活潑小男孩</div>
+            <div class="text-[11px] font-bold text-amber-700 mt-0.5">最愛起司肉排・黃金炒飯</div>
+          </button>
+        </div>
+        <button id="random-guest-btn" class="story-btn rounded-full bg-amber-200 px-6 py-2.5 text-sm sm:text-base font-black text-[#4a3728] hover:bg-amber-100">
+          🎲 隨機請一位家人來試吃！
+        </button>
+      </section>
+
+      <!-- ================= STAGE 2: SUPERMARKET SHOPPING ================= -->
+      <section id="view-shop" class="hidden w-full max-w-4xl h-full flex flex-col justify-between gap-2.5 overflow-hidden">
+        <!-- Guest Wish Banner -->
+        <div class="shrink-0 flex items-center justify-between gap-2 rounded-2xl bg-[#fffdf8]/95 px-3.5 py-2 story-pill">
+          <div class="flex items-center gap-2.5">
+            <div id="shop-guest-mini" class="w-11 h-11 shrink-0"></div>
+            <div>
+              <div id="shop-wish-title" class="text-xs sm:text-sm font-black text-[#4a3728]">👨 爸爸的小許願：</div>
+              <div id="shop-wish-icons" class="text-xs sm:text-sm font-bold text-amber-700">想吃 🍅 ＋ 🥚 ＋ 🍚（也可以自由亂搭喔！）</div>
+            </div>
+          </div>
+          <button id="change-guest-btn" class="story-btn rounded-xl bg-[#f9f1e4] px-2.5 py-1.5 text-[11px] sm:text-xs font-black text-[#4a3728] shrink-0">
+            換客人
+          </button>
+        </div>
+
+        <!-- Supermarket Shelf Grid (12 Cute Ingredients) -->
+        <div id="shop-shelf" class="flex-1 grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5 overflow-y-auto py-1 px-0.5"></div>
+
+        <!-- Woven Basket + Checkout Bar -->
+        <div class="shrink-0 flex flex-col sm:flex-row items-center justify-between gap-2 rounded-2xl bg-[#fffdf8]/95 p-2.5 sm:px-4 story-card">
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <span class="text-xl sm:text-2xl">🧺</span>
+            <div id="basket-slots" class="flex items-center gap-1.5 flex-wrap"></div>
+            <span id="basket-count-hint" class="text-xs font-bold text-[#8c6e58] ml-1">(選 2～4 樣)</span>
+          </div>
+          <button id="checkout-btn" disabled class="story-btn w-full sm:w-auto rounded-2xl bg-emerald-300 px-6 py-2.5 text-sm sm:text-base font-black text-[#4a3728] disabled:opacity-45 hover:bg-emerald-200">
+            🛒 結帳回廚房！(叮咚)
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= STAGE 3: SINK WASHING (SCRUB BUBBLES) ================= -->
+      <section id="view-wash" class="hidden w-full max-w-2xl flex flex-col items-center justify-center gap-3">
+        <!-- Wash Progress Pills -->
+        <div id="wash-queue" class="flex items-center gap-2 flex-wrap justify-center"></div>
+
+        <!-- Interactive Storybook Sink -->
+        <div id="wash-sink" class="touch-zone relative w-full max-w-md h-64 sm:h-72 rounded-3xl bg-gradient-to-b from-sky-100 to-sky-200 story-card flex flex-col items-center justify-center overflow-hidden cursor-pointer">
+          <!-- Cute Faucet & Running Water Stream -->
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none">
+            <div class="w-14 h-5 rounded-b-xl bg-slate-300 border-x-[3px] border-b-[3px] border-[#6b5344]"></div>
+            <div class="w-5 h-24 bg-gradient-to-b from-sky-300/80 via-cyan-200/70 to-transparent rounded-full animate-pulse"></div>
+          </div>
+
+          <!-- Washable Veggie Target -->
+          <div id="wash-item-wrap" class="relative z-10 flex items-center justify-center w-36 h-36 sm:w-44 sm:h-44">
+            <span id="wash-item-emoji" class="text-7xl sm:text-8xl drop-shadow-md transition-transform duration-100">🍅</span>
+            <!-- Mud Speckles Overlay (Fades as child scrubs!) -->
+            <div id="wash-mud-layer" class="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div class="w-24 h-20 relative">
+                <span class="absolute top-3 left-4 w-4 h-3 rounded-full bg-[#7c5333]/80"></span>
+                <span class="absolute top-10 right-3 w-5 h-3.5 rounded-full bg-[#6b4423]/80"></span>
+                <span class="absolute bottom-3 left-8 w-4 h-3 rounded-full bg-[#7c5333]/80"></span>
+                <span class="absolute top-6 left-11 w-3 h-3 rounded-full bg-[#8b5e3c]/75"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="absolute bottom-3 inset-x-4 flex flex-col items-center gap-1 pointer-events-none">
+            <div class="w-56 h-4 rounded-full bg-white/90 border-2 border-[#6b5344] overflow-hidden">
+              <div id="wash-progress-bar" class="h-full w-0 bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-75"></div>
+            </div>
+            <div id="wash-hint" class="text-xs sm:text-sm font-black text-[#4a3728]">🫧 用手指在食材上左右搓搓泡泡洗乾淨！</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STAGE 4: CUTTING BOARD (SWIPE TO SLICE) ================= -->
+      <section id="view-cut" class="hidden w-full max-w-2xl flex flex-col items-center justify-center gap-3">
+        <div id="cut-queue" class="flex items-center gap-2 flex-wrap justify-center"></div>
+
+        <!-- Wooden Cutting Board -->
+        <div id="cut-board" class="touch-zone relative w-full max-w-md h-64 sm:h-72 rounded-3xl bg-gradient-to-b from-[#f4d4a8] to-[#e4b87d] story-card flex flex-col items-center justify-center overflow-hidden cursor-crosshair">
+          <!-- Wood Handle Hole -->
+          <div class="absolute top-3 right-5 w-7 h-7 rounded-full bg-[#fdf6ec] border-2 border-[#6b5344] pointer-events-none"></div>
+
+          <!-- Ingredient on Board with Slice Lines -->
+          <div id="cut-target-wrap" class="relative flex items-center justify-center w-52 h-36">
+            <div id="cut-pieces-container" class="flex items-center justify-center gap-1 transition-all duration-150">
+              <span id="cut-item-emoji" class="text-7xl sm:text-8xl drop-shadow-md">🥕</span>
+            </div>
+            <!-- Dashed Cut Guide Lines -->
+            <div id="cut-guide-line" class="pointer-events-none absolute inset-y-2 left-1/2 -translate-x-1/2 border-l-4 border-dashed border-rose-500 animate-pulse"></div>
+            <!-- Cute Animated Knife Indicator -->
+            <div id="cut-knife-icon" class="pointer-events-none absolute -top-2 right-4 text-4xl transition-transform duration-100">🔪</div>
+          </div>
+
+          <div class="mt-2 flex items-center gap-3">
+            <span id="cut-counter-pill" class="rounded-full bg-[#fffdf8] px-3.5 py-1 text-xs sm:text-sm font-black text-[#4a3728] border-2 border-[#6b5344]">已切：0 / 3 刀</span>
+            <button id="tap-cut-btn" class="story-btn rounded-xl bg-rose-200 px-3.5 py-1.5 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-rose-100">
+              🔪 點一下切！
+            </button>
+          </div>
+          <div class="mt-1.5 text-xs font-bold text-[#6b5344]">👆 手指劃過虛線（或點按鈕）就能叩叩切菜囉！</div>
+        </div>
+      </section>
+
+      <!-- ================= STAGE 5: COOKING & MAGIC SEASONING ================= -->
+      <section id="view-cook" class="hidden w-full max-w-2xl flex flex-col items-center justify-center gap-3">
+        <!-- Step 5A: Choose Cookware -->
+        <div id="cookware-picker" class="w-full flex flex-col items-center gap-3">
+          <div class="text-base sm:text-xl font-black text-[#4a3728]">選一個喜歡的廚具來做料理吧！</div>
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-xl">
+            <button data-cookware="pan" class="cookware-btn story-card rounded-3xl bg-[#fffdf8] p-3.5 sm:p-5 flex flex-col items-center hover:bg-amber-50 active:translate-y-1">
+              <span class="text-5xl sm:text-6xl">🍳</span>
+              <span class="mt-2 text-sm sm:text-base font-black text-[#4a3728]">平底鍋煎炒</span>
+              <span class="text-[11px] font-bold text-[#8c6e58]">蛋包飯・炒飯・鬆餅</span>
+            </button>
+            <button data-cookware="pot" class="cookware-btn story-card rounded-3xl bg-[#fffdf8] p-3.5 sm:p-5 flex flex-col items-center hover:bg-orange-50 active:translate-y-1">
+              <span class="text-5xl sm:text-6xl">🍲</span>
+              <span class="mt-2 text-sm sm:text-base font-black text-[#4a3728]">燉湯鍋煮湯</span>
+              <span class="text-[11px] font-bold text-[#8c6e58]">暖心咖哩・香甜濃湯</span>
+            </button>
+            <button data-cookware="bowl" class="cookware-btn story-card rounded-3xl bg-[#fffdf8] p-3.5 sm:p-5 flex flex-col items-center hover:bg-emerald-50 active:translate-y-1">
+              <span class="text-5xl sm:text-6xl">🥗</span>
+              <span class="mt-2 text-sm sm:text-base font-black text-[#4a3728]">夢幻料理碗</span>
+              <span class="text-[11px] font-bold text-[#8c6e58]">彩虹沙拉・水果點心</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 5B: Interactive Stirring / Sizzling Counter -->
+        <div id="cooking-station" class="hidden w-full max-w-lg flex flex-col items-center gap-2.5">
+          <!-- Interactive Pot / Pan Zone -->
+          <div id="cook-pot-zone" class="touch-zone relative w-full h-56 sm:h-64 rounded-3xl bg-[#fffdf8]/95 story-card flex flex-col items-center justify-center overflow-hidden cursor-grab">
+            <!-- Rising Steam / Smoke -->
+            <div id="cook-steam-wrap" class="pointer-events-none absolute top-4 flex gap-5 opacity-0 transition-opacity">
+              <span class="steam-dot text-2xl">☁️</span>
+              <span class="steam-dot text-2xl" style="animation-delay:0.4s">✨</span>
+              <span class="steam-dot text-2xl" style="animation-delay:0.8s">☁️</span>
+            </div>
+
+            <!-- Pot Body & Bouncing Ingredients -->
+            <div id="cook-vessel" class="relative flex items-center justify-center w-48 h-36 sm:w-56 sm:h-40 rounded-[48%] border-4 border-[#6b5344] bg-amber-100 shadow-inner transition-colors">
+              <div id="cook-ingredients-display" class="flex flex-wrap items-center justify-center gap-1.5 text-4xl sm:text-5xl transition-transform duration-100"></div>
+              <div id="cook-tool-emoji" class="pointer-events-none absolute -top-3 -right-3 text-4xl">🥄</div>
+            </div>
+
+            <!-- 3-Zone Golden Heat Gauge -->
+            <div class="mt-3 w-64 sm:w-72">
+              <div class="flex justify-between text-[10px] font-black text-[#7c604c] mb-0.5">
+                <span>準備中</span>
+                <span class="text-emerald-700">✨ 黃金美味區</span>
+                <span class="text-rose-600">微焦</span>
+              </div>
+              <div class="relative h-4 w-full rounded-full bg-slate-200 border-2 border-[#6b5344] overflow-hidden">
+                <!-- Golden Sweet Spot Marker (55% to 88%) -->
+                <div class="absolute inset-y-0 left-[55%] w-[33%] bg-emerald-200/80 border-x-2 border-emerald-500"></div>
+                <div id="cook-progress-bar" class="relative h-full w-0 bg-gradient-to-r from-amber-400 via-emerald-400 to-rose-500 transition-all duration-75"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Magic Seasoning Buttons -->
+          <div class="w-full rounded-2xl bg-[#fffdf8]/95 px-3 py-2 story-pill flex flex-wrap items-center justify-center gap-2">
+            <span class="text-xs font-black text-[#6b5344]">🧂 秘密調味：</span>
+            <button data-season="salt" class="season-btn story-btn rounded-xl bg-slate-100 px-2.5 py-1 text-xs font-black text-[#4a3728]">🧂 海鹽</button>
+            <button data-season="ketchup" class="season-btn story-btn rounded-xl bg-rose-100 px-2.5 py-1 text-xs font-black text-[#4a3728]">🍅 番茄醬</button>
+            <button data-season="honey" class="season-btn story-btn rounded-xl bg-amber-100 px-2.5 py-1 text-xs font-black text-[#4a3728]">🍯 蜂蜜</button>
+            <button data-season="star" class="season-btn story-btn rounded-xl bg-yellow-100 px-2.5 py-1 text-xs font-black text-[#4a3728]">✨ 星星糖</button>
+          </div>
+
+          <div class="flex items-center gap-2.5 w-full justify-center">
+            <button id="stir-tap-btn" class="story-btn rounded-2xl bg-amber-200 px-4 py-2.5 text-sm font-black text-[#4a3728] hover:bg-amber-100">
+              🥄 攪拌翻炒！
+            </button>
+            <button id="finish-cook-btn" disabled class="story-btn flex-1 max-w-xs rounded-2xl bg-emerald-300 px-5 py-2.5 text-sm sm:text-base font-black text-[#4a3728] disabled:opacity-45 hover:bg-emerald-200">
+              🍽️ 剛剛好！端上桌！
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STAGE 6: SPOON FEEDING & TASTING REACTION ================= -->
+      <section id="view-serve" class="hidden w-full max-w-2xl flex flex-col items-center justify-center gap-3">
+        <!-- Guest Eating Area -->
+        <div class="relative flex flex-col items-center">
+          <div id="serve-guest-avatar" class="w-40 h-40 sm:w-48 sm:h-48 cursor-pointer transition-transform"></div>
+          <div id="serve-dish-badge" class="mt-1 rounded-full bg-amber-200 px-4 py-1 text-sm sm:text-base font-black text-[#4a3728] story-pill">
+            🍳 黃金愛心蛋包飯
+          </div>
+        </div>
+
+        <!-- Dining Plate + Draggable Spoon -->
+        <div id="dining-table" class="relative w-full max-w-md rounded-3xl bg-[#fffdf8]/95 p-4 story-card flex items-center justify-around">
+          <!-- Finished Dish Illustration -->
+          <div class="relative flex flex-col items-center">
+            <div id="plate-visual" class="relative w-28 h-24 sm:w-32 sm:h-28 rounded-[50%] bg-white border-4 border-[#6b5344] shadow-inner flex items-center justify-center">
+              <span id="plate-dish-emoji" class="text-5xl sm:text-6xl transition-all duration-200">🍛</span>
+              <span id="plate-flag" class="absolute -top-3 right-3 text-2xl">🚩</span>
+            </div>
+            <span id="bites-left-label" class="mt-1 text-xs font-black text-[#7c604c]">還剩 3 大口！</span>
+          </div>
+
+          <!-- Draggable Feeding Spoon -->
+          <div id="spoon-home" class="flex flex-col items-center gap-1.5">
+            <div id="drag-spoon" class="touch-zone story-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-amber-100 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing">
+              <span class="text-4xl sm:text-5xl">🥄</span>
+              <span class="text-[10px] font-black text-amber-800">拖去餵他</span>
+            </div>
+            <button id="quick-feed-btn" class="text-[11px] font-black text-rose-500 underline">或點這裡餵一口</button>
+          </div>
+        </div>
+
+        <!-- Final Tasting Summary Card (Shown after 3 bites!) -->
+        <div id="tasting-result-box" class="hidden pop-in w-full max-w-md rounded-3xl bg-gradient-to-r from-amber-100 via-rose-100 to-amber-50 p-4 text-center story-card">
+          <div id="tasting-stars" class="text-2xl sm:text-3xl">⭐⭐⭐</div>
+          <div id="tasting-headline" class="mt-0.5 text-lg sm:text-xl font-black text-rose-600">💖 爸爸超愛這道菜！</div>
+          <div id="tasting-tip" class="mt-0.5 text-xs sm:text-sm font-black text-amber-700">獲得愛心小費 +8 🪙！</div>
+          <div id="tasting-new-unlock" class="hidden mt-1.5 inline-block rounded-full bg-emerald-200 px-3 py-0.5 text-xs font-black text-emerald-900 border border-emerald-600">
+            📖 新解鎖食譜圖鑑！
+          </div>
+          <div class="mt-3 flex justify-center gap-2.5">
+            <button id="cook-again-btn" class="story-btn rounded-2xl bg-emerald-300 px-5 py-2.5 text-sm sm:text-base font-black text-[#4a3728] hover:bg-emerald-200">
+              🍳 再煮下一道菜！
+            </button>
+            <button id="open-book-after-btn" class="story-btn rounded-2xl bg-rose-200 px-4 py-2.5 text-sm sm:text-base font-black text-[#4a3728] hover:bg-rose-100">
+              📖 看食譜書
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Recipe Book Modal -->
+    <div id="recipe-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-[#4a3728]/65 p-4 backdrop-blur-sm">
+      <div class="w-full max-w-xl rounded-3xl bg-[#fffdf8] p-5 story-card max-h-[88vh] flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-[#4a3728] m-0">📖 小主廚料理食譜書</h2>
+            <p class="text-xs font-bold text-[#8c6e58] mt-0.5">嘗試不同食材與鍋子，收集全部 12 道愛心料理吧！</p>
+          </div>
+          <button id="close-recipe-btn" class="story-btn rounded-xl bg-amber-200 px-3 py-1.5 text-sm font-black text-[#4a3728]">✕ 關閉</button>
+        </div>
+        <div id="recipe-grid" class="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto p-0.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 🍳 小小主廚的愛心廚房 (Cozy Storybook Family Cooking Game)
+     * 專為 6 歲小女生與 iPad 觸控設計，與小兔兔 LuLu 同款繪本風格：
+     * 1. 4 位生動表情繪本家人 (爸爸/媽媽/小女孩/小男孩) + 各自專屬擬真語音 MP3
+     * 2. 完整 5 階段互動：選客人 -> 金幣小超市 -> 搓泡泡洗菜 -> 滑動切菜 -> 選鍋料理調味 -> 拖曳湯匙餵食
+     * 3. 12 道料理食譜圖鑑（localStorage 自動存檔收集）+ Web Audio 擬真廚房音效
+     * ============================================================================
+     */
+
+    // ----------------------------------------------------------------------------
+    // 1. 角色、食材與 12 道料理食譜資料庫
+    // ----------------------------------------------------------------------------
+    const GUESTS = {
+      dad: {
+        id: 'dad', name: '溫柔爸爸', short: '爸爸',
+        favRecipes: ['curry', 'omurice', 'steak', 'corn_soup', 'shrimp_rice'],
+        wishIngredients: ['carrot', 'chicken', 'rice'],
+        wishText: '想吃暖呼呼的 🥕＋🍗＋🍚（或蛋包飯！）'
+      },
+      mom: {
+        id: 'mom', name: '氣質媽媽', short: '媽媽',
+        favRecipes: ['salad', 'tomato_soup', 'tomato_egg', 'mushroom_pot', 'omurice'],
+        wishIngredients: ['tomato', 'broccoli', 'egg'],
+        wishText: '想吃繽紛健康的 🍅＋🥦＋🥚（濃湯或沙拉最棒！）'
+      },
+      girl: {
+        id: 'girl', name: '可愛小女孩', short: '小女孩',
+        favRecipes: ['pancake', 'fruit_toast', 'corn_soup', 'omurice', 'salad'],
+        wishIngredients: ['strawberry', 'egg', 'toast'],
+        wishText: '想吃夢幻甜甜的 🍓＋🥚＋🍞（鬆餅或水果點心！）'
+      },
+      boy: {
+        id: 'boy', name: '活潑小男孩', short: '小男孩',
+        favRecipes: ['steak', 'shrimp_rice', 'curry', 'omurice', 'corn_soup'],
+        wishIngredients: ['chicken', 'cheese', 'shrimp'],
+        wishText: '想吃香噴噴大口的 🍗＋🧀＋🍤（炒飯或起司肉排！）'
+      }
+    };
+
+    const INGREDIENTS = [
+      { id: 'tomato',     name: '紅番茄', emoji: '🍅', price: 1, needsWash: true,  needsCut: true,  sweet: false },
+      { id: 'carrot',     name: '胡蘿蔔', emoji: '🥕', price: 1, needsWash: true,  needsCut: true,  sweet: false },
+      { id: 'broccoli',   name: '花椰菜', emoji: '🥦', price: 1, needsWash: true,  needsCut: true,  sweet: false },
+      { id: 'corn',       name: '甜玉米', emoji: '🌽', price: 1, needsWash: true,  needsCut: true,  sweet: true  },
+      { id: 'mushroom',   name: '小香菇', emoji: '🍄', price: 1, needsWash: true,  needsCut: true,  sweet: false },
+      { id: 'strawberry', name: '大草莓', emoji: '🍓', price: 2, needsWash: true,  needsCut: true,  sweet: true  },
+      { id: 'egg',        name: '新鮮蛋', emoji: '🥚', price: 1, needsWash: false, needsCut: false, sweet: false },
+      { id: 'rice',       name: '香白飯', emoji: '🍚', price: 1, needsWash: false, needsCut: false, sweet: false },
+      { id: 'chicken',    name: '嫩雞腿', emoji: '🍗', price: 2, needsWash: false, needsCut: true,  sweet: false },
+      { id: 'cheese',     name: '濃起司', emoji: '🧀', price: 2, needsWash: false, needsCut: true,  sweet: false },
+      { id: 'toast',      name: '香吐司', emoji: '🍞', price: 1, needsWash: false, needsCut: true,  sweet: true  },
+      { id: 'shrimp',     name: '大鮮蝦', emoji: '🍤', price: 2, needsWash: true,  needsCut: false, sweet: false }
+    ];
+
+    const RECIPES = [
+      { id: 'omurice',      name: '黃金愛心蛋包飯', emoji: '🍳', hint: '平底鍋 ＋ 🥚 ＋ 🍚',
+        match: (cw, ids) => cw === 'pan' && ids.includes('egg') && ids.includes('rice') },
+      { id: 'pancake',      name: '夢幻草莓蜂蜜鬆餅', emoji: '🥞', hint: '平底鍋 ＋ 🍓 ＋ 🥚/🍞',
+        match: (cw, ids) => cw === 'pan' && ids.includes('strawberry') && (ids.includes('egg') || ids.includes('toast')) },
+      { id: 'shrimp_rice',  name: '豪華鮮蝦黃金炒飯', emoji: '🍤', hint: '平底鍋 ＋ 🍤 ＋ 🍚',
+        match: (cw, ids) => cw === 'pan' && ids.includes('shrimp') && ids.includes('rice') },
+      { id: 'steak',        name: '特級起司嫩肉排', emoji: '🍔', hint: '平底鍋 ＋ 🍗 ＋ 🧀',
+        match: (cw, ids) => cw === 'pan' && (ids.includes('chicken') || ids.includes('shrimp')) && ids.includes('cheese') },
+      { id: 'tomato_egg',   name: '家常愛心番茄炒蛋', emoji: '🥘', hint: '平底鍋 ＋ 🍅 ＋ 🥚',
+        match: (cw, ids) => cw === 'pan' && ids.includes('tomato') && ids.includes('egg') },
+      { id: 'curry',        name: '暖心主廚咖哩鍋', emoji: '🍛', hint: '燉湯鍋 ＋ 🥕 ＋ 🍗/🍚',
+        match: (cw, ids) => cw === 'pot' && ids.includes('carrot') && (ids.includes('chicken') || ids.includes('rice')) },
+      { id: 'corn_soup',    name: '香甜奶油玉米濃湯', emoji: '🥣', hint: '燉湯鍋 ＋ 🌽',
+        match: (cw, ids) => cw === 'pot' && ids.includes('corn') },
+      { id: 'tomato_soup',  name: '暖暖義式番茄濃湯', emoji: '🍲', hint: '燉湯鍋 ＋ 🍅',
+        match: (cw, ids) => cw === 'pot' && ids.includes('tomato') },
+      { id: 'mushroom_pot', name: '森林菇菇鮮蔬燉鍋', emoji: '🥘', hint: '燉湯鍋 ＋ 🍄/🥦',
+        match: (cw, ids) => cw === 'pot' && (ids.includes('mushroom') || ids.includes('broccoli')) },
+      { id: 'fruit_toast',  name: '繽紛草莓水果吐司', emoji: '🍰', hint: '料理碗 ＋ 🍓 ＋ 🍞/🧀',
+        match: (cw, ids) => cw === 'bowl' && ids.includes('strawberry') },
+      { id: 'salad',        name: '彩虹鮮蔬活力沙拉', emoji: '🥗', hint: '料理碗 ＋ 任意蔬菜',
+        match: (cw, ids) => cw === 'bowl' && ids.some(x => ['tomato','carrot','broccoli','corn','mushroom'].includes(x)) },
+      { id: 'mystery',      name: '小主廚神祕創意大餐', emoji: '🍱', hint: '自由發揮創意組合！',
+        match: () => true }
+    ];
+
+    const STORAGE_KEY = 'family_kitchen_save_v1';
+    let saved = { coins: 12, unlocked: {} };
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (raw && typeof raw.coins === 'number') saved = raw;
+    } catch (_) {}
+
+    function persistSave() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
+    }
+
+    const state = {
+      stage: 'guest', // 'guest' | 'shop' | 'wash' | 'cut' | 'cook' | 'serve'
+      muted: false,
+      guestId: 'dad',
+      basket: [],     // array of ingredient objects
+      washQueue: [],
+      washIdx: 0,
+      washPct: 0,
+      cutQueue: [],
+      cutIdx: 0,
+      cutHits: 0,
+      cookware: null, // 'pan' | 'pot' | 'bowl'
+      cookPct: 0,
+      seasonings: [],
+      currentDish: null,
+      bitesLeft: 3
+    };
+
+    // ----------------------------------------------------------------------------
+    // 2. 多角色擬真 MP3 語音播放器 + Web Audio 廚房音效
+    // ----------------------------------------------------------------------------
+    class KitchenAudio {
+      constructor() {
+        this.ctx = null;
+        this.voice = new Audio();
+        this.voice.preload = 'auto';
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+
+      speak(clipId, bubbleText = null) {
+        if (bubbleText) document.getElementById('speech-text').textContent = bubbleText;
+        if (state.muted) return;
+        try {
+          this.voice.pause();
+          this.voice.src = `audio/kitchen/${clipId}.mp3`;
+          this.voice.currentTime = 0;
+          this.voice.volume = 1.0;
+          const p = this.voice.play();
+          if (p && p.catch) p.catch(() => {});
+        } catch (_) {}
+      }
+
+      stopVoice() {
+        try { this.voice.pause(); this.voice.currentTime = 0; } catch (_) {}
+      }
+
+      playPop(freq = 620) {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + 0.08);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.09);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.1);
+      }
+
+      playCashRegister() {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        [880, 1318.5].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.09);
+          gain.gain.setValueAtTime(0.24, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + i * 0.09 + 0.28);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.3);
+        });
+      }
+
+      playBubbleScrub() {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        const base = 420 + Math.random() * 280;
+        osc.frequency.setValueAtTime(base, now);
+        osc.frequency.exponentialRampToValueAtTime(base * 1.6, now + 0.06);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.004, now + 0.07);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.08);
+      }
+
+      playChop() {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.06);
+        gain.gain.setValueAtTime(0.36, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.07);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.075);
+      }
+
+      playSizzle(isPot = false) {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        if (isPot) {
+          this.playBubbleScrub();
+          return;
+        }
+        const bufSize = Math.floor(this.ctx.sampleRate * 0.09);
+        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.5));
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'highpass'; flt.frequency.value = 2200;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.004, now + 0.09);
+        src.connect(flt); flt.connect(gain); gain.connect(this.ctx.destination);
+        src.start(now);
+      }
+
+      playCrunchBite() {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        [0, 0.09].forEach(delay => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, now + delay);
+          osc.frequency.exponentialRampToValueAtTime(130, now + delay + 0.06);
+          gain.gain.setValueAtTime(0.28, now + delay);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + delay + 0.07);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now + delay); osc.stop(now + delay + 0.08);
+        });
+      }
+
+      playSparkleChime() {
+        if (!this.ctx || state.muted) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.065);
+          gain.gain.setValueAtTime(0.2, now + i * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + i * 0.065 + 0.28);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.065); osc.stop(now + i * 0.065 + 0.3);
+        });
+      }
+    }
+
+    const audio = new KitchenAudio();
+
+    function spawnFloatFX(x, y, emoji) {
+      const el = document.createElement('div');
+      el.className = 'fx-float text-3xl';
+      el.textContent = emoji;
+      el.style.left = `${x - 16}px`;
+      el.style.top = `${y - 16}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 860);
+    }
+
+    // ----------------------------------------------------------------------------
+    // 3. 4 位溫馨繪本家人 SVG 繪製引擎（含張大嘴 / 咀嚼 / 愛心眼 / 搞笑驚喜表情！）
+    // ----------------------------------------------------------------------------
+    function buildGuestSVG(id, mood = 'idle') {
+      const ink = '#6b5344';
+      const shirtColor = id === 'dad' ? '#93c5fd' : id === 'mom' ? '#fbcfe8' : id === 'girl' ? '#f9a8d4' : '#fde047';
+
+      let hairBack = '', hairFront = '', acc = '';
+      if (id === 'dad') {
+        hairFront = `<path d="M40 62 Q45 28 80 28 Q115 28 120 62 Q102 44 80 48 Q58 44 40 62 Z" fill="#5c4033" stroke="${ink}" stroke-width="3"/>`;
+        acc = `
+          <circle cx="62" cy="74" r="12" fill="none" stroke="${ink}" stroke-width="3"/>
+          <circle cx="98" cy="74" r="12" fill="none" stroke="${ink}" stroke-width="3"/>
+          <line x1="74" y1="74" x2="86" y2="74" stroke="${ink}" stroke-width="3"/>
+        `;
+      } else if (id === 'mom') {
+        hairBack = `<circle cx="80" cy="24" r="16" fill="#6b4226" stroke="${ink}" stroke-width="3"/><ellipse cx="80" cy="74" rx="45" ry="44" fill="#6b4226" stroke="${ink}" stroke-width="3"/>`;
+        hairFront = `<path d="M38 66 Q58 34 80 48 Q102 34 122 66 Q116 30 80 30 Q44 30 38 66 Z" fill="#6b4226" stroke="${ink}" stroke-width="3"/>`;
+        acc = `<circle cx="94" cy="22" r="5" fill="#fde047" stroke="${ink}" stroke-width="2"/>`;
+      } else if (id === 'girl') {
+        hairBack = `
+          <circle cx="32" cy="64" r="17" fill="#7c4a2d" stroke="${ink}" stroke-width="3"/>
+          <circle cx="128" cy="64" r="17" fill="#7c4a2d" stroke="${ink}" stroke-width="3"/>
+          <circle cx="42" cy="48" r="7" fill="#f472b6" stroke="${ink}" stroke-width="2"/>
+          <circle cx="118" cy="48" r="7" fill="#f472b6" stroke="${ink}" stroke-width="2"/>
+        `;
+        hairFront = `<path d="M40 64 Q56 38 80 46 Q104 38 120 64 Q112 30 80 30 Q48 30 40 64 Z" fill="#7c4a2d" stroke="${ink}" stroke-width="3"/>`;
+      } else {
+        // 活潑小男孩：可愛小鴨舌帽
+        hairFront = `<path d="M42 62 Q60 44 80 48 Q100 44 118 62 Q112 36 80 36 Q48 36 42 62 Z" fill="#4a3728" stroke="${ink}" stroke-width="3"/>`;
+        acc = `
+          <path d="M38 52 Q80 18 122 52 Z" fill="#38bdf8" stroke="${ink}" stroke-width="3"/>
+          <path d="M98 48 Q128 46 134 55 Q116 58 98 53 Z" fill="#0284c7" stroke="${ink}" stroke-width="3"/>
+          <circle cx="80" cy="30" r="4" fill="#fde047" stroke="${ink}" stroke-width="2"/>
+        `;
+      }
+
+      // 5 種生動表情眼睛與嘴巴
+      let eyes = '', mouth = '', extra = '';
+      if (mood === 'love') {
+        eyes = `<text x="51" y="82" font-size="22">💖</text><text x="87" y="82" font-size="22">💖</text>`;
+        mouth = `<path d="M66 94 Q80 110 94 94 Z" fill="#fb7185" stroke="${ink}" stroke-width="3"/>`;
+        extra = `<text x="14" y="34" font-size="22">✨</text><text x="122" y="32" font-size="22">💖</text>`;
+      } else if (mood === 'open_mouth') {
+        eyes = `<circle cx="62" cy="74" r="5.5" fill="${ink}"/><circle cx="98" cy="74" r="5.5" fill="${ink}"/><circle cx="60" cy="72" r="2" fill="#fff"/><circle cx="96" cy="72" r="2" fill="#fff"/>`;
+        mouth = `<ellipse cx="80" cy="99" rx="15" ry="13" fill="#f43f5e" stroke="${ink}" stroke-width="3"/><ellipse cx="80" cy="105" rx="9" ry="5" fill="#fda4af"/>`;
+        extra = `<text x="118" y="42" font-size="18" font-weight="900" fill="#e11d48">啊~</text>`;
+      } else if (mood === 'chew') {
+        eyes = `<path d="M54 75 Q62 67 70 75" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/><path d="M90 75 Q98 67 106 75" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+        mouth = `<path d="M70 96 Q80 102 90 96" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+        extra = `<text x="116" y="42" font-size="18">😋</text>`;
+      } else if (mood === 'funny') {
+        eyes = `<text x="51" y="82" font-size="20">🌀</text><text x="88" y="82" font-size="20">😆</text>`;
+        mouth = `<path d="M67 98 Q74 91 80 98 Q86 105 93 98" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+        extra = `<text x="16" y="36" font-size="22">💨</text><text x="120" y="36" font-size="20">⭐</text>`;
+      } else {
+        eyes = `<circle cx="62" cy="74" r="5" fill="${ink}"/><circle cx="98" cy="74" r="5" fill="${ink}"/><circle cx="60" cy="72" r="1.8" fill="#fff"/><circle cx="96" cy="72" r="1.8" fill="#fff"/>`;
+        mouth = `<path d="M68 94 Q80 104 92 94" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-sm">
+          <!-- 可愛肩膀衣服 -->
+          <path d="M36 155 Q42 118 80 118 Q118 118 124 155 Z" fill="${shirtColor}" stroke="${ink}" stroke-width="3.5"/>
+          <path d="M64 119 Q80 132 96 119" fill="none" stroke="#fffdf8" stroke-width="4" stroke-linecap="round"/>
+          ${hairBack}
+          <!-- 圓臉 -->
+          <ellipse cx="80" cy="78" rx="40" ry="39" fill="#ffe4c4" stroke="${ink}" stroke-width="3.5"/>
+          ${hairFront}
+          <!-- 粉紅腮紅 -->
+          <ellipse cx="50" cy="88" rx="8" ry="5" fill="#fb7185" opacity="0.45"/>
+          <ellipse cx="110" cy="88" rx="8" ry="5" fill="#fb7185" opacity="0.45"/>
+          ${eyes}
+          ${acc}
+          ${mouth}
+          ${extra}
+        </svg>
+      `;
+    }
+
+    // ----------------------------------------------------------------------------
+    // 4. 階段切換與各站互動邏輯
+    // ----------------------------------------------------------------------------
+    function updateTopUI() {
+      document.getElementById('coin-display').textContent = saved.coins;
+      const unlockedCount = Object.keys(saved.unlocked || {}).length;
+      document.getElementById('recipe-count-badge').textContent = `${unlockedCount}/${RECIPES.length}`;
+    }
+
+    const STAGE_META = {
+      guest: { label: '1. 選試吃家人', bg: 'bg-guest' },
+      shop:  { label: '2. 超市買菜',   bg: 'bg-shop'  },
+      wash:  { label: '3. 搓泡泡洗菜', bg: 'bg-wash'  },
+      cut:   { label: '4. 砧板切菜',   bg: 'bg-cut'   },
+      cook:  { label: '5. 下鍋料理',   bg: 'bg-cook'  },
+      serve: { label: '6. 試吃時間！', bg: 'bg-serve' }
+    };
+
+    function goToStage(stage) {
+      state.stage = stage;
+      const shell = document.getElementById('app-shell');
+      shell.className = STAGE_META[stage].bg;
+      document.getElementById('stage-label').textContent = STAGE_META[stage].label;
+
+      ['guest', 'shop', 'wash', 'cut', 'cook', 'serve'].forEach(s => {
+        document.getElementById(`view-${s}`).classList.toggle('hidden', s !== stage);
+      });
+      updateTopUI();
+    }
+
+    // --- STAGE 1: 選擇客人 ---
+    function initGuestStage() {
+      ['dad', 'mom', 'girl', 'boy'].forEach(id => {
+        document.getElementById(`avatar-card-${id}`).innerHTML = buildGuestSVG(id, 'idle');
+      });
+      goToStage('guest');
+      document.getElementById('speech-text').textContent = '歡迎來到小小主廚的愛心廚房！點一位想餵食的家人吧！';
+    }
+
+    function selectGuest(guestId) {
+      audio.unlock();
+      audio.playPop(680);
+      state.guestId = guestId;
+      state.basket = [];
+      // 貼心確保小朋友至少有 8 枚金幣可以開心買菜
+      if (saved.coins < 8) {
+        saved.coins = 10;
+        persistSave();
+      }
+      enterShopStage();
+    }
+
+    // --- STAGE 2: 可愛小超市買菜 ---
+    function enterShopStage() {
+      const g = GUESTS[state.guestId];
+      document.getElementById('shop-guest-mini').innerHTML = buildGuestSVG(g.id, 'idle');
+      document.getElementById('shop-wish-title').textContent = `${g.name}的小許願：`;
+      document.getElementById('shop-wish-icons').textContent = g.wishText;
+      renderShopShelf();
+      renderBasket();
+      goToStage('shop');
+      audio.speak('shop_intro', '來到可愛小超市囉！挑 2～4 樣新鮮食材放進購物籃吧！');
+    }
+
+    function renderShopShelf() {
+      const shelf = document.getElementById('shop-shelf');
+      shelf.innerHTML = '';
+      INGREDIENTS.forEach(item => {
+        const inCount = state.basket.filter(x => x.id === item.id).length;
+        const btn = document.createElement('button');
+        btn.className = `story-btn rounded-2xl p-2 sm:p-2.5 flex flex-col items-center justify-center relative ${inCount > 0 ? 'bg-emerald-100 ring-2 ring-[#6b5344]' : 'bg-[#fffdf8] hover:bg-amber-50'}`;
+        btn.innerHTML = `
+          <span class="text-3xl sm:text-4xl leading-none">${item.emoji}</span>
+          <span class="mt-1 text-xs font-black text-[#4a3728]">${item.name}</span>
+          <span class="mt-0.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-800 border border-amber-300">🪙 ${item.price}</span>
+          ${inCount > 0 ? `<span class="absolute top-1 right-1.5 rounded-full bg-rose-500 text-white text-[10px] font-black px-1.5">${inCount}</span>` : ''}
+        `;
+        btn.addEventListener('click', (e) => {
+          audio.unlock();
+          if (state.basket.length >= 4) {
+            audio.playPop(340);
+            document.getElementById('speech-text').textContent = '購物籃已經裝滿 4 樣囉！點下面食材可以拿出來換，或按結帳回廚房！';
+            return;
+          }
+          if (saved.coins < item.price) {
+            audio.playPop(320);
+            document.getElementById('speech-text').textContent = '金幣不夠買這一樣囉～挑其他 1 元蔬菜吧！';
+            return;
+          }
+          saved.coins -= item.price;
+          state.basket.push({ ...item });
+          persistSave();
+          audio.playPop(720);
+          spawnFloatFX(e.clientX, e.clientY, item.emoji);
+          renderShopShelf();
+          renderBasket();
+          updateTopUI();
+        });
+        shelf.appendChild(btn);
+      });
+    }
+
+    function renderBasket() {
+      const slots = document.getElementById('basket-slots');
+      slots.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const item = state.basket[i];
+        const slot = document.createElement('button');
+        slot.className = `w-11 h-11 rounded-xl border-2 border-[#6b5344] flex items-center justify-center text-2xl ${item ? 'bg-amber-100 hover:bg-rose-100' : 'bg-[#f9f1e4] border-dashed opacity-60'}`;
+        slot.textContent = item ? item.emoji : '＋';
+        if (item) {
+          slot.title = `放回 ${item.name}`;
+          slot.addEventListener('click', () => {
+            audio.unlock();
+            saved.coins += item.price;
+            state.basket.splice(i, 1);
+            persistSave();
+            audio.playPop(460);
+            renderShopShelf();
+            renderBasket();
+            updateTopUI();
+          });
+        }
+        slots.appendChild(slot);
+      }
+      document.getElementById('checkout-btn').disabled = state.basket.length < 2;
+    }
+
+    // --- STAGE 3: 搓泡泡洗菜 ---
+    function enterWashStage() {
+      state.washQueue = state.basket.filter(item => item.needsWash);
+      state.washIdx = 0;
+      if (state.washQueue.length === 0) {
+        enterCutStage();
+        return;
+      }
+      goToStage('wash');
+      loadWashItem();
+      audio.speak('wash_intro', '先把蔬果放到水槽裡，用手指左右搓搓泡泡洗乾淨喔！');
+    }
+
+    function loadWashItem() {
+      const item = state.washQueue[state.washIdx];
+      state.washPct = 0;
+      document.getElementById('wash-item-emoji').textContent = item.emoji;
+      document.getElementById('wash-mud-layer').style.opacity = '1';
+      document.getElementById('wash-progress-bar').style.width = '0%';
+      document.getElementById('wash-hint').textContent = `🫧 搓洗 ${item.name}（${state.washIdx + 1}/${state.washQueue.length}）`;
+
+      const q = document.getElementById('wash-queue');
+      q.innerHTML = '';
+      state.washQueue.forEach((it, i) => {
+        const pill = document.createElement('span');
+        pill.className = `rounded-full px-3 py-1 text-xs font-black border-2 border-[#6b5344] ${i < state.washIdx ? 'bg-emerald-200' : i === state.washIdx ? 'bg-amber-200 scale-105' : 'bg-white/80 opacity-60'}`;
+        pill.textContent = `${it.emoji} ${i < state.washIdx ? '✨乾淨' : it.name}`;
+        q.appendChild(pill);
+      });
+    }
+
+    let lastScrubAt = 0;
+    function applyWashScrub(clientX, clientY) {
+      if (state.stage !== 'wash' || state.washPct >= 100) return;
+      state.washPct = Math.min(100, state.washPct + 4.5);
+      document.getElementById('wash-progress-bar').style.width = `${state.washPct}%`;
+      document.getElementById('wash-mud-layer').style.opacity = String(Math.max(0, 1 - state.washPct / 100));
+
+      const now = performance.now();
+      if (now - lastScrubAt > 115) {
+        lastScrubAt = now;
+        audio.playBubbleScrub();
+        spawnFloatFX(clientX, clientY, Math.random() < 0.7 ? '🫧' : '✨');
+        const em = document.getElementById('wash-item-emoji');
+        em.style.transform = `rotate(${(Math.random() - 0.5) * 18}deg) scale(1.06)`;
+        setTimeout(() => { em.style.transform = ''; }, 90);
+      }
+
+      if (state.washPct >= 100) {
+        audio.playSparkleChime();
+        spawnFloatFX(clientX, clientY - 20, '✨');
+        state.washIdx++;
+        if (state.washIdx < state.washQueue.length) {
+          setTimeout(loadWashItem, 520);
+        } else {
+          audio.speak('wash_done', '全部都洗得亮晶晶的！準備來砧板上切菜囉！');
+          setTimeout(enterCutStage, 1200);
+        }
+      }
+    }
+
+    // --- STAGE 4: 砧板滑動切菜 ---
+    function enterCutStage() {
+      state.cutQueue = state.basket.filter(item => item.needsCut);
+      state.cutIdx = 0;
+      if (state.cutQueue.length === 0) {
+        enterCookStage();
+        return;
+      }
+      goToStage('cut');
+      loadCutItem();
+      audio.speak('cut_intro', '用手指在紅色虛線上滑過去（或點切菜鈕），叩叩叩把菜切好喔！');
+    }
+
+    function loadCutItem() {
+      const item = state.cutQueue[state.cutIdx];
+      state.cutHits = 0;
+      renderCutPieces(item);
+      document.getElementById('cut-guide-line').classList.remove('hidden');
+      document.getElementById('cut-counter-pill').textContent = `已切 ${item.name}：0 / 3 刀`;
+
+      const q = document.getElementById('cut-queue');
+      q.innerHTML = '';
+      state.cutQueue.forEach((it, i) => {
+        const pill = document.createElement('span');
+        pill.className = `rounded-full px-3 py-1 text-xs font-black border-2 border-[#6b5344] ${i < state.cutIdx ? 'bg-emerald-200' : i === state.cutIdx ? 'bg-amber-200 scale-105' : 'bg-white/80 opacity-60'}`;
+        pill.textContent = `${it.emoji} ${i < state.cutIdx ? '✅切好' : it.name}`;
+        q.appendChild(pill);
+      });
+    }
+
+    function renderCutPieces(item) {
+      const box = document.getElementById('cut-pieces-container');
+      const pieceCount = state.cutHits + 1;
+      const sizeClass = pieceCount === 1 ? 'text-7xl sm:text-8xl' : pieceCount === 2 ? 'text-6xl' : pieceCount === 3 ? 'text-5xl' : 'text-4xl';
+      box.innerHTML = Array.from({ length: pieceCount }, () => `<span class="${sizeClass} drop-shadow-sm pop-in">${item.emoji}</span>`).join('');
+    }
+
+    let lastChopAt = 0;
+    function performChop(fxX, fxY) {
+      if (state.stage !== 'cut' || state.cutHits >= 3) return;
+      const now = performance.now();
+      if (now - lastChopAt < 230) return;
+      lastChopAt = now;
+
+      const item = state.cutQueue[state.cutIdx];
+      state.cutHits++;
+      audio.playChop();
+      renderCutPieces(item);
+      document.getElementById('cut-counter-pill').textContent = `已切 ${item.name}：${state.cutHits} / 3 刀`;
+      spawnFloatFX(fxX, fxY, '✨');
+
+      const knife = document.getElementById('cut-knife-icon');
+      knife.style.transform = 'translateY(32px) rotate(-32deg)';
+      setTimeout(() => { knife.style.transform = ''; }, 130);
+
+      if (state.cutHits >= 3) {
+        document.getElementById('cut-guide-line').classList.add('hidden');
+        audio.playSparkleChime();
+        state.cutIdx++;
+        if (state.cutIdx < state.cutQueue.length) {
+          setTimeout(loadCutItem, 580);
+        } else {
+          setTimeout(enterCookStage, 750);
+        }
+      }
+    }
+
+    // --- STAGE 5: 下鍋料理 ＋ 魔法調味 ---
+    function enterCookStage() {
+      state.cookware = null;
+      state.cookPct = 0;
+      state.seasonings = [];
+      document.getElementById('cookware-picker').classList.remove('hidden');
+      document.getElementById('cooking-station').classList.add('hidden');
+      document.querySelectorAll('.season-btn').forEach(b => b.classList.remove('ring-2', 'ring-[#6b5344]', 'bg-amber-200'));
+      goToStage('cook');
+      audio.speak('cook_intro', '選一個喜歡的鍋子，動手攪拌翻炒，別忘了撒上秘密調味料喔！');
+    }
+
+    function startCookingWith(cookware) {
+      audio.unlock();
+      audio.playPop(700);
+      state.cookware = cookware;
+      state.cookPct = 0;
+      document.getElementById('cookware-picker').classList.add('hidden');
+      document.getElementById('cooking-station').classList.remove('hidden');
+      document.getElementById('cook-progress-bar').style.width = '0%';
+      document.getElementById('cook-steam-wrap').style.opacity = '0';
+      document.getElementById('finish-cook-btn').disabled = true;
+
+      const vessel = document.getElementById('cook-vessel');
+      const tool = document.getElementById('cook-tool-emoji');
+      if (cookware === 'pan') {
+        vessel.className = 'relative flex items-center justify-center w-52 h-36 sm:w-60 sm:h-40 rounded-[48%] border-4 border-[#6b5344] bg-slate-700 shadow-inner transition-colors';
+        tool.textContent = '🍳';
+      } else if (cookware === 'pot') {
+        vessel.className = 'relative flex items-center justify-center w-52 h-36 sm:w-60 sm:h-40 rounded-[42%] border-4 border-[#6b5344] bg-amber-200 shadow-inner transition-colors';
+        tool.textContent = '🥄';
+      } else {
+        vessel.className = 'relative flex items-center justify-center w-52 h-36 sm:w-60 sm:h-40 rounded-[50%] border-4 border-[#6b5344] bg-emerald-100 shadow-inner transition-colors';
+        tool.textContent = '🥗';
+      }
+
+      const disp = document.getElementById('cook-ingredients-display');
+      disp.innerHTML = state.basket.map(it => `<span>${it.emoji}</span>`).join('');
+      document.getElementById('speech-text').textContent = '用手指在鍋子上畫圈攪拌翻炒！進到「✨ 黃金美味區」就能起鍋囉！';
+    }
+
+    let lastStirAt = 0;
+    function applyCookStir(clientX, clientY, step = 4.2) {
+      if (state.stage !== 'cook' || !state.cookware) return;
+      state.cookPct = Math.min(100, state.cookPct + step);
+      document.getElementById('cook-progress-bar').style.width = `${state.cookPct}%`;
+
+      const now = performance.now();
+      if (now - lastStirAt > 125) {
+        lastStirAt = now;
+        audio.playSizzle(state.cookware !== 'pan');
+        spawnFloatFX(clientX, clientY, state.cookPct > 88 ? '💨' : state.cookware === 'pot' ? '🫧' : '✨');
+        const disp = document.getElementById('cook-ingredients-display');
+        disp.style.transform = `translateY(-8px) rotate(${(Math.random() - 0.5) * 16}deg)`;
+        setTimeout(() => { disp.style.transform = ''; }, 100);
+      }
+
+      if (state.cookPct >= 30) {
+        document.getElementById('cook-steam-wrap').style.opacity = '1';
+      }
+
+      const finBtn = document.getElementById('finish-cook-btn');
+      if (state.cookPct >= 55) {
+        finBtn.disabled = false;
+        if (state.cookPct <= 88) {
+          finBtn.textContent = '✨ 黃金美味！起鍋端上桌！';
+          finBtn.className = 'story-btn flex-1 max-w-xs rounded-2xl bg-emerald-300 px-5 py-2.5 text-sm sm:text-base font-black text-[#4a3728] animate-pulse hover:bg-emerald-200';
+        } else {
+          finBtn.textContent = '💨 有點焦焦的！快起鍋！';
+          finBtn.className = 'story-btn flex-1 max-w-xs rounded-2xl bg-amber-300 px-5 py-2.5 text-sm sm:text-base font-black text-[#4a3728] hover:bg-amber-200';
+        }
+      }
+    }
+
+    // --- STAGE 6: 成品判定 ＋ 湯匙拖曳餵食試吃 ---
+    function resolveRecipe() {
+      const ids = state.basket.map(x => x.id);
+      const matched = RECIPES.find(r => r.match(state.cookware, ids)) || RECIPES[RECIPES.length - 1];
+      const burnt = state.cookPct > 88;
+      // 檢查是否有搞笑實驗組合（例如海鹽＋草莓，或蜂蜜＋雞腿/鮮蝦）
+      const hasSweet = state.basket.some(x => x.sweet) || state.seasonings.includes('honey') || state.seasonings.includes('star');
+      const hasSalty = state.seasonings.includes('salt') || state.seasonings.includes('ketchup');
+      const wildCombo = (ids.includes('strawberry') && state.seasonings.includes('salt')) ||
+                        (ids.includes('chicken') && state.seasonings.includes('star'));
+      const g = GUESTS[state.guestId];
+      const isFav = g.favRecipes.includes(matched.id) || ids.some(id => g.wishIngredients.includes(id));
+
+      let reaction = 'good';
+      if (burnt || wildCombo) reaction = 'funny';
+      else if (isFav && !burnt) reaction = 'love';
+
+      return { ...matched, burnt, reaction };
+    }
+
+    function enterServeStage() {
+      state.currentDish = resolveRecipe();
+      state.bitesLeft = 3;
+
+      document.getElementById('serve-guest-avatar').innerHTML = buildGuestSVG(state.guestId, 'idle');
+      document.getElementById('serve-guest-avatar').className = 'w-40 h-40 sm:w-48 sm:h-48 cursor-pointer bob-anim';
+      document.getElementById('serve-dish-badge').textContent = `${state.currentDish.emoji} ${state.currentDish.name}${state.currentDish.burnt ? '（微焦特調）' : ''}`;
+      document.getElementById('plate-dish-emoji').textContent = state.currentDish.emoji;
+      document.getElementById('plate-dish-emoji').style.transform = 'scale(1)';
+      document.getElementById('plate-flag').classList.remove('hidden');
+      document.getElementById('bites-left-label').textContent = '還剩 3 大口！';
+      document.getElementById('dining-table').classList.remove('hidden');
+      document.getElementById('tasting-result-box').classList.add('hidden');
+
+      goToStage('serve');
+      audio.playSparkleChime();
+      audio.speak('serve_intro', `香噴噴的「${state.currentDish.name}」完成啦！拖曳湯匙餵${GUESTS[state.guestId].short}吃吃看！`);
+    }
+
+    function feedOneBite() {
+      if (state.stage !== 'serve' || state.bitesLeft <= 0) return;
+      state.bitesLeft--;
+      audio.playCrunchBite();
+
+      const avatar = document.getElementById('serve-guest-avatar');
+      avatar.innerHTML = buildGuestSVG(state.guestId, 'chew');
+      avatar.className = 'w-40 h-40 sm:w-48 sm:h-48 cursor-pointer chew-anim';
+      const rect = avatar.getBoundingClientRect();
+      spawnFloatFX(rect.left + rect.width * 0.5, rect.top + rect.height * 0.45, '😋');
+
+      const dishEl = document.getElementById('plate-dish-emoji');
+      if (state.bitesLeft === 2) {
+        dishEl.style.transform = 'scale(0.82)';
+        document.getElementById('bites-left-label').textContent = '還剩 2 大口！';
+        audio.speak('yum_bite', '啊嗚～嚼嚼嚼，再餵一口吧！');
+      } else if (state.bitesLeft === 1) {
+        dishEl.style.transform = 'scale(0.62)';
+        document.getElementById('bites-left-label').textContent = '最後 1 大口！';
+      } else {
+        dishEl.textContent = '✨';
+        document.getElementById('plate-flag').classList.add('hidden');
+        document.getElementById('bites-left-label').textContent = '全部吃光光啦！';
+        setTimeout(showGrandTastingReaction, 650);
+        return;
+      }
+
+      setTimeout(() => {
+        if (state.stage === 'serve' && state.bitesLeft > 0) {
+          avatar.innerHTML = buildGuestSVG(state.guestId, 'idle');
+          avatar.className = 'w-40 h-40 sm:w-48 sm:h-48 cursor-pointer bob-anim';
+        }
+      }, 650);
+    }
+
+    function showGrandTastingReaction() {
+      const g = GUESTS[state.guestId];
+      const d = state.currentDish;
+      const avatar = document.getElementById('serve-guest-avatar');
+
+      const mood = d.reaction === 'love' ? 'love' : d.reaction === 'funny' ? 'funny' : 'chew';
+      avatar.innerHTML = buildGuestSVG(g.id, mood);
+      avatar.className = d.reaction === 'love' ? 'w-40 h-40 sm:w-48 sm:h-48 cheer-anim' : 'w-40 h-40 sm:w-48 sm:h-48 bob-anim';
+
+      const tipCoins = d.reaction === 'love' ? 8 : d.reaction === 'good' ? 6 : 5;
+      saved.coins += tipCoins;
+      const isNewRecipe = !saved.unlocked[d.id];
+      saved.unlocked[d.id] = (saved.unlocked[d.id] || 0) + 1;
+      persistSave();
+      updateTopUI();
+
+      document.getElementById('dining-table').classList.add('hidden');
+      document.getElementById('tasting-result-box').classList.remove('hidden');
+
+      if (d.reaction === 'love') {
+        document.getElementById('tasting-stars').textContent = '⭐⭐⭐';
+        document.getElementById('tasting-headline').textContent = `💖 ${g.short}超愛這道「${d.name}」！`;
+      } else if (d.reaction === 'funny') {
+        document.getElementById('tasting-stars').textContent = '⭐⭐✨';
+        document.getElementById('tasting-headline').textContent = `😆 哇哈哈！${g.short}覺得這味道超驚喜！`;
+      } else {
+        document.getElementById('tasting-stars').textContent = '⭐⭐⭐';
+        document.getElementById('tasting-headline').textContent = `😊 ${g.short}吃得超開心：「好好吃喔！」`;
+      }
+      document.getElementById('tasting-tip').textContent = `獲得愛心零用錢小費 +${tipCoins} 🪙！`;
+      document.getElementById('tasting-new-unlock').classList.toggle('hidden', !isNewRecipe);
+
+      audio.playSparkleChime();
+      // 播放該位家人的專屬擬真試吃誇獎語音！
+      audio.speak(`${g.id}_${d.reaction}`, `${g.name}品嚐完「${d.name}」囉！`);
+    }
+
+    // --- 食譜圖鑑 Modal ---
+    function openRecipeBook() {
+      audio.unlock();
+      audio.playPop(660);
+      const grid = document.getElementById('recipe-grid');
+      grid.innerHTML = '';
+      RECIPES.forEach(r => {
+        const count = saved.unlocked[r.id] || 0;
+        const unlocked = count > 0;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3 border-2 border-[#6b5344] text-center flex flex-col items-center ${unlocked ? 'bg-amber-50' : 'bg-slate-100 opacity-75'}`;
+        card.innerHTML = `
+          <div class="text-4xl ${unlocked ? '' : 'grayscale opacity-40'}">${unlocked ? r.emoji : '❓'}</div>
+          <div class="mt-1 text-xs sm:text-sm font-black text-[#4a3728]">${unlocked ? r.name : '尚未解鎖料理'}</div>
+          <div class="mt-0.5 text-[10px] font-bold text-[#8c6e58]">${r.hint}</div>
+          ${unlocked ? `<span class="mt-1 rounded-full bg-emerald-200 px-2 py-0.5 text-[10px] font-black text-emerald-900">煮過 ${count} 次</span>` : ''}
+        `;
+        grid.appendChild(card);
+      });
+      document.getElementById('recipe-modal').classList.remove('hidden');
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. 所有互動事件綁定（觸控搓洗、滑動切菜、畫圈攪拌、拖曳湯匙餵食）
+    // ----------------------------------------------------------------------------
+    document.querySelectorAll('.guest-card').forEach(btn => {
+      btn.addEventListener('click', () => selectGuest(btn.dataset.guest));
+    });
+    document.getElementById('random-guest-btn').addEventListener('click', () => {
+      const ids = Object.keys(GUESTS);
+      selectGuest(ids[Math.floor(Math.random() * ids.length)]);
+    });
+    document.getElementById('change-guest-btn').addEventListener('click', () => {
+      audio.unlock();
+      // 退還目前購物籃裡的金幣再換客人
+      state.basket.forEach(it => { saved.coins += it.price; });
+      state.basket = [];
+      persistSave();
+      initGuestStage();
+    });
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+      audio.unlock();
+      audio.playCashRegister();
+      audio.speak('checkout_done', '叮咚！結帳完成，提著新鮮食材回廚房囉！');
+      setTimeout(enterWashStage, 950);
+    });
+
+    // 洗菜搓泡泡互動
+    const washSink = document.getElementById('wash-sink');
+    let washDragging = false;
+    washSink.addEventListener('pointerdown', (e) => {
+      audio.unlock();
+      washDragging = true;
+      applyWashScrub(e.clientX, e.clientY);
+    });
+    washSink.addEventListener('pointermove', (e) => {
+      if (washDragging) applyWashScrub(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointerup', () => { washDragging = false; });
+
+    // 切菜滑動互動
+    const cutBoard = document.getElementById('cut-board');
+    let cutSwiping = false;
+    let cutStartY = 0;
+    cutBoard.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      audio.unlock();
+      cutSwiping = true;
+      cutStartY = e.clientY;
+    });
+    cutBoard.addEventListener('pointermove', (e) => {
+      if (!cutSwiping) return;
+      if (Math.abs(e.clientY - cutStartY) > 26) {
+        performChop(e.clientX, e.clientY);
+        cutStartY = e.clientY;
+      }
+    });
+    window.addEventListener('pointerup', () => { cutSwiping = false; });
+    document.getElementById('tap-cut-btn').addEventListener('click', (e) => {
+      audio.unlock();
+      performChop(e.clientX, e.clientY);
+    });
+
+    // 選鍋與攪拌互動
+    document.querySelectorAll('.cookware-btn').forEach(btn => {
+      btn.addEventListener('click', () => startCookingWith(btn.dataset.cookware));
+    });
+    const cookPotZone = document.getElementById('cook-pot-zone');
+    let stirring = false;
+    cookPotZone.addEventListener('pointerdown', (e) => {
+      audio.unlock();
+      stirring = true;
+      applyCookStir(e.clientX, e.clientY, 4.5);
+    });
+    cookPotZone.addEventListener('pointermove', (e) => {
+      if (stirring) applyCookStir(e.clientX, e.clientY, 2.8);
+    });
+    window.addEventListener('pointerup', () => { stirring = false; });
+    document.getElementById('stir-tap-btn').addEventListener('click', (e) => {
+      audio.unlock();
+      applyCookStir(e.clientX, e.clientY, 11);
+    });
+    document.querySelectorAll('.season-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        audio.unlock();
+        const s = btn.dataset.season;
+        if (!state.seasonings.includes(s)) state.seasonings.push(s);
+        btn.classList.add('ring-2', 'ring-[#6b5344]', 'bg-amber-200');
+        audio.playPop(820);
+        spawnFloatFX(e.clientX, e.clientY, btn.textContent.trim().slice(0, 2));
+      });
+    });
+    document.getElementById('finish-cook-btn').addEventListener('click', () => {
+      audio.unlock();
+      enterServeStage();
+    });
+
+    // 拖曳湯匙餵食互動（靠近角色嘴巴時自動張大嘴「啊——」！）
+    const dragSpoon = document.getElementById('drag-spoon');
+    let spoonDragging = false;
+    let spoonGhost = null;
+
+    function isNearGuestMouth(cx, cy) {
+      const rect = document.getElementById('serve-guest-avatar').getBoundingClientRect();
+      const mx = rect.left + rect.width * 0.5;
+      const my = rect.top + rect.height * 0.62;
+      return Math.hypot(cx - mx, cy - my) < rect.width * 0.52;
+    }
+
+    dragSpoon.addEventListener('pointerdown', (e) => {
+      if (state.stage !== 'serve' || state.bitesLeft <= 0) return;
+      audio.unlock();
+      spoonDragging = true;
+      spoonGhost = document.createElement('div');
+      spoonGhost.className = 'fixed pointer-events-none z-50 text-6xl drop-shadow-lg';
+      spoonGhost.textContent = '🥄';
+      spoonGhost.style.left = `${e.clientX - 30}px`;
+      spoonGhost.style.top = `${e.clientY - 30}px`;
+      document.body.appendChild(spoonGhost);
+      dragSpoon.style.opacity = '0.35';
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!spoonDragging || !spoonGhost) return;
+      spoonGhost.style.left = `${e.clientX - 30}px`;
+      spoonGhost.style.top = `${e.clientY - 30}px`;
+      const avatar = document.getElementById('serve-guest-avatar');
+      if (isNearGuestMouth(e.clientX, e.clientY)) {
+        if (avatar.dataset.mood !== 'open') {
+          avatar.dataset.mood = 'open';
+          avatar.innerHTML = buildGuestSVG(state.guestId, 'open_mouth');
+        }
+      } else if (avatar.dataset.mood === 'open') {
+        avatar.dataset.mood = 'idle';
+        avatar.innerHTML = buildGuestSVG(state.guestId, 'idle');
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!spoonDragging) return;
+      spoonDragging = false;
+      dragSpoon.style.opacity = '1';
+      if (spoonGhost) { spoonGhost.remove(); spoonGhost = null; }
+      const avatar = document.getElementById('serve-guest-avatar');
+      avatar.dataset.mood = 'idle';
+      if (isNearGuestMouth(e.clientX, e.clientY)) {
+        feedOneBite();
+      } else if (state.stage === 'serve' && state.bitesLeft > 0) {
+        avatar.innerHTML = buildGuestSVG(state.guestId, 'idle');
+      }
+    });
+
+    document.getElementById('quick-feed-btn').addEventListener('click', () => {
+      audio.unlock();
+      feedOneBite();
+    });
+    document.getElementById('serve-guest-avatar').addEventListener('click', () => {
+      if (state.stage === 'serve' && state.bitesLeft > 0) {
+        audio.unlock();
+        feedOneBite();
+      }
+    });
+
+    document.getElementById('cook-again-btn').addEventListener('click', () => {
+      audio.unlock();
+      initGuestStage();
+    });
+    document.getElementById('recipe-book-btn').addEventListener('click', openRecipeBook);
+    document.getElementById('open-book-after-btn').addEventListener('click', openRecipeBook);
+    document.getElementById('close-recipe-btn').addEventListener('click', () => {
+      document.getElementById('recipe-modal').classList.add('hidden');
+    });
+
+    document.getElementById('mute-btn').addEventListener('click', () => {
+      audio.unlock();
+      state.muted = !state.muted;
+      document.getElementById('mute-btn').textContent = state.muted ? '🔇' : '🔊';
+      if (state.muted) audio.stopVoice();
+    });
+
+    window.addEventListener('pagehide', () => audio.stopVoice());
+
+    // 啟動遊戲
+    initGuestStage();
+  </script>
+</body>
+</html>

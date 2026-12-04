@@ -84,7 +84,8 @@
 </head>
 <body>
   <div id="stage">
-    <video id="webcam-video" autoplay playsinline muted style="display:none;"></video>
+    <!-- Hidden Webcam Video (avoid display:none so iOS Safari keeps decoding frames) -->
+    <video id="webcam-video" autoplay playsinline webkit-playsinline muted style="position:fixed;left:-9999px;top:0;width:16px;height:12px;opacity:0.001;pointer-events:none;"></video>
     <canvas id="mirror-canvas"></canvas>
     <div class="mirror-frame"></div>
 
@@ -1126,8 +1127,45 @@
     window.addEventListener('resize', resizeCanvas);
 
     // ----------------------------------------------------------------------------
-    // 4. 初始化鏡頭與高門檻 MediaPipe PoseLandmarker (Safari GPU -> CPU 降級)
+    // 4. 初始化鏡頭與高門檻 MediaPipe PoseLandmarker (iOS/Safari 優先 CPU + 運行時降級)
     // ----------------------------------------------------------------------------
+    const IS_IOS_WEBKIT =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let poseVision = null;
+    let poseDelegate = IS_IOS_WEBKIT ? 'CPU' : 'GPU';
+    let poseDetectErrors = 0;
+    let isSwitchingPoseCpu = false;
+
+    const POSE_MODEL_URL =
+      'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
+    const POSE_BASE_OPTS = {
+      runningMode: 'VIDEO',
+      numPoses: 1,
+      minPoseDetectionConfidence: 0.65,
+      minPosePresenceConfidence: 0.65,
+      minTrackingConfidence: 0.60
+    };
+
+    async function fallbackPoseToCpu() {
+      if (isSwitchingPoseCpu || poseDelegate === 'CPU' || !poseVision) return;
+      isSwitchingPoseCpu = true;
+      try {
+        console.warn('PoseLandmarker runtime GPU error, switching to CPU...');
+        if (poseLandmarker && poseLandmarker.close) poseLandmarker.close();
+        poseLandmarker = await PoseLandmarker.createFromOptions(poseVision, {
+          ...POSE_BASE_OPTS,
+          baseOptions: { modelAssetPath: POSE_MODEL_URL, delegate: 'CPU' }
+        });
+        poseDelegate = 'CPU';
+        poseDetectErrors = 0;
+      } catch (err) {
+        console.warn('PoseLandmarker CPU switch failed:', err);
+      } finally {
+        isSwitchingPoseCpu = false;
+      }
+    }
+
     async function initCameraAndModel() {
       if (state.cameraReady && state.modelReady) return true;
       if (state.isInitializing) return false;
@@ -1152,34 +1190,39 @@
           });
           video.srcObject = mediaStream;
           await video.play();
+          await new Promise(resolve => {
+            if (video.readyState >= 2 && video.videoWidth > 0) return resolve();
+            const onReady = () => {
+              if (video.videoWidth > 0) {
+                video.removeEventListener('loadeddata', onReady);
+                resolve();
+              }
+            };
+            video.addEventListener('loadeddata', onReady);
+            setTimeout(resolve, 1800);
+          });
           state.cameraReady = true;
         }
 
         if (!state.modelReady) {
           loadingEl.textContent = '🪄 正在喚醒魔法鏡精靈（首次約 3～5 秒）...';
-          const vision = await FilesetResolver.forVisionTasks(
+          poseVision = await FilesetResolver.forVisionTasks(
             'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
           );
-          const modelUrl =
-            'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
-          const opts = {
-            runningMode: 'VIDEO',
-            numPoses: 1,
-            minPoseDetectionConfidence: 0.65,
-            minPosePresenceConfidence: 0.65,
-            minTrackingConfidence: 0.60
-          };
+          const preferred = IS_IOS_WEBKIT ? 'CPU' : 'GPU';
           try {
-            poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
-              ...opts,
-              baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' }
+            poseLandmarker = await PoseLandmarker.createFromOptions(poseVision, {
+              ...POSE_BASE_OPTS,
+              baseOptions: { modelAssetPath: POSE_MODEL_URL, delegate: preferred }
             });
-          } catch (gpuErr) {
-            console.warn('GPU delegate failed, fallback CPU:', gpuErr);
-            poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
-              ...opts,
-              baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' }
+            poseDelegate = preferred;
+          } catch (prefErr) {
+            console.warn(`${preferred} delegate failed, fallback CPU:`, prefErr);
+            poseLandmarker = await PoseLandmarker.createFromOptions(poseVision, {
+              ...POSE_BASE_OPTS,
+              baseOptions: { modelAssetPath: POSE_MODEL_URL, delegate: 'CPU' }
             });
+            poseDelegate = 'CPU';
           }
           state.modelReady = true;
         }
@@ -1512,17 +1555,23 @@
         ctx.drawImage(video, layout.ox, layout.oy, layout.dw, layout.dh);
         ctx.restore();
 
-        // 2. 執行 MediaPipe 骨架偵測
-        if (poseLandmarker && video.currentTime !== lastVideoTime) {
+        // 2. 執行 MediaPipe 骨架偵測（兼容手機 MediaStream currentTime 不更新）
+        const frameAdvanced = (video.currentTime !== lastVideoTime) || (now - lastDetectTs >= 33);
+        if (poseLandmarker && !isSwitchingPoseCpu && frameAdvanced) {
           lastVideoTime = video.currentTime;
           let ts = Math.floor(now);
           if (ts <= lastDetectTs) ts = lastDetectTs + 1;
           lastDetectTs = ts;
           try {
             const res = poseLandmarker.detectForVideo(video, ts);
+            poseDetectErrors = 0;
             latestLandmarks = (res && res.landmarks && res.landmarks.length > 0) ? res.landmarks[0] : null;
           } catch (err) {
+            poseDetectErrors++;
             console.warn('Pose frame warning:', err);
+            if (poseDetectErrors >= 3 && poseDelegate === 'GPU') {
+              fallbackPoseToCpu();
+            }
           }
         }
 

@@ -138,6 +138,9 @@
     .banner-mecha {
       background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #38bdf8 100%);
     }
+    .banner-kitchen {
+      background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 55%, #fecdd3 100%);
+    }
 
     /* Floating Sparkle & Mini Decos inside Banner */
     .banner-deco {
@@ -363,25 +366,46 @@
         </div>
       </a>
 
-      <!-- 遊戲 4：AR 機甲戰線 -->
+      <!-- 遊戲 4：TITAN FRONTIER 硬派寫實 AR 機甲戰線 -->
       <a href="mecha.html" class="card">
-        <div class="card-banner banner-mecha">
-          <span class="banner-deco deco-tl">🔥</span>
-          <span class="banner-deco deco-tr">⚡</span>
-          <span class="banner-deco deco-bl">🛡️</span>
-          <span class="main-icon">🤖</span>
+        <div class="card-banner banner-mecha" style="background: linear-gradient(135deg, rgba(15,23,42,0.45), rgba(15,23,42,0.2)), url('assets/mecha/bg_warzone.jpg') center/cover;">
+          <img src="assets/mecha/mech_vanguard.jpg" alt="VANGUARD-01" style="height: 112px; width: 94px; object-fit: cover; object-position: top; border-radius: 14px; border: 2.5px solid #38bdf8; box-shadow: 0 6px 18px rgba(0,0,0,0.55);" />
           <span class="orient-pill">📱 建議橫放</span>
         </div>
         <div class="card-body">
           <div class="title-row">
-            <h2 class="title">AR 機甲戰線</h2>
+            <h2 class="title">TITAN FRONTIER 機甲戰線</h2>
+            <span class="play-chip">出擊 ▶</span>
+          </div>
+          <p class="desc">硬派軍武泰坦機甲對決！駕駛白銀突擊、暗影斬擊或重裝堡壘，以 3D 直拳機砲與電漿長刀殲滅敵方軍團！</p>
+          <div class="tags">
+            <span class="tag tag-sky">🎥 AR 戰術護目鏡</span>
+            <span class="tag tag-amber">👊 3D 直拳機砲</span>
+            <span class="tag tag-purple">🎙️ 指揮官語音</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- 遊戲 5：小小主廚的愛心廚房 -->
+      <a href="kitchen.html" class="card">
+        <div class="card-banner banner-kitchen">
+          <span class="banner-deco deco-tl">🍅</span>
+          <span class="banner-deco deco-tr">🥕</span>
+          <span class="banner-deco deco-bl">🫧</span>
+          <span class="main-icon">🍳</span>
+          <span class="orient-pill">📱 橫／直皆可</span>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="title">小小主廚的愛心廚房</h2>
             <span class="play-chip">開始 ▶</span>
           </div>
-          <p class="desc">駕駛 Q 版 SD 戰鬥機甲迎戰外星軍團！直拳揮斬擊爆敵機、側身閃雷射、胸前交叉開護盾，決戰暗黑魔神！</p>
+          <p class="desc">去小超市買菜、搓泡泡洗菜、叩叩切菜下鍋炒！親手端給爸爸、媽媽、小女孩或小男孩品嚐，收集 12 道料理食譜！</p>
+          <div id="kitchen-record" class="record-pill"></div>
           <div class="tags">
-            <span class="tag tag-sky">🎥 AR 駕駛員護目鏡</span>
-            <span class="tag tag-amber">👊 3D 直拳體感</span>
-            <span class="tag tag-purple">🎙️ 指揮官語音</span>
+            <span class="tag tag-amber">🛒 買菜洗切煮</span>
+            <span class="tag tag-pink">🎙️ 4 位家人語音</span>
+            <span class="tag tag-mint">📖 12 道食譜圖鑑</span>
           </div>
         </div>
       </a>
@@ -393,13 +417,22 @@
   </main>
 
   <script>
-    // 若玩家玩過森林乒乓，溫馨顯示歷史最高連擊紀錄
+    // 溫馨顯示森林乒乓最高連擊 & 愛心廚房已收集食譜數
     try {
       const bestRally = parseInt(localStorage.getItem('pingpong_best_rally') || '0', 10);
       if (bestRally > 0) {
         const el = document.getElementById('pingpong-record');
         el.textContent = `🏆 歷史最佳對拉：${bestRally} 拍`;
         el.style.display = 'inline-block';
+      }
+      const kSave = JSON.parse(localStorage.getItem('family_kitchen_save_v1') || 'null');
+      if (kSave && kSave.unlocked) {
+        const cnt = Object.keys(kSave.unlocked).length;
+        if (cnt > 0) {
+          const kel = document.getElementById('kitchen-record');
+          kel.textContent = `📖 已收集食譜：${cnt} / 12 道`;
+          kel.style.display = 'inline-block';
+        }
       }
     } catch (_) {}
   </script>
