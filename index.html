@@ -183,6 +183,9 @@
     .banner-kitchen {
       background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 55%, #fecdd3 100%);
     }
+    .banner-salon {
+      background: linear-gradient(135deg, #fbcfe8 0%, #e9d5ff 52%, #bae6fd 100%);
+    }
 
     /* Floating Sparkle & Mini Decos inside Banner */
     .banner-deco {
@@ -458,6 +461,31 @@
           </div>
         </div>
       </a>
+
+      <!-- 遊戲 6：小公主魔法變身沙龍 -->
+      <a href="salon.html" class="card">
+        <div class="card-banner banner-salon">
+          <span class="banner-deco deco-tl">💄</span>
+          <span class="banner-deco deco-tr">👑</span>
+          <span class="banner-deco deco-bl">🦄</span>
+          <span class="banner-deco deco-br">✨</span>
+          <span class="main-icon">🪞</span>
+          <span class="orient-pill">📱 橫／直皆可</span>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="title">小公主魔法變身沙龍</h2>
+            <span class="play-chip">開始 ▶</span>
+          </div>
+          <p class="desc">倒數拍照一秒變成可愛卡通臉！搓泡泡洗臉敷面膜、洗頭吹頭髮染彩虹色、畫閃亮彩妝戴皇冠，還能拍拍立得留念！</p>
+          <div id="salon-record" class="record-pill"></div>
+          <div class="tags">
+            <span class="tag tag-pink">📸 拍照變卡通</span>
+            <span class="tag tag-purple">💇‍♀️ 洗吹染美髮</span>
+            <span class="tag tag-amber">💄 彩妝＋拍立得</span>
+          </div>
+        </div>
+      </a>
     </section>
 
     <footer class="ipad-tip">
@@ -527,6 +555,14 @@
           kel.textContent = `📖 已收集食譜：${cnt} / 12 道`;
           kel.style.display = 'inline-block';
         }
+      }
+      const sSave = JSON.parse(localStorage.getItem('princess_salon_save_v1') || 'null');
+      if (sSave && ((sSave.badges && sSave.badges.length) || (sSave.album && sSave.album.length))) {
+        const sel = document.getElementById('salon-record');
+        const bCnt = (sSave.badges || []).length;
+        const pCnt = (sSave.album || []).length;
+        sel.textContent = `👑 派對徽章 ${bCnt}/4 · 📸 造型照 ${pCnt} 張`;
+        sel.style.display = 'inline-block';
       }
     } catch (_) {}
   </script>

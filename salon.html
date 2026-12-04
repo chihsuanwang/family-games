@@ -1,0 +1,2995 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="魔法變身沙龍" />
+  <meta name="theme-color" content="#fff1f7" />
+  <link rel="manifest" href="manifest.json" />
+  <title>✨ 小公主魔法變身沙龍 // Princess Magic Salon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', 'Fredoka', -apple-system, sans-serif;
+      color: #4a3728;
+      background:
+        radial-gradient(circle at 20px 20px, rgba(255, 255, 255, 0.72) 2.5px, transparent 2.5px) 0 0 / 34px 34px,
+        linear-gradient(160deg, #ffeef8 0%, #fff7eb 48%, #e8f7ff 100%);
+      touch-action: manipulation;
+    }
+
+    /* Storybook chunky borders & cozy tactile buttons */
+    .story-card {
+      background: rgba(255, 253, 250, 0.95);
+      border: 3px solid #6b5344;
+      box-shadow: 0 5px 0 #6b5344, 0 12px 24px rgba(107, 83, 68, 0.14);
+      border-radius: 24px;
+    }
+    .story-btn {
+      background: #fffdf9;
+      color: #4a3728;
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 3px 0 #6b5344;
+      border-radius: 999px;
+      font-weight: 900;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.12s ease;
+      cursor: pointer;
+    }
+    .story-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #6b5344;
+    }
+    .story-btn-pink {
+      background: linear-gradient(180deg, #ff99cc 0%, #f472b6 100%);
+      color: #ffffff;
+      text-shadow: 0 1px 0 rgba(107, 83, 68, 0.4);
+    }
+    .story-btn-amber {
+      background: linear-gradient(180deg, #fde68a 0%, #fbbf24 100%);
+      color: #4a3728;
+    }
+    .story-btn-sky {
+      background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 100%);
+      color: #0c4a6e;
+    }
+    .story-btn-mint {
+      background: linear-gradient(180deg, #a7f3d0 0%, #34d399 100%);
+      color: #064e3b;
+    }
+
+    .station-pill {
+      background: #fffdf9;
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 3px 0 #6b5344;
+      border-radius: 18px;
+      color: #6b5344;
+      font-weight: 900;
+      transition: transform 0.12s ease, background 0.15s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .station-pill.active {
+      background: linear-gradient(180deg, #fbcfe8 0%, #f472b6 100%);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 #6b5344;
+    }
+
+    .tool-tile {
+      background: #fffdf9;
+      border: 2.5px solid #8b6f5c;
+      box-shadow: 0 3px 0 #8b6f5c;
+      border-radius: 18px;
+      transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+      cursor: pointer;
+    }
+    .tool-tile:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #8b6f5c;
+    }
+    .tool-tile.active {
+      background: #fff0f7;
+      border-color: #ec4899;
+      box-shadow: 0 3px 0 #ec4899, 0 0 0 3px rgba(244, 114, 182, 0.25);
+    }
+
+    .swatch-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 2px 0 #6b5344;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+      flex-shrink: 0;
+    }
+    .swatch-dot.active {
+      transform: scale(1.18);
+      border-color: #ec4899;
+      box-shadow: 0 0 0 3px #fbcfe8, 0 2px 0 #6b5344;
+    }
+
+    /* Main responsive workspace: portrait (mirror top / tray bottom) vs landscape (mirror left / tray right) */
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      padding: max(8px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+      gap: 8px;
+    }
+    #workspace {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #mirror-column {
+      flex: 1.25;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding-bottom: 8px;
+    }
+    #tray-column {
+      flex: 0.92;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 760px) and (orientation: landscape), (min-width: 960px) {
+      #workspace {
+        flex-direction: row;
+        gap: 14px;
+      }
+      #mirror-column {
+        flex: 1.18;
+      }
+      #tray-column {
+        flex: 0.95;
+        max-width: 455px;
+      }
+    }
+
+    /* Vanity Mirror Frame */
+    #mirror-frame {
+      position: relative;
+      height: 100%;
+      width: auto;
+      max-height: 100%;
+      aspect-ratio: 5 / 6;
+      max-width: 100%;
+      border-radius: 32px;
+      border: 5px solid #6b5344;
+      background: #fff7fb;
+      box-shadow:
+        0 8px 0 #6b5344,
+        0 18px 34px rgba(107, 83, 68, 0.2),
+        inset 0 0 0 5px #fde68a;
+      overflow: hidden;
+      touch-action: none;
+    }
+    canvas#salon-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Countdown Pop Animation */
+    @keyframes popBounce {
+      0% { transform: scale(0.4); opacity: 0; }
+      55% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-bounce { animation: popBounce 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes polaroidDrop {
+      0% { transform: translateY(-48px) rotate(-6deg) scale(0.85); opacity: 0; }
+      100% { transform: translateY(0) rotate(-1.5deg) scale(1); opacity: 1; }
+    }
+    .polaroid-drop { animation: polaroidDrop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Custom cute scrollbar inside tray */
+    .cute-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .cute-scroll::-webkit-scrollbar-track { background: transparent; }
+    .cute-scroll::-webkit-scrollbar-thumb { background: rgba(107, 83, 68, 0.28); border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- ================= TOP BAR ================= -->
+    <header class="flex items-center justify-between gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 min-w-0">
+        <a id="home-link" href="index.html" class="story-btn px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-sm no-underline shrink-0">◀ 大廳</a>
+        <button id="refresh-salon-btn" type="button" class="story-btn px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-sm shrink-0" title="更新最新版">🔄</button>
+        <div class="hidden sm:flex items-center gap-1.5 bg-[#fde68a] border-2 border-[#6b5344] rounded-full px-3 py-1 text-xs font-black truncate">
+          <span>✨ 小公主魔法變身沙龍</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="open-mission-btn" type="button" class="story-btn story-btn-amber px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-sm flex items-center gap-1">
+          <span>💌 任務</span>
+          <span id="mission-badge-count" class="bg-white/90 text-[#b45309] rounded-full px-1.5 text-[10px] sm:text-[11px] font-black">0/4</span>
+        </button>
+        <button id="open-album-btn" type="button" class="story-btn story-btn-sky px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-sm flex items-center gap-1">
+          <span>📸 相簿</span>
+          <span id="album-count" class="bg-white/90 text-[#0369a1] rounded-full px-1.5 text-[10px] sm:text-[11px] font-black">0</span>
+        </button>
+        <button id="mute-btn" type="button" class="story-btn px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-sm">🔊</button>
+      </div>
+    </header>
+
+    <!-- ================= 6-STEP STATION BAR ================= -->
+    <nav id="station-bar" class="flex items-center gap-1.5 overflow-x-auto cute-scroll py-0.5 shrink-0" aria-label="沙龍步驟">
+      <button type="button" data-station="camera" class="station-pill active px-3 py-1.5 text-xs sm:text-sm">📸 1.拍照變身</button>
+      <button type="button" data-station="spa" class="station-pill px-3 py-1.5 text-xs sm:text-sm">🫧 2.護膚SPA</button>
+      <button type="button" data-station="hair" class="station-pill px-3 py-1.5 text-xs sm:text-sm">💇‍♀️ 3.美髮沙龍</button>
+      <button type="button" data-station="makeup" class="station-pill px-3 py-1.5 text-xs sm:text-sm">💄 4.魔法彩妝</button>
+      <button type="button" data-station="dress" class="station-pill px-3 py-1.5 text-xs sm:text-sm">👑 5.皇冠禮服</button>
+      <button type="button" data-station="photo" class="station-pill px-3 py-1.5 text-xs sm:text-sm">🎬 6.棚拍寫真</button>
+    </nav>
+
+    <!-- ================= MAIN WORKSPACE ================= -->
+    <main id="workspace">
+      <!-- LEFT / TOP: VANITY MIRROR CANVAS -->
+      <section id="mirror-column">
+        <div id="mirror-frame">
+          <canvas id="salon-canvas" width="600" height="720"></canvas>
+          <video id="cam-video" playsinline autoplay muted class="hidden"></video>
+
+          <!-- Floating Cute Voice / Hint Toast -->
+          <div id="mirror-toast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-white/95 border-2 border-[#6b5344] rounded-full px-3.5 py-1 text-xs sm:text-sm font-black text-[#6b5344] shadow-md whitespace-nowrap transition-opacity duration-300 opacity-0">
+            ✨ 歡迎來到魔法沙龍！
+          </div>
+
+          <!-- Active Mission Mini Banner -->
+          <div id="active-mission-pill" class="hidden absolute top-3 left-3 bg-amber-100/95 border-2 border-[#6b5344] rounded-2xl px-2.5 py-1 text-[11px] font-black text-[#92400e] shadow">
+            <span id="active-mission-text">❄️ 冰雪舞會</span>
+          </div>
+
+          <!-- Countdown Overlay -->
+          <div id="countdown-overlay" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-pink-950/15">
+            <div id="countdown-num" class="text-8xl sm:text-9xl font-black text-white drop-shadow-[0_8px_0_#ec4899] pop-bounce">3</div>
+            <div class="mt-2 bg-white/95 border-2 border-[#6b5344] rounded-full px-4 py-1 text-sm font-black text-[#ec4899]">擺好可愛表情喔～</div>
+          </div>
+
+          <!-- Camera Flash -->
+          <div id="flash-overlay" class="pointer-events-none absolute inset-0 bg-white opacity-0 transition-opacity duration-300"></div>
+
+          <!-- Face Fine-Tune Overlay (Optional for custom photos) -->
+          <div id="align-popover" class="hidden absolute bottom-3 left-3 right-3 bg-white/95 border-2 border-[#6b5344] rounded-2xl p-2.5 shadow-lg text-xs space-y-1.5">
+            <div class="flex items-center justify-between font-black text-[#6b5344]">
+              <span>🔧 微調五官與飾品位置</span>
+              <button id="close-align-btn" type="button" class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 font-black">完成</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-12 font-bold">上下</span>
+              <input id="align-y" type="range" min="-80" max="80" value="0" class="flex-1 accent-pink-500" />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-12 font-bold">大小</span>
+              <input id="align-scale" type="range" min="75" max="130" value="100" class="flex-1 accent-pink-500" />
+            </div>
+          </div>
+
+          <!-- Quick Align Button (shown when user took a custom photo) -->
+          <button id="open-align-btn" type="button" class="hidden absolute bottom-3 right-3 story-btn px-2.5 py-1 text-[11px] bg-white/95">🔧 微調五官</button>
+        </div>
+      </section>
+
+      <!-- RIGHT / BOTTOM: COZY TOOL TRAY -->
+      <aside id="tray-column" class="story-card p-3 sm:p-4 flex flex-col">
+        <!-- Station 1: CAMERA & CARTOONIZER -->
+        <div id="panel-camera" class="station-panel flex-1 min-h-0 overflow-y-auto cute-scroll space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-black text-[#4a3728] m-0">📸 魔法拍貼機</h2>
+            <div class="flex items-center gap-1 bg-pink-50 border-2 border-[#6b5344] rounded-full p-0.5">
+              <button type="button" data-timer="3" class="timer-btn story-btn-pink rounded-full px-2.5 py-0.5 text-xs font-black">⏱️ 3秒</button>
+              <button type="button" data-timer="5" class="timer-btn rounded-full px-2.5 py-0.5 text-xs font-black text-[#6b5344]">⏱️ 5秒</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="start-cam-btn" type="button" class="story-btn story-btn-sky py-2.5 px-3 text-sm flex items-center justify-center gap-1.5">
+              <span>🎥</span><span>開啟鏡頭拍照</span>
+            </button>
+            <button id="shutter-btn" type="button" class="story-btn story-btn-pink py-2.5 px-3 text-sm flex items-center justify-center gap-1.5 opacity-60" disabled>
+              <span>📸</span><span id="shutter-label">倒數 3 秒拍照</span>
+            </button>
+          </div>
+
+          <div id="cam-status" class="text-xs font-bold text-[#7c604c] bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl px-3 py-2">
+            💡 點「開啟鏡頭拍照」把臉放進愛心框框，拍完 1 秒變成可愛卡通臉（照片完全留在 iPad 不上傳網路）！
+          </div>
+
+          <!-- 3 Cartoon Art Filters -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-[#6b5344]">🎨 選擇卡通變身畫風（拍完隨時可切換）：</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-filter="storybook" class="filter-tile tool-tile active p-2 text-center">
+                <div class="text-xl">📖</div>
+                <div class="text-xs font-black">水彩繪本</div>
+              </button>
+              <button type="button" data-filter="pastel" class="filter-tile tool-tile p-2 text-center">
+                <div class="text-xl">🌸</div>
+                <div class="text-xs font-black">夢幻粉彩</div>
+              </button>
+              <button type="button" data-filter="anime" class="filter-tile tool-tile p-2 text-center">
+                <div class="text-xl">✨</div>
+                <div class="text-xs font-black">晶透公主</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Built-in Princess Models -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-[#6b5344]">👧 或選內建可愛小公主馬上玩：</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-model="peach" class="model-tile tool-tile active p-2 flex items-center gap-2">
+                <span class="text-2xl">🌸</span>
+                <div class="text-left">
+                  <div class="text-xs font-black">桃桃小公主</div>
+                  <div class="text-[10px] text-[#7c604c] font-bold">甜美暖粉風格</div>
+                </div>
+              </button>
+              <button type="button" data-model="lavender" class="model-tile tool-tile p-2 flex items-center gap-2">
+                <span class="text-2xl">🦋</span>
+                <div class="text-left">
+                  <div class="text-xs font-black">紫藤小公主</div>
+                  <div class="text-[10px] text-[#7c604c] font-bold">夢幻星光風格</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" data-next="spa" class="next-station-btn w-full story-btn story-btn-amber py-2.5 text-sm">下一步：🫧 去做公主護膚 SPA ▶</button>
+        </div>
+
+        <!-- Station 2: SPA SKINCARE -->
+        <div id="panel-spa" class="station-panel hidden flex-1 min-h-0 overflow-y-auto cute-scroll space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-black m-0">🫧 小公主護膚 SPA</h2>
+            <button id="spa-quick-clean" type="button" class="story-btn px-2.5 py-1 text-xs">✨ 一鍵清爽</button>
+          </div>
+          <p class="text-xs font-bold text-[#7c604c] m-0">用手指在鏡子裡的臉上輕輕搓揉，幫自己洗臉、沖水、敷香香的面膜吧！</p>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-spatool="soap" class="spa-tool tool-tile active p-2.5 flex items-center gap-2">
+              <span class="text-2xl">🧴</span>
+              <div class="text-left">
+                <div class="text-xs font-black">草莓洗面乳</div>
+                <div class="text-[10px] text-[#7c604c] font-bold">在臉上搓泡泡</div>
+              </div>
+            </button>
+            <button type="button" data-spatool="rinse" class="spa-tool tool-tile p-2.5 flex items-center gap-2">
+              <span class="text-2xl">🚿</span>
+              <div class="text-left">
+                <div class="text-xs font-black">溫水小花灑</div>
+                <div class="text-[10px] text-[#7c604c] font-bold">把泡泡沖乾淨</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-[#6b5344]">✨ 點一下敷上魔法面膜（敷完臉蛋亮晶晶！）：</div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-mask="cucumber" class="mask-btn tool-tile p-2 text-center">
+                <div class="text-2xl">🥒</div>
+                <div class="text-xs font-black">小黃瓜</div>
+              </button>
+              <button type="button" data-mask="strawberry" class="mask-btn tool-tile p-2 text-center">
+                <div class="text-2xl">🍓</div>
+                <div class="text-xs font-black">甜草莓</div>
+              </button>
+              <button type="button" data-mask="unicorn" class="mask-btn tool-tile p-2 text-center">
+                <div class="text-2xl">🦄</div>
+                <div class="text-xs font-black">獨角獸亮片</div>
+              </button>
+            </div>
+          </div>
+
+          <div id="spa-progress-box" class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-2.5 text-xs font-bold text-pink-700 flex items-center justify-between">
+            <span id="spa-status-text">🧴 先用草莓洗面乳在臉上搓出泡泡喔！</span>
+            <span id="spa-glow-badge" class="hidden bg-amber-200 text-amber-900 rounded-full px-2 py-0.5 text-[11px] font-black">✨ 亮晶晶</span>
+          </div>
+
+          <button type="button" data-next="hair" class="next-station-btn w-full story-btn story-btn-amber py-2.5 text-sm">下一步：💇‍♀️ 洗頭吹頭設計髮型 ▶</button>
+        </div>
+
+        <!-- Station 3: HAIR SALON -->
+        <div id="panel-hair" class="station-panel hidden flex-1 min-h-0 overflow-y-auto cute-scroll space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-black m-0">💇‍♀️ 互動美髮沙龍</h2>
+            <span id="hair-state-pill" class="text-[11px] font-black bg-sky-100 text-sky-800 border border-sky-300 rounded-full px-2.5 py-0.5">柔順蓬鬆 ✨</span>
+          </div>
+
+          <!-- Wash / Rinse / Blow Dry / Curl Interactive Tools -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-hairtool="shampoo" class="hair-tool tool-tile active p-2 text-center">
+              <div class="text-xl">🫧</div>
+              <div class="text-[11px] font-black">洗頭泡泡</div>
+            </button>
+            <button type="button" data-hairtool="shower" class="hair-tool tool-tile p-2 text-center">
+              <div class="text-xl">🚿</div>
+              <div class="text-[11px] font-black">花灑沖水</div>
+            </button>
+            <button type="button" data-hairtool="dryer" class="hair-tool tool-tile p-2 text-center">
+              <div class="text-xl">💨</div>
+              <div class="text-[11px] font-black">吹風機</div>
+            </button>
+            <button type="button" data-hairtool="curler" class="hair-tool tool-tile p-2 text-center">
+              <div class="text-xl">✨</div>
+              <div class="text-[11px] font-black">魔法梳捲</div>
+            </button>
+          </div>
+          <div id="hair-tool-tip" class="text-[11px] font-bold text-[#7c604c] bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1.5">
+            🫧 用手指在頭頂搓一搓，會冒出好多彩虹泡泡（點泡泡還會破掉喔）！
+          </div>
+
+          <!-- 6 Hairstyles -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-[#6b5344]">🎀 挑選夢幻髮型：</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-hairstyle="wavy" class="hairstyle-btn tool-tile active p-1.5 text-center">
+                <div class="text-lg">🌊</div>
+                <div class="text-[11px] font-black">公主波浪</div>
+              </button>
+              <button type="button" data-hairstyle="twintails" class="hairstyle-btn tool-tile p-1.5 text-center">
+                <div class="text-lg">🎀</div>
+                <div class="text-[11px] font-black">可愛雙馬尾</div>
+              </button>
+              <button type="button" data-hairstyle="braid" class="hairstyle-btn tool-tile p-1.5 text-center">
+                <div class="text-lg">❄️</div>
+                <div class="text-[11px] font-black">艾莎長辮</div>
+              </button>
+              <button type="button" data-hairstyle="bun" class="hairstyle-btn tool-tile p-1.5 text-center">
+                <div class="text-lg">👑</div>
+                <div class="text-[11px] font-black">優雅包頭</div>
+              </button>
+              <button type="button" data-hairstyle="bob" class="hairstyle-btn tool-tile p-1.5 text-center">
+                <div class="text-lg">🍓</div>
+                <div class="text-[11px] font-black">俏麗短髮</div>
+              </button>
+              <button type="button" data-hairstyle="natural" class="hairstyle-btn tool-tile p-1.5 text-center">
+                <div class="text-lg">👧</div>
+                <div class="text-[11px] font-black">原本真髮</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 8 Fantasy Hair Dyes -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-[#6b5344]">🌈 夢幻染髮噴霧：</div>
+            <div id="hair-color-row" class="flex items-center gap-2 flex-wrap"></div>
+          </div>
+
+          <button type="button" data-next="makeup" class="next-station-btn w-full story-btn story-btn-amber py-2.5 text-sm">下一步：💄 畫漂漂亮亮的彩妝 ▶</button>
+        </div>
+
+        <!-- Station 4: SMART MAKEUP & STICKERS -->
+        <div id="panel-makeup" class="station-panel hidden flex-1 min-h-0 overflow-y-auto cute-scroll space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-black m-0">💄 魔法彩妝檯</h2>
+            <div class="flex items-center gap-1.5">
+              <button id="makeup-auto-apply-btn" type="button" class="story-btn story-btn-pink px-2.5 py-1 text-xs">✨ 一鍵塗好</button>
+              <button id="makeup-clear-btn" type="button" class="story-btn px-2.5 py-1 text-xs">🧻 卸妝棉</button>
+            </div>
+          </div>
+
+          <!-- 5 Makeup Category Tabs -->
+          <div class="grid grid-cols-5 gap-1">
+            <button type="button" data-mkcat="lip" class="mkcat-btn tool-tile active p-1.5 text-center">
+              <div class="text-lg">💋</div>
+              <div class="text-[10px] font-black">口紅</div>
+            </button>
+            <button type="button" data-mkcat="eye" class="mkcat-btn tool-tile p-1.5 text-center">
+              <div class="text-lg">🎨</div>
+              <div class="text-[10px] font-black">眼影</div>
+            </button>
+            <button type="button" data-mkcat="blush" class="mkcat-btn tool-tile p-1.5 text-center">
+              <div class="text-lg">🌸</div>
+              <div class="text-[10px] font-black">腮紅</div>
+            </button>
+            <button type="button" data-mkcat="sparkle" class="mkcat-btn tool-tile p-1.5 text-center">
+              <div class="text-lg">✨</div>
+              <div class="text-[10px] font-black">大眼</div>
+            </button>
+            <button type="button" data-mkcat="sticker" class="mkcat-btn tool-tile p-1.5 text-center">
+              <div class="text-lg">🦋</div>
+              <div class="text-[10px] font-black">貼紙</div>
+            </button>
+          </div>
+
+          <div id="makeup-hint" class="text-[11px] font-bold text-[#7c604c] bg-pink-50 border border-pink-200 rounded-xl px-2.5 py-1.5">
+            💋 選個喜歡的顏色，用手指在嘴唇輕輕塗（或點「✨ 一鍵塗好」）！
+          </div>
+
+          <!-- Dynamic Swatches / Stickers Area -->
+          <div id="makeup-options" class="flex items-center gap-2 flex-wrap py-1"></div>
+
+          <div id="sticker-controls" class="hidden flex items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] font-bold text-pink-600">👆 點擊臉上任何地方都能貼喔！</span>
+            <button id="undo-sticker-btn" type="button" class="story-btn px-2.5 py-1 text-[11px]">↩️ 拿掉最後一張</button>
+          </div>
+
+          <button type="button" data-next="dress" class="next-station-btn w-full story-btn story-btn-amber py-2.5 text-sm">下一步：👑 戴皇冠與穿公主禮服 ▶</button>
+        </div>
+
+        <!-- Station 5: ACCESSORIES & DRESSES -->
+        <div id="panel-dress" class="station-panel hidden flex-1 min-h-0 overflow-y-auto cute-scroll space-y-3">
+          <h2 class="text-base sm:text-lg font-black m-0">👑 皇冠飾品與小禮服</h2>
+
+          <div class="grid grid-cols-5 gap-1">
+            <button type="button" data-accat="tiara" class="accat-btn tool-tile active p-1.5 text-center">
+              <div class="text-lg">👑</div>
+              <div class="text-[10px] font-black">頭飾</div>
+            </button>
+            <button type="button" data-accat="earring" class="accat-btn tool-tile p-1.5 text-center">
+              <div class="text-lg">💎</div>
+              <div class="text-[10px] font-black">耳環</div>
+            </button>
+            <button type="button" data-accat="necklace" class="accat-btn tool-tile p-1.5 text-center">
+              <div class="text-lg">📿</div>
+              <div class="text-[10px] font-black">項鍊</div>
+            </button>
+            <button type="button" data-accat="glasses" class="accat-btn tool-tile p-1.5 text-center">
+              <div class="text-lg">🕶️</div>
+              <div class="text-[10px] font-black">眼鏡</div>
+            </button>
+            <button type="button" data-accat="dress" class="accat-btn tool-tile p-1.5 text-center">
+              <div class="text-lg">👗</div>
+              <div class="text-[10px] font-black">禮服</div>
+            </button>
+          </div>
+
+          <div id="acc-options-grid" class="grid grid-cols-3 gap-2"></div>
+
+          <button type="button" data-next="photo" class="next-station-btn w-full story-btn story-btn-pink py-2.5 text-sm">下一步：🎬 進夢幻棚拍拍立得 ▶</button>
+        </div>
+
+        <!-- Station 6: DREAMY PHOTO BOOTH -->
+        <div id="panel-photo" class="station-panel hidden flex-1 min-h-0 overflow-y-auto cute-scroll space-y-3">
+          <h2 class="text-base sm:text-lg font-black m-0">🎬 夢幻棚拍與拍立得</h2>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-[#6b5344]">🌈 挑選夢幻場景（會飄落魔法特效喔！）：</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-bg="studio" class="bg-btn tool-tile active p-2 text-center">
+                <div class="text-lg">🎀</div>
+                <div class="text-[11px] font-black">粉紅沙龍</div>
+              </button>
+              <button type="button" data-bg="ice" class="bg-btn tool-tile p-2 text-center">
+                <div class="text-lg">❄️</div>
+                <div class="text-[11px] font-black">冰雪城堡</div>
+              </button>
+              <button type="button" data-bg="garden" class="bg-btn tool-tile p-2 text-center">
+                <div class="text-lg">🌸</div>
+                <div class="text-[11px] font-black">春日花園</div>
+              </button>
+              <button type="button" data-bg="unicorn" class="bg-btn tool-tile p-2 text-center">
+                <div class="text-lg">🦄</div>
+                <div class="text-[11px] font-black">彩虹雲端</div>
+              </button>
+              <button type="button" data-bg="starlight" class="bg-btn tool-tile p-2 text-center">
+                <div class="text-lg">⭐</div>
+                <div class="text-[11px] font-black">星光舞台</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-[#6b5344]">🖼️ 拍立得相框款式：</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-frame="pink" class="frame-btn tool-tile active p-1.5 text-center text-xs font-black">💖 夢幻粉</button>
+              <button type="button" data-frame="rainbow" class="frame-btn tool-tile p-1.5 text-center text-xs font-black">🌈 獨角獸</button>
+              <button type="button" data-frame="ice" class="frame-btn tool-tile p-1.5 text-center text-xs font-black">❄️ 冰雪藍</button>
+            </div>
+          </div>
+
+          <button id="take-polaroid-btn" type="button" class="w-full story-btn story-btn-pink py-3 text-base flex items-center justify-center gap-2">
+            <span>📸</span><span>咔嚓！拍下小公主拍立得</span>
+          </button>
+
+          <button id="restart-look-btn" type="button" class="w-full story-btn py-2 text-xs text-[#7c604c]">🔄 重新打扮一個新造型</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ================= PARTY MISSION MODAL ================= -->
+  <div id="mission-modal" class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="story-card w-full max-w-md max-h-[86dvh] flex flex-col p-4 sm:p-5">
+      <div class="flex items-center justify-between border-b-2 border-amber-200 pb-2 mb-3">
+        <h3 class="text-lg font-black m-0">💌 魔法派對邀請函</h3>
+        <button id="close-mission-btn" type="button" class="story-btn px-2.5 py-1 text-xs">✕</button>
+      </div>
+      <p class="text-xs font-bold text-[#7c604c] mb-3">完成派對小任務就會放煙火送徽章，還能解鎖**隱藏夢幻皇冠**喔！（也可以隨時自由打扮）</p>
+      <div id="mission-list" class="flex-1 overflow-y-auto cute-scroll space-y-2.5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ================= POLAROID SNAPSHOT RESULT MODAL ================= -->
+  <div id="polaroid-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="flex flex-col items-center gap-3 max-w-sm w-full">
+      <div id="polaroid-card-wrap" class="polaroid-drop bg-white p-3 pb-5 rounded-2xl border-4 border-[#6b5344] shadow-2xl w-full max-w-[330px]">
+        <img id="polaroid-img" alt="小公主拍立得寫真" class="w-full rounded-xl border-2 border-pink-200 block" />
+      </div>
+      <div class="flex items-center gap-2 w-full max-w-[330px]">
+        <button id="download-polaroid-btn" type="button" class="flex-1 story-btn story-btn-mint py-2.5 text-sm">💾 存到相簿</button>
+        <button id="close-polaroid-btn" type="button" class="flex-1 story-btn story-btn-amber py-2.5 text-sm">✨ 繼續玩</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PHOTO ALBUM MODAL ================= -->
+  <div id="album-modal" class="hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="story-card w-full max-w-lg max-h-[86dvh] flex flex-col p-4 sm:p-5">
+      <div class="flex items-center justify-between border-b-2 border-pink-200 pb-2 mb-3">
+        <h3 class="text-lg font-black m-0">📸 我的小公主造型相簿</h3>
+        <button id="close-album-btn" type="button" class="story-btn px-2.5 py-1 text-xs">✕</button>
+      </div>
+      <div id="album-grid" class="flex-1 overflow-y-auto cute-scroll grid grid-cols-2 sm:grid-cols-3 gap-3 pr-1"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    /**
+     * ============================================================================
+     * ✨ 小公主魔法變身沙龍 // Princess Magic Salon
+     * - 100% 離線本機卡通化（保護小朋友隱私不上傳照片）
+     * - 3秒/5秒倒數拍照 + MediaPipe 468點自動五官對齊 + 2款內建可愛小公主模特兒
+     * - 6大站點：拍照變身 → 護膚SPA → 美髮沙龍(洗/沖/吹/捲/髮型/染髮) → 聰明彩妝＋貼紙 → 皇冠禮服 → 夢幻拍立得
+     * - 4張派對邀請函小任務（解鎖隱藏皇冠）+ 本地造型相簿 + 32段可愛女童語音
+     * ============================================================================
+     */
+
+    const SAVE_KEY = 'princess_salon_save_v1';
+    const IDB_NAME = 'princess_salon_idb_v1';
+    const IDB_STORE = 'salon_data';
+    const CW = 600, CH = 720;
+
+    const canvas = document.getElementById('salon-canvas');
+    const ctx = canvas.getContext('2d');
+    const videoEl = document.getElementById('cam-video');
+
+    // ----------------------------------------------------------------------------
+    // 1. 可愛女童語音 + 溫柔互動音效系統 (Web Audio + Pre-recorded MP3)
+    // ----------------------------------------------------------------------------
+    class SalonAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.voiceEl = new Audio();
+        this.voiceEl.preload = 'auto';
+        this.lastVoiceAt = 0;
+        this.dryerGain = null;
+        this.dryerNode = null;
+      }
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      }
+      speak(clipName, force = false) {
+        if (this.muted) return;
+        const now = performance.now();
+        if (!force && now - this.lastVoiceAt < 2300) return;
+        this.lastVoiceAt = now;
+        try {
+          this.voiceEl.pause();
+          this.voiceEl.src = `audio/salon/${clipName}.mp3`;
+          this.voiceEl.currentTime = 0;
+          this.voiceEl.play().catch(() => {});
+        } catch (_) {}
+      }
+      stopVoice() {
+        try { this.voiceEl.pause(); } catch (_) {}
+      }
+      playTone(freq, dur = 0.14, type = 'sine', vol = 0.14, slideTo = null) {
+        if (this.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      }
+      playSparkle() {
+        [660, 880, 1175, 1320].forEach((f, i) => setTimeout(() => this.playTone(f, 0.14, 'triangle', 0.09), i * 55));
+      }
+      playBubblePop() {
+        this.playTone(420 + Math.random() * 240, 0.09, 'sine', 0.12, 920);
+      }
+      playWaterDrop() {
+        this.playTone(720 + Math.random() * 260, 0.07, 'sine', 0.06, 460);
+      }
+      playShutter() {
+        this.playTone(1200, 0.05, 'square', 0.10, 300);
+        setTimeout(() => this.playTone(900, 0.08, 'triangle', 0.08, 1600), 65);
+      }
+      playFanfare() {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, 0.24, 'triangle', 0.14), i * 95));
+      }
+      setDryerSound(active) {
+        if (this.muted || !active) {
+          if (this.dryerGain && this.ctx) {
+            this.dryerGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.08);
+          }
+          return;
+        }
+        this.unlock();
+        if (!this.ctx) return;
+        if (!this.dryerNode) {
+          const bufLen = this.ctx.sampleRate * 1.5;
+          const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * 0.45;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf; src.loop = true;
+          const filt = this.ctx.createBiquadFilter();
+          filt.type = 'bandpass'; filt.frequency.value = 620; filt.Q.value = 1.2;
+          const g = this.ctx.createGain();
+          g.gain.value = 0.0001;
+          src.connect(filt); filt.connect(g); g.connect(this.ctx.destination);
+          src.start();
+          this.dryerNode = src;
+          this.dryerGain = g;
+        }
+        this.dryerGain.gain.setTargetAtTime(0.11, this.ctx.currentTime, 0.08);
+      }
+    }
+    const audio = new SalonAudio();
+
+    // ----------------------------------------------------------------------------
+    // 2. 永久存檔（徽章、隱藏皇冠、拍立得相簿）— localStorage + IndexedDB 雙重備份
+    // ----------------------------------------------------------------------------
+    function openSalonDB() {
+      return new Promise(resolve => {
+        if (!window.indexedDB) { resolve(null); return; }
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+    async function saveToIDB(obj) {
+      const db = await openSalonDB();
+      if (!db) return;
+      try { db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).put(JSON.stringify(obj), SAVE_KEY); } catch (_) {}
+    }
+    async function loadFromIDB() {
+      const db = await openSalonDB();
+      if (!db) return null;
+      return new Promise(resolve => {
+        try {
+          const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(SAVE_KEY);
+          req.onsuccess = () => resolve(typeof req.result === 'string' ? JSON.parse(req.result) : null);
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+
+    let salonSave = { badges: [], unlockedTiaras: [], album: [], updatedAt: 0 };
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) salonSave = { ...salonSave, ...JSON.parse(raw) };
+    } catch (_) {}
+
+    function persistSalonSave() {
+      salonSave.updatedAt = Date.now();
+      salonSave.album = salonSave.album.slice(0, 12);
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(salonSave)); } catch (_) {}
+      saveToIDB(salonSave);
+      updateTopBadges();
+    }
+
+    (async () => {
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      const idb = await loadFromIDB();
+      if (idb && (idb.updatedAt || 0) > (salonSave.updatedAt || 0)) {
+        salonSave = { ...salonSave, ...idb };
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(salonSave)); } catch (_) {}
+        updateTopBadges();
+        renderAccOptions();
+      }
+    })();
+
+    // ----------------------------------------------------------------------------
+    // 3. 沙龍資料庫（髮色、彩妝色號、貼紙、皇冠飾品、禮服、派對任務）
+    // ----------------------------------------------------------------------------
+    const HAIR_COLORS = [
+      { id: 'brown',   name: '焦糖棕', main: '#78482f', hi: '#c0825a', dark: '#452414' },
+      { id: 'blonde',  name: '蜂蜜金', main: '#eab308', hi: '#fef08a', dark: '#a16207' },
+      { id: 'pink',    name: '草莓粉', main: '#f472b6', hi: '#fbcfe8', dark: '#be185d' },
+      { id: 'purple',  name: '獨角獸紫', main: '#a855f7', hi: '#e9d5ff', dark: '#6b21a8' },
+      { id: 'ice',     name: '冰雪藍', main: '#38bdf8', hi: '#e0f2fe', dark: '#0369a1' },
+      { id: 'mint',    name: '薄荷綠', main: '#34d399', hi: '#d1fae5', dark: '#047857' },
+      { id: 'peach',   name: '蜜桃橘', main: '#fb923c', hi: '#ffedd5', dark: '#c2410c' },
+      { id: 'rainbow', name: '彩虹漸層', main: 'rainbow', hi: '#ffffff', dark: '#9333ea' }
+    ];
+
+    const LIP_COLORS = [
+      { id: 'none',   name: '素唇', color: null },
+      { id: 'berry',  name: '草莓紅', color: '#f43f5e' },
+      { id: 'peach',  name: '水蜜桃', color: '#fb7185' },
+      { id: 'cherry', name: '櫻桃紅', color: '#e11d48' },
+      { id: 'rose',   name: '玫瑰粉', color: '#ec4899' },
+      { id: 'orchid', name: '魔法紫粉', color: '#d946ef' },
+      { id: 'coral',  name: '蜜橘果凍', color: '#fb923c' },
+      { id: 'ice',    name: '冰雪星鑽', color: '#60a5fa' }
+    ];
+
+    const EYE_COLORS = [
+      { id: 'none',    name: '無眼影', color: null },
+      { id: 'pink',    name: '夢幻粉', color: '#f472b6' },
+      { id: 'violet',  name: '星空紫', color: '#a855f7' },
+      { id: 'ice',     name: '冰雪藍', color: '#38bdf8' },
+      { id: 'gold',    name: '蜜桃金', color: '#fbbf24' },
+      { id: 'mint',    name: '薄荷仙子', color: '#34d399' },
+      { id: 'unicorn', name: '獨角獸彩', color: 'rainbow' }
+    ];
+
+    const BLUSH_COLORS = [
+      { id: 'none',   name: '無腮紅', color: null },
+      { id: 'peach',  name: '蜜桃紅', color: '#fb7185' },
+      { id: 'pink',   name: '草莓粉', color: '#f472b6' },
+      { id: 'apricot',name: '奶油杏', color: '#fdba74' },
+      { id: 'lavender',name: '夢幻紫粉', color: '#e879f9' }
+    ];
+
+    const EYE_SPARKLES = [
+      { id: 'none',   icon: '🚫', name: '自然眼神' },
+      { id: 'star',   icon: '⭐', name: '星星瞳孔' },
+      { id: 'heart',  icon: '💖', name: '愛心瞳孔' },
+      { id: 'lashes', icon: '✨', name: '翹翹睫毛' },
+      { id: 'both',   icon: '🌟', name: '星光大眼' }
+    ];
+
+    const STICKER_LIST = ['🦋', '⭐', '💖', '🦄', '🌈', '💎', '🌸', '👑', '🎀', '🌙'];
+
+    const ACC_CATALOG = {
+      tiara: [
+        { id: 'none',      icon: '🚫', name: '不戴' },
+        { id: 'crystal',   icon: '👑', name: '水晶皇冠' },
+        { id: 'unicorn',   icon: '🦄', name: '獨角獸角' },
+        { id: 'bunny',     icon: '🐰', name: '軟萌兔耳' },
+        { id: 'flower',    icon: '🌸', name: '春日花環' },
+        { id: 'bow',       icon: '🎀', name: '大蝴蝶結' },
+        { id: 'ice_queen', icon: '💎', name: '冰雪女王冠', secret: 'ice_ball' },
+        { id: 'rainbow_halo', icon: '🌈', name: '彩虹獨角獸環', secret: 'unicorn_party' }
+      ],
+      earring: [
+        { id: 'none',  icon: '🚫', name: '不戴' },
+        { id: 'pearl', icon: '⚪', name: '珍珠水滴' },
+        { id: 'heart', icon: '💖', name: '粉紅愛心' },
+        { id: 'snow',  icon: '❄️', name: '冰雪星芒' },
+        { id: 'star',  icon: '⭐', name: '金色星星' }
+      ],
+      necklace: [
+        { id: 'none',     icon: '🚫', name: '不戴' },
+        { id: 'pearl',    icon: '📿', name: '珍珠項鍊' },
+        { id: 'sapphire', icon: '💎', name: '藍寶石心' },
+        { id: 'sakura',   icon: '🌸', name: '櫻花吊墜' },
+        { id: 'rainbow',  icon: '🌈', name: '彩虹寶石' }
+      ],
+      glasses: [
+        { id: 'none',  icon: '🚫', name: '不戴' },
+        { id: 'heart', icon: '💖', name: '愛心墨鏡' },
+        { id: 'star',  icon: '⭐', name: '星星眼鏡' },
+        { id: 'round', icon: '👓', name: '小圓框' }
+      ],
+      dress: [
+        { id: 'none',     icon: '🚫', name: '原衣服' },
+        { id: 'ice',      icon: '❄️', name: '冰雪藍禮服' },
+        { id: 'pink',     icon: '🌸', name: '粉紅蓬蓬裙' },
+        { id: 'fairy',    icon: '🦋', name: '薰衣草仙子' },
+        { id: 'rainbow',  icon: '🌈', name: '彩虹星斗篷' },
+        { id: 'royal',    icon: '👑', name: '皇家金禮服' }
+      ]
+    };
+
+    const MISSIONS = [
+      {
+        id: 'ice_ball', icon: '❄️', title: '冰雪王國舞會',
+        rewardText: '解鎖隱藏「💎 冰雪女王冠」', unlockTiara: 'ice_queen',
+        checks: [
+          { label: '畫上「冰雪藍」眼影', test: s => s.eyeColor === 'ice' && s.eyeAlpha >= 0.35 },
+          { label: '戴上皇冠頭飾', test: s => ['crystal', 'ice_queen'].includes(s.tiara) },
+          { label: '換上「冰雪藍禮服」或「冰雪藍髮色」', test: s => s.dress === 'ice' || s.hairColor === 'ice' }
+        ]
+      },
+      {
+        id: 'unicorn_party', icon: '🦄', title: '獨角獸彩虹派對',
+        rewardText: '解鎖隱藏「🌈 彩虹獨角獸環」', unlockTiara: 'rainbow_halo',
+        checks: [
+          { label: '染成草莓粉 / 獨角獸紫 / 彩虹髮色', test: s => ['pink', 'purple', 'rainbow'].includes(s.hairColor) },
+          { label: '在臉上貼至少 1 張閃亮貼紙', test: s => s.stickers.length >= 1 },
+          { label: '戴上獨角獸角或彩虹光環', test: s => ['unicorn', 'rainbow_halo'].includes(s.tiara) }
+        ]
+      },
+      {
+        id: 'garden_tea', icon: '🌸', title: '春日花園茶會',
+        rewardText: '獲得「🌸 花園小精靈徽章」',
+        checks: [
+          { label: '擦上甜美口紅', test: s => s.lipColor !== 'none' && s.lipAlpha >= 0.35 },
+          { label: '拍上紅撲撲腮紅', test: s => s.blushColor !== 'none' && s.blushAlpha >= 0.35 },
+          { label: '戴上春日花環或大蝴蝶結', test: s => ['flower', 'bow'].includes(s.tiara) }
+        ]
+      },
+      {
+        id: 'star_stage', icon: '⭐', title: '星空閃耀舞台',
+        rewardText: '獲得「⭐ 超級造型師徽章」',
+        checks: [
+          { label: '畫上星空紫或獨角獸眼影', test: s => ['violet', 'unicorn'].includes(s.eyeColor) && s.eyeAlpha >= 0.35 },
+          { label: '加上星星/愛心大眼特效', test: s => s.eyeSparkle !== 'none' },
+          { label: '戴上閃亮項鍊與耳環', test: s => s.necklace !== 'none' && s.earring !== 'none' }
+        ]
+      }
+    ];
+
+    // ----------------------------------------------------------------------------
+    // 4. 遊戲即時狀態
+    // ----------------------------------------------------------------------------
+    const defaultLandmarks = () => ({
+      cx: 300, cy: 365, faceW: 236, faceH: 274,
+      leftEye: { x: 245, y: 332, w: 46 },
+      rightEye: { x: 355, y: 332, w: 46 },
+      leftCheek: { x: 222, y: 392 },
+      rightCheek: { x: 378, y: 392 },
+      mouthCenter: { x: 300, y: 444, w: 72, h: 30 },
+      lipPoly: [
+        { x: 265, y: 444 }, { x: 282, y: 433 }, { x: 300, y: 438 },
+        { x: 318, y: 433 }, { x: 335, y: 444 },
+        { x: 320, y: 458 }, { x: 300, y: 461 }, { x: 280, y: 458 }
+      ],
+      foreheadY: 224,
+      chinY: 506,
+      leftEar: { x: 180, y: 368 },
+      rightEar: { x: 420, y: 368 },
+      neckY: 536,
+      shoulderY: 595,
+      roll: 0
+    });
+
+    const state = {
+      station: 'camera',
+      sourceMode: 'model', // 'model' | 'camera_live' | 'photo'
+      modelId: 'peach',
+      cartoonStyle: 'storybook', // 'storybook' | 'pastel' | 'anime'
+      timerSec: 3,
+      countingDown: false,
+      cameraStream: null,
+      rawPhotoCanvas: null,
+      cartoonCanvas: null,
+      landmarks: defaultLandmarks(),
+      alignOffsetY: 0,
+      alignScale: 1.0,
+
+      // SPA state
+      spaTool: 'soap', // 'soap' | 'rinse'
+      faceBubbles: [], // {x, y, r, phase}
+      activeMask: null, // null | 'cucumber' | 'strawberry' | 'unicorn'
+      maskTimer: 0,
+      skinGlow: false,
+
+      // Hair state
+      hairTool: 'shampoo', // 'shampoo' | 'shower' | 'dryer' | 'curler'
+      hairStyle: 'wavy',   // 'wavy' | 'twintails' | 'braid' | 'bun' | 'bob' | 'natural'
+      hairColor: 'brown',
+      hairBubbles: [],
+      hairWetness: 0,      // 0..1
+      hairFluff: 0.35,     // 0..1
+      hairShine: 0.4,      // 0..1
+      windForce: 0,        // -1..1 live sway from hairdryer
+
+      // Makeup state
+      mkCat: 'lip',        // 'lip' | 'eye' | 'blush' | 'sparkle' | 'sticker'
+      lipColor: 'none',    lipAlpha: 0,
+      eyeColor: 'none',    eyeAlpha: 0,
+      blushColor: 'none',  blushAlpha: 0,
+      eyeSparkle: 'none',
+      activeSticker: '🦋',
+      stickers: [],        // {emoji, x, y, size, rot}
+
+      // Accessories & Dress
+      acCat: 'tiara',
+      tiara: 'none',
+      earring: 'none',
+      necklace: 'none',
+      glasses: 'none',
+      dress: 'none',
+
+      // Photo booth
+      backdrop: 'studio',  // 'studio' | 'ice' | 'garden' | 'unicorn' | 'starlight'
+      polaroidFrame: 'pink',
+      activeMissionId: null,
+
+      // Live interaction & particles
+      pointerDown: false,
+      pointerX: 300,
+      pointerY: 360,
+      particles: [],
+      ambientParticles: Array.from({ length: 28 }, () => ({
+        x: Math.random() * CW, y: Math.random() * CH,
+        r: 4 + Math.random() * 7, spd: 24 + Math.random() * 38,
+        drift: Math.random() * Math.PI * 2, kind: Math.floor(Math.random() * 3)
+      })),
+      lastPolaroidDataUrl: null
+    };
+
+    // Helper: transformed landmarks with user fine-tune sliders
+    function getLM() {
+      const b = state.landmarks;
+      const sc = state.alignScale;
+      const dy = state.alignOffsetY;
+      const tr = (p) => ({
+        x: b.cx + (p.x - b.cx) * sc,
+        y: b.cy + (p.y - b.cy) * sc + dy
+      });
+      return {
+        cx: b.cx,
+        cy: b.cy + dy,
+        faceW: b.faceW * sc,
+        faceH: b.faceH * sc,
+        leftEye: { ...tr(b.leftEye), w: b.leftEye.w * sc },
+        rightEye: { ...tr(b.rightEye), w: b.rightEye.w * sc },
+        leftCheek: tr(b.leftCheek),
+        rightCheek: tr(b.rightCheek),
+        mouthCenter: { ...tr(b.mouthCenter), w: b.mouthCenter.w * sc, h: b.mouthCenter.h * sc },
+        lipPoly: b.lipPoly.map(tr),
+        foreheadY: b.cy + (b.foreheadY - b.cy) * sc + dy,
+        chinY: b.cy + (b.chinY - b.cy) * sc + dy,
+        leftEar: tr(b.leftEar),
+        rightEar: tr(b.rightEar),
+        neckY: b.cy + (b.neckY - b.cy) * sc + dy,
+        shoulderY: b.cy + (b.shoulderY - b.cy) * sc + dy,
+        roll: b.roll || 0
+      };
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('mirror-toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+    }
+
+    function spawnBurst(x, y, emojis, count = 7) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 45 + Math.random() * 115;
+        state.particles.push({
+          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 45,
+          life: 0.75 + Math.random() * 0.45, maxLife: 1.15,
+          emoji: emojis[i % emojis.length], size: 15 + Math.random() * 13
+        });
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 5. 內建超可愛繪本小公主模特兒 + 100% 離線照片卡通化引擎
+    // ----------------------------------------------------------------------------
+    function renderBuiltInModelCanvas(modelId, style) {
+      const off = document.createElement('canvas');
+      off.width = CW; off.height = CH;
+      const g = off.getContext('2d');
+      const isLav = modelId === 'lavender';
+      const skinHi = isLav ? '#fff4ee' : '#fff1e6';
+      const skinMid = isLav ? '#fde2d4' : '#fcd8c4';
+      const skinEdge = isLav ? '#f0bba5' : '#eab094';
+      const eyeCol = isLav ? '#7c3aed' : '#78350f';
+
+      // Soft neck & shoulders
+      const neckGrad = g.createLinearGradient(0, 480, 0, 680);
+      neckGrad.addColorStop(0, skinEdge); neckGrad.addColorStop(0.25, skinMid); neckGrad.addColorStop(1, skinHi);
+      g.fillStyle = neckGrad;
+      g.beginPath();
+      g.roundRect(262, 476, 76, 95, 28);
+      g.fill();
+      g.strokeStyle = '#8b6858'; g.lineWidth = 3; g.stroke();
+
+      // Default cute pastel blouse (covered when player picks a princess dress!)
+      const topGrad = g.createLinearGradient(140, 540, 460, 720);
+      topGrad.addColorStop(0, isLav ? '#e9d5ff' : '#fbcfe8');
+      topGrad.addColorStop(1, isLav ? '#c084fc' : '#f472b6');
+      g.fillStyle = topGrad;
+      g.beginPath();
+      g.moveTo(118, 720);
+      g.quadraticCurveTo(132, 576, 260, 546);
+      g.quadraticCurveTo(300, 568, 340, 546);
+      g.quadraticCurveTo(468, 576, 482, 720);
+      g.closePath();
+      g.fill();
+      g.strokeStyle = '#6b5344'; g.lineWidth = 3.5; g.stroke();
+      // Cute lace collar
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.moveTo(248, 550); g.quadraticCurveTo(275, 586, 300, 574); g.quadraticCurveTo(325, 586, 352, 550);
+      g.quadraticCurveTo(300, 565, 248, 550);
+      g.fill();
+
+      // Cute ears
+      [182, 418].forEach(ex => {
+        g.fillStyle = skinMid;
+        g.beginPath(); g.ellipse(ex, 368, 22, 30, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#8b6858'; g.lineWidth = 3; g.stroke();
+        g.fillStyle = '#f8c4b4';
+        g.beginPath(); g.ellipse(ex, 370, 10, 15, 0, 0, Math.PI * 2); g.fill();
+      });
+
+      // Soft storybook face oval
+      const faceGrad = g.createRadialGradient(285, 330, 30, 300, 370, 155);
+      faceGrad.addColorStop(0, skinHi);
+      faceGrad.addColorStop(0.75, skinMid);
+      faceGrad.addColorStop(1, skinEdge);
+      g.fillStyle = faceGrad;
+      g.beginPath();
+      g.ellipse(300, 364, 118, 138, 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = style === 'anime' ? '#6b4c3e' : '#9c7866';
+      g.lineWidth = style === 'anime' ? 3.5 : 2.8;
+      g.stroke();
+
+      // Natural soft rosy cheeks
+      [224, 376].forEach(cx => {
+        const cg = g.createRadialGradient(cx, 394, 4, cx, 394, 32);
+        cg.addColorStop(0, 'rgba(251, 146, 168, 0.34)');
+        cg.addColorStop(1, 'rgba(251, 146, 168, 0)');
+        g.fillStyle = cg;
+        g.beginPath(); g.arc(cx, 394, 32, 0, Math.PI * 2); g.fill();
+      });
+
+      // Gentle eyebrows
+      g.strokeStyle = '#7c5643'; g.lineWidth = 4.5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(222, 294); g.quadraticCurveTo(246, 282, 270, 292); g.stroke();
+      g.beginPath(); g.moveTo(330, 292); g.quadraticCurveTo(354, 282, 378, 294); g.stroke();
+
+      // Big expressive sparkling storybook eyes
+      [245, 355].forEach((ex, idx) => {
+        const dir = idx === 0 ? -1 : 1;
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.ellipse(ex, 336, 24, 21, 0, 0, Math.PI * 2); g.fill();
+
+        const ig = g.createRadialGradient(ex, 338, 3, ex, 336, 17);
+        ig.addColorStop(0, '#1f1629');
+        ig.addColorStop(0.55, eyeCol);
+        ig.addColorStop(1, isLav ? '#c084fc' : '#b45309');
+        g.fillStyle = ig;
+        g.beginPath(); g.arc(ex, 337, 15.5, 0, Math.PI * 2); g.fill();
+
+        g.fillStyle = '#181020';
+        g.beginPath(); g.arc(ex, 337, 8, 0, Math.PI * 2); g.fill();
+
+        // Catchlights
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.arc(ex - 5, 330, 5.2, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(ex + 6, 343, 2.6, 0, Math.PI * 2); g.fill();
+
+        // Upper lash arc
+        g.strokeStyle = '#4a3028'; g.lineWidth = 4.5;
+        g.beginPath();
+        g.arc(ex, 340, 24, Math.PI * 1.12, Math.PI * 1.88);
+        g.stroke();
+        // Cute outer lash flick
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(ex + dir * 21, 326); g.lineTo(ex + dir * 27, 320);
+        g.stroke();
+      });
+
+      // Tiny cute button nose
+      g.strokeStyle = '#c48d76'; g.lineWidth = 3; g.lineCap = 'round';
+      g.beginPath(); g.arc(300, 386, 6, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+
+      // Sweet natural smile
+      g.fillStyle = '#f29ea6';
+      g.beginPath();
+      g.moveTo(268, 443);
+      g.quadraticCurveTo(285, 434, 300, 439);
+      g.quadraticCurveTo(315, 434, 332, 443);
+      g.quadraticCurveTo(300, 463, 268, 443);
+      g.fill();
+      g.strokeStyle = '#b4626c'; g.lineWidth = 2.4;
+      g.beginPath(); g.moveTo(268, 443); g.quadraticCurveTo(300, 456, 332, 443); g.stroke();
+
+      // Apply subtle style tint
+      if (style === 'pastel') {
+        g.fillStyle = 'rgba(255, 228, 242, 0.16)';
+        g.fillRect(0, 0, CW, CH);
+      } else if (style === 'anime') {
+        g.fillStyle = 'rgba(224, 242, 254, 0.10)';
+        g.fillRect(0, 0, CW, CH);
+      }
+      return off;
+    }
+
+    // 100% 離線本機照片卡通化演算法：柔膚平滑 + 卡通色階 + 溫柔繪本輪廓線 + 亮眼提亮
+    function buildCartoonFromRawPhoto(rawCanvas, style) {
+      const out = document.createElement('canvas');
+      out.width = CW; out.height = CH;
+      const g = out.getContext('2d');
+
+      // 1. 先做柔膚與色彩風格化基底（硬體加速 filter）
+      const filterMap = {
+        storybook: 'saturate(1.18) brightness(1.07) contrast(1.03)',
+        pastel:    'saturate(1.24) brightness(1.13) contrast(0.96)',
+        anime:     'saturate(1.30) brightness(1.06) contrast(1.14)'
+      };
+      g.filter = filterMap[style] || filterMap.storybook;
+      g.drawImage(rawCanvas, 0, 0, CW, CH);
+      g.filter = 'none';
+
+      // 2. 在較快解析度進行邊緣保留卡通色階化＋柔和手繪線條
+      const sw = 300, sh = 360;
+      const tmp = document.createElement('canvas');
+      tmp.width = sw; tmp.height = sh;
+      const tg = tmp.getContext('2d', { willReadFrequently: true });
+      // 先輕微模糊去除皮膚噪點
+      tg.filter = style === 'anime' ? 'blur(1.2px)' : 'blur(1.8px)';
+      tg.drawImage(out, 0, 0, sw, sh);
+      tg.filter = 'none';
+
+      const imgData = tg.getImageData(0, 0, sw, sh);
+      const d = imgData.data;
+      const lum = new Float32Array(sw * sh);
+
+      // 色階柔化量表（不會太生硬，呈現可愛插畫水彩感）
+      const levels = style === 'anime' ? 8 : style === 'pastel' ? 11 : 10;
+      const step = 255 / levels;
+
+      for (let i = 0; i < sw * sh; i++) {
+        const p = i * 4;
+        let r = d[p], gr = d[p + 1], b = d[p + 2];
+        lum[i] = 0.299 * r + 0.587 * gr + 0.114 * b;
+
+        // 柔和色階混合（65% 量化 + 35% 原色，避免膚色斷層難看）
+        const qr = Math.round(r / step) * step;
+        const qg = Math.round(gr / step) * step;
+        const qb = Math.round(b / step) * step;
+        r = r * 0.36 + qr * 0.64;
+        gr = gr * 0.36 + qg * 0.64;
+        b = b * 0.36 + qb * 0.64;
+
+        // 粉彩／繪本微暖增亮
+        if (style === 'pastel') {
+          r = Math.min(255, r * 0.92 + 24);
+          gr = Math.min(255, gr * 0.91 + 20);
+          b = Math.min(255, b * 0.93 + 24);
+        } else if (style === 'storybook') {
+          r = Math.min(255, r * 0.96 + 14);
+          gr = Math.min(255, gr * 0.95 + 10);
+          b = Math.min(255, b * 0.94 + 8);
+        }
+        d[p] = r; d[p + 1] = gr; d[p + 2] = b;
+      }
+
+      // Sobel 柔美手繪輪廓線（用溫暖可可色 #6b4c3e 而非死黑，小朋友更可愛！）
+      const edgeThreshold = style === 'anime' ? 42 : 52;
+      const edgeStrength = style === 'anime' ? 0.55 : style === 'pastel' ? 0.30 : 0.42;
+      for (let y = 1; y < sh - 1; y++) {
+        for (let x = 1; x < sw - 1; x++) {
+          const idx = y * sw + x;
+          const gx = -lum[idx - sw - 1] + lum[idx - sw + 1] - 2 * lum[idx - 1] + 2 * lum[idx + 1] - lum[idx + sw - 1] + lum[idx + sw + 1];
+          const gy = -lum[idx - sw - 1] - 2 * lum[idx - sw] - lum[idx - sw + 1] + lum[idx + sw - 1] + 2 * lum[idx + sw] + lum[idx + sw + 1];
+          const mag = Math.sqrt(gx * gx + gy * gy);
+          if (mag > edgeThreshold) {
+            const k = Math.min(edgeStrength, ((mag - edgeThreshold) / 140) * edgeStrength);
+            const p = idx * 4;
+            d[p]     = d[p]     * (1 - k) + 98 * k;
+            d[p + 1] = d[p + 1] * (1 - k) + 68 * k;
+            d[p + 2] = d[p + 2] * (1 - k) + 56 * k;
+          }
+        }
+      }
+      tg.putImageData(imgData, 0, 0);
+
+      // 3. 合成回主解析度＋夢幻柔光提亮
+      g.clearRect(0, 0, CW, CH);
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(tmp, 0, 0, CW, CH);
+
+      // 輕微柔光夢幻光澤
+      g.save();
+      g.globalAlpha = style === 'pastel' ? 0.22 : 0.14;
+      g.filter = 'blur(8px) brightness(1.15)';
+      g.drawImage(tmp, 0, 0, CW, CH);
+      g.restore();
+
+      return out;
+    }
+
+    function refreshBasePortrait() {
+      if (state.sourceMode === 'photo' && state.rawPhotoCanvas) {
+        state.cartoonCanvas = buildCartoonFromRawPhoto(state.rawPhotoCanvas, state.cartoonStyle);
+      } else {
+        state.cartoonCanvas = renderBuiltInModelCanvas(state.modelId, state.cartoonStyle);
+        state.landmarks = defaultLandmarks();
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 6. MediaPipe FaceLandmarker 自動 468 點五官對齊（離線失敗時自動使用智慧預設）
+    // ----------------------------------------------------------------------------
+    let faceLandmarker = null;
+    let faceLoaderPromise = null;
+    async function ensureFaceLandmarker() {
+      if (faceLandmarker) return faceLandmarker;
+      if (faceLoaderPromise) return faceLoaderPromise;
+      faceLoaderPromise = (async () => {
+        try {
+          const visionMod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+          const fileset = await visionMod.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+          faceLandmarker = await visionMod.FaceLandmarker.createFromOptions(fileset, {
+            baseOptions: {
+              modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+              delegate: 'GPU'
+            },
+            runningMode: 'IMAGE',
+            numFaces: 1
+          });
+          return faceLandmarker;
+        } catch (_) {
+          return null;
+        }
+      })();
+      return faceLoaderPromise;
+    }
+
+    async function detectLandmarksOnPhoto(photoCanvas) {
+      const detector = await ensureFaceLandmarker();
+      if (!detector) return defaultLandmarks();
+      try {
+        const res = detector.detect(photoCanvas);
+        if (!res.faceLandmarks || !res.faceLandmarks.length) return defaultLandmarks();
+        const pts = res.faceLandmarks[0];
+        const pt = (i) => ({ x: pts[i].x * CW, y: pts[i].y * CH });
+
+        const top = pt(10), chin = pt(152), lEar = pt(234), rEar = pt(454);
+        const lEyeOut = pt(33), lEyeIn = pt(133), rEyeIn = pt(362), rEyeOut = pt(263);
+        const lEye = { x: (lEyeOut.x + lEyeIn.x) / 2, y: (lEyeOut.y + lEyeIn.y) / 2, w: Math.hypot(lEyeIn.x - lEyeOut.x, lEyeIn.y - lEyeOut.y) * 1.18 };
+        const rEye = { x: (rEyeOut.x + rEyeIn.x) / 2, y: (rEyeOut.y + rEyeIn.y) / 2, w: Math.hypot(rEyeOut.x - rEyeIn.x, rEyeOut.y - rEyeIn.y) * 1.18 };
+
+        const lipIdxs = [61, 40, 37, 0, 267, 270, 291, 321, 314, 17, 84, 91];
+        const lipPoly = lipIdxs.map(pt);
+        const lMouth = pt(61), rMouth = pt(291), uMouth = pt(0), dMouth = pt(17);
+        const faceW = Math.hypot(rEar.x - lEar.x, rEar.y - lEar.y);
+        const faceH = Math.hypot(chin.x - top.x, chin.y - top.y);
+        const cx = (lEar.x + rEar.x) / 2;
+        const cy = (top.y + chin.y) / 2;
+        const roll = Math.atan2(rEye.y - lEye.y, rEye.x - lEye.x);
+
+        return {
+          cx, cy, faceW, faceH,
+          leftEye: lEye,
+          rightEye: rEye,
+          leftCheek: pt(116),
+          rightCheek: pt(345),
+          mouthCenter: {
+            x: (lMouth.x + rMouth.x) / 2,
+            y: (uMouth.y + dMouth.y) / 2,
+            w: Math.hypot(rMouth.x - lMouth.x, rMouth.y - lMouth.y),
+            h: Math.max(16, Math.hypot(dMouth.x - uMouth.x, dMouth.y - uMouth.y))
+          },
+          lipPoly,
+          foreheadY: top.y,
+          chinY: chin.y,
+          leftEar: { x: lEar.x - faceW * 0.04, y: lEar.y + faceH * 0.05 },
+          rightEar: { x: rEar.x + faceW * 0.04, y: rEar.y + faceH * 0.05 },
+          neckY: chin.y + faceH * 0.14,
+          shoulderY: chin.y + faceH * 0.36,
+          roll
+        };
+      } catch (_) {
+        return defaultLandmarks();
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 7. 相機啟動 + 3秒/5秒倒數拍照 + 變身卡通臉
+    // ----------------------------------------------------------------------------
+    async function startCamera() {
+      audio.unlock();
+      if (state.cameraStream) {
+        state.sourceMode = 'camera_live';
+        showToast('💖 把臉放進愛心框框裡喔！');
+        audio.speak('cam_ready', true);
+        return;
+      }
+      const statusEl = document.getElementById('cam-status');
+      statusEl.textContent = '🎥 正在開啟前鏡頭，請允許相機權限...';
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 1280 } },
+          audio: false
+        });
+        state.cameraStream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        state.sourceMode = 'camera_live';
+        const shutterBtn = document.getElementById('shutter-btn');
+        shutterBtn.disabled = false;
+        shutterBtn.classList.remove('opacity-60');
+        statusEl.textContent = '✨ 鏡頭開啟成功！把臉對準愛心框框，按「倒數拍照」就會變身卡通小公主！';
+        showToast('💖 把臉放進愛心框框裡！');
+        audio.speak('cam_ready', true);
+        ensureFaceLandmarker(); // 背景預載五官定位模型
+      } catch (_) {
+        statusEl.textContent = '💡 無法開啟相機（沒關係，可以先點下方「桃桃小公主」或「紫藤小公主」馬上玩喔！）';
+        showToast('先選可愛小模特兒一起玩吧！');
+      }
+    }
+
+    function stopCamera() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach(t => t.stop());
+        state.cameraStream = null;
+      }
+    }
+
+    async function startCountdownCapture() {
+      if (!state.cameraStream || state.countingDown) return;
+      audio.unlock();
+      state.countingDown = true;
+      const overlay = document.getElementById('countdown-overlay');
+      const numEl = document.getElementById('countdown-num');
+      overlay.classList.remove('hidden');
+
+      for (let s = state.timerSec; s >= 1; s--) {
+        numEl.textContent = String(s);
+        numEl.classList.remove('pop-bounce');
+        void numEl.offsetWidth;
+        numEl.classList.add('pop-bounce');
+        audio.speak(`count_${s}`, true);
+        audio.playTone(s === 1 ? 880 : 587, 0.16, 'triangle', 0.14);
+        await new Promise(r => setTimeout(r, 1000));
+      }
+
+      overlay.classList.add('hidden');
+      const flash = document.getElementById('flash-overlay');
+      flash.style.opacity = '1';
+      audio.playShutter();
+      setTimeout(() => { flash.style.opacity = '0'; }, 180);
+
+      // Capture mirrored square/portrait crop from live video
+      const raw = document.createElement('canvas');
+      raw.width = CW; raw.height = CH;
+      const rg = raw.getContext('2d');
+      const vw = videoEl.videoWidth || 640, vh = videoEl.videoHeight || 480;
+      const targetAsp = CW / CH;
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if (vw / vh > targetAsp) {
+        sw = vh * targetAsp; sx = (vw - sw) / 2;
+      } else {
+        sh = vw / targetAsp; sy = (vh - sh) / 2;
+      }
+      rg.save();
+      rg.translate(CW, 0); rg.scale(-1, 1);
+      rg.drawImage(videoEl, sx, sy, sw, sh, 0, 0, CW, CH);
+      rg.restore();
+
+      state.rawPhotoCanvas = raw;
+      state.sourceMode = 'photo';
+      state.alignOffsetY = 0;
+      state.alignScale = 1.0;
+      document.getElementById('align-y').value = '0';
+      document.getElementById('align-scale').value = '100';
+      document.getElementById('open-align-btn').classList.remove('hidden');
+
+      state.cartoonCanvas = buildCartoonFromRawPhoto(raw, state.cartoonStyle);
+      state.landmarks = await detectLandmarksOnPhoto(raw);
+      state.hairStyle = 'natural'; // 拍自己的照片先保留原本真髮，隨時可換假髮造型！
+      syncHairStyleUI();
+      stopCamera();
+
+      state.countingDown = false;
+      spawnBurst(CW / 2, CH / 2, ['✨', '💖', '🌸', '⭐'], 18);
+      showToast('✨ 變身成可愛卡通小公主囉！');
+      audio.speak('cartoon_done', true);
+      audio.playSparkle();
+      document.getElementById('cam-status').textContent = '🎉 卡通變身完成！可以切換上方 3 種畫風，或點「下一步」開始做 SPA 與化妝囉！';
+    }
+
+    // ----------------------------------------------------------------------------
+    // 8. 繪製引擎：夢幻場景、立體美髮(含風吹動態)、SPA、智慧彩妝、皇冠禮服、拍立得
+    // ----------------------------------------------------------------------------
+    function getHairPalette() {
+      return HAIR_COLORS.find(c => c.id === state.hairColor) || HAIR_COLORS[0];
+    }
+
+    function makeHairFill(g, x1, y1, x2, y2) {
+      const pal = getHairPalette();
+      const grad = g.createLinearGradient(x1, y1, x2, y2);
+      if (pal.main === 'rainbow') {
+        grad.addColorStop(0, '#f472b6');
+        grad.addColorStop(0.28, '#c084fc');
+        grad.addColorStop(0.55, '#38bdf8');
+        grad.addColorStop(0.80, '#34d399');
+        grad.addColorStop(1, '#fbbf24');
+      } else {
+        grad.addColorStop(0, pal.hi);
+        grad.addColorStop(0.45, pal.main);
+        grad.addColorStop(1, pal.dark);
+      }
+      return grad;
+    }
+
+    function drawDreamyBackdrop(g, now) {
+      const bg = state.backdrop;
+      const grad = g.createLinearGradient(0, 0, 0, CH);
+      if (bg === 'ice') {
+        grad.addColorStop(0, '#0ea5e9'); grad.addColorStop(0.5, '#7dd3fc'); grad.addColorStop(1, '#e0f2fe');
+        g.fillStyle = grad; g.fillRect(0, 0, CW, CH);
+        // Crystal castle silhouette
+        g.fillStyle = 'rgba(255,255,255,0.28)';
+        [[70, 520, 48, 220], [130, 460, 58, 280], [430, 470, 56, 270], [495, 525, 46, 215]].forEach(([x, y, w, h]) => {
+          g.fillRect(x, y, w, h);
+          g.beginPath(); g.moveTo(x - 6, y); g.lineTo(x + w / 2, y - 62); g.lineTo(x + w + 6, y); g.fill();
+        });
+      } else if (bg === 'garden') {
+        grad.addColorStop(0, '#fde2f3'); grad.addColorStop(0.55, '#fff5f7'); grad.addColorStop(1, '#bbf7d0');
+        g.fillStyle = grad; g.fillRect(0, 0, CW, CH);
+        g.fillStyle = 'rgba(244, 114, 182, 0.22)';
+        [[90, 90, 62], [510, 110, 74], [70, 640, 78], [530, 630, 82]].forEach(([x, y, r]) => {
+          g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        });
+      } else if (bg === 'unicorn') {
+        grad.addColorStop(0, '#fbcfe8'); grad.addColorStop(0.38, '#e9d5ff'); grad.addColorStop(0.7, '#bae6fd'); grad.addColorStop(1, '#fef9c3');
+        g.fillStyle = grad; g.fillRect(0, 0, CW, CH);
+        // Pastel rainbow arc
+        ['#fda4af', '#fdba74', '#fde047', '#86efac', '#93c5fd', '#d8b4fe'].forEach((col, i) => {
+          g.strokeStyle = col; g.lineWidth = 18; g.globalAlpha = 0.55;
+          g.beginPath(); g.arc(CW / 2, 480, 320 - i * 18, Math.PI, Math.PI * 2); g.stroke();
+        });
+        g.globalAlpha = 1;
+      } else if (bg === 'starlight') {
+        grad.addColorStop(0, '#1e1b4b'); grad.addColorStop(0.55, '#4c1d95'); grad.addColorStop(1, '#be185d');
+        g.fillStyle = grad; g.fillRect(0, 0, CW, CH);
+        // Stage spotlights
+        g.save(); g.globalAlpha = 0.22;
+        g.fillStyle = '#fde047';
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(280, CH); g.lineTo(120, CH); g.closePath(); g.fill();
+        g.fillStyle = '#67e8f9';
+        g.beginPath(); g.moveTo(CW, 0); g.lineTo(320, CH); g.lineTo(480, CH); g.closePath(); g.fill();
+        g.restore();
+      } else {
+        // Default cozy pink vanity curtain studio
+        grad.addColorStop(0, '#fff0f7'); grad.addColorStop(0.55, '#fff9ee'); grad.addColorStop(1, '#fde8f3');
+        g.fillStyle = grad; g.fillRect(0, 0, CW, CH);
+        // Cute scalloped salon drapes at top corners
+        g.fillStyle = 'rgba(244, 114, 182, 0.16)';
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(150, 0); g.quadraticCurveTo(85, 220, 0, 380); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(CW, 0); g.lineTo(CW - 150, 0); g.quadraticCurveTo(CW - 85, 220, CW, 380); g.closePath(); g.fill();
+      }
+
+      // Soft warm vanity halo behind head
+      const halo = g.createRadialGradient(CW / 2, 340, 40, CW / 2, 340, 270);
+      halo.addColorStop(0, 'rgba(255,255,255,0.52)');
+      halo.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = halo; g.fillRect(0, 0, CW, CH);
+    }
+
+    function drawHairBack(g, lm, now) {
+      if (state.hairStyle === 'natural') return;
+      const sway = Math.sin(now * 0.0028) * 5 + state.windForce * 36;
+      const fluff = 1 + state.hairFluff * 0.10;
+      const fw = lm.faceW * fluff;
+      const pal = getHairPalette();
+      g.save();
+      g.translate(lm.cx, lm.cy);
+      g.rotate(lm.roll);
+      g.translate(-lm.cx, -lm.cy);
+      g.fillStyle = makeHairFill(g, lm.cx - fw, lm.foreheadY - 80, lm.cx + fw, lm.chinY + 220);
+      g.strokeStyle = pal.dark;
+      g.lineWidth = 4;
+
+      if (state.hairStyle === 'wavy') {
+        g.beginPath();
+        g.moveTo(lm.cx - fw * 0.72, lm.foreheadY + 10);
+        g.bezierCurveTo(lm.cx - fw * 1.12 + sway * 0.4, lm.cy + 30, lm.cx - fw * 1.04 + sway, lm.chinY + 95, lm.cx - fw * 0.65 + sway, lm.chinY + 185);
+        g.quadraticCurveTo(lm.cx + sway * 0.7, lm.chinY + 225, lm.cx + fw * 0.65 + sway, lm.chinY + 185);
+        g.bezierCurveTo(lm.cx + fw * 1.04 + sway, lm.chinY + 95, lm.cx + fw * 1.12 + sway * 0.4, lm.cy + 30, lm.cx + fw * 0.72, lm.foreheadY + 10);
+        g.quadraticCurveTo(lm.cx, lm.foreheadY - fw * 0.48, lm.cx - fw * 0.72, lm.foreheadY + 10);
+        g.fill(); g.stroke();
+      } else if (state.hairStyle === 'twintails') {
+        // Crown base
+        g.beginPath();
+        g.ellipse(lm.cx, lm.foreheadY + 50, fw * 0.68, fw * 0.62, 0, 0, Math.PI * 2);
+        g.fill(); g.stroke();
+        // Left & right bouncy twin-tails
+        [-1, 1].forEach(dir => {
+          g.beginPath();
+          g.moveTo(lm.cx + dir * fw * 0.54, lm.foreheadY + 25);
+          g.bezierCurveTo(
+            lm.cx + dir * fw * 1.25 + sway * 0.5, lm.cy - 20,
+            lm.cx + dir * fw * 1.32 + sway, lm.chinY + 70,
+            lm.cx + dir * fw * 0.85 + sway, lm.chinY + 140
+          );
+          g.bezierCurveTo(
+            lm.cx + dir * fw * 0.58 + sway * 0.7, lm.chinY + 90,
+            lm.cx + dir * fw * 0.76 + sway * 0.4, lm.cy + 20,
+            lm.cx + dir * fw * 0.46, lm.foreheadY + 55
+          );
+          g.closePath(); g.fill(); g.stroke();
+          // Cute hair tie ribbon
+          g.fillStyle = '#f472b6';
+          g.beginPath(); g.ellipse(lm.cx + dir * fw * 0.64, lm.foreheadY + 26, 18, 11, dir * 0.4, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = '#6b5344'; g.lineWidth = 2.5; g.stroke();
+          g.fillStyle = makeHairFill(g, lm.cx - fw, lm.foreheadY - 80, lm.cx + fw, lm.chinY + 220);
+          g.strokeStyle = pal.dark; g.lineWidth = 4;
+        });
+      } else if (state.hairStyle === 'braid') {
+        // Crown + Elsa side braid
+        g.beginPath();
+        g.ellipse(lm.cx, lm.foreheadY + 62, fw * 0.68, fw * 0.66, 0, 0, Math.PI * 2);
+        g.fill(); g.stroke();
+        for (let i = 0; i < 6; i++) {
+          const bx = lm.cx + fw * 0.58 + Math.sin(i * 0.8) * 10 + sway * (0.25 + i * 0.12);
+          const by = lm.cy + 55 + i * 36;
+          const br = 28 - i * 2.2;
+          g.beginPath(); g.ellipse(bx, by, br * 0.9, br * 0.78, (i % 2 ? 0.35 : -0.35), 0, Math.PI * 2); g.fill(); g.stroke();
+        }
+        // Snowflake tie at end
+        g.fillStyle = '#38bdf8';
+        g.beginPath(); g.arc(lm.cx + fw * 0.58 + sway * 0.9, lm.cy + 268, 12, 0, Math.PI * 2); g.fill();
+      } else if (state.hairStyle === 'bun') {
+        // High princess bun on top
+        g.beginPath(); g.arc(lm.cx, lm.foreheadY - fw * 0.38, fw * 0.34, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.beginPath(); g.ellipse(lm.cx, lm.foreheadY + 58, fw * 0.68, fw * 0.64, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      } else if (state.hairStyle === 'bob') {
+        g.beginPath();
+        g.moveTo(lm.cx - fw * 0.68, lm.foreheadY + 12);
+        g.bezierCurveTo(lm.cx - fw * 0.96 + sway * 0.35, lm.cy + 45, lm.cx - fw * 0.78 + sway * 0.5, lm.chinY + 25, lm.cx - fw * 0.45 + sway * 0.4, lm.chinY + 28);
+        g.lineTo(lm.cx + fw * 0.45 + sway * 0.4, lm.chinY + 28);
+        g.bezierCurveTo(lm.cx + fw * 0.78 + sway * 0.5, lm.chinY + 25, lm.cx + fw * 0.96 + sway * 0.35, lm.cy + 45, lm.cx + fw * 0.68, lm.foreheadY + 12);
+        g.quadraticCurveTo(lm.cx, lm.foreheadY - fw * 0.45, lm.cx - fw * 0.68, lm.foreheadY + 12);
+        g.fill(); g.stroke();
+      }
+      g.restore();
+    }
+
+    function drawHairFront(g, lm, now) {
+      const sway = Math.sin(now * 0.0032) * 3.5 + state.windForce * 22;
+      const pal = getHairPalette();
+      g.save();
+      g.translate(lm.cx, lm.cy);
+      g.rotate(lm.roll);
+      g.translate(-lm.cx, -lm.cy);
+
+      if (state.hairStyle === 'natural') {
+        // 即使選原本真髮，染髮噴霧也能在頭頂加一層柔和挑染光澤！
+        if (state.hairColor !== 'brown') {
+          g.save();
+          g.globalAlpha = 0.24;
+          g.fillStyle = makeHairFill(g, lm.cx - lm.faceW * 0.7, lm.foreheadY - 70, lm.cx + lm.faceW * 0.7, lm.foreheadY + 40);
+          g.beginPath();
+          g.ellipse(lm.cx, lm.foreheadY - 12, lm.faceW * 0.64, lm.faceH * 0.24, 0, Math.PI, Math.PI * 2);
+          g.fill();
+          g.restore();
+        }
+      } else {
+        const fw = lm.faceW * (1 + state.hairFluff * 0.08);
+        g.fillStyle = makeHairFill(g, lm.cx - fw * 0.6, lm.foreheadY - 75, lm.cx + fw * 0.6, lm.foreheadY + 90);
+        g.strokeStyle = pal.dark;
+        g.lineWidth = 3.5;
+
+        // Cute sweeping storybook bangs
+        g.beginPath();
+        g.moveTo(lm.cx - fw * 0.62, lm.foreheadY + 48);
+        g.quadraticCurveTo(lm.cx - fw * 0.68, lm.foreheadY - fw * 0.36, lm.cx, lm.foreheadY - fw * 0.36);
+        g.quadraticCurveTo(lm.cx + fw * 0.68, lm.foreheadY - fw * 0.36, lm.cx + fw * 0.62, lm.foreheadY + 48);
+        // Bangs scallops
+        g.quadraticCurveTo(lm.cx + fw * 0.42 + sway * 0.25, lm.foreheadY + 8, lm.cx + fw * 0.24 + sway * 0.35, lm.foreheadY + 52);
+        g.quadraticCurveTo(lm.cx + fw * 0.08 + sway * 0.25, lm.foreheadY + 12, lm.cx - fw * 0.04 + sway * 0.35, lm.foreheadY + 56);
+        g.quadraticCurveTo(lm.cx - fw * 0.24 + sway * 0.25, lm.foreheadY + 12, lm.cx - fw * 0.42 + sway * 0.35, lm.foreheadY + 50);
+        g.quadraticCurveTo(lm.cx - fw * 0.54, lm.foreheadY + 20, lm.cx - fw * 0.62, lm.foreheadY + 48);
+        g.closePath();
+        g.fill(); g.stroke();
+
+        // Angel halo shine band (stronger after using Magic Curler!)
+        g.strokeStyle = `rgba(255, 255, 255, ${0.28 + state.hairShine * 0.45})`;
+        g.lineWidth = 7; g.lineCap = 'round';
+        g.beginPath();
+        g.arc(lm.cx, lm.foreheadY + 34, fw * 0.46, Math.PI * 1.18, Math.PI * 1.44);
+        g.stroke();
+        g.beginPath();
+        g.arc(lm.cx, lm.foreheadY + 34, fw * 0.46, Math.PI * 1.56, Math.PI * 1.82);
+        g.stroke();
+      }
+
+      // Damp hair water droplets if wet!
+      if (state.hairWetness > 0.08) {
+        g.fillStyle = `rgba(125, 211, 252, ${0.4 + state.hairWetness * 0.5})`;
+        for (let i = 0; i < 9; i++) {
+          const wx = lm.cx - lm.faceW * 0.52 + (i / 8) * lm.faceW * 1.04;
+          const wy = lm.foreheadY + 20 + ((now * 0.06 + i * 37) % 90);
+          g.beginPath();
+          g.moveTo(wx, wy - 7); g.quadraticCurveTo(wx + 5, wy + 2, wx, wy + 7); g.quadraticCurveTo(wx - 5, wy + 2, wx, wy - 7);
+          g.fill();
+        }
+      }
+      g.restore();
+    }
+
+    function drawPrincessDress(g, lm) {
+      if (state.dress === 'none') return;
+      const y0 = lm.neckY + 12;
+      const w = lm.faceW * 1.55;
+      const palettes = {
+        ice:     ['#7dd3fc', '#0284c7', '#e0f2fe', '❄️'],
+        pink:    ['#fbcfe8', '#ec4899', '#fff1f2', '💖'],
+        fairy:   ['#e9d5ff', '#9333ea', '#f5f3ff', '🦋'],
+        rainbow: ['#fda4af', '#a855f7', '#fef08a', '🌈'],
+        royal:   ['#fde68a', '#d97706', '#fffbeb', '👑']
+      }[state.dress];
+      if (!palettes) return;
+      const [c1, c2, lace, gem] = palettes;
+
+      g.save();
+      // Fairy wings behind shoulders if fairy dress!
+      if (state.dress === 'fairy') {
+        g.fillStyle = 'rgba(216, 180, 254, 0.52)';
+        g.strokeStyle = '#a855f7'; g.lineWidth = 3;
+        [-1, 1].forEach(dir => {
+          g.beginPath();
+          g.ellipse(lm.cx + dir * w * 0.52, y0 + 55, 82, 52, dir * -0.35, 0, Math.PI * 2);
+          g.fill(); g.stroke();
+        });
+      }
+
+      const dg = g.createLinearGradient(lm.cx - w / 2, y0, lm.cx + w / 2, CH);
+      if (state.dress === 'rainbow') {
+        dg.addColorStop(0, '#f472b6'); dg.addColorStop(0.5, '#a855f7'); dg.addColorStop(1, '#38bdf8');
+      } else {
+        dg.addColorStop(0, c1); dg.addColorStop(1, c2);
+      }
+      g.fillStyle = dg;
+      g.strokeStyle = '#6b5344'; g.lineWidth = 3.5;
+
+      // Puff sleeves + sweet princess bodice
+      g.beginPath();
+      g.moveTo(lm.cx - w * 0.62, CH + 10);
+      g.quadraticCurveTo(lm.cx - w * 0.65, y0 + 18, lm.cx - w * 0.24, y0);
+      g.quadraticCurveTo(lm.cx, y0 + 36, lm.cx + w * 0.24, y0);
+      g.quadraticCurveTo(lm.cx + w * 0.65, y0 + 18, lm.cx + w * 0.62, CH + 10);
+      g.closePath();
+      g.fill(); g.stroke();
+
+      // Lace ruffled neckline
+      g.fillStyle = lace;
+      for (let i = -3; i <= 3; i++) {
+        g.beginPath();
+        g.arc(lm.cx + i * 24, y0 + 18 + Math.cos(i * 0.45) * 14, 15, 0, Math.PI * 2);
+        g.fill();
+      }
+      // Center brooch emblem
+      g.font = '32px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(gem, lm.cx, y0 + 56);
+      g.restore();
+    }
+
+    function drawMakeupLayer(g, lm, now) {
+      g.save();
+      // 1. Gradient Eyeshadow on upper eyelids
+      if (state.eyeColor !== 'none' && state.eyeAlpha > 0.02) {
+        const ec = EYE_COLORS.find(c => c.id === state.eyeColor);
+        if (ec && ec.color) {
+          [lm.leftEye, lm.rightEye].forEach(eye => {
+            g.save();
+            g.globalAlpha = 0.56 * state.eyeAlpha;
+            const r = eye.w * 0.72;
+            const eg = g.createRadialGradient(eye.x, eye.y - r * 0.35, r * 0.1, eye.x, eye.y - r * 0.2, r);
+            if (ec.color === 'rainbow') {
+              eg.addColorStop(0, '#f472b6'); eg.addColorStop(0.5, '#c084fc'); eg.addColorStop(1, 'rgba(56,189,248,0)');
+            } else {
+              eg.addColorStop(0, ec.color); eg.addColorStop(1, 'rgba(255,255,255,0)');
+            }
+            g.fillStyle = eg;
+            g.beginPath();
+            g.ellipse(eye.x, eye.y - eye.w * 0.28, eye.w * 0.74, eye.w * 0.42, 0, Math.PI, Math.PI * 2);
+            g.fill();
+            // Shimmer flecks
+            g.fillStyle = '#ffffff';
+            g.globalAlpha = 0.85 * state.eyeAlpha;
+            for (let k = -1; k <= 1; k++) {
+              g.beginPath();
+              g.arc(eye.x + k * eye.w * 0.28, eye.y - eye.w * 0.34 + Math.sin(now * 0.008 + k) * 2, 2.2, 0, Math.PI * 2);
+              g.fill();
+            }
+            g.restore();
+          });
+        }
+      }
+
+      // 2. Cheek Blush Puff
+      if (state.blushColor !== 'none' && state.blushAlpha > 0.02) {
+        const bc = BLUSH_COLORS.find(c => c.id === state.blushColor);
+        if (bc && bc.color) {
+          [lm.leftCheek, lm.rightCheek].forEach(ch => {
+            g.save();
+            g.globalAlpha = 0.48 * state.blushAlpha;
+            const r = lm.faceW * 0.19;
+            const bg = g.createRadialGradient(ch.x, ch.y, 4, ch.x, ch.y, r);
+            bg.addColorStop(0, bc.color); bg.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = bg;
+            g.beginPath(); g.arc(ch.x, ch.y, r, 0, Math.PI * 2); g.fill();
+            g.restore();
+          });
+        }
+      }
+
+      // 3. Cute Eye Sparkles & Curled Lashes
+      if (state.eyeSparkle !== 'none') {
+        [lm.leftEye, lm.rightEye].forEach((eye, idx) => {
+          const dir = idx === 0 ? -1 : 1;
+          if (state.eyeSparkle === 'lashes' || state.eyeSparkle === 'both') {
+            g.strokeStyle = '#3b1f2b'; g.lineWidth = 3.2; g.lineCap = 'round';
+            for (let k = 0; k < 4; k++) {
+              const ang = Math.PI * (1.15 + k * 0.22);
+              const x1 = eye.x + Math.cos(ang) * eye.w * 0.52;
+              const y1 = eye.y + Math.sin(ang) * eye.w * 0.36;
+              g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 + Math.cos(ang) * 10 + dir * 3, y1 + Math.sin(ang) * 10 - 3); g.stroke();
+            }
+          }
+          if (state.eyeSparkle === 'star' || state.eyeSparkle === 'both') {
+            g.font = `${Math.round(eye.w * 0.36)}px sans-serif`;
+            g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText('✨', eye.x + 4, eye.y - 3);
+          } else if (state.eyeSparkle === 'heart') {
+            g.font = `${Math.round(eye.w * 0.30)}px sans-serif`;
+            g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText('💖', eye.x + 2, eye.y - 2);
+          }
+        });
+      }
+
+      // 4. Glossy Auto-Clipped Lipstick
+      if (state.lipColor !== 'none' && state.lipAlpha > 0.02) {
+        const lc = LIP_COLORS.find(c => c.id === state.lipColor);
+        if (lc && lc.color && lm.lipPoly.length > 3) {
+          g.save();
+          g.globalAlpha = 0.72 * state.lipAlpha;
+          g.fillStyle = lc.color;
+          g.beginPath();
+          lm.lipPoly.forEach((p, i) => i === 0 ? g.moveTo(p.x, p.y) : g.lineTo(p.x, p.y));
+          g.closePath();
+          g.fill();
+          // Glossy jelly highlight
+          g.globalAlpha = 0.65 * state.lipAlpha;
+          g.fillStyle = '#ffffff';
+          g.beginPath();
+          g.ellipse(lm.mouthCenter.x - lm.mouthCenter.w * 0.14, lm.mouthCenter.y + lm.mouthCenter.h * 0.18, lm.mouthCenter.w * 0.16, lm.mouthCenter.h * 0.12, -0.1, 0, Math.PI * 2);
+          g.fill();
+          g.restore();
+        }
+      }
+
+      // 5. Face-Paint Stickers
+      state.stickers.forEach(st => {
+        g.save();
+        g.translate(st.x, st.y);
+        g.rotate(st.rot || 0);
+        g.font = `${st.size}px sans-serif`;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.shadowColor = 'rgba(255,255,255,0.85)'; g.shadowBlur = 8;
+        g.fillText(st.emoji, 0, 0);
+        g.restore();
+      });
+
+      // 6. Healthy SPA post-mask radiant sparkle
+      if (state.skinGlow) {
+        g.save();
+        g.globalAlpha = 0.55 + 0.35 * Math.sin(now * 0.006);
+        g.font = '20px sans-serif';
+        g.fillText('✨', lm.leftCheek.x - 18, lm.leftCheek.y - 16);
+        g.fillText('✨', lm.rightCheek.x + 12, lm.rightCheek.y - 12);
+        g.restore();
+      }
+      g.restore();
+    }
+
+    function drawSPALayer(g, lm, now) {
+      // Face foam bubbles
+      state.faceBubbles.forEach(b => {
+        const wob = Math.sin(now * 0.005 + b.phase) * 2;
+        const bg = g.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 2, b.x, b.y, b.r);
+        bg.addColorStop(0, 'rgba(255,255,255,0.95)');
+        bg.addColorStop(0.65, 'rgba(255, 228, 242, 0.78)');
+        bg.addColorStop(1, 'rgba(244, 114, 182, 0.35)');
+        g.fillStyle = bg;
+        g.beginPath(); g.arc(b.x + wob, b.y, b.r, 0, Math.PI * 2); g.fill();
+      });
+
+      // Active cute sheet mask
+      if (state.activeMask) {
+        g.save();
+        const maskColors = {
+          cucumber: 'rgba(134, 239, 172, 0.66)',
+          strawberry: 'rgba(253, 164, 175, 0.66)',
+          unicorn: 'rgba(216, 180, 254, 0.68)'
+        };
+        g.fillStyle = maskColors[state.activeMask];
+        g.beginPath();
+        g.ellipse(lm.cx, lm.cy + 10, lm.faceW * 0.44, lm.faceH * 0.44, 0, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.stroke();
+        // Cutouts / cucumbers over eyes
+        if (state.activeMask === 'cucumber') {
+          [lm.leftEye, lm.rightEye].forEach(eye => {
+            g.fillStyle = '#22c55e'; g.beginPath(); g.arc(eye.x, eye.y, 26, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#bbf7d0'; g.beginPath(); g.arc(eye.x, eye.y, 20, 0, Math.PI * 2); g.fill();
+          });
+        } else {
+          const emo = state.activeMask === 'strawberry' ? '🍓' : '🦄';
+          g.font = '32px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(emo, lm.leftCheek.x, lm.leftCheek.y);
+          g.fillText(emo, lm.rightCheek.x, lm.rightCheek.y);
+        }
+        g.restore();
+      }
+    }
+
+    function drawHairBubbles(g, now) {
+      state.hairBubbles.forEach(b => {
+        const wob = Math.sin(now * 0.005 + b.phase) * 3;
+        const bg = g.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 2, b.x, b.y, b.r);
+        bg.addColorStop(0, 'rgba(255,255,255,0.96)');
+        bg.addColorStop(0.55, b.tint);
+        bg.addColorStop(1, 'rgba(255,255,255,0.5)');
+        g.fillStyle = bg;
+        g.beginPath(); g.arc(b.x + wob, b.y, b.r, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 1.6; g.stroke();
+      });
+    }
+
+    function drawAccessories(g, lm, now) {
+      g.save();
+      g.translate(lm.cx, lm.cy);
+      g.rotate(lm.roll);
+      g.translate(-lm.cx, -lm.cy);
+
+      // 1. Necklace
+      if (state.necklace !== 'none') {
+        const ny = lm.neckY + 6;
+        g.strokeStyle = state.necklace === 'pearl' ? '#ffffff' : '#fbbf24';
+        g.lineWidth = 4;
+        g.beginPath();
+        g.arc(lm.cx, ny - 28, lm.faceW * 0.32, 0.22 * Math.PI, 0.78 * Math.PI);
+        g.stroke();
+        if (state.necklace === 'pearl') {
+          for (let i = -4; i <= 4; i++) {
+            const a = Math.PI * 0.5 + i * 0.14;
+            g.fillStyle = '#ffffff'; g.strokeStyle = '#cbd5e1'; g.lineWidth = 1.5;
+            g.beginPath(); g.arc(lm.cx + Math.cos(a) * lm.faceW * 0.32, ny - 28 + Math.sin(a) * lm.faceW * 0.32, 7.5, 0, Math.PI * 2); g.fill(); g.stroke();
+          }
+        } else {
+          const sym = { sapphire: '💎', sakura: '🌸', rainbow: '🌈' }[state.necklace] || '💎';
+          g.font = '28px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(sym, lm.cx, ny + lm.faceW * 0.32 - 22);
+        }
+      }
+
+      // 2. Earrings
+      if (state.earring !== 'none') {
+        const sym = { pearl: '⚪', heart: '💖', snow: '❄️', star: '⭐' }[state.earring] || '💎';
+        g.font = '26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(sym, lm.leftEar.x - 4, lm.leftEar.y + 24);
+        g.fillText(sym, lm.rightEar.x + 4, lm.rightEar.y + 24);
+      }
+
+      // 3. Cute Glasses
+      if (state.glasses !== 'none') {
+        const ey = (lm.leftEye.y + lm.rightEye.y) / 2;
+        const dist = lm.rightEye.x - lm.leftEye.x;
+        const r = Math.max(28, dist * 0.34);
+        g.strokeStyle = state.glasses === 'round' ? '#d97706' : '#ec4899';
+        g.lineWidth = 5;
+        // Bridge
+        g.beginPath(); g.moveTo(lm.leftEye.x + r * 0.85, ey); g.lineTo(lm.rightEye.x - r * 0.85, ey); g.stroke();
+        [lm.leftEye, lm.rightEye].forEach(eye => {
+          g.fillStyle = state.glasses === 'round' ? 'rgba(255,255,255,0.22)' : 'rgba(244, 114, 182, 0.36)';
+          if (state.glasses === 'heart') {
+            g.beginPath();
+            g.moveTo(eye.x, eye.y + r * 0.85);
+            g.bezierCurveTo(eye.x - r * 1.25, eye.y + r * 0.1, eye.x - r * 0.9, eye.y - r * 0.95, eye.x, eye.y - r * 0.25);
+            g.bezierCurveTo(eye.x + r * 0.9, eye.y - r * 0.95, eye.x + r * 1.25, eye.y + r * 0.1, eye.x, eye.y + r * 0.85);
+            g.fill(); g.stroke();
+          } else {
+            g.beginPath(); g.arc(eye.x, ey, r * 0.88, 0, Math.PI * 2); g.fill(); g.stroke();
+            if (state.glasses === 'star') {
+              g.font = '24px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+              g.fillText('⭐', eye.x - r * 0.5, ey - r * 0.55);
+            }
+          }
+        });
+      }
+
+      // 4. Tiaras & Headbands
+      if (state.tiara !== 'none') {
+        const ty = lm.foreheadY - lm.faceH * 0.14;
+        const tw = lm.faceW * 0.62;
+        if (state.tiara === 'crystal' || state.tiara === 'ice_queen') {
+          const isIce = state.tiara === 'ice_queen';
+          const cg = g.createLinearGradient(lm.cx - tw, ty - 70, lm.cx + tw, ty + 10);
+          if (isIce) { cg.addColorStop(0, '#e0f2fe'); cg.addColorStop(0.5, '#38bdf8'); cg.addColorStop(1, '#bae6fd'); }
+          else { cg.addColorStop(0, '#fef08a'); cg.addColorStop(0.5, '#f59e0b'); cg.addColorStop(1, '#fde047'); }
+          g.fillStyle = cg; g.strokeStyle = '#6b5344'; g.lineWidth = 3.5;
+          const hMul = isIce ? 1.32 : 1.0;
+          g.beginPath();
+          g.moveTo(lm.cx - tw * 0.72, ty + 14);
+          g.lineTo(lm.cx - tw * 0.82, ty - 42 * hMul);
+          g.lineTo(lm.cx - tw * 0.35, ty - 14 * hMul);
+          g.lineTo(lm.cx, ty - 68 * hMul);
+          g.lineTo(lm.cx + tw * 0.35, ty - 14 * hMul);
+          g.lineTo(lm.cx + tw * 0.82, ty - 42 * hMul);
+          g.lineTo(lm.cx + tw * 0.72, ty + 14);
+          g.closePath();
+          g.fill(); g.stroke();
+          // Sparkling center jewel
+          g.fillStyle = isIce ? '#ffffff' : '#ec4899';
+          g.beginPath(); g.arc(lm.cx, ty - 16, 11, 0, Math.PI * 2); g.fill();
+          if (isIce) {
+            g.font = '26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText('❄️', lm.cx, ty - 76);
+          }
+        } else if (state.tiara === 'unicorn' || state.tiara === 'rainbow_halo') {
+          // Rainbow headband arc
+          if (state.tiara === 'rainbow_halo') {
+            ['#f472b6', '#fbbf24', '#34d399', '#38bdf8', '#c084fc'].forEach((c, i) => {
+              g.strokeStyle = c; g.lineWidth = 8;
+              g.beginPath(); g.arc(lm.cx, ty + 48, tw * 1.08 - i * 8, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+            });
+          }
+          // Cute golden unicorn horn + pastel ears
+          [-1, 1].forEach(dir => {
+            g.fillStyle = '#fff1f2'; g.strokeStyle = '#6b5344'; g.lineWidth = 3;
+            g.beginPath();
+            g.moveTo(lm.cx + dir * 32, ty + 6); g.lineTo(lm.cx + dir * 74, ty - 52); g.lineTo(lm.cx + dir * 92, ty + 14);
+            g.closePath(); g.fill(); g.stroke();
+          });
+          const hg = g.createLinearGradient(lm.cx, ty - 108, lm.cx, ty + 8);
+          hg.addColorStop(0, '#fef08a'); hg.addColorStop(0.5, '#f472b6'); hg.addColorStop(1, '#c084fc');
+          g.fillStyle = hg; g.strokeStyle = '#6b5344'; g.lineWidth = 3;
+          g.beginPath(); g.moveTo(lm.cx - 22, ty + 8); g.lineTo(lm.cx, ty - 105); g.lineTo(lm.cx + 22, ty + 8); g.closePath(); g.fill(); g.stroke();
+          g.font = '28px sans-serif'; g.textAlign = 'center';
+          g.fillText('🌸', lm.cx - 32, ty + 10); g.fillText('🌸', lm.cx + 32, ty + 10);
+        } else if (state.tiara === 'bunny') {
+          [-1, 1].forEach(dir => {
+            g.save();
+            g.translate(lm.cx + dir * 56, ty - 44);
+            g.rotate(dir * 0.16 + Math.sin(now * 0.004 + dir) * 0.05);
+            g.fillStyle = '#ffffff'; g.strokeStyle = '#6b5344'; g.lineWidth = 3.5;
+            g.beginPath(); g.ellipse(0, 0, 26, 68, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+            g.fillStyle = '#fbcfe8';
+            g.beginPath(); g.ellipse(0, 4, 14, 48, 0, 0, Math.PI * 2); g.fill();
+            g.restore();
+          });
+        } else if (state.tiara === 'flower') {
+          const flowers = ['🌸', '🌼', '🌷', '🌺', '🌸', '🌼', '🌷'];
+          g.font = '32px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          flowers.forEach((f, i) => {
+            const frac = (i / (flowers.length - 1)) - 0.5;
+            g.fillText(f, lm.cx + frac * tw * 1.9, ty + Math.abs(frac) * 32);
+          });
+        } else if (state.tiara === 'bow') {
+          g.fillStyle = '#f472b6'; g.strokeStyle = '#6b5344'; g.lineWidth = 3.5;
+          [-1, 1].forEach(dir => {
+            g.beginPath();
+            g.moveTo(lm.cx, ty - 12);
+            g.bezierCurveTo(lm.cx + dir * 92, ty - 75, lm.cx + dir * 105, ty + 32, lm.cx, ty + 6);
+            g.closePath(); g.fill(); g.stroke();
+          });
+          g.fillStyle = '#fde047';
+          g.beginPath(); g.arc(lm.cx, ty - 4, 18, 0, Math.PI * 2); g.fill(); g.stroke();
+        }
+      }
+      g.restore();
+    }
+
+    function drawAmbientPhotoParticles(g, dt, now) {
+      if (state.backdrop === 'studio') return;
+      const emojiMap = {
+        ice: ['❄️', '✨', '❄️'],
+        garden: ['🌸', '🌷', '✨'],
+        unicorn: ['🫧', '⭐', '🌈'],
+        starlight: ['⭐', '✨', '🎆']
+      }[state.backdrop] || ['✨'];
+
+      g.save();
+      state.ambientParticles.forEach(p => {
+        p.y += p.spd * dt;
+        p.x += Math.sin(now * 0.002 + p.drift) * 20 * dt;
+        if (p.y > CH + 24) { p.y = -24; p.x = Math.random() * CW; }
+        g.font = `${Math.round(p.r * 2.5)}px sans-serif`;
+        g.globalAlpha = 0.82;
+        g.fillText(emojiMap[p.kind % emojiMap.length], p.x, p.y);
+      });
+      g.restore();
+    }
+
+    function drawHeldToolCursor(g, now) {
+      if (!state.pointerDown) return;
+      let icon = null;
+      if (state.station === 'spa') icon = state.spaTool === 'soap' ? '🧴' : '🚿';
+      else if (state.station === 'hair') {
+        icon = { shampoo: '🫧', shower: '🚿', dryer: '💨', curler: '✨' }[state.hairTool];
+      } else if (state.station === 'makeup') {
+        icon = { lip: '💄', eye: '🖌️', blush: '🌸', sparkle: '✨', sticker: state.activeSticker }[state.mkCat];
+      }
+      if (!icon) return;
+
+      g.save();
+      // Hairdryer live wind lines!
+      if (state.station === 'hair' && state.hairTool === 'dryer') {
+        const dir = state.pointerX < CW / 2 ? 1 : -1;
+        g.strokeStyle = 'rgba(255, 255, 255, 0.78)'; g.lineWidth = 4; g.lineCap = 'round';
+        for (let k = -1; k <= 1; k++) {
+          const offset = ((now * 0.25 + k * 25) % 85);
+          g.beginPath();
+          g.moveTo(state.pointerX + dir * (28 + offset), state.pointerY + k * 18);
+          g.lineTo(state.pointerX + dir * (64 + offset), state.pointerY + k * 22);
+          g.stroke();
+        }
+      }
+      g.font = '46px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.shadowColor = 'rgba(107,83,68,0.35)'; g.shadowBlur = 10;
+      g.fillText(icon, state.pointerX, state.pointerY - 12);
+      g.restore();
+    }
+
+    function drawSceneToContext(g, dt, now, isSnapshot = false) {
+      g.clearRect(0, 0, CW, CH);
+      drawDreamyBackdrop(g, now);
+
+      // Live Camera Preview Mode
+      if (state.sourceMode === 'camera_live' && state.cameraStream && videoEl.readyState >= 2) {
+        const vw = videoEl.videoWidth || 640, vh = videoEl.videoHeight || 480;
+        const targetAsp = CW / CH;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (vw / vh > targetAsp) { sw = vh * targetAsp; sx = (vw - sw) / 2; }
+        else { sh = vw / targetAsp; sy = (vh - sh) / 2; }
+        g.save();
+        g.translate(CW, 0); g.scale(-1, 1);
+        g.drawImage(videoEl, sx, sy, sw, sh, 0, 0, CW, CH);
+        g.restore();
+
+        // Cute Heart & Crown Alignment Guide Overlay
+        g.save();
+        g.strokeStyle = 'rgba(255, 255, 255, 0.9)'; g.lineWidth = 4; g.setLineDash([12, 10]);
+        g.beginPath(); g.ellipse(CW / 2, 360, 145, 180, 0, 0, Math.PI * 2); g.stroke();
+        g.setLineDash([]);
+        g.font = '48px sans-serif'; g.textAlign = 'center';
+        g.fillText('👑', CW / 2, 162 + Math.sin(now * 0.005) * 6);
+        g.restore();
+        return;
+      }
+
+      const lm = getLM();
+
+      // 1. Back hair layer
+      drawHairBack(g, lm, now);
+
+      // 2. Portrait (Built-in model or Offline Cartoonized Photo)
+      if (state.cartoonCanvas) {
+        if (state.sourceMode === 'photo' && state.backdrop !== 'studio') {
+          // Soft oval vignette blend so dreamy castle/rainbow background shines cleanly around her!
+          g.save();
+          g.beginPath();
+          g.ellipse(lm.cx, lm.cy + 45, lm.faceW * 0.96, lm.faceH * 1.18, 0, 0, Math.PI * 2);
+          g.clip();
+          g.drawImage(state.cartoonCanvas, 0, 0, CW, CH);
+          g.restore();
+          // Dreamy feathered border
+          g.save();
+          g.strokeStyle = 'rgba(255,255,255,0.68)'; g.lineWidth = 8;
+          g.beginPath();
+          g.ellipse(lm.cx, lm.cy + 45, lm.faceW * 0.96, lm.faceH * 1.18, 0, 0, Math.PI * 2);
+          g.stroke();
+          g.restore();
+        } else {
+          g.drawImage(state.cartoonCanvas, 0, 0, CW, CH);
+        }
+      }
+
+      // 3. Princess Dress Collar over shoulders
+      drawPrincessDress(g, lm);
+
+      // 4. Smart Auto-Fit Makeup + Stickers
+      drawMakeupLayer(g, lm, now);
+
+      // 5. SPA bubbles & sheet mask
+      if (!isSnapshot) drawSPALayer(g, lm, now);
+
+      // 6. Front Hair Bangs & Shine
+      drawHairFront(g, lm, now);
+      if (!isSnapshot) drawHairBubbles(g, now);
+
+      // 7. Tiaras, Earrings, Necklaces, Glasses
+      drawAccessories(g, lm, now);
+
+      // 8. Ambient falling snowflakes / petals / bubbles / fireworks
+      drawAmbientPhotoParticles(g, dt, now);
+
+      // 9. Interactive sparkle bursts & active held tool
+      if (!isSnapshot) {
+        state.particles = state.particles.filter(p => {
+          p.life -= dt;
+          p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt;
+          if (p.life <= 0) return false;
+          g.save();
+          g.globalAlpha = Math.max(0, p.life / p.maxLife);
+          g.font = `${Math.round(p.size)}px sans-serif`;
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(p.emoji, p.x, p.y);
+          g.restore();
+          return true;
+        });
+        drawHeldToolCursor(g, now);
+      }
+    }
+
+    // ----------------------------------------------------------------------------
+    // 9. 觸控與滑鼠互動邏輯（搓泡泡、花灑沖水、吹風機吹乾、塗口紅眼影腮紅、貼貼紙）
+    // ----------------------------------------------------------------------------
+    function canvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * CW,
+        y: ((e.clientY - rect.top) / rect.height) * CH
+      };
+    }
+
+    let lastRubSound = 0;
+    function applyTouchAction(x, y, isTap = false) {
+      if (state.sourceMode === 'camera_live') return;
+      const lm = getLM();
+      const now = performance.now();
+
+      if (state.station === 'spa') {
+        if (state.spaTool === 'soap') {
+          if (state.faceBubbles.length < 48 && Math.hypot(x - lm.cx, y - lm.cy) < lm.faceW * 0.72) {
+            state.faceBubbles.push({ x: x + (Math.random() - 0.5) * 18, y: y + (Math.random() - 0.5) * 18, r: 12 + Math.random() * 14, phase: Math.random() * 6 });
+            if (now - lastRubSound > 160) { audio.playBubblePop(); lastRubSound = now; }
+            if (state.faceBubbles.length === 12) {
+              audio.speak('spa_soap');
+              document.getElementById('spa-status-text').textContent = '🚿 好多草莓泡泡喔！換「溫水小花灑」沖乾淨吧！';
+            }
+          }
+        } else if (state.spaTool === 'rinse') {
+          const before = state.faceBubbles.length;
+          state.faceBubbles = state.faceBubbles.filter(b => Math.hypot(b.x - x, b.y - y) > 48);
+          if (Math.random() < 0.45) spawnBurst(x, y, ['💧', '✨'], 2);
+          if (now - lastRubSound > 140) { audio.playWaterDrop(); lastRubSound = now; }
+          if (before > 0 && state.faceBubbles.length === 0) {
+            state.skinGlow = true;
+            document.getElementById('spa-glow-badge').classList.remove('hidden');
+            document.getElementById('spa-status-text').textContent = '✨ 洗得好乾淨！可以敷可愛面膜或去美髮沙龍囉！';
+            audio.speak('spa_rinse', true);
+            audio.playSparkle();
+          }
+        }
+      } else if (state.station === 'hair') {
+        if (state.hairTool === 'shampoo') {
+          // Tap existing bubble to pop it!
+          if (isTap) {
+            const idx = state.hairBubbles.findIndex(b => Math.hypot(b.x - x, b.y - y) < b.r + 8);
+            if (idx >= 0) {
+              const popped = state.hairBubbles.splice(idx, 1)[0];
+              spawnBurst(popped.x, popped.y, ['✨', '🫧'], 4);
+              audio.playBubblePop();
+              return;
+            }
+          }
+          if (state.hairBubbles.length < 44 && y < lm.cy + 40) {
+            const tints = ['rgba(244,114,182,0.45)', 'rgba(192,132,252,0.45)', 'rgba(56,189,248,0.45)', 'rgba(253,224,71,0.45)'];
+            state.hairBubbles.push({
+              x: x + (Math.random() - 0.5) * 24, y: y + (Math.random() - 0.5) * 24,
+              r: 14 + Math.random() * 18, phase: Math.random() * 6,
+              tint: tints[Math.floor(Math.random() * tints.length)]
+            });
+            if (now - lastRubSound > 170) { audio.playBubblePop(); lastRubSound = now; }
+            if (state.hairBubbles.length === 10) audio.speak('hair_shampoo');
+            updateHairStatusPill();
+          }
+        } else if (state.hairTool === 'shower') {
+          const before = state.hairBubbles.length;
+          state.hairBubbles = state.hairBubbles.filter(b => Math.hypot(b.x - x, b.y - y) > 54);
+          state.hairWetness = Math.min(1, state.hairWetness + 0.045);
+          state.hairFluff = Math.max(0, state.hairFluff - 0.03);
+          if (Math.random() < 0.5) spawnBurst(x, y, ['💧'], 2);
+          if (now - lastRubSound > 130) { audio.playWaterDrop(); lastRubSound = now; }
+          if (before > 0 && state.hairBubbles.length === 0) audio.speak('hair_shower', true);
+          updateHairStatusPill();
+        } else if (state.hairTool === 'dryer') {
+          state.windForce = x < CW / 2 ? 0.95 : -0.95;
+          const prevWet = state.hairWetness;
+          state.hairWetness = Math.max(0, state.hairWetness - 0.035);
+          state.hairFluff = Math.min(1, state.hairFluff + 0.035);
+          if (prevWet > 0.15 && state.hairWetness <= 0.15) {
+            audio.speak('hair_dryer', true);
+            audio.playSparkle();
+            spawnBurst(lm.cx, lm.foreheadY, ['✨', '💖'], 8);
+          }
+          updateHairStatusPill();
+        } else if (state.hairTool === 'curler') {
+          state.hairShine = Math.min(1, state.hairShine + 0.05);
+          if (Math.random() < 0.4) spawnBurst(x, y, ['✨', '⭐'], 2);
+          if (now - lastRubSound > 260) { audio.playSparkle(); lastRubSound = now; }
+          if (state.hairShine > 0.92) audio.speak('hair_curl');
+          updateHairStatusPill();
+        }
+      } else if (state.station === 'makeup') {
+        if (state.mkCat === 'sticker' && isTap) {
+          state.stickers.push({ emoji: state.activeSticker, x, y, size: 32 + Math.random() * 8, rot: (Math.random() - 0.5) * 0.35 });
+          spawnBurst(x, y, ['✨', '💖'], 5);
+          audio.playSparkle();
+          audio.speak('makeup_sticker');
+          checkMissions();
+          return;
+        }
+        if (state.mkCat === 'lip') {
+          if (state.lipColor === 'none') { state.lipColor = 'berry'; renderMakeupOptions(); }
+          state.lipAlpha = Math.min(1, state.lipAlpha + 0.14);
+          if (Math.random() < 0.35) spawnBurst(lm.mouthCenter.x, lm.mouthCenter.y, ['✨', '💖'], 2);
+          if (now - lastRubSound > 240) { audio.playTone(740, 0.08, 'sine', 0.09, 980); lastRubSound = now; }
+          if (state.lipAlpha >= 0.95) audio.speak('makeup_lip');
+          checkMissions();
+        } else if (state.mkCat === 'eye') {
+          if (state.eyeColor === 'none') { state.eyeColor = 'pink'; renderMakeupOptions(); }
+          state.eyeAlpha = Math.min(1, state.eyeAlpha + 0.14);
+          if (Math.random() < 0.35) spawnBurst(x, y, ['✨', '⭐'], 2);
+          if (now - lastRubSound > 240) { audio.playTone(880, 0.08, 'triangle', 0.08, 1240); lastRubSound = now; }
+          if (state.eyeAlpha >= 0.95) audio.speak('makeup_eye');
+          checkMissions();
+        } else if (state.mkCat === 'blush') {
+          if (state.blushColor === 'none') { state.blushColor = 'peach'; renderMakeupOptions(); }
+          state.blushAlpha = Math.min(1, state.blushAlpha + 0.14);
+          if (Math.random() < 0.35) spawnBurst(x, y, ['🌸', '💖'], 2);
+          if (now - lastRubSound > 240) { audio.playTone(580, 0.09, 'sine', 0.08, 720); lastRubSound = now; }
+          if (state.blushAlpha >= 0.95) audio.speak('makeup_blush');
+          checkMissions();
+        }
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      audio.unlock();
+      const pt = canvasCoords(e);
+      state.pointerDown = true;
+      state.pointerX = pt.x; state.pointerY = pt.y;
+      if (state.station === 'hair' && state.hairTool === 'dryer') audio.setDryerSound(true);
+      applyTouchAction(pt.x, pt.y, true);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.pointerDown) return;
+      const pt = canvasCoords(e);
+      state.pointerX = pt.x; state.pointerY = pt.y;
+      applyTouchAction(pt.x, pt.y, false);
+    });
+    const endPointer = () => {
+      state.pointerDown = false;
+      audio.setDryerSound(false);
+    };
+    window.addEventListener('pointerup', endPointer);
+    window.addEventListener('pointercancel', endPointer);
+
+    // ----------------------------------------------------------------------------
+    // 10. 派對小任務檢查 ＋ 拍立得寫真合成與下載
+    // ----------------------------------------------------------------------------
+    function checkMissions() {
+      MISSIONS.forEach(m => {
+        if (salonSave.badges.includes(m.id)) return;
+        if (m.checks.every(c => c.test(state))) {
+          salonSave.badges.push(m.id);
+          if (m.unlockTiara && !salonSave.unlockedTiaras.includes(m.unlockTiara)) {
+            salonSave.unlockedTiaras.push(m.unlockTiara);
+          }
+          persistSalonSave();
+          renderAccOptions();
+          renderMissionList();
+          spawnBurst(CW / 2, CH * 0.38, ['🎆', '✨', '👑', '💖', '⭐'], 26);
+          showToast(`🎉 完成「${m.title}」！${m.rewardText}`);
+          audio.speak('mission_done', true);
+          audio.playFanfare();
+        }
+      });
+      updateActiveMissionBanner();
+    }
+
+    function updateTopBadges() {
+      document.getElementById('mission-badge-count').textContent = `${salonSave.badges.length}/${MISSIONS.length}`;
+      document.getElementById('album-count').textContent = String(salonSave.album.length);
+    }
+
+    function updateActiveMissionBanner() {
+      const pill = document.getElementById('active-mission-pill');
+      const txt = document.getElementById('active-mission-text');
+      const m = MISSIONS.find(x => x.id === state.activeMissionId);
+      if (!m) { pill.classList.add('hidden'); return; }
+      const doneCnt = m.checks.filter(c => c.test(state)).length;
+      pill.classList.remove('hidden');
+      txt.textContent = `${m.icon} ${m.title} (${doneCnt}/${m.checks.length})`;
+    }
+
+    function generatePolaroidSnapshot() {
+      audio.unlock();
+      const flash = document.getElementById('flash-overlay');
+      flash.style.opacity = '1';
+      audio.playShutter();
+      setTimeout(() => { flash.style.opacity = '0'; }, 200);
+
+      const pCanvas = document.createElement('canvas');
+      pCanvas.width = 680; pCanvas.height = 880;
+      const pg = pCanvas.getContext('2d');
+
+      // Polaroid frame background
+      const fGrad = pg.createLinearGradient(0, 0, 680, 880);
+      if (state.polaroidFrame === 'rainbow') {
+        fGrad.addColorStop(0, '#fdf2f8'); fGrad.addColorStop(0.5, '#f3e8ff'); fGrad.addColorStop(1, '#e0f2fe');
+      } else if (state.polaroidFrame === 'ice') {
+        fGrad.addColorStop(0, '#f0f9ff'); fGrad.addColorStop(1, '#bae6fd');
+      } else {
+        fGrad.addColorStop(0, '#ffffff'); fGrad.addColorStop(1, '#fff1f7');
+      }
+      pg.fillStyle = fGrad;
+      pg.fillRect(0, 0, 680, 880);
+
+      // Render crisp portrait scene into inner polaroid window
+      const inner = document.createElement('canvas');
+      inner.width = CW; inner.height = CH;
+      drawSceneToContext(inner.getContext('2d'), 0, performance.now(), true);
+      pg.drawImage(inner, 40, 40, 600, 720);
+      pg.strokeStyle = '#fbcfe8'; pg.lineWidth = 6;
+      pg.strokeRect(40, 40, 600, 720);
+
+      // Cute caption at bottom
+      const today = new Date().toLocaleDateString('zh-TW');
+      pg.fillStyle = '#6b5344';
+      pg.font = '900 32px "Noto Sans TC", sans-serif';
+      pg.textAlign = 'center';
+      pg.fillText('✨ 小公主魔法今日造型 ✨', 340, 816);
+      pg.fillStyle = '#ec4899';
+      pg.font = '700 20px "Noto Sans TC", sans-serif';
+      pg.fillText(`Princess Magic Salon · ${today}`, 340, 852);
+
+      const pngUrl = pCanvas.toDataURL('image/png');
+      const thumbUrl = pCanvas.toDataURL('image/jpeg', 0.78);
+      state.lastPolaroidDataUrl = pngUrl;
+
+      salonSave.album.unshift({ id: Date.now(), img: thumbUrl, date: today });
+      persistSalonSave();
+
+      document.getElementById('polaroid-img').src = pngUrl;
+      document.getElementById('polaroid-modal').classList.remove('hidden');
+      audio.speak('photo_snap', true);
+      audio.playFanfare();
+    }
+
+    // ----------------------------------------------------------------------------
+    // 11. UI 渲染與按鈕事件綁定
+    // ----------------------------------------------------------------------------
+    function switchStation(stName) {
+      audio.unlock();
+      state.station = stName;
+      if (stName !== 'camera' && state.sourceMode === 'camera_live') {
+        stopCamera();
+        state.sourceMode = state.rawPhotoCanvas ? 'photo' : 'model';
+        refreshBasePortrait();
+      }
+      document.querySelectorAll('.station-pill').forEach(b => b.classList.toggle('active', b.dataset.station === stName));
+      document.querySelectorAll('.station-panel').forEach(p => p.classList.toggle('hidden', p.id !== `panel-${stName}`));
+
+      const introClip = { spa: 'spa_intro', hair: 'hair_intro', makeup: 'makeup_intro', dress: 'dress_intro', photo: 'photo_intro' }[stName];
+      if (introClip) audio.speak(introClip);
+    }
+
+    function updateHairStatusPill() {
+      const el = document.getElementById('hair-state-pill');
+      if (state.hairBubbles.length > 0) el.textContent = `🫧 泡泡洗頭中 (${state.hairBubbles.length})`;
+      else if (state.hairWetness > 0.25) el.textContent = `💧 頭髮濕答答（快吹乾！）`;
+      else if (state.hairShine > 0.75) el.textContent = `✨ 閃亮柔順天使光！`;
+      else el.textContent = `柔順蓬鬆 ✨`;
+    }
+
+    function syncHairStyleUI() {
+      document.querySelectorAll('.hairstyle-btn').forEach(b => b.classList.toggle('active', b.dataset.hairstyle === state.hairStyle));
+    }
+
+    function renderHairColorSwatches() {
+      const row = document.getElementById('hair-color-row');
+      row.innerHTML = '';
+      HAIR_COLORS.forEach(hc => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = hc.name;
+        btn.className = `swatch-dot ${state.hairColor === hc.id ? 'active' : ''}`;
+        btn.style.background = hc.main === 'rainbow'
+          ? 'linear-gradient(135deg, #f472b6, #a855f7, #38bdf8, #34d399, #fbbf24)'
+          : hc.main;
+        btn.addEventListener('click', () => {
+          audio.unlock();
+          state.hairColor = hc.id;
+          renderHairColorSwatches();
+          spawnBurst(CW / 2, 220, ['✨', '🌈'], 6);
+          showToast(`🌈 染成「${hc.name}」囉！`);
+          audio.speak('hair_dye');
+          audio.playSparkle();
+          checkMissions();
+        });
+        row.appendChild(btn);
+      });
+    }
+
+    function renderMakeupOptions() {
+      const box = document.getElementById('makeup-options');
+      const hint = document.getElementById('makeup-hint');
+      const stickerCtrl = document.getElementById('sticker-controls');
+      box.innerHTML = '';
+      stickerCtrl.classList.toggle('hidden', state.mkCat !== 'sticker');
+
+      if (state.mkCat === 'lip') {
+        hint.textContent = '💋 選喜歡的口紅顏色，在嘴唇上塗塗抹抹（或點「✨ 一鍵塗好」）！';
+        LIP_COLORS.forEach(c => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.title = c.name;
+          b.className = `swatch-dot ${state.lipColor === c.id ? 'active' : ''}`;
+          b.style.background = c.color || '#ffffff';
+          if (!c.color) b.textContent = '🚫';
+          b.addEventListener('click', () => {
+            audio.unlock();
+            state.lipColor = c.id;
+            state.lipAlpha = c.id === 'none' ? 0 : Math.max(0.75, state.lipAlpha);
+            renderMakeupOptions();
+            if (c.id !== 'none') { audio.playSparkle(); audio.speak('makeup_lip'); showToast(`💋 擦上「${c.name}」果凍唇蜜！`); }
+            checkMissions();
+          });
+          box.appendChild(b);
+        });
+      } else if (state.mkCat === 'eye') {
+        hint.textContent = '🎨 選夢幻眼影，幫眼睛畫上閃亮亮的漸層色彩！';
+        EYE_COLORS.forEach(c => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.title = c.name;
+          b.className = `swatch-dot ${state.eyeColor === c.id ? 'active' : ''}`;
+          b.style.background = c.color === 'rainbow' ? 'linear-gradient(135deg,#f472b6,#c084fc,#38bdf8)' : (c.color || '#ffffff');
+          if (!c.color) b.textContent = '🚫';
+          b.addEventListener('click', () => {
+            audio.unlock();
+            state.eyeColor = c.id;
+            state.eyeAlpha = c.id === 'none' ? 0 : Math.max(0.8, state.eyeAlpha);
+            renderMakeupOptions();
+            if (c.id !== 'none') { audio.playSparkle(); audio.speak('makeup_eye'); showToast(`🎨 畫上「${c.name}」眼影！`); }
+            checkMissions();
+          });
+          box.appendChild(b);
+        });
+      } else if (state.mkCat === 'blush') {
+        hint.textContent = '🌸 選紅潤腮紅，讓臉頰紅撲撲像小蘋果！';
+        BLUSH_COLORS.forEach(c => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.title = c.name;
+          b.className = `swatch-dot ${state.blushColor === c.id ? 'active' : ''}`;
+          b.style.background = c.color || '#ffffff';
+          if (!c.color) b.textContent = '🚫';
+          b.addEventListener('click', () => {
+            audio.unlock();
+            state.blushColor = c.id;
+            state.blushAlpha = c.id === 'none' ? 0 : Math.max(0.8, state.blushAlpha);
+            renderMakeupOptions();
+            if (c.id !== 'none') { audio.playSparkle(); audio.speak('makeup_blush'); showToast(`🌸 拍上「${c.name}」腮紅！`); }
+            checkMissions();
+          });
+          box.appendChild(b);
+        });
+      } else if (state.mkCat === 'sparkle') {
+        hint.textContent = '✨ 幫眼睛加上可愛的星星瞳孔、愛心高光與長睫毛！';
+        EYE_SPARKLES.forEach(sp => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `tool-tile px-3 py-2 text-xs font-black flex items-center gap-1 ${state.eyeSparkle === sp.id ? 'active' : ''}`;
+          b.innerHTML = `<span class="text-base">${sp.icon}</span><span>${sp.name}</span>`;
+          b.addEventListener('click', () => {
+            audio.unlock();
+            state.eyeSparkle = sp.id;
+            renderMakeupOptions();
+            if (sp.id !== 'none') { audio.playSparkle(); audio.speak('makeup_eye'); }
+            checkMissions();
+          });
+          box.appendChild(b);
+        });
+      } else if (state.mkCat === 'sticker') {
+        hint.textContent = '🦋 先選一張喜歡的貼紙，再點鏡子裡的臉頰就能貼上去喔！';
+        STICKER_LIST.forEach(em => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `tool-tile w-11 h-11 text-2xl flex items-center justify-center ${state.activeSticker === em ? 'active' : ''}`;
+          b.textContent = em;
+          b.addEventListener('click', () => {
+            audio.unlock();
+            state.activeSticker = em;
+            renderMakeupOptions();
+          });
+          box.appendChild(b);
+        });
+      }
+    }
+
+    function renderAccOptions() {
+      const grid = document.getElementById('acc-options-grid');
+      grid.innerHTML = '';
+      const list = ACC_CATALOG[state.acCat] || [];
+      const curVal = state[state.acCat];
+      list.forEach(item => {
+        const locked = item.secret && !salonSave.unlockedTiaras.includes(item.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `tool-tile p-2 text-center ${curVal === item.id ? 'active' : ''} ${locked ? 'opacity-65' : ''}`;
+        btn.innerHTML = `
+          <div class="text-2xl">${locked ? '🔒' : item.icon}</div>
+          <div class="text-[11px] font-black mt-0.5">${item.name}</div>
+          ${locked ? '<div class="text-[9px] text-amber-700 font-bold">派對任務解鎖</div>' : ''}
+        `;
+        btn.addEventListener('click', () => {
+          audio.unlock();
+          if (locked) {
+            showToast('💌 完成「派對任務」就能解鎖這款隱藏皇冠喔！');
+            openMissionModal();
+            return;
+          }
+          state[state.acCat] = item.id;
+          renderAccOptions();
+          if (item.id !== 'none') {
+            spawnBurst(CW / 2, 260, ['✨', '👑', '💖'], 8);
+            showToast(`✨ 換上「${item.name}」囉！`);
+            audio.playSparkle();
+            audio.speak('dress_wow');
+          }
+          checkMissions();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderMissionList() {
+      const list = document.getElementById('mission-list');
+      list.innerHTML = '';
+      MISSIONS.forEach(m => {
+        const done = salonSave.badges.includes(m.id);
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border-2 p-3 ${done ? 'bg-emerald-50 border-emerald-400' : 'bg-amber-50/70 border-[#6b5344]'}`;
+        const checksHtml = m.checks.map(c => {
+          const ok = done || c.test(state);
+          return `<div class="text-xs font-bold ${ok ? 'text-emerald-700' : 'text-[#6b5344]'}">${ok ? '✅' : '⬜'} ${c.label}</div>`;
+        }).join('');
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="font-black text-sm">${m.icon} ${m.title}</div>
+            <span class="text-[11px] font-black px-2 py-0.5 rounded-full ${done ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900'}">${done ? '已完成 🎉' : '進行中'}</span>
+          </div>
+          <div class="space-y-1 mb-2">${checksHtml}</div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-black text-pink-600">🎁 ${m.rewardText}</span>
+            ${!done ? `<button type="button" class="track-mission-btn story-btn story-btn-pink px-2.5 py-1 text-[11px]">接受邀請</button>` : ''}
+          </div>
+        `;
+        const trackBtn = card.querySelector('.track-mission-btn');
+        if (trackBtn) {
+          trackBtn.addEventListener('click', () => {
+            state.activeMissionId = m.id;
+            updateActiveMissionBanner();
+            document.getElementById('mission-modal').classList.add('hidden');
+            showToast(`💌 開始「${m.title}」任務！`);
+            audio.speak('mission_new', true);
+          });
+        }
+        list.appendChild(card);
+      });
+    }
+
+    function openMissionModal() {
+      renderMissionList();
+      document.getElementById('mission-modal').classList.remove('hidden');
+    }
+
+    function renderAlbumGrid() {
+      const grid = document.getElementById('album-grid');
+      grid.innerHTML = '';
+      if (!salonSave.album.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm font-bold text-[#7c604c]">還沒有拍立得照片喔～打扮好到「🎬 6.棚拍寫真」拍一張吧！</div>`;
+        return;
+      }
+      salonSave.album.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white border-2 border-[#6b5344] rounded-2xl p-1.5 shadow flex flex-col gap-1';
+        card.innerHTML = `
+          <img src="${item.img}" alt="造型照" class="w-full rounded-xl block" />
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[10px] font-bold text-[#7c604c]">${item.date}</span>
+            <div class="flex gap-1">
+              <button type="button" class="dl-btn text-xs" title="下載">💾</button>
+              <button type="button" class="del-btn text-xs" title="刪除">🗑️</button>
+            </div>
+          </div>
+        `;
+        card.querySelector('.dl-btn').addEventListener('click', () => downloadDataUrl(item.img, `princess_salon_${item.id}.jpg`));
+        card.querySelector('.del-btn').addEventListener('click', () => {
+          salonSave.album.splice(idx, 1);
+          persistSalonSave();
+          renderAlbumGrid();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function downloadDataUrl(url, filename) {
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    // Bind static UI controls
+    document.querySelectorAll('.station-pill').forEach(b => b.addEventListener('click', () => switchStation(b.dataset.station)));
+    document.querySelectorAll('.next-station-btn').forEach(b => b.addEventListener('click', () => switchStation(b.dataset.next)));
+
+    document.querySelectorAll('.timer-btn').forEach(b => b.addEventListener('click', () => {
+      state.timerSec = Number(b.dataset.timer);
+      document.querySelectorAll('.timer-btn').forEach(x => {
+        x.classList.toggle('story-btn-pink', x === b);
+        x.classList.toggle('text-[#6b5344]', x !== b);
+      });
+      document.getElementById('shutter-label').textContent = `倒數 ${state.timerSec} 秒拍照`;
+    }));
+
+    document.getElementById('start-cam-btn').addEventListener('click', startCamera);
+    document.getElementById('shutter-btn').addEventListener('click', startCountdownCapture);
+
+    document.querySelectorAll('.filter-tile').forEach(b => b.addEventListener('click', () => {
+      audio.unlock();
+      state.cartoonStyle = b.dataset.filter;
+      document.querySelectorAll('.filter-tile').forEach(x => x.classList.toggle('active', x === b));
+      refreshBasePortrait();
+      audio.playSparkle();
+      showToast(`🎨 切換成「${b.innerText.trim()}」畫風！`);
+    }));
+
+    document.querySelectorAll('.model-tile').forEach(b => b.addEventListener('click', () => {
+      audio.unlock();
+      stopCamera();
+      state.sourceMode = 'model';
+      state.modelId = b.dataset.model;
+      state.hairStyle = 'wavy';
+      state.alignOffsetY = 0; state.alignScale = 1.0;
+      document.getElementById('open-align-btn').classList.add('hidden');
+      document.querySelectorAll('.model-tile').forEach(x => x.classList.toggle('active', x === b));
+      syncHairStyleUI();
+      refreshBasePortrait();
+      audio.speak('model_pick', true);
+      audio.playSparkle();
+    }));
+
+    // Fine-tune alignment popover
+    document.getElementById('open-align-btn').addEventListener('click', () => document.getElementById('align-popover').classList.toggle('hidden'));
+    document.getElementById('close-align-btn').addEventListener('click', () => document.getElementById('align-popover').classList.add('hidden'));
+    document.getElementById('align-y').addEventListener('input', e => { state.alignOffsetY = Number(e.target.value); });
+    document.getElementById('align-scale').addEventListener('input', e => { state.alignScale = Number(e.target.value) / 100; });
+
+    // SPA controls
+    document.querySelectorAll('.spa-tool').forEach(b => b.addEventListener('click', () => {
+      state.spaTool = b.dataset.spatool;
+      document.querySelectorAll('.spa-tool').forEach(x => x.classList.toggle('active', x === b));
+    }));
+    document.querySelectorAll('.mask-btn').forEach(b => b.addEventListener('click', () => {
+      audio.unlock();
+      state.activeMask = b.dataset.mask;
+      state.maskTimer = 3.2;
+      state.faceBubbles = [];
+      audio.speak('spa_mask', true);
+      audio.playSparkle();
+      showToast('✨ 敷上魔法面膜 3 秒鐘，臉蛋亮晶晶！');
+      document.getElementById('spa-status-text').textContent = '✨ 魔法面膜吸收中，等一下下就亮晶晶囉！';
+    }));
+    document.getElementById('spa-quick-clean').addEventListener('click', () => {
+      state.faceBubbles = []; state.activeMask = null; state.skinGlow = true;
+      document.getElementById('spa-glow-badge').classList.remove('hidden');
+      spawnBurst(CW / 2, 360, ['✨', '🫧'], 10);
+      audio.playSparkle();
+    });
+
+    // Hair controls
+    const hairTips = {
+      shampoo: '🫧 用手指在頭頂搓一搓，會冒出好多彩虹泡泡（點泡泡還會破掉喔）！',
+      shower: '🚿 拖著花灑沖掉頭頂泡泡，頭髮會變得濕答答的！',
+      dryer: '💨 按住吹風機靠近頭髮左右吹，頭髮會隨風飄動變澎鬆喔！',
+      curler: '✨ 用魔法捲髮梳刷一刷頭髮，會有亮晶晶的天使光圈！'
+    };
+    document.querySelectorAll('.hair-tool').forEach(b => b.addEventListener('click', () => {
+      state.hairTool = b.dataset.hairtool;
+      document.querySelectorAll('.hair-tool').forEach(x => x.classList.toggle('active', x === b));
+      document.getElementById('hair-tool-tip').textContent = hairTips[state.hairTool] || '';
+    }));
+    document.querySelectorAll('.hairstyle-btn').forEach(b => b.addEventListener('click', () => {
+      audio.unlock();
+      state.hairStyle = b.dataset.hairstyle;
+      syncHairStyleUI();
+      spawnBurst(CW / 2, 230, ['✨', '🎀'], 8);
+      audio.speak('hair_style');
+      audio.playSparkle();
+    }));
+
+    // Makeup controls
+    document.querySelectorAll('.mkcat-btn').forEach(b => b.addEventListener('click', () => {
+      state.mkCat = b.dataset.mkcat;
+      document.querySelectorAll('.mkcat-btn').forEach(x => x.classList.toggle('active', x === b));
+      renderMakeupOptions();
+    }));
+    document.getElementById('makeup-auto-apply-btn').addEventListener('click', () => {
+      audio.unlock();
+      if (state.mkCat === 'lip') { if (state.lipColor === 'none') state.lipColor = 'berry'; state.lipAlpha = 1; audio.speak('makeup_lip'); }
+      else if (state.mkCat === 'eye') { if (state.eyeColor === 'none') state.eyeColor = 'pink'; state.eyeAlpha = 1; audio.speak('makeup_eye'); }
+      else if (state.mkCat === 'blush') { if (state.blushColor === 'none') state.blushColor = 'peach'; state.blushAlpha = 1; audio.speak('makeup_blush'); }
+      else if (state.mkCat === 'sparkle') { state.eyeSparkle = 'both'; audio.speak('makeup_eye'); }
+      else if (state.mkCat === 'sticker') {
+        const lm = getLM();
+        state.stickers.push({ emoji: state.activeSticker, x: lm.rightCheek.x + 12, y: lm.rightCheek.y - 8, size: 34, rot: 0.15 });
+        audio.speak('makeup_sticker');
+      }
+      renderMakeupOptions();
+      spawnBurst(CW / 2, 360, ['✨', '💖', '🌸'], 10);
+      audio.playSparkle();
+      checkMissions();
+    });
+    document.getElementById('makeup-clear-btn').addEventListener('click', () => {
+      audio.unlock();
+      state.lipColor = 'none'; state.lipAlpha = 0;
+      state.eyeColor = 'none'; state.eyeAlpha = 0;
+      state.blushColor = 'none'; state.blushAlpha = 0;
+      state.eyeSparkle = 'none';
+      state.stickers = [];
+      renderMakeupOptions();
+      showToast('🧻 已用魔法卸妝棉擦乾淨，可以重新畫囉！');
+      audio.speak('makeup_clean', true);
+    });
+    document.getElementById('undo-sticker-btn').addEventListener('click', () => {
+      state.stickers.pop();
+      audio.playBubblePop();
+    });
+
+    // Accessories controls
+    document.querySelectorAll('.accat-btn').forEach(b => b.addEventListener('click', () => {
+      state.acCat = b.dataset.accat;
+      document.querySelectorAll('.accat-btn').forEach(x => x.classList.toggle('active', x === b));
+      renderAccOptions();
+    }));
+
+    // Photo booth controls
+    document.querySelectorAll('.bg-btn').forEach(b => b.addEventListener('click', () => {
+      audio.unlock();
+      state.backdrop = b.dataset.bg;
+      document.querySelectorAll('.bg-btn').forEach(x => x.classList.toggle('active', x === b));
+      audio.playSparkle();
+    }));
+    document.querySelectorAll('.frame-btn').forEach(b => b.addEventListener('click', () => {
+      state.polaroidFrame = b.dataset.frame;
+      document.querySelectorAll('.frame-btn').forEach(x => x.classList.toggle('active', x === b));
+    }));
+    document.getElementById('take-polaroid-btn').addEventListener('click', generatePolaroidSnapshot);
+    document.getElementById('download-polaroid-btn').addEventListener('click', () => {
+      if (state.lastPolaroidDataUrl) downloadDataUrl(state.lastPolaroidDataUrl, `princess_salon_${Date.now()}.png`);
+    });
+    document.getElementById('close-polaroid-btn').addEventListener('click', () => document.getElementById('polaroid-modal').classList.add('hidden'));
+    document.getElementById('restart-look-btn').addEventListener('click', () => {
+      state.lipColor = 'none'; state.lipAlpha = 0; state.eyeColor = 'none'; state.eyeAlpha = 0;
+      state.blushColor = 'none'; state.blushAlpha = 0; state.eyeSparkle = 'none'; state.stickers = [];
+      state.tiara = 'none'; state.earring = 'none'; state.necklace = 'none'; state.glasses = 'none'; state.dress = 'none';
+      state.backdrop = 'studio';
+      renderMakeupOptions(); renderAccOptions();
+      document.querySelectorAll('.bg-btn').forEach(x => x.classList.toggle('active', x.dataset.bg === 'studio'));
+      switchStation('camera');
+      showToast('✨ 清空造型，重新變身吧！');
+    });
+
+    // Header buttons
+    document.getElementById('open-mission-btn').addEventListener('click', openMissionModal);
+    document.getElementById('close-mission-btn').addEventListener('click', () => document.getElementById('mission-modal').classList.add('hidden'));
+    document.getElementById('open-album-btn').addEventListener('click', () => { renderAlbumGrid(); document.getElementById('album-modal').classList.remove('hidden'); });
+    document.getElementById('close-album-btn').addEventListener('click', () => document.getElementById('album-modal').classList.add('hidden'));
+    document.getElementById('mute-btn').addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      document.getElementById('mute-btn').textContent = audio.muted ? '🔇' : '🔊';
+      if (audio.muted) { audio.stopVoice(); audio.setDryerSound(false); }
+    });
+    document.getElementById('refresh-salon-btn').addEventListener('click', () => {
+      persistSalonSave();
+      window.location.replace(`salon.html?r=${Date.now()}`);
+    });
+    document.getElementById('home-link').addEventListener('click', (e) => {
+      e.preventDefault();
+      persistSalonSave();
+      stopCamera();
+      audio.stopVoice();
+      window.location.href = 'index.html';
+    });
+    window.addEventListener('pagehide', () => { persistSalonSave(); stopCamera(); audio.stopVoice(); });
+
+    // ----------------------------------------------------------------------------
+    // 12. 主渲染循環 (60 FPS)
+    // ----------------------------------------------------------------------------
+    let lastT = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+
+      // Mask timer auto-finish
+      if (state.activeMask && state.maskTimer > 0) {
+        state.maskTimer -= dt;
+        if (state.maskTimer <= 0) {
+          state.activeMask = null;
+          state.skinGlow = true;
+          document.getElementById('spa-glow-badge').classList.remove('hidden');
+          document.getElementById('spa-status-text').textContent = '✨ 面膜敷好囉！臉蛋變得好水嫩亮晶晶！';
+          spawnBurst(CW / 2, 360, ['✨', '🌸', '💖'], 14);
+          audio.playSparkle();
+        }
+      }
+
+      // Smooth wind decay when hairdryer released
+      if (!(state.pointerDown && state.station === 'hair' && state.hairTool === 'dryer')) {
+        state.windForce *= Math.pow(0.08, dt);
+      }
+
+      drawSceneToContext(ctx, dt, now, false);
+      requestAnimationFrame(loop);
+    }
+
+    // 初始化
+    refreshBasePortrait();
+    renderHairColorSwatches();
+    renderMakeupOptions();
+    renderAccOptions();
+    updateTopBadges();
+    requestAnimationFrame(loop);
+    setTimeout(() => showToast('✨ 歡迎來到小公主魔法變身沙龍！'), 400);
+  </script>
+</body>
+</html>
