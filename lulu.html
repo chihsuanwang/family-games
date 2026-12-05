@@ -98,11 +98,41 @@
       background:
         linear-gradient(180deg, #e0f7ec 0%, #cdf0de 65%, #9bd6b5 65%, #82c7a0 100%);
     }
+    .bg-room-zombie {
+      background:
+        radial-gradient(circle at 50% 24%, rgba(167, 139, 250, 0.25), transparent 55%),
+        linear-gradient(180deg, #2d2642 0%, #3b3154 64%, #2a2438 64%, #1e192b 100%);
+    }
 
     /* LuLu Character Animations */
     @keyframes luluBreathe {
       0%, 100% { transform: translateY(0px) scaleY(1) scaleX(1); }
       50% { transform: translateY(-3px) scaleY(1.018) scaleX(0.99); }
+    }
+    @keyframes zombieSway {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      25% { transform: translateY(-10px) rotate(2deg); }
+      50% { transform: translateY(0px) rotate(3deg); }
+      75% { transform: translateY(-8px) rotate(-2deg); }
+    }
+    @keyframes sosPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 3px 0 #9f1239, 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      50% { transform: scale(1.05); box-shadow: 0 3px 0 #9f1239, 0 0 0 8px rgba(244, 63, 94, 0); }
+    }
+    @keyframes flyOrbit {
+      0% { transform: translate(0px, 0px); }
+      25% { transform: translate(14px, -10px); }
+      50% { transform: translate(-8px, -18px); }
+      75% { transform: translate(-14px, -4px); }
+      100% { transform: translate(0px, 0px); }
+    }
+    @keyframes waterSlosh {
+      0%, 100% { transform: scaleX(1) scaleY(1); }
+      50% { transform: scaleX(1.03) scaleY(0.97); }
+    }
+    @keyframes ghostFloat {
+      0%, 100% { transform: translateY(0px); opacity: 0.72; }
+      50% { transform: translateY(-12px); opacity: 1; }
     }
     @keyframes luluBounce {
       0%, 100% { transform: translateY(0) scale(1); }
@@ -157,9 +187,27 @@
     }
 
     .lulu-breathe { animation: luluBreathe 3.2s ease-in-out infinite; transform-origin: 160px 260px; }
+    .lulu-zombie-sway { animation: zombieSway 1.9s ease-in-out infinite; transform-origin: 160px 280px; }
     .lulu-bounce { animation: luluBounce 0.55s ease-in-out 2; transform-origin: 160px 280px; }
     .lulu-wiggle { animation: luluWiggle 0.5s ease-in-out 2; transform-origin: 160px 240px; }
     .lulu-shiver { animation: luluShiver 0.16s linear infinite; }
+    .sos-pulse { animation: sosPulse 1.3s ease-in-out infinite; }
+    .fly-orbit-1 { animation: flyOrbit 2.1s ease-in-out infinite; }
+    .fly-orbit-2 { animation: flyOrbit 2.6s ease-in-out -1.1s infinite; }
+    .ghost-float { animation: ghostFloat 2.4s ease-in-out infinite; }
+    #lulu-body-morph {
+      transform-origin: 160px 265px;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.45s ease;
+    }
+    .stat-urgent {
+      background-color: #ffe4e6 !important;
+      border: 1.5px solid #f43f5e;
+      animation: sosPulse 1.3s ease-in-out infinite;
+    }
+    .stat-overflow {
+      background-color: #fef3c7 !important;
+      border: 1.5px solid #d97706;
+    }
     .ear-left-idle { animation: earSwayLeft 3.6s ease-in-out infinite; transform-origin: 138px 104px; }
     .ear-right-idle { animation: earSwayRight 3.9s ease-in-out infinite; transform-origin: 182px 104px; }
     .ear-left-wind { animation: earWindLeft 0.25s ease-in-out infinite; transform-origin: 138px 104px; }
@@ -268,37 +316,52 @@
         </div>
       </div>
 
-      <!-- Center: 5 Care Status Meters -->
-      <div id="status-meters" class="order-3 md:order-2 w-full md:w-auto flex items-center justify-center gap-1 sm:gap-1.5 rounded-2xl bg-white/95 px-2 py-1.5 story-pill">
-        <button data-stat-jump="feed" class="stat-pill flex items-center gap-1 rounded-xl px-1 py-0.5 hover:bg-amber-50" title="飽足度">
-          <span class="text-sm">🥕</span>
-          <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
-            <div id="bar-hunger" class="h-full rounded-full bg-orange-400 transition-all duration-300" style="width:80%"></div>
+      <!-- Center: 5 Care Status Meters (每 24 小時自然歸零，超過 100% 顯示胖/水腫，低於 30% 閃爍呼救！) -->
+      <div id="status-meters" class="order-3 md:order-2 w-full md:w-auto flex items-center justify-center gap-1 sm:gap-1.5 rounded-2xl bg-white/95 px-2 py-1 story-pill">
+        <button id="pill-hunger" data-stat-jump="feed" class="stat-pill flex flex-col items-center rounded-xl px-1.5 py-0.5 hover:bg-amber-50 transition-colors" title="飽足度（24小時消耗完；超過100%會變肥，低於30%變瘦）">
+          <div class="flex items-center gap-1">
+            <span class="text-sm leading-none">🥕</span>
+            <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
+              <div id="bar-hunger" class="h-full rounded-full bg-orange-400 transition-all duration-300" style="width:80%"></div>
+            </div>
           </div>
+          <span id="val-hunger" class="text-[9px] font-black text-[#6b5344] leading-tight mt-0.5">78%</span>
         </button>
-        <button data-stat-jump="drink" class="stat-pill flex items-center gap-1 rounded-xl px-1 py-0.5 hover:bg-sky-50" title="水分">
-          <span class="text-sm">💧</span>
-          <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
-            <div id="bar-thirst" class="h-full rounded-full bg-sky-400 transition-all duration-300" style="width:80%"></div>
+        <button id="pill-thirst" data-stat-jump="drink" class="stat-pill flex flex-col items-center rounded-xl px-1.5 py-0.5 hover:bg-sky-50 transition-colors" title="水分（24小時消耗完；超過100%會水腫，低於30%脫水）">
+          <div class="flex items-center gap-1">
+            <span class="text-sm leading-none">💧</span>
+            <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
+              <div id="bar-thirst" class="h-full rounded-full bg-sky-400 transition-all duration-300" style="width:80%"></div>
+            </div>
           </div>
+          <span id="val-thirst" class="text-[9px] font-black text-[#6b5344] leading-tight mt-0.5">78%</span>
         </button>
-        <button data-stat-jump="bath" class="stat-pill flex items-center gap-1 rounded-xl px-1 py-0.5 hover:bg-cyan-50" title="香香清潔度">
-          <span class="text-sm">🛁</span>
-          <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
-            <div id="bar-clean" class="h-full rounded-full bg-teal-400 transition-all duration-300" style="width:85%"></div>
+        <button id="pill-clean" data-stat-jump="bath" class="stat-pill flex flex-col items-center rounded-xl px-1.5 py-0.5 hover:bg-cyan-50 transition-colors" title="香香清潔度（低於50%越來越髒）">
+          <div class="flex items-center gap-1">
+            <span class="text-sm leading-none">🛁</span>
+            <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
+              <div id="bar-clean" class="h-full rounded-full bg-teal-400 transition-all duration-300" style="width:85%"></div>
+            </div>
           </div>
+          <span id="val-clean" class="text-[9px] font-black text-[#6b5344] leading-tight mt-0.5">84%</span>
         </button>
-        <button data-stat-jump="sleep" class="stat-pill flex items-center gap-1 rounded-xl px-1 py-0.5 hover:bg-indigo-50" title="精神活力">
-          <span class="text-sm">🌙</span>
-          <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
-            <div id="bar-energy" class="h-full rounded-full bg-indigo-400 transition-all duration-300" style="width:85%"></div>
+        <button id="pill-energy" data-stat-jump="sleep" class="stat-pill flex flex-col items-center rounded-xl px-1.5 py-0.5 hover:bg-indigo-50 transition-colors" title="精神活力（低於50%會出現黑眼圈）">
+          <div class="flex items-center gap-1">
+            <span class="text-sm leading-none">🌙</span>
+            <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
+              <div id="bar-energy" class="h-full rounded-full bg-indigo-400 transition-all duration-300" style="width:85%"></div>
+            </div>
           </div>
+          <span id="val-energy" class="text-[9px] font-black text-[#6b5344] leading-tight mt-0.5">86%</span>
         </button>
-        <button data-stat-jump="home" class="stat-pill flex items-center gap-1 rounded-xl px-1 py-0.5 hover:bg-pink-50" title="開心度">
-          <span class="text-sm">😊</span>
-          <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
-            <div id="bar-happy" class="h-full rounded-full bg-pink-400 transition-all duration-300" style="width:90%"></div>
+        <button id="pill-happy" data-stat-jump="home" class="stat-pill flex flex-col items-center rounded-xl px-1.5 py-0.5 hover:bg-pink-50 transition-colors" title="開心度">
+          <div class="flex items-center gap-1">
+            <span class="text-sm leading-none">😊</span>
+            <div class="w-9 md:w-10 lg:w-14 h-2.5 sm:h-3 rounded-full bg-[#efe4d8] border border-[#8c705d] overflow-hidden">
+              <div id="bar-happy" class="h-full rounded-full bg-pink-400 transition-all duration-300" style="width:90%"></div>
+            </div>
           </div>
+          <span id="val-happy" class="text-[9px] font-black text-[#6b5344] leading-tight mt-0.5">90%</span>
         </button>
       </div>
 
@@ -333,6 +396,16 @@
         <span id="bath-step-text">步驟 1：用手指在 LuLu 身上搓出香香泡泡！</span>
         <span id="bath-step-pct" class="rounded-full bg-sky-100 px-2 py-0.5 text-sky-700">0%</span>
       </div>
+
+      <!-- LuLu SOS Callout Banner (<30% status help call!) -->
+      <button id="sos-callout" class="hidden sos-pulse relative z-25 mb-1.5 rounded-full bg-rose-500 px-3.5 py-1 text-xs sm:text-sm font-black text-white border-2 border-[#6b5344] cursor-pointer shrink-0">
+        🆘 主人救命呀！
+      </button>
+
+      <!-- Zombie Tap-to-Revive Prompt Banner -->
+      <button id="zombie-callout" class="hidden sos-pulse relative z-25 mb-1.5 rounded-full bg-purple-600 px-4 py-1.5 text-xs sm:text-sm font-black text-amber-200 border-2 border-[#4c1d95] cursor-pointer shrink-0">
+        🧟‍♀️ LuLu 變成兔兔僵屍了！快用手指點她復活！
+      </button>
 
       <!-- LuLu Character Wrapper -->
       <div id="lulu-stage-holder" class="relative z-10 flex items-center justify-center w-[240px] h-[252px] sm:w-[290px] sm:h-[305px] max-h-[48vh] transition-transform duration-300 shrink-0">
@@ -392,8 +465,10 @@
 
           <!-- Animated Master Body Group -->
           <g id="lulu-motion-root" class="lulu-breathe">
-            <!-- Back Accessories (e.g., Star Cape) -->
-            <g id="acc-back"></g>
+            <!-- Body Morph Wrapper (胖/瘦/水腫/脫水/僵屍濾鏡平滑變形層) -->
+            <g id="lulu-body-morph">
+              <!-- Back Accessories (e.g., Star Cape) -->
+              <g id="acc-back"></g>
 
             <!-- Feet poking out under blue-grey towel comforter -->
             <g id="lulu-foot-left" style="transform-origin:115px 286px;">
@@ -474,6 +549,14 @@
               <ellipse id="blush-left" cx="131" cy="153" rx="11" ry="7" fill="url(#blushGrad)" opacity="0.72"/>
               <ellipse id="blush-right" cx="189" cy="153" rx="11" ry="7" fill="url(#blushGrad)" opacity="0.72"/>
 
+              <!-- Sleep Deprivation Dark Eye Circles (黑眼圈：睡眠低於 50% 漸漸浮現！) -->
+              <g id="lulu-eyebags-layer" class="pointer-events-none" opacity="0">
+                <path d="M130 142 Q140 151 150 142" fill="none" stroke="#4c3b6e" stroke-width="5.2" stroke-linecap="round" opacity="0.65"/>
+                <path d="M132 145 Q140 151 148 145" fill="none" stroke="#31244d" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+                <path d="M170 142 Q180 151 190 142" fill="none" stroke="#4c3b6e" stroke-width="5.2" stroke-linecap="round" opacity="0.65"/>
+                <path d="M172 145 Q180 151 188 145" fill="none" stroke="#31244d" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+              </g>
+
               <!-- Dynamic Eyes Layer -->
               <g id="lulu-eyes"></g>
 
@@ -484,17 +567,75 @@
 
               <!-- Dynamic Mouth Layer -->
               <g id="lulu-mouth"></g>
+
+              <!-- Chubby Overfed Cheeks Overlay (餵太多 >100% 鼓鼓圓臉頰與滿足小肚肚) -->
+              <g id="lulu-fat-layer" class="pointer-events-none" opacity="0">
+                <ellipse cx="122" cy="156" rx="14" ry="11" fill="#e5cca9" stroke="#5f4837" stroke-width="2.4"/>
+                <ellipse cx="198" cy="156" rx="14" ry="11" fill="#e5cca9" stroke="#5f4837" stroke-width="2.4"/>
+                <ellipse cx="123" cy="155" rx="9" ry="5.5" fill="url(#blushGrad)" opacity="0.9"/>
+                <ellipse cx="197" cy="155" rx="9" ry="5.5" fill="url(#blushGrad)" opacity="0.9"/>
+                <ellipse cx="160" cy="242" rx="46" ry="32" fill="#dce9f4" opacity="0.32"/>
+                <text x="208" y="124" font-size="14" font-weight="900" fill="#d97706">嗝~</text>
+              </g>
+
+              <!-- Waterlogged Bloated Overlay (喝太多水 >100% 嘟嘟水腫泡泡臉＋水光波紋) -->
+              <g id="lulu-bloat-layer" class="pointer-events-none" opacity="0">
+                <ellipse cx="120" cy="155" rx="15" ry="13" fill="#bae6fd" fill-opacity="0.58" stroke="#38bdf8" stroke-width="2"/>
+                <ellipse cx="200" cy="155" rx="15" ry="13" fill="#bae6fd" fill-opacity="0.58" stroke="#38bdf8" stroke-width="2"/>
+                <ellipse cx="160" cy="246" rx="54" ry="38" fill="#7dd3fc" fill-opacity="0.28" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+                <circle cx="110" cy="134" r="5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+                <circle cx="212" cy="130" r="6" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.5"/>
+                <circle cx="222" cy="144" r="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.3"/>
+              </g>
+
+              <!-- Skinny Hungry Overlay (餵太少 <30% 凹頰＋肚子咕嚕線) -->
+              <g id="lulu-skinny-layer" class="pointer-events-none" opacity="0">
+                <path d="M123 150 Q128 158 124 166" fill="none" stroke="#8c6b53" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+                <path d="M197 150 Q192 158 196 166" fill="none" stroke="#8c6b53" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+                <path d="M138 238 Q144 232 150 238 T162 238 T174 238" fill="none" stroke="#92400e" stroke-width="2.2" stroke-linecap="round" opacity="0.72"/>
+                <text x="160" y="256" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">咕嚕咕嚕...</text>
+              </g>
+
+              <!-- Dehydrated Parched Overlay (沒喝水 <30% 乾燥冒煙線＋口渴汗滴) -->
+              <g id="lulu-dehydrate-layer" class="pointer-events-none" opacity="0">
+                <path d="M196 122 Q192 132 196 135 Q200 132 196 122 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.4"/>
+                <path d="M116 116 Q112 108 117 101 Q122 94 118 87" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+                <path d="M204 116 Q208 108 203 101 Q198 94 202 87" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+                <path d="M154 168 Q160 176 166 168" fill="#fca5a5" stroke="#9f1239" stroke-width="1.5"/>
+              </g>
             </g>
 
             <!-- Head Accessories (Bow, Crown, Daisy Wreath, Strawberry Clip, Magic Hat) -->
             <g id="acc-head"></g>
 
-            <!-- Gentle Dirt Puffs (only visible when clean < 45) -->
+            <!-- Multi-Tier Dirt Puffs (沒有洗澡 <50% 越來越髒：灰塵 → 泥點臭味 → 小飛蟲！) -->
             <g id="lulu-dirt-layer" class="pointer-events-none" opacity="0">
-              <circle cx="122" cy="235" r="7" fill="#a89078" opacity="0.48"/>
-              <circle cx="196" cy="252" r="8" fill="#a89078" opacity="0.45"/>
-              <circle cx="148" cy="272" r="6" fill="#a89078" opacity="0.42"/>
-              <circle cx="182" cy="130" r="5" fill="#a89078" opacity="0.38"/>
+              <circle cx="122" cy="235" r="8" fill="#8b6b4d" opacity="0.58"/>
+              <circle cx="196" cy="252" r="9" fill="#8b6b4d" opacity="0.55"/>
+              <circle cx="148" cy="272" r="7" fill="#8b6b4d" opacity="0.52"/>
+              <circle cx="182" cy="130" r="6" fill="#8b6b4d" opacity="0.48"/>
+              <circle cx="134" cy="162" r="5" fill="#78583c" opacity="0.52"/>
+              <g id="lulu-dirt-heavy" opacity="0">
+                <ellipse cx="164" cy="224" rx="13" ry="8" fill="#6d4f36" opacity="0.58"/>
+                <ellipse cx="116" cy="268" rx="11" ry="7" fill="#6d4f36" opacity="0.55"/>
+                <circle cx="192" cy="158" r="6.5" fill="#6d4f36" opacity="0.55"/>
+                <circle cx="114" cy="68" r="6" fill="#6d4f36" opacity="0.5"/>
+                <!-- Curly stink waves -->
+                <path d="M92 210 Q86 196 94 184 Q102 172 95 160" fill="none" stroke="#84a955" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+                <path d="M228 210 Q234 196 226 184 Q218 172 225 160" fill="none" stroke="#84a955" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+              </g>
+              <g id="lulu-dirt-flies" opacity="0">
+                <g class="fly-orbit-1">
+                  <circle cx="104" cy="134" r="3.2" fill="#27272a"/>
+                  <ellipse cx="101" cy="131" rx="3.5" ry="2" fill="#e2e8f0" opacity="0.85"/>
+                  <ellipse cx="107" cy="131" rx="3.5" ry="2" fill="#e2e8f0" opacity="0.85"/>
+                </g>
+                <g class="fly-orbit-2">
+                  <circle cx="218" cy="172" r="3.2" fill="#27272a"/>
+                  <ellipse cx="215" cy="169" rx="3.5" ry="2" fill="#e2e8f0" opacity="0.85"/>
+                  <ellipse cx="221" cy="169" rx="3.5" ry="2" fill="#e2e8f0" opacity="0.85"/>
+                </g>
+              </g>
             </g>
 
             <!-- Interactive Bath Foam Bubbles Layer (Managed dynamically during bath) -->
@@ -507,6 +648,32 @@
               <path d="M142 246 Q138 256 142 259 Q146 256 142 246 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.2"/>
               <path d="M180 264 Q176 274 180 277 Q184 274 180 264 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.2"/>
               <path d="M108 62 Q104 72 108 75 Q112 72 108 62 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.2"/>
+            </g>
+            </g> <!-- /#lulu-body-morph -->
+
+            <!-- Adorable Storybook Zombie Bunny Overlay (兔兔僵屍專屬層：額頭黃色可愛符咒＋縫線OK繃＋小幽靈氣息，不受綠濾鏡影響！) -->
+            <g id="lulu-zombie-layer" class="hidden cursor-pointer">
+              <!-- Forehead Cute Yellow Taoist Talisman (符咒) -->
+              <g transform="translate(160, 108) rotate(-5)">
+                <rect x="-12" y="-10" width="24" height="36" rx="3" fill="#fde047" stroke="#92400e" stroke-width="2.4"/>
+                <path d="M-6 -2 L6 -2 M0 -5 L0 18 M-5 6 Q0 2 5 6 M-5 13 Q0 17 5 13" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+              </g>
+              <!-- Cute plush bandage/stitch on cheek & belly -->
+              <g transform="translate(186, 162) rotate(-18)">
+                <rect x="-9" y="-3.5" width="18" height="7" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="1.5"/>
+                <line x1="-2" y1="-3.5" x2="-2" y2="3.5" stroke="#b45309" stroke-width="1.2"/>
+                <line x1="2" y1="-3.5" x2="2" y2="3.5" stroke="#b45309" stroke-width="1.2"/>
+              </g>
+              <path d="M132 232 L148 242 M136 229 L133 237 M143 233 L140 241" stroke="#4a3728" stroke-width="2.2" stroke-linecap="round"/>
+              <!-- Floating Spooky-Cute Lilac Ghost Wisps -->
+              <g class="ghost-float">
+                <circle cx="72" cy="148" r="10" fill="#c4b5fd" opacity="0.65"/>
+                <circle cx="72" cy="148" r="5" fill="#ede9fe"/>
+              </g>
+              <g class="ghost-float" style="animation-delay:0.9s">
+                <circle cx="248" cy="132" r="8" fill="#a78bfa" opacity="0.65"/>
+                <circle cx="248" cy="132" r="4" fill="#f5f3ff"/>
+              </g>
             </g>
           </g>
         </svg>
@@ -558,6 +725,13 @@
             <p id="mg-res-desc" class="mt-1.5 text-sm font-bold text-[#7c5f4c]">LuLu 玩得好開心，送妳好多愛心！</p>
             <div class="mt-3 inline-flex items-center gap-1.5 rounded-2xl bg-rose-100 px-4 py-2 border-2 border-rose-300 text-lg font-black text-rose-600">
               + 💖 <span id="mg-res-hearts">15</span>
+            </div>
+            <div id="mg-res-stats" class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-black text-[#6b5344]">
+              <span class="rounded-full bg-orange-50 px-2 py-0.5 border border-orange-200">🥕 -18</span>
+              <span class="rounded-full bg-sky-50 px-2 py-0.5 border border-sky-200">💧 -20</span>
+              <span class="rounded-full bg-teal-50 px-2 py-0.5 border border-teal-200">🛁 -12</span>
+              <span class="rounded-full bg-indigo-50 px-2 py-0.5 border border-indigo-200">🌙 -15</span>
+              <span class="rounded-full bg-pink-50 px-2 py-0.5 border border-pink-200 text-rose-600">😊 +22</span>
             </div>
             <div class="mt-5 flex gap-2.5">
               <button id="mg-replay-btn" class="story-btn flex-1 rounded-2xl bg-amber-300 py-2.5 text-sm font-black text-[#4a3728]">再玩一次</button>
@@ -684,8 +858,39 @@
           <button id="bonus-hearts-btn" class="story-btn w-full rounded-2xl bg-pink-100 py-2.5 text-xs font-black text-pink-800 hover:bg-pink-200">
             🎁 家長小獎勵：送 LuLu +30 愛心
           </button>
+          <div class="rounded-2xl bg-purple-50 p-3 border-2 border-purple-200 space-y-2">
+            <div class="text-xs font-black text-purple-900">🧪 狀態效果快速測試（家長預覽用）</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-sim="fat" class="sim-btn story-btn rounded-xl bg-amber-100 py-1.5 text-[11px] font-black text-amber-900">🍔 吃太飽變肥</button>
+              <button data-sim="bloat" class="sim-btn story-btn rounded-xl bg-sky-100 py-1.5 text-[11px] font-black text-sky-900">💧 喝太多水腫</button>
+              <button data-sim="low" class="sim-btn story-btn rounded-xl bg-rose-100 py-1.5 text-[11px] font-black text-rose-900">🆘 低於30%呼救</button>
+              <button data-sim="zombie" class="sim-btn story-btn rounded-xl bg-purple-200 py-1.5 text-[11px] font-black text-purple-950">🧟‍♀️ 變兔兔僵屍</button>
+            </div>
+            <button data-sim="healthy" class="sim-btn story-btn w-full rounded-xl bg-emerald-100 py-1.5 text-[11px] font-black text-emerald-900">✨ 一鍵恢復健康 (85%)</button>
+          </div>
           <button id="reset-save-btn" class="story-btn w-full rounded-2xl bg-rose-100 py-2.5 text-xs font-black text-rose-700 hover:bg-rose-200">
             🔄 重新開始養 LuLu（清除存檔）
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ZOMBIE REVIVE MODAL (兔兔僵屍復活彈窗) ================= -->
+    <div id="zombie-revive-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#1e1633]/75 p-4 backdrop-blur-sm">
+      <div class="pop-in w-full max-w-sm rounded-[32px] bg-gradient-to-b from-[#fffdf8] to-[#f3e8ff] p-6 text-center story-card">
+        <div class="text-5xl mb-2">🧟‍♀️🐰💖</div>
+        <h2 class="text-xl sm:text-2xl font-black text-[#4a3728] leading-snug">
+          要復活你的寶貝嗎？<br>下次要好好愛護她哦
+        </h2>
+        <p class="mt-2 text-xs sm:text-sm font-bold text-[#6b5344]">
+          因為太久沒吃飯或喝水（超過 3 小時），LuLu 變成兔兔僵屍了…快用愛心魔法把她變回健康可愛的小兔兔吧！
+        </p>
+        <div class="mt-5 flex flex-col gap-2.5">
+          <button id="confirm-revive-btn" class="story-btn w-full rounded-2xl bg-gradient-to-r from-[#fb7185] via-[#f472b6] to-[#fbbf24] py-3 px-5 text-base font-black text-white drop-shadow">
+            ✨ 復活我的寶貝 LuLu！
+          </button>
+          <button id="cancel-revive-btn" class="story-btn w-full rounded-2xl bg-white py-2 text-xs font-black text-[#6b5344]">
+            等一下再復活
           </button>
         </div>
       </div>
@@ -770,10 +975,25 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    const DECAY_PER_HOUR = 100 / 24; // 每 24 小時從 100% 自然歸零
+    const DECAY_PER_MS = 100 / (24 * 3600 * 1000);
+    const ZOMBIE_ZERO_MS = 3 * 3600 * 1000; // 飽足感或水分 0% 持續超過 3 小時變兔兔僵屍
+
+    const SOS_META = [
+      { key: 'hunger', mode: 'feed', emoji: '🥕', short: '快餓扁了', text: '主人救命呀！LuLu 的肚子好餓快瘦扁了，快餵我吃飯飯！🥕', clip: 'sos_hunger' },
+      { key: 'thirst', mode: 'drink', emoji: '💧', short: '快脫水了', text: '主人救命呀！LuLu 好渴快脫水了，快給我喝水水！💧', clip: 'sos_thirst' },
+      { key: 'clean', mode: 'bath', emoji: '🛁', short: '髒兮兮', text: '主人救命呀！LuLu 全身髒兮兮的好癢，快幫我洗澡澡！🛁', clip: 'sos_clean' },
+      { key: 'energy', mode: 'sleep', emoji: '🌙', short: '好想睡', text: '主人救命呀！LuLu 好睏黑眼圈都出來了，快帶我睡覺覺！🌙', clip: 'sos_energy' },
+      { key: 'happy', mode: 'home', emoji: '💔', short: '好孤單', text: '主人救命呀！LuLu 好孤單喔，快來摸摸我陪我玩嘛！💖', clip: 'sos_happy' }
+    ];
+
     function createDefaultSave() {
       const today = getTodayStr();
       return {
         stats: { hunger: 78, thirst: 78, clean: 84, energy: 86, happy: 90 },
+        hungerZeroAt: null,
+        thirstZeroAt: null,
+        isZombie: false,
         hearts: 30,
         firstDay: today,
         lastActiveAt: Date.now(),
@@ -805,9 +1025,14 @@
     const rt = {
       mode: 'home', // home | feed | drink | bath | sleep | play | wardrobe
       wardrobeTab: 'head',
-      expression: 'normal', // normal | blink | happy | heart | open | chew | sip | sleepy | sleeping | surprised | shy
+      expression: 'normal', // normal | blink | happy | heart | open | chew | sip | sleepy | sleeping | surprised | shy | distressed | zombie
       exprTimer: 0,
       blinkTimer: 2.5,
+      lastDecayAt: Date.now(),
+      lastSosAt: 0,
+      sosIndex: 0,
+      prevLow: { hunger: false, thirst: false, clean: false, energy: false, happy: false },
+      hasEnteredRoom: false,
       // Bath state
       bathStep: 1, // 1=soap, 2=rinse, 3=dry, 4=done
       bathTool: 'soap',
@@ -829,6 +1054,53 @@
       gameCleanup: null
     };
 
+    function applyElapsedDecayToSave(targetSave, elapsedMs, nowMs, isSleepingNow = false) {
+      if (!elapsedMs || elapsedMs <= 0 || targetSave.isZombie) return;
+      const drop = elapsedMs * DECAY_PER_MS;
+      const startMs = nowMs - elapsedMs;
+
+      // 飽足感（24小時歸零；低於 0% 持續超過 3 小時變兔兔僵屍）
+      const prevH = targetSave.stats.hunger;
+      const nextH = Math.max(0, prevH - drop);
+      if (nextH <= 0) {
+        if (prevH > 0) {
+          targetSave.hungerZeroAt = startMs + (prevH / DECAY_PER_MS);
+        } else if (!targetSave.hungerZeroAt) {
+          targetSave.hungerZeroAt = startMs;
+        }
+        if (nowMs - targetSave.hungerZeroAt >= ZOMBIE_ZERO_MS) {
+          targetSave.isZombie = true;
+        }
+      } else {
+        targetSave.hungerZeroAt = null;
+      }
+      targetSave.stats.hunger = nextH;
+
+      // 水分（24小時歸零；低於 0% 持續超過 3 小時變兔兔僵屍）
+      const prevT = targetSave.stats.thirst;
+      const nextT = Math.max(0, prevT - drop);
+      if (nextT <= 0) {
+        if (prevT > 0) {
+          targetSave.thirstZeroAt = startMs + (prevT / DECAY_PER_MS);
+        } else if (!targetSave.thirstZeroAt) {
+          targetSave.thirstZeroAt = startMs;
+        }
+        if (nowMs - targetSave.thirstZeroAt >= ZOMBIE_ZERO_MS) {
+          targetSave.isZombie = true;
+        }
+      } else {
+        targetSave.thirstZeroAt = null;
+      }
+      targetSave.stats.thirst = nextT;
+
+      // 清潔度、睡眠精神、開心度（同樣 24 小時消耗完）
+      targetSave.stats.clean = Math.max(0, targetSave.stats.clean - drop);
+      if (!isSleepingNow) {
+        targetSave.stats.energy = Math.max(0, targetSave.stats.energy - drop);
+      }
+      targetSave.stats.happy = Math.max(0, targetSave.stats.happy - drop);
+    }
+
     function loadSave() {
       const def = createDefaultSave();
       try {
@@ -849,15 +1121,11 @@
           settings: { ...def.settings, ...(parsed.settings || {}) }
         };
 
-        // 溫和的離線時間流逝（零壓力設計：絕不掉到 0，最低維持在 30～40，永遠元氣等主人回來！）
-        const elapsedHours = Math.max(0, (Date.now() - (merged.lastActiveAt || Date.now())) / 3600000);
-        if (elapsedHours > 0.15) {
-          const drop = Math.min(35, elapsedHours * 6);
-          merged.stats.hunger = Math.max(32, Math.round(merged.stats.hunger - drop));
-          merged.stats.thirst = Math.max(32, Math.round(merged.stats.thirst - drop * 1.1));
-          merged.stats.clean = Math.max(38, Math.round(merged.stats.clean - drop * 0.7));
-          merged.stats.energy = Math.min(100, Math.max(40, Math.round(merged.stats.energy + (elapsedHours > 4 ? 15 : -drop * 0.5))));
-          merged.stats.happy = Math.max(45, Math.round(merged.stats.happy - drop * 0.6));
+        // 真實 24 小時自然消耗（離線也會照實計算；飽足或水分歸零滿 3 小時會變兔兔僵屍！）
+        const nowMs = Date.now();
+        const elapsedMs = Math.max(0, nowMs - (merged.lastActiveAt || nowMs));
+        if (elapsedMs > 1000) {
+          applyElapsedDecayToSave(merged, elapsedMs, nowMs, false);
         }
 
         const today = getTodayStr();
@@ -1154,17 +1422,39 @@
     // 4. LuLu 繪本表情、裝扮、被子與真實日夜窗景渲染
     // --------------------------------------------------------------------------
     function renderLuLuFace(expr) {
+      if (save.isZombie) expr = 'zombie';
       const eyes = document.getElementById('lulu-eyes');
       const mouth = document.getElementById('lulu-mouth');
       const blushL = document.getElementById('blush-left');
       const blushR = document.getElementById('blush-right');
 
       const blushStrong = ['happy', 'heart', 'shy', 'chew'].includes(expr);
-      blushL.setAttribute('opacity', blushStrong ? '0.95' : '0.68');
-      blushR.setAttribute('opacity', blushStrong ? '0.95' : '0.68');
+      const blushHide = ['zombie', 'distressed'].includes(expr);
+      blushL.setAttribute('opacity', blushHide ? '0.15' : blushStrong ? '0.95' : '0.68');
+      blushR.setAttribute('opacity', blushHide ? '0.15' : blushStrong ? '0.95' : '0.68');
 
       // Eyes
-      if (expr === 'blink' || expr === 'sleeping') {
+      if (expr === 'zombie') {
+        // 可愛兔兔僵屍暈眩 X / 圈圈眼（繪本風格不可怕！）
+        eyes.innerHTML = `
+          <circle cx="140" cy="138" r="7.5" fill="#fefce8" stroke="#3c2a21" stroke-width="2.2"/>
+          <path d="M136 134 L144 142 M144 134 L136 142" stroke="#4c1d95" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="180" cy="138" r="7.5" fill="#fefce8" stroke="#3c2a21" stroke-width="2.2"/>
+          <path d="M176 134 L184 142 M184 134 L176 142" stroke="#4c1d95" stroke-width="2.6" stroke-linecap="round"/>
+        `;
+      } else if (expr === 'distressed') {
+        // 水汪汪楚楚可憐求救大眼！
+        eyes.innerHTML = `
+          <circle cx="140" cy="138" r="6" fill="#2b1e16"/>
+          <circle cx="137.8" cy="135.5" r="2.3" fill="#ffffff"/>
+          <circle cx="142.2" cy="140.5" r="1.4" fill="#bae6fd"/>
+          <path d="M132 130 Q140 133 147 128" fill="none" stroke="#5f4837" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="180" cy="138" r="6" fill="#2b1e16"/>
+          <circle cx="177.8" cy="135.5" r="2.3" fill="#ffffff"/>
+          <circle cx="182.2" cy="140.5" r="1.4" fill="#bae6fd"/>
+          <path d="M173 128 Q180 133 188 130" fill="none" stroke="#5f4837" stroke-width="2.2" stroke-linecap="round"/>
+        `;
+      } else if (expr === 'blink' || expr === 'sleeping') {
         eyes.innerHTML = `
           <path d="M132 138 Q140 144 148 138" fill="none" stroke="#3c2a21" stroke-width="3.2" stroke-linecap="round"/>
           <path d="M172 138 Q180 144 188 138" fill="none" stroke="#3c2a21" stroke-width="3.2" stroke-linecap="round"/>
@@ -1206,7 +1496,16 @@
       }
 
       // Mouth
-      if (expr === 'open') {
+      if (expr === 'zombie') {
+        mouth.innerHTML = `
+          <path d="M148 165 Q154 160 160 165 Q166 160 172 165" fill="none" stroke="#3c2a21" stroke-width="2.6" stroke-linecap="round"/>
+          <polygon points="154,164 157,171 160,164" fill="#ffffff" stroke="#3c2a21" stroke-width="1.3"/>
+        `;
+      } else if (expr === 'distressed') {
+        mouth.innerHTML = `
+          <path d="M150 168 Q160 160 170 168" fill="none" stroke="#5f4837" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+      } else if (expr === 'open') {
         mouth.innerHTML = `
           <ellipse cx="160" cy="167" rx="9" ry="10" fill="#e16c7b" stroke="#5f4837" stroke-width="2.2"/>
           <ellipse cx="160" cy="172" rx="5.5" ry="4" fill="#fca5a5"/>
@@ -1393,9 +1692,9 @@
     }
 
     // --------------------------------------------------------------------------
-    // 5. 狀態、愛心、每日小印章與對話系統
+    // 5. 狀態、體態變化（胖/瘦/水腫/脫水/髒/黑眼圈/兔兔僵屍）、呼救與對話系統
     // --------------------------------------------------------------------------
-    function clampStat(v) { return Math.max(8, Math.min(100, Math.round(v))); }
+    function clampStat(v, max = 100) { return Math.max(0, Math.min(max, v)); }
 
     function say(text, clipId = null) {
       const bubble = document.getElementById('speech-text');
@@ -1432,26 +1731,202 @@
       }
     }
 
+    function getDefaultIdleExpression() {
+      if (save.isZombie) return 'zombie';
+      if (rt.isSleeping) return 'sleeping';
+      const s = save.stats;
+      if (s.hunger < 30 || s.thirst < 30 || s.clean < 30 || s.happy < 30) return 'distressed';
+      if (s.energy < 35) return 'sleepy';
+      return 'normal';
+    }
+
+    function updateLuLuBodyConditions() {
+      const s = save.stats;
+      const morph = document.getElementById('lulu-body-morph');
+      const motionRoot = document.getElementById('lulu-motion-root');
+      const zombieLayer = document.getElementById('lulu-zombie-layer');
+      const zombieCallout = document.getElementById('zombie-callout');
+      const armL = document.getElementById('lulu-arm-left');
+      const armR = document.getElementById('lulu-arm-right');
+      const shell = document.getElementById('app-shell');
+
+      if (save.isZombie) {
+        zombieLayer.classList.remove('hidden');
+        zombieCallout.classList.remove('hidden');
+        document.getElementById('sos-callout').classList.add('hidden');
+        motionRoot.classList.remove('lulu-breathe');
+        motionRoot.classList.add('lulu-zombie-sway');
+        morph.style.transform = 'scale(0.95, 1.02)';
+        morph.style.filter = 'hue-rotate(68deg) saturate(0.76) brightness(0.95)';
+        // 可愛僵屍雙手往前舉高
+        armL.style.transform = 'rotate(24deg) translateY(-6px)';
+        armR.style.transform = 'rotate(-24deg) translateY(-6px)';
+        shell.className = 'bg-room-zombie';
+        document.getElementById('lulu-fat-layer').setAttribute('opacity', '0');
+        document.getElementById('lulu-bloat-layer').setAttribute('opacity', '0');
+        document.getElementById('lulu-skinny-layer').setAttribute('opacity', '0');
+        document.getElementById('lulu-dehydrate-layer').setAttribute('opacity', '0');
+        document.getElementById('lulu-eyebags-layer').setAttribute('opacity', '0.85');
+        renderLuLuFace('zombie');
+        return;
+      }
+
+      // 恢復非僵屍狀態
+      zombieLayer.classList.add('hidden');
+      zombieCallout.classList.add('hidden');
+      motionRoot.classList.remove('lulu-zombie-sway');
+      motionRoot.classList.add('lulu-breathe');
+      armL.style.transform = '';
+      armR.style.transform = '';
+      if (shell.className === 'bg-room-zombie') {
+        shell.className = rt.mode === 'sleep' ? (rt.lampOn ? 'bg-room-sleep-on' : 'bg-room-sleep-off') : `bg-room-${rt.mode}`;
+      }
+
+      // 1. 飽足感體態：>100% 變肥，<30% 慢慢變瘦
+      const fatAmt = s.hunger > 100 ? Math.min(1, (s.hunger - 100) / 40) : 0;
+      const skinnyAmt = s.hunger < 30 ? Math.min(1, (30 - s.hunger) / 30) : 0;
+      // 2. 水分體態：>100% 水腫，<30% 脫水
+      const bloatAmt = s.thirst > 100 ? Math.min(1, (s.thirst - 100) / 40) : 0;
+      const dryAmt = s.thirst < 30 ? Math.min(1, (30 - s.thirst) / 30) : 0;
+
+      const sx = 1 + fatAmt * 0.28 + bloatAmt * 0.18 - skinnyAmt * 0.25;
+      const sy = 1 - fatAmt * 0.05 + bloatAmt * 0.04 + skinnyAmt * 0.05;
+      morph.style.transform = `scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+
+      const filters = [];
+      if (bloatAmt > 0) filters.push(`hue-rotate(${(-10 * bloatAmt).toFixed(1)}deg) saturate(${(1 + 0.15 * bloatAmt).toFixed(2)})`);
+      if (dryAmt > 0) filters.push(`saturate(${(1 - 0.42 * dryAmt).toFixed(2)}) sepia(${(0.28 * dryAmt).toFixed(2)})`);
+      morph.style.filter = filters.join(' ');
+
+      document.getElementById('lulu-fat-layer').setAttribute('opacity', fatAmt > 0 ? Math.min(1, 0.35 + fatAmt * 0.65).toFixed(2) : '0');
+      document.getElementById('lulu-bloat-layer').setAttribute('opacity', bloatAmt > 0 ? Math.min(1, 0.35 + bloatAmt * 0.65).toFixed(2) : '0');
+      document.getElementById('lulu-skinny-layer').setAttribute('opacity', skinnyAmt > 0 ? Math.min(1, 0.3 + skinnyAmt * 0.7).toFixed(2) : '0');
+      document.getElementById('lulu-dehydrate-layer').setAttribute('opacity', dryAmt > 0 ? Math.min(1, 0.35 + dryAmt * 0.65).toFixed(2) : '0');
+
+      // 3. 沒洗澡 <50% 越來越髒（三階段：灰塵 → 泥點臭氣 → 小飛蟲）
+      const dirtOpacity = s.clean < 50 ? Math.min(1, (50 - s.clean) / 28) : 0;
+      const heavyDirtOpacity = s.clean < 35 ? Math.min(1, (35 - s.clean) / 20) : 0;
+      const fliesOpacity = s.clean < 20 ? Math.min(1, (20 - s.clean) / 14) : 0;
+      document.getElementById('lulu-dirt-layer').setAttribute('opacity', dirtOpacity.toFixed(2));
+      document.getElementById('lulu-dirt-heavy').setAttribute('opacity', heavyDirtOpacity.toFixed(2));
+      document.getElementById('lulu-dirt-flies').setAttribute('opacity', fliesOpacity.toFixed(2));
+
+      // 4. 沒睡覺 <50% 出現黑眼圈
+      const eyeBagOpacity = s.energy < 50 ? Math.min(1, (50 - s.energy) / 34) : 0;
+      document.getElementById('lulu-eyebags-layer').setAttribute('opacity', eyeBagOpacity.toFixed(2));
+    }
+
+    function checkStatusSOS(forceSpeak = false) {
+      const sosBtn = document.getElementById('sos-callout');
+      if (save.isZombie || rt.activeGame) {
+        sosBtn.classList.add('hidden');
+        return;
+      }
+
+      const s = save.stats;
+      const lows = SOS_META.filter(m => s[m.key] < 30 && !(m.key === 'energy' && rt.isSleeping));
+      if (lows.length === 0) {
+        sosBtn.classList.add('hidden');
+        SOS_META.forEach(m => { rt.prevLow[m.key] = false; });
+        return;
+      }
+
+      // 顯示可愛脈動呼救標籤（點了直接帶主人去照顧最急的項目！）
+      const primary = lows[0];
+      sosBtn.dataset.jumpMode = primary.mode;
+      sosBtn.textContent = `🆘 主人救命呀！${lows.map(x => `${x.emoji}${x.short}`).join(' · ')}`;
+      sosBtn.classList.remove('hidden');
+
+      // 檢查是否有狀態「剛跌破 30%」或間隔超過 22 秒主動呼救
+      const newlyLow = lows.find(m => !rt.prevLow[m.key]);
+      SOS_META.forEach(m => { rt.prevLow[m.key] = s[m.key] < 30; });
+
+      const now = Date.now();
+      if (rt.hasEnteredRoom && (forceSpeak || newlyLow || (now - rt.lastSosAt > 22000 && rt.exprTimer <= 0))) {
+        const chosen = newlyLow || lows[rt.sosIndex % lows.length];
+        rt.sosIndex++;
+        rt.lastSosAt = now;
+        if (!rt.isSleeping) {
+          setTemporaryExpression('distressed', 2.4);
+          triggerLuLuMotion('lulu-wiggle');
+        }
+        say(chosen.text, chosen.clip);
+      }
+    }
+
+    function openZombieReviveModal() {
+      sfx.unlock();
+      document.getElementById('zombie-revive-modal').classList.remove('hidden');
+      say('要復活你的寶貝嗎？下次要好好愛護她哦！💖', 'zombie_ask');
+    }
+
+    function reviveLuLu() {
+      save.isZombie = false;
+      save.hungerZeroAt = null;
+      save.thirstZeroAt = null;
+      save.stats.hunger = 82;
+      save.stats.thirst = 82;
+      save.stats.clean = 85;
+      save.stats.energy = 85;
+      save.stats.happy = 90;
+      SOS_META.forEach(m => { rt.prevLow[m.key] = false; });
+      persistSave();
+      document.getElementById('zombie-revive-modal').classList.add('hidden');
+      sfx.playFanfare();
+      updateHUD();
+      setMode('home');
+      triggerLuLuMotion('lulu-bounce');
+      setTemporaryExpression('heart', 2.6);
+      spawnParticlesOnLuLu('star', 16);
+      spawnParticlesOnLuLu('heart', 12);
+      say('耶！我復活了！謝謝主人，以後要好好愛護我，常常陪我吃飯喝水哦！🐰💖', 'zombie_revived');
+    }
+
     function updateHUD() {
       const s = save.stats;
-      document.getElementById('bar-hunger').style.width = `${s.hunger}%`;
-      document.getElementById('bar-thirst').style.width = `${s.thirst}%`;
-      document.getElementById('bar-clean').style.width = `${s.clean}%`;
-      document.getElementById('bar-energy').style.width = `${s.energy}%`;
-      document.getElementById('bar-happy').style.width = `${s.happy}%`;
+      const updateBar = (key, barId, valId, pillId, normalColor, overLabel) => {
+        const val = Math.round(s[key]);
+        const bar = document.getElementById(barId);
+        const valEl = document.getElementById(valId);
+        const pill = document.getElementById(pillId);
+        bar.style.width = `${Math.min(100, Math.max(0, val))}%`;
+
+        pill.classList.remove('stat-urgent', 'stat-overflow');
+        if (val > 100) {
+          bar.className = 'h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-300';
+          valEl.textContent = `${val}%${overLabel}`;
+          valEl.className = 'text-[9px] font-black text-amber-700 leading-tight mt-0.5';
+          pill.classList.add('stat-overflow');
+        } else if (val < 30) {
+          bar.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
+          valEl.textContent = `${val}%!`;
+          valEl.className = 'text-[9px] font-black text-rose-600 leading-tight mt-0.5';
+          pill.classList.add('stat-urgent');
+        } else {
+          bar.className = `h-full rounded-full ${normalColor} transition-all duration-300`;
+          valEl.textContent = `${val}%`;
+          valEl.className = 'text-[9px] font-black text-[#6b5344] leading-tight mt-0.5';
+        }
+      };
+
+      updateBar('hunger', 'bar-hunger', 'val-hunger', 'pill-hunger', 'bg-orange-400', '胖');
+      updateBar('thirst', 'bar-thirst', 'val-thirst', 'pill-thirst', 'bg-sky-400', '腫');
+      updateBar('clean', 'bar-clean', 'val-clean', 'pill-clean', 'bg-teal-400', '');
+      updateBar('energy', 'bar-energy', 'val-energy', 'pill-energy', 'bg-indigo-400', '');
+      updateBar('happy', 'bar-happy', 'val-happy', 'pill-happy', 'bg-pink-400', '');
 
       document.getElementById('heart-count').textContent = save.hearts;
       document.getElementById('day-badge').textContent = `第 ${getDaysTogether()} 天`;
 
-      // Gentle notification dots on bottom nav when LuLu needs care
-      document.getElementById('dot-feed').classList.toggle('hidden', s.hunger >= 55);
-      document.getElementById('dot-drink').classList.toggle('hidden', s.thirst >= 55);
-      document.getElementById('dot-bath').classList.toggle('hidden', s.clean >= 55);
-      document.getElementById('dot-sleep').classList.toggle('hidden', s.energy >= 55);
+      // Notification dots on bottom nav when LuLu needs care (< 50%)
+      document.getElementById('dot-feed').classList.toggle('hidden', s.hunger >= 50);
+      document.getElementById('dot-drink').classList.toggle('hidden', s.thirst >= 50);
+      document.getElementById('dot-bath').classList.toggle('hidden', s.clean >= 50);
+      document.getElementById('dot-sleep').classList.toggle('hidden', s.energy >= 50);
 
-      // Gentle dirt puffs when clean < 48
-      const dirtOpacity = s.clean < 48 ? Math.min(1, (48 - s.clean) / 28) : 0;
-      document.getElementById('lulu-dirt-layer').setAttribute('opacity', dirtOpacity.toFixed(2));
+      // 套用胖/瘦/水腫/脫水/髒/黑眼圈/兔兔僵屍視覺狀態
+      updateLuLuBodyConditions();
+      checkStatusSOS(false);
 
       // Daily stamp mini dots in top bar
       const dotsEl = document.getElementById('daily-stamp-dots');
@@ -1483,9 +1958,11 @@
 
       // Update Room Background & Props
       const shell = document.getElementById('app-shell');
-      shell.className = newMode === 'sleep'
-        ? (rt.lampOn ? 'bg-room-sleep-on' : 'bg-room-sleep-off')
-        : `bg-room-${newMode}`;
+      shell.className = save.isZombie
+        ? 'bg-room-zombie'
+        : newMode === 'sleep'
+          ? (rt.lampOn ? 'bg-room-sleep-on' : 'bg-room-sleep-off')
+          : `bg-room-${newMode}`;
 
       document.getElementById('room-rug').classList.toggle('hidden', !['home', 'wardrobe', 'play'].includes(newMode));
       document.getElementById('kitchen-table').classList.toggle('hidden', !['feed', 'drink'].includes(newMode));
@@ -1506,16 +1983,29 @@
       renderContextTray();
 
       // Mode-specific greeting & setup
-      if (newMode === 'home') {
-        renderLuLuFace(save.stats.energy < 35 ? 'sleepy' : 'normal');
-        if (save.stats.hunger < 45) {
+      if (save.isZombie) {
+        updateLuLuBodyConditions();
+        say('嗚嗚…我變成兔兔僵屍了…用手指點我復活我吧…🧟‍♀️🐰', 'zombie_cry');
+      } else if (newMode === 'home') {
+        renderLuLuFace(getDefaultIdleExpression());
+        if (save.stats.hunger < 30) {
+          say(SOS_META[0].text, SOS_META[0].clip);
+        } else if (save.stats.thirst < 30) {
+          say(SOS_META[1].text, SOS_META[1].clip);
+        } else if (save.stats.clean < 30) {
+          say(SOS_META[2].text, SOS_META[2].clip);
+        } else if (save.stats.energy < 30) {
+          say(SOS_META[3].text, SOS_META[3].clip);
+        } else if (save.stats.happy < 30) {
+          say(SOS_META[4].text, SOS_META[4].clip);
+        } else if (save.stats.hunger < 45) {
           say('我的小肚子咕嚕叫了，可以餵我吃點心嗎？🥕', 'home_hungry');
         } else if (save.stats.thirst < 45) {
           say('嘴巴有點乾乾的，想喝一點溫溫的水～💧', 'home_thirsty');
-        } else if (save.stats.clean < 45) {
-          say('毛巾裙有點灰塵了，陪我去搓泡泡洗澡吧！🛁', 'home_dirty');
-        } else if (save.stats.energy < 45) {
-          say('哈欠～LuLu 有點睏了，我們去蓋被子睡覺吧！🌙', 'home_sleepy');
+        } else if (save.stats.clean < 50) {
+          say('毛巾裙有點灰塵髒髒的了，陪我去搓泡泡洗澡吧！🛁', 'home_dirty');
+        } else if (save.stats.energy < 50) {
+          say('哈欠～LuLu 有點黑眼圈了，我們去蓋被子睡覺吧！🌙', 'home_sleepy');
         } else {
           say('在溫馨的客廳裡！摸摸我的頭或跟我說說話吧！🐰💙');
         }
@@ -1804,6 +2294,7 @@
     });
 
     function consumeFood(food) {
+      if (save.isZombie) { openZombieReviveModal(); return; }
       sfx.playChomp();
       triggerLuLuMotion('lulu-bounce');
       setTemporaryExpression('chew', 0.9);
@@ -1816,16 +2307,23 @@
         spawnParticlesOnLuLu('heart', food.favorite ? 9 : 6);
       }, 650);
 
-      save.stats.hunger = clampStat(save.stats.hunger + food.hunger);
-      save.stats.happy = clampStat(save.stats.happy + food.happy);
-      if (food.thirstDelta) save.stats.thirst = clampStat(save.stats.thirst + food.thirstDelta);
+      save.stats.hunger = clampStat(save.stats.hunger + food.hunger, 150);
+      save.hungerZeroAt = null;
+      save.stats.happy = clampStat(save.stats.happy + food.happy, 100);
+      if (food.thirstDelta) save.stats.thirst = clampStat(save.stats.thirst + food.thirstDelta, 150);
       save.totalFeeds += 1;
       addHearts(food.hearts, false);
       markDailyStamp('feed');
-      say(food.msg, `food_${food.id}`);
+
+      if (save.stats.hunger > 100) {
+        say('嗝～吃太多食物肚子圓滾滾的，LuLu 變胖胖小兔兔了啦！😆🥕', 'status_fat');
+      } else {
+        say(food.msg, `food_${food.id}`);
+      }
     }
 
     function consumeDrink(drink) {
+      if (save.isZombie) { openZombieReviveModal(); return; }
       sfx.playGulp();
       triggerLuLuMotion('lulu-wiggle');
       setTemporaryExpression('sip', 1.0);
@@ -1838,12 +2336,21 @@
         spawnParticlesOnLuLu('sparkle', 7);
       }, 750);
 
-      save.stats.thirst = clampStat(save.stats.thirst + drink.thirst);
-      if (drink.hunger) save.stats.hunger = clampStat(save.stats.hunger + drink.hunger);
-      save.stats.happy = clampStat(save.stats.happy + drink.happy);
+      save.stats.thirst = clampStat(save.stats.thirst + drink.thirst, 150);
+      save.thirstZeroAt = null;
+      if (drink.hunger) {
+        save.stats.hunger = clampStat(save.stats.hunger + drink.hunger, 150);
+        save.hungerZeroAt = null;
+      }
+      save.stats.happy = clampStat(save.stats.happy + drink.happy, 100);
       addHearts(drink.hearts, false);
       markDailyStamp('drink');
-      say(drink.msg, `drink_${drink.id}`);
+
+      if (save.stats.thirst > 100) {
+        say('咕嚕嚕～喝太多水臉頰都水腫泡泡的了啦！💧🫧', 'status_bloated');
+      } else {
+        say(drink.msg, `drink_${drink.id}`);
+      }
     }
 
     // --------------------------------------------------------------------------
@@ -2155,8 +2662,15 @@
         }
       });
 
+      // Tapping Zombie Overlay directly
+      document.getElementById('lulu-zombie-layer').addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        if (save.isZombie) openZombieReviveModal();
+      });
+
       // Petting Head
       document.getElementById('lulu-head-zone').addEventListener('pointerdown', e => {
+        if (save.isZombie) { openZombieReviveModal(); return; }
         if (rt.mode === 'bath' || rt.dragging) return;
         sfx.unlock();
         if (rt.mode === 'sleep') { patLuLuToSleep(); return; }
@@ -2173,6 +2687,7 @@
       // Pinching Long Ears
       ['lulu-ear-left', 'lulu-ear-right'].forEach(id => {
         document.getElementById(id).addEventListener('pointerdown', e => {
+          if (save.isZombie) { openZombieReviveModal(); return; }
           if (rt.mode === 'bath' || rt.dragging) return;
           sfx.unlock();
           if (rt.mode === 'sleep') { patLuLuToSleep(); return; }
@@ -2190,6 +2705,7 @@
 
       // Tickling Blue Towel Belly
       document.getElementById('lulu-belly-zone').addEventListener('pointerdown', e => {
+        if (save.isZombie) { openZombieReviveModal(); return; }
         if (rt.mode === 'bath' || rt.dragging) return;
         sfx.unlock();
         if (rt.mode === 'sleep') { patLuLuToSleep(); return; }
@@ -2219,6 +2735,7 @@
     // 11. 加分項 A：3 款 6 歲專屬陪玩小遊戲（躲貓貓 / 接點心雨 / 彩虹泡泡派對）
     // --------------------------------------------------------------------------
     function startMiniGame(gameType) {
+      if (save.isZombie) { openZombieReviveModal(); return; }
       sfx.unlock();
       sfx.playTap();
       if (rt.gameCleanup) { rt.gameCleanup(); rt.gameCleanup = null; }
@@ -2238,13 +2755,21 @@
       rt.activeGame = null;
       document.getElementById('minigame-overlay').classList.add('hidden');
       document.getElementById('mg-result-card').classList.add('hidden');
+      updateHUD();
     }
 
     function finishMiniGame(title, desc, heartsEarned, winClipId) {
       if (rt.gameCleanup) { rt.gameCleanup(); rt.gameCleanup = null; }
       sfx.playFanfare();
-      save.stats.happy = clampStat(save.stats.happy + 20);
-      save.stats.energy = clampStat(save.stats.energy - 8);
+      // 陪玩消耗熱量、水分、清潔度與體力（玩累想睡、變髒，也能幫吃太飽／水腫的 LuLu 消耗熱量與水分！）
+      const nowMs = Date.now();
+      save.stats.hunger = clampStat(save.stats.hunger - 18, 150);
+      if (save.stats.hunger <= 0 && !save.hungerZeroAt) save.hungerZeroAt = nowMs;
+      save.stats.thirst = clampStat(save.stats.thirst - 20, 150);
+      if (save.stats.thirst <= 0 && !save.thirstZeroAt) save.thirstZeroAt = nowMs;
+      save.stats.clean = clampStat(save.stats.clean - 12, 100);
+      save.stats.energy = clampStat(save.stats.energy - 15, 100);
+      save.stats.happy = clampStat(save.stats.happy + 22, 100);
       save.totalPlays += 1;
       addHearts(heartsEarned, false);
       markDailyStamp('play');
@@ -2666,15 +3191,39 @@
         });
       });
 
+      // SOS & Zombie Callouts + Revive Modal buttons
+      document.getElementById('sos-callout').addEventListener('click', () => {
+        sfx.unlock();
+        const target = document.getElementById('sos-callout').dataset.jumpMode || 'feed';
+        setMode(target);
+      });
+      document.getElementById('zombie-callout').addEventListener('click', () => openZombieReviveModal());
+      document.getElementById('confirm-revive-btn').addEventListener('click', () => reviveLuLu());
+      document.getElementById('cancel-revive-btn').addEventListener('click', () => {
+        document.getElementById('zombie-revive-modal').classList.add('hidden');
+      });
+
       // Welcome Enter Button
       document.getElementById('enter-room-btn').addEventListener('click', () => {
         sfx.unlock();
-        sfx.playHeartChime();
+        rt.hasEnteredRoom = true;
         document.getElementById('welcome-modal').classList.add('hidden');
-        triggerLuLuMotion('lulu-bounce');
-        setTemporaryExpression('happy', 2.0);
-        spawnParticlesOnLuLu('heart', 8);
-        say('嗨！歡迎來我的小房間！摸摸我，或選下面按鈕照顧我吧！🐰💙', 'welcome');
+        if (save.isZombie) {
+          updateHUD();
+          say('嗚嗚…主人，我太久沒吃飯喝水，變成兔兔僵屍了…點點我復活我吧！🧟‍♀️🐰', 'zombie_cry');
+        } else {
+          const hasUrgent = SOS_META.some(m => save.stats[m.key] < 30);
+          if (hasUrgent) {
+            updateHUD();
+            checkStatusSOS(true);
+          } else {
+            sfx.playHeartChime();
+            triggerLuLuMotion('lulu-bounce');
+            setTemporaryExpression('happy', 2.0);
+            spawnParticlesOnLuLu('heart', 8);
+            say('嗨！歡迎來我的小房間！摸摸我，或選下面按鈕照顧我吧！🐰💙', 'welcome');
+          }
+        }
       });
 
       // Mini-game controls
@@ -2744,6 +3293,57 @@
         say('哇！收到好多大愛心禮物，可以去換裝間買新飾品囉！🎁💖', 'bonus_hearts');
       });
 
+      // 家長快速模擬狀態按鈕（方便現場預覽變肥、水腫、呼救、黑眼圈、兔兔僵屍！）
+      document.querySelectorAll('.sim-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.unlock();
+          const kind = btn.dataset.sim;
+          document.getElementById('settings-modal').classList.add('hidden');
+          if (kind === 'fat') {
+            save.isZombie = false;
+            save.stats.hunger = 138;
+            save.stats.thirst = 80;
+            save.hungerZeroAt = null;
+            updateHUD(); persistSave();
+            say('嗝～吃太多食物肚子圓滾滾的，LuLu 變胖胖小兔兔了啦！😆🥕', 'status_fat');
+          } else if (kind === 'bloat') {
+            save.isZombie = false;
+            save.stats.thirst = 138;
+            save.stats.hunger = 80;
+            save.thirstZeroAt = null;
+            updateHUD(); persistSave();
+            say('咕嚕嚕～喝太多水臉頰都水腫泡泡的了啦！💧🫧', 'status_bloated');
+          } else if (kind === 'low') {
+            save.isZombie = false;
+            save.stats.hunger = 18;
+            save.stats.thirst = 16;
+            save.stats.clean = 14;
+            save.stats.energy = 15;
+            save.stats.happy = 22;
+            SOS_META.forEach(m => { rt.prevLow[m.key] = false; });
+            rt.lastSosAt = 0;
+            updateHUD(); persistSave();
+            checkStatusSOS(true);
+          } else if (kind === 'zombie') {
+            save.isZombie = true;
+            save.stats.hunger = 0;
+            save.stats.thirst = 0;
+            save.hungerZeroAt = Date.now() - ZOMBIE_ZERO_MS - 60000;
+            updateHUD(); persistSave();
+            say('嗚嗚…主人，我太久沒吃飯喝水，變成兔兔僵屍了…點點我復活我吧！🧟‍♀️🐰', 'zombie_cry');
+          } else if (kind === 'healthy') {
+            save.isZombie = false;
+            save.hungerZeroAt = null;
+            save.thirstZeroAt = null;
+            save.stats = { hunger: 85, thirst: 85, clean: 90, energy: 90, happy: 92 };
+            updateHUD(); persistSave();
+            setMode('home');
+            sfx.playHeartChime();
+            say('耶～LuLu 恢復元氣滿滿的健康小兔兔囉！🐰✨');
+          }
+        });
+      });
+
       document.getElementById('reset-save-btn').addEventListener('click', () => {
         if (confirm('確定要清除存檔、從第 1 天重新開始養 LuLu 嗎？')) {
           localStorage.removeItem(STORAGE_KEY);
@@ -2773,18 +3373,24 @@
       updateParticles(dt);
 
       // Expression timer & natural blink
-      if (rt.exprTimer > 0) {
+      if (save.isZombie) {
+        if (rt.expression !== 'zombie') {
+          rt.expression = 'zombie';
+          renderLuLuFace('zombie');
+        }
+      } else if (rt.exprTimer > 0) {
         rt.exprTimer -= dt;
         if (rt.exprTimer <= 0 && !rt.isSleeping) {
-          rt.expression = save.stats.energy < 35 ? 'sleepy' : 'normal';
+          rt.expression = getDefaultIdleExpression();
           renderLuLuFace(rt.expression);
         }
-      } else if (!rt.isSleeping && rt.expression === 'normal') {
+      } else if (!rt.isSleeping && (rt.expression === 'normal' || rt.expression === 'distressed')) {
         rt.blinkTimer -= dt;
         if (rt.blinkTimer <= 0) {
+          const prevExpr = rt.expression;
           renderLuLuFace('blink');
           setTimeout(() => {
-            if (!rt.isSleeping && rt.exprTimer <= 0) renderLuLuFace('normal');
+            if (!save.isZombie && !rt.isSleeping && rt.exprTimer <= 0) renderLuLuFace(prevExpr);
           }, 145);
           rt.blinkTimer = 2.6 + Math.random() * 2.8;
         }
@@ -2800,21 +3406,25 @@
         }
       }
 
-      // Gentle live stat progression every 5 seconds
+      // Exact 24-hour real-time stat decay & 3-hour zero-stat zombie check every 5 seconds
       slowTickAcc += dt;
       if (slowTickAcc >= 5) {
         slowTickAcc = 0;
-        if (rt.isSleeping) {
-          save.stats.energy = clampStat(save.stats.energy + 6);
-          save.stats.happy = clampStat(save.stats.happy + 2);
-        } else {
-          // Very gentle decay so 6yo always has fun things to care for without stress
-          save.stats.hunger = clampStat(save.stats.hunger - 0.8);
-          save.stats.thirst = clampStat(save.stats.thirst - 0.9);
-          save.stats.clean = clampStat(save.stats.clean - 0.5);
-          save.stats.energy = clampStat(save.stats.energy - 0.6);
+        const nowMs = Date.now();
+        const elapsedMs = Math.max(0, nowMs - rt.lastDecayAt);
+        rt.lastDecayAt = nowMs;
+        const wasZombie = save.isZombie;
+
+        applyElapsedDecayToSave(save, elapsedMs, nowMs, rt.isSleeping);
+        if (rt.isSleeping && !save.isZombie) {
+          save.stats.energy = clampStat(save.stats.energy + 6, 100);
+          save.stats.happy = clampStat(save.stats.happy + 2, 100);
         }
+
         updateHUD();
+        if (!wasZombie && save.isZombie) {
+          say('嗚嗚…主人，我太久沒吃飯喝水，變成兔兔僵屍了…點點我復活我吧！🧟‍♀️🐰', 'zombie_cry');
+        }
         persistSave();
       }
 

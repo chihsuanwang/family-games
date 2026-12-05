@@ -598,40 +598,40 @@
     // ----------------------------------------------------------------------------
     const STAGES = [
       {
-        id: 1, code: 'STAGE 01', name: '都市外圍哨站', desc: '偵察無人機群 → 哨兵指揮機',
-        waves: [6, 7], bossName: 'SENTINEL-01 哨兵指揮機', bossHp: 280,
-        speedScale: 0.88, dmgScale: 0.82, warnBonus: 0.15,
-        clearCredits: 240, firstClearCredits: 200
+        id: 1, code: 'STAGE 01', name: '都市外圍哨站', desc: '武裝無人機群 + 飛彈攔截 → 哨兵指揮機',
+        waves: [7, 8], bossName: 'SENTINEL-01 哨兵指揮機', bossHp: 560,
+        speedScale: 0.94, dmgScale: 0.92, warnBonus: 0.10,
+        clearCredits: 260, firstClearCredits: 220
       },
       {
-        id: 2, code: 'STAGE 02', name: '暴雨高架戰線', desc: '重甲機兵 + 狙擊雷射鎖定',
-        waves: [7, 8, 8], bossName: 'VIPER-02 狙擊領主', bossHp: 440,
-        speedScale: 0.98, dmgScale: 0.95, warnBonus: 0.0,
-        clearCredits: 330, firstClearCredits: 260
+        id: 2, code: 'STAGE 02', name: '暴雨高架戰線', desc: '重甲機兵 + 狙擊雷射 + 飛彈突襲',
+        waves: [8, 9, 10], bossName: 'VIPER-02 狙擊領主', bossHp: 860,
+        speedScale: 1.04, dmgScale: 1.05, warnBonus: -0.02,
+        clearCredits: 360, firstClearCredits: 280
       },
       {
-        id: 3, code: 'STAGE 03', name: '飛彈封鎖工業區', desc: '密集飛彈齊射 + 聯防部隊',
-        waves: [8, 9, 10], bossName: 'BARRAGE-03 飛彈要塞', bossHp: 580,
-        speedScale: 1.06, dmgScale: 1.05, warnBonus: -0.1,
-        clearCredits: 430, firstClearCredits: 320
+        id: 3, code: 'STAGE 03', name: '飛彈封鎖工業區', desc: '密集飛彈齊射 + 聯防重甲部隊',
+        waves: [9, 10, 11], bossName: 'BARRAGE-03 飛彈要塞', bossHp: 1180,
+        speedScale: 1.12, dmgScale: 1.15, warnBonus: -0.12,
+        clearCredits: 460, firstClearCredits: 340
       },
       {
-        id: 4, code: 'STAGE 04', name: '軌道泰坦船塢', desc: '高強度菁英混編 + APEX-00',
-        waves: [9, 10, 11], bossName: 'APEX-00 泰坦毀滅者', bossHp: 740,
-        speedScale: 1.14, dmgScale: 1.15, warnBonus: -0.18,
-        clearCredits: 560, firstClearCredits: 420
+        id: 4, code: 'STAGE 04', name: '軌道泰坦船塢', desc: '高強度菁英混編 + 滿天彈幕 + APEX-00',
+        waves: [10, 11, 12], bossName: 'APEX-00 泰坦毀滅者', bossHp: 1560,
+        speedScale: 1.20, dmgScale: 1.24, warnBonus: -0.20,
+        clearCredits: 600, firstClearCredits: 450
       },
       {
-        id: 5, code: 'STAGE 05', name: '終極核心戰區', desc: '地獄火網 + APEX-OMEGA',
-        waves: [10, 12, 13], bossName: 'APEX-OMEGA 終極毀滅者', bossHp: 980,
-        speedScale: 1.24, dmgScale: 1.25, warnBonus: -0.25,
-        clearCredits: 780, firstClearCredits: 600
+        id: 5, code: 'STAGE 05', name: '終極核心戰區', desc: '地獄火網彈幕 + APEX-OMEGA',
+        waves: [11, 13, 14], bossName: 'APEX-OMEGA 終極毀滅者', bossHp: 2100,
+        speedScale: 1.30, dmgScale: 1.35, warnBonus: -0.26,
+        clearCredits: 840, firstClearCredits: 650
       }
     ];
 
     const DIFFS = {
-      veteran: { warnTime: 1.85, enemySpeed: 0.92, enemyDmgScale: 0.88, bossHpScale: 1.0, spawnRate: 1.08, creditMult: 1.0 },
-      ace:     { warnTime: 1.42, enemySpeed: 1.12, enemyDmgScale: 1.12, bossHpScale: 1.25, spawnRate: 0.86, creditMult: 1.5 }
+      veteran: { warnTime: 1.75, enemySpeed: 0.98, enemyHpScale: 1.0,  enemyDmgScale: 0.96, bossHpScale: 1.0,  spawnRate: 0.95, creditMult: 1.0 },
+      ace:     { warnTime: 1.36, enemySpeed: 1.18, enemyHpScale: 1.32, enemyDmgScale: 1.22, bossHpScale: 1.30, spawnRate: 0.78, creditMult: 1.5 }
     };
 
     // ----------------------------------------------------------------------------
@@ -915,6 +915,177 @@
     assets.wpnMissilePod.src = 'assets/mecha/wpn_missile_pod.png';
     const isImgReady = (img) => !!(img && img.complete && img.naturalWidth > 0);
 
+    // 預先在離屏高解析畫布烘焙「軍規寫實 PBR 金屬飛彈貼圖」（無卡通黑邊、真戰術消光鈦鋼拉絲、裝甲接縫、雷達罩鼻錐與後掠碳纖尾翼！）
+    function buildRealisticMissileSprite(variant = 'hostile') {
+      const W = 400, H = 120, cy = H / 2;
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const g = off.getContext('2d');
+      const isCyan = variant === 'reflected';
+      const isFriendly = variant === 'friendly';
+
+      const xNozzle = 36, xBodyStart = 52, xNoseStart = 294, xTip = 382;
+      const rBody = 10.5;
+
+      // 1. 後掠碳纖鈦鋼尾翼（四片十字尾翼之上下主翼，帶金屬切削斜角高光，無卡通粗黑邊）
+      const drawFin = (x0, x1, x2, yBase, yTip, flip) => {
+        const fg = g.createLinearGradient(x0, yBase, x1, yTip);
+        fg.addColorStop(0, '#111827');
+        fg.addColorStop(0.55, '#334155');
+        fg.addColorStop(1, '#090d14');
+        g.fillStyle = fg;
+        g.beginPath();
+        g.moveTo(x0, yBase);
+        g.lineTo(x1, yTip);
+        g.lineTo(x2, yTip);
+        g.lineTo(x2 + 8, yBase);
+        g.closePath();
+        g.fill();
+        // 前緣切削金屬高光線（真實戰術飛彈受光邊緣）
+        g.strokeStyle = 'rgba(226, 232, 240, 0.42)';
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.moveTo(x0, yBase);
+        g.lineTo(x1, yTip);
+        g.stroke();
+      };
+      // 後方大穩定翼
+      drawFin(112, 62, 48, cy - rBody * 0.85, cy - 42, -1);
+      drawFin(112, 62, 48, cy + rBody * 0.85, cy + 42, 1);
+      // 中段低姿態誘導翼（AMRAAM 風格）
+      drawFin(248, 212, 198, cy - rBody * 0.9, cy - 26, -1);
+      drawFin(248, 212, 198, cy + rBody * 0.9, cy + 26, 1);
+
+      // 2. 高溫燒灼鎢鋼尾噴嘴（熱藍氧化層＋暗黑噴口）
+      const ng = g.createLinearGradient(xNozzle, cy - rBody, xNozzle, cy + rBody);
+      ng.addColorStop(0, '#1e293b');
+      ng.addColorStop(0.32, '#64748b');
+      ng.addColorStop(0.65, '#1f2937');
+      ng.addColorStop(1, '#020617');
+      g.fillStyle = ng;
+      g.beginPath();
+      g.moveTo(xBodyStart, cy - rBody * 0.95);
+      g.lineTo(xNozzle, cy - rBody * 0.72);
+      g.lineTo(xNozzle, cy + rBody * 0.72);
+      g.lineTo(xBodyStart, cy + rBody * 0.95);
+      g.closePath();
+      g.fill();
+      // 噴口高溫氧化熱暈
+      const heatG = g.createLinearGradient(xNozzle, cy, xBodyStart + 8, cy);
+      heatG.addColorStop(0, isCyan ? 'rgba(56, 189, 248, 0.55)' : 'rgba(234, 88, 12, 0.45)');
+      heatG.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.fillStyle = heatG;
+      g.fillRect(xNozzle, cy - rBody * 0.85, 22, rBody * 1.7);
+
+      // 3. 細長軍規金屬圓筒彈體（寫實 PBR 圓柱高光＋暗部環境反光＋微細金屬拉絲雜訊）
+      g.save();
+      g.beginPath();
+      g.moveTo(xBodyStart, cy - rBody);
+      g.lineTo(xNoseStart, cy - rBody);
+      g.quadraticCurveTo(xNoseStart + 46, cy - rBody * 0.85, xTip, cy);
+      g.quadraticCurveTo(xNoseStart + 46, cy + rBody * 0.85, xNoseStart, cy + rBody);
+      g.lineTo(xBodyStart, cy + rBody);
+      g.closePath();
+      g.clip();
+
+      // 主彈體金屬圓柱漸層（寫實消光灰白／戰術深灰）
+      const bodyG = g.createLinearGradient(0, cy - rBody, 0, cy + rBody);
+      if (isCyan) {
+        bodyG.addColorStop(0, '#334155');
+        bodyG.addColorStop(0.20, '#bae6fd');
+        bodyG.addColorStop(0.36, '#64748b');
+        bodyG.addColorStop(0.72, '#0f172a');
+        bodyG.addColorStop(1, '#1e3a5f');
+      } else if (isFriendly) {
+        bodyG.addColorStop(0, '#475569');
+        bodyG.addColorStop(0.22, '#f1f5f9');
+        bodyG.addColorStop(0.38, '#94a3b8');
+        bodyG.addColorStop(0.74, '#1e293b');
+        bodyG.addColorStop(1, '#334155');
+      } else {
+        bodyG.addColorStop(0, '#3b4252');
+        bodyG.addColorStop(0.22, '#cbd5e1');
+        bodyG.addColorStop(0.36, '#64748b');
+        bodyG.addColorStop(0.74, '#0f172a');
+        bodyG.addColorStop(1, '#1e293b');
+      }
+      g.fillStyle = bodyG;
+      g.fillRect(xBodyStart, cy - rBody - 2, xNoseStart - xBodyStart + 2, rBody * 2 + 4);
+
+      // 深色隱形複合材料雷達罩鼻錐（非玩具大紅頭！寫實霧黑陶瓷漸層＋微亮受光脊線）
+      const coneG = g.createLinearGradient(0, cy - rBody, 0, cy + rBody);
+      if (isCyan) {
+        coneG.addColorStop(0, '#1e3a5f');
+        coneG.addColorStop(0.24, '#7dd3fc');
+        coneG.addColorStop(0.45, '#0369a1');
+        coneG.addColorStop(0.85, '#082f49');
+        coneG.addColorStop(1, '#0c4a6e');
+      } else {
+        coneG.addColorStop(0, '#1e2430');
+        coneG.addColorStop(0.23, '#64748b');
+        coneG.addColorStop(0.42, '#1f2937');
+        coneG.addColorStop(0.82, '#030712');
+        coneG.addColorStop(1, '#111827');
+      }
+      g.fillStyle = coneG;
+      g.fillRect(xNoseStart, cy - rBody - 2, xTip - xNoseStart + 4, rBody * 2 + 4);
+
+      // 鼻尖細小金屬空速探針與暗光光學導引環
+      g.fillStyle = '#94a3b8';
+      g.fillRect(xTip - 14, cy - 2.2, 16, 4.4);
+      g.fillStyle = isCyan ? 'rgba(56, 189, 248, 0.85)' : isFriendly ? 'rgba(251, 191, 36, 0.65)' : 'rgba(220, 38, 38, 0.72)';
+      g.fillRect(xNoseStart - 6, cy - rBody, 4, rBody * 2);
+
+      // 軍規低飽和彈藥識別細環（真實飛彈彈頭標記：細長暗赭黃＋消光深炭環）
+      g.fillStyle = isCyan ? 'rgba(56, 189, 248, 0.65)' : 'rgba(180, 118, 22, 0.72)';
+      g.fillRect(256, cy - rBody, 6, rBody * 2);
+      g.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      g.fillRect(265, cy - rBody, 4, rBody * 2);
+      g.fillStyle = isCyan ? 'rgba(56, 189, 248, 0.45)' : 'rgba(153, 27, 27, 0.65)';
+      g.fillRect(142, cy - rBody, 5, rBody * 2);
+
+      // 裝甲分艙接縫線（1px 暗溝＋1px 亮邊，營造真機加工質感）
+      [96, 148, 206, 268, 294].forEach(sx => {
+        g.fillStyle = 'rgba(2, 6, 23, 0.75)';
+        g.fillRect(sx, cy - rBody, 1.3, rBody * 2);
+        g.fillStyle = 'rgba(241, 245, 249, 0.25)';
+        g.fillRect(sx + 1.3, cy - rBody, 1, rBody * 2);
+      });
+
+      // 機身微細金屬拉絲與戰損舊化雜訊（打破塑膠感！）
+      for (let i = 0; i < 420; i++) {
+        const nx = xBodyStart + ((i * 73) % (xTip - xBodyStart));
+        const ny = cy - rBody + ((i * 29) % Math.floor(rBody * 2));
+        const nw = 3 + (i % 9);
+        g.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.055)' : 'rgba(2, 6, 23, 0.08)';
+        g.fillRect(nx, ny, nw, 1);
+      }
+
+      // 側翼投影立體薄片（中間軸線上的十字側翼，強化 3D 實感！）
+      const sideFinG = g.createLinearGradient(0, cy - 3.2, 0, cy + 3.2);
+      sideFinG.addColorStop(0, '#94a3b8');
+      sideFinG.addColorStop(0.45, '#1e293b');
+      sideFinG.addColorStop(1, '#020617');
+      g.fillStyle = sideFinG;
+      g.fillRect(54, cy - 2.3, 62, 4.6);
+      g.fillRect(198, cy - 1.8, 52, 3.6);
+
+      // 頂部連續纖細金屬反光脊線（整支飛彈一體成型的光影連貫感）
+      const specG = g.createLinearGradient(xBodyStart, cy - rBody * 0.58, xTip, cy - rBody * 0.58);
+      specG.addColorStop(0, 'rgba(255,255,255,0.12)');
+      specG.addColorStop(0.55, 'rgba(255,255,255,0.42)');
+      specG.addColorStop(0.85, 'rgba(255,255,255,0.22)');
+      specG.addColorStop(1, 'rgba(255,255,255,0.0)');
+      g.fillStyle = specG;
+      g.fillRect(xBodyStart, cy - rBody * 0.62, xTip - xBodyStart, 2.2);
+
+      g.restore();
+      return off;
+    }
+    assets.missileHostile = buildRealisticMissileSprite('hostile');
+    assets.missileReflected = buildRealisticMissileSprite('reflected');
+    assets.missileFriendly = buildRealisticMissileSprite('friendly');
+
     // ----------------------------------------------------------------------------
     // 4. 戰鬥執行狀態
     // ----------------------------------------------------------------------------
@@ -960,7 +1131,7 @@
       waveEnemiesLeft: 0,
       spawnTimer: 0,
       waveClearPause: 0,
-      pendingBossMissileTimer: 0,
+      pendingBossMissiles: [],
       bossDefeatTimer: 0,
 
       dodgeLane: 0,
@@ -1005,6 +1176,8 @@
     class MechaAudio {
       constructor() {
         this.ctx = null;
+        this.master = null;
+        this.noiseBuf = null;
         this.voice = new Audio();
         this.voice.preload = 'auto';
         this.lastVoiceAt = 0;
@@ -1013,7 +1186,26 @@
       unlock() {
         if (!this.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) this.ctx = new AC();
+          if (AC) {
+            this.ctx = new AC();
+            // 電影級主控動態壓縮器（讓重低音飽滿有力且絕不刺耳破音！）
+            const comp = this.ctx.createDynamicsCompressor();
+            comp.threshold.value = -14;
+            comp.knee.value = 18;
+            comp.ratio.value = 6;
+            comp.attack.value = 0.004;
+            comp.release.value = 0.16;
+            const outGain = this.ctx.createGain();
+            outGain.gain.value = 0.88;
+            comp.connect(outGain);
+            outGain.connect(this.ctx.destination);
+            this.master = comp;
+            // 預建 1.5 秒白噪音緩衝（重複使用零 GC 延遲）
+            const len = Math.floor(this.ctx.sampleRate * 1.5);
+            this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const d = this.noiseBuf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+          }
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       }
@@ -1036,82 +1228,111 @@
         } catch (_) {}
       }
 
-      _noise(t, dur, cutoff, vol, type = 'lowpass') {
-        const bufSize = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
-        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
-        const d = buf.getChannelData(0);
-        for (let i = 0; i < bufSize; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf;
-        const flt = this.ctx.createBiquadFilter();
-        flt.type = type; flt.frequency.value = cutoff;
+      _subPunch(t, fStart, fEnd, dur, vol = 0.45) {
+        const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
-        g.gain.setValueAtTime(vol, t);
-        g.gain.exponentialRampToValueAtTime(0.004, t + dur);
-        src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
-        src.start(t);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(fStart, t);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, fEnd), t + dur);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.002, t + dur);
+        osc.connect(g); g.connect(this.master || this.ctx.destination);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      }
+
+      _noiseSweep(t, dur, fStart, fEnd, vol, type = 'bandpass', q = 1.2) {
+        if (!this.noiseBuf) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = type; flt.Q.value = q;
+        flt.frequency.setValueAtTime(Math.max(40, fStart), t);
+        flt.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), t + dur);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(vol, t + Math.min(0.015, dur * 0.2));
+        g.gain.exponentialRampToValueAtTime(0.002, t + dur);
+        src.connect(flt); flt.connect(g); g.connect(this.master || this.ctx.destination);
+        src.start(t, Math.random() * 0.4, dur + 0.03);
+      }
+
+      _metalRing(t, freqs, dur, vol = 0.10) {
+        freqs.forEach(f => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.88, t + dur);
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(vol, t + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(g); g.connect(this.master || this.ctx.destination);
+          osc.start(t); osc.stop(t + dur + 0.02);
+        });
       }
 
       playWeaponFire(weapon, hit = false) {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        const hitMul = hit ? 1.18 : 0.88;
 
         if (weapon === 'dual_pistol') {
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(hit ? 640 : 480, now);
-          osc.frequency.exponentialRampToValueAtTime(140, now + 0.07);
-          gain.gain.setValueAtTime(0.24, now);
-          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.08);
-          this._noise(now, 0.05, 2400, 0.18);
-        } else if (weapon === 'greatsword' || weapon === 'iaido_katana') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(weapon === 'greatsword' ? 420 : 1080, now);
-          osc.frequency.exponentialRampToValueAtTime(85, now + (weapon === 'greatsword' ? 0.24 : 0.14));
-          gain.gain.setValueAtTime(hit ? 0.38 : 0.22, now);
-          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.25);
-        } else if (weapon === 'cryo_pulse' || weapon === 'beam_lance') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(1350, now);
-          osc.frequency.exponentialRampToValueAtTime(420, now + 0.15);
-          gain.gain.setValueAtTime(0.25, now);
-          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.16);
+          // 重型戰術手砲：清脆金屬滑套擊發＋紮實低頻槍聲
+          this._subPunch(now, 195, 48, 0.085, 0.36 * hitMul);
+          this._noiseSweep(now, 0.065, 2800, 750, 0.28 * hitMul, 'bandpass', 1.4);
+          this._metalRing(now + 0.015, [1950, 3120], 0.045, 0.05);
+        } else if (weapon === 'autocannon' || weapon === 'scattergun') {
+          // 6管重型火神砲／戰術散彈：厚重胸腔低音砲擊＋火藥爆裂＋金屬彈殼聲
+          const isShot = weapon === 'scattergun';
+          this._subPunch(now, isShot ? 165 : 145, 34, isShot ? 0.18 : 0.11, (isShot ? 0.56 : 0.46) * hitMul);
+          this._noiseSweep(now, isShot ? 0.19 : 0.11, isShot ? 1900 : 2400, 260, (isShot ? 0.42 : 0.32) * hitMul, 'lowpass', 1.1);
+          this._noiseSweep(now, 0.04, 3400, 1400, 0.22, 'highpass', 0.9);
+        } else if (weapon === 'rail_cannon' || weapon === 'rail_sniper' || weapon === 'cryo_pulse' || weapon === 'beam_lance') {
+          // 電磁軌道砲／寒霜狙擊／光束長矛：高能電容充能釋放＋深沉空間衝擊波
+          const isCryo = weapon === 'cryo_pulse';
+          this._subPunch(now, isCryo ? 240 : 280, 42, 0.20, 0.46 * hitMul);
+          this._noiseSweep(now, 0.18, isCryo ? 3600 : 2600, 320, 0.28 * hitMul, 'bandpass', 2.4);
+          this._metalRing(now, isCryo ? [1320, 1980, 2640] : [880, 1320], 0.16, 0.09);
+        } else if (weapon === 'greatsword' || weapon === 'iaido_katana' || weapon === 'magma_hammer') {
+          // 斬艦巨劍／居合太刀／熔岩重錘：重型破空風壓斬擊＋熾熱鋼鐵鳴響
+          const isHeavy = weapon === 'greatsword' || weapon === 'magma_hammer';
+          this._subPunch(now, isHeavy ? 155 : 220, 32, isHeavy ? 0.26 : 0.14, (isHeavy ? 0.54 : 0.34) * hitMul);
+          this._noiseSweep(now, isHeavy ? 0.25 : 0.16, isHeavy ? 620 : 1200, isHeavy ? 2100 : 3400, 0.34 * hitMul, 'bandpass', 1.8);
+          this._metalRing(now + 0.02, isHeavy ? [420, 860, 1420] : [1380, 2240, 3160], isHeavy ? 0.28 : 0.20, hit ? 0.11 : 0.07);
         } else if (weapon === 'arc_fist') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(980, now);
-          osc.frequency.exponentialRampToValueAtTime(220, now + 0.12);
-          gain.gain.setValueAtTime(0.26, now);
-          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.13);
-          this._noise(now, 0.09, 3600, 0.2, 'bandpass');
-        } else if (weapon === 'flamethrower' || weapon === 'scattergun') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(160, now);
-          osc.frequency.exponentialRampToValueAtTime(45, now + 0.18);
-          gain.gain.setValueAtTime(0.36, now);
-          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.19);
-          this._noise(now, 0.16, weapon === 'flamethrower' ? 1100 : 1900, 0.3);
-        } else if (weapon === 'blade' || weapon === 'plasma_blade' || weapon === 'stealth_dagger') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(weapon === 'stealth_dagger' ? 1240 : (hit ? 820 : 540), now);
-          osc.frequency.exponentialRampToValueAtTime(120, now + 0.12);
-          gain.gain.setValueAtTime(hit ? 0.3 : 0.17, now);
-          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.13);
+          // 雷霆電磁重拳：高壓電弧爆裂霹靂＋重拳低音雷鳴
+          this._subPunch(now, 170, 34, 0.18, 0.50 * hitMul);
+          for (let k = 0; k < 3; k++) {
+            this._noiseSweep(now + k * 0.032, 0.045, 4200 - k * 600, 1100, 0.28 * hitMul, 'bandpass', 2.8);
+          }
+          this._metalRing(now, [620, 1240], 0.12, 0.07);
+        } else if (weapon === 'flamethrower') {
+          // 工業烈焰噴射砲：熾熱火浪轟鳴
+          this._subPunch(now, 125, 38, 0.22, 0.38 * hitMul);
+          this._noiseSweep(now, 0.24, 1400, 320, 0.42 * hitMul, 'bandpass', 0.9);
         } else {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(hit ? 200 : 155, now);
-          osc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
-          gain.gain.setValueAtTime(hit ? 0.5 : 0.3, now);
-          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.15);
-          this._noise(now, 0.08, 1600, 0.24);
+          // 戰術刀／電漿雙刃／隱形匕首：俐落破風刃聲＋清脆金屬交鳴
+          const isDagger = weapon === 'stealth_dagger';
+          this._subPunch(now, isDagger ? 260 : 190, 58, 0.10, 0.28 * hitMul);
+          this._noiseSweep(now, isDagger ? 0.10 : 0.14, 900, isDagger ? 4200 : 2800, 0.28 * hitMul, 'bandpass', 2.2);
+          this._metalRing(now + 0.01, isDagger ? [2100, 3300] : [1180, 1860], 0.14, hit ? 0.10 : 0.06);
         }
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.26);
+
+        // 命中裝甲時的清脆金屬撞擊回饋
+        if (hit) {
+          this._noiseSweep(now + 0.012, 0.06, 2200, 520, 0.22, 'bandpass', 1.6);
+        }
       }
 
       playExplosion(big = false) {
         if (!this.ctx || state.muted) return;
-        this._noise(this.ctx.currentTime, big ? 0.55 : 0.26, big ? 580 : 950, big ? 0.55 : 0.34);
+        const now = this.ctx.currentTime;
+        const dur = big ? 0.72 : 0.36;
+        // 電影級三層爆炸：深層震波低音＋火焰轟鳴＋金屬碎片脆響
+        this._subPunch(now, big ? 98 : 125, 22, dur * 0.85, big ? 0.72 : 0.50);
+        this._noiseSweep(now, dur, big ? 720 : 1150, 95, big ? 0.58 : 0.38, 'lowpass', 0.9);
+        this._noiseSweep(now + 0.02, dur * 0.42, 3200, 700, big ? 0.26 : 0.18, 'bandpass', 1.8);
       }
 
       playMissileLaunch(count = 4) {
@@ -1119,77 +1340,50 @@
         const now = this.ctx.currentTime;
         const n = Math.min(6, count);
         for (let i = 0; i < n; i++) {
-          const t = now + i * 0.065;
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(280 + i * 30, t);
-          osc.frequency.exponentialRampToValueAtTime(920, t + 0.14);
-          g.gain.setValueAtTime(0.11, t);
-          g.gain.exponentialRampToValueAtTime(0.004, t + 0.16);
-          osc.connect(g); g.connect(this.ctx.destination);
-          osc.start(t); osc.stop(t + 0.17);
-          this._noise(t, 0.14, 2400, 0.16, 'bandpass');
+          const t = now + i * 0.07;
+          // 真實火箭點火噴射呼嘯（柔和氣壓推進聲，絕無刺耳鋸齒波！）
+          this._subPunch(t, 130, 52, 0.11, 0.18);
+          this._noiseSweep(t, 0.22, 650 + i * 80, 2900, 0.24, 'bandpass', 1.6);
         }
       }
 
       playLaserAlert() {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
-        [920, 1240].forEach((f, i) => {
+        [880, 1180].forEach((f, i) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(f, now + i * 0.075);
-          gain.gain.setValueAtTime(0.07, now + i * 0.075);
-          gain.gain.exponentialRampToValueAtTime(0.003, now + i * 0.075 + 0.065);
-          osc.connect(gain); gain.connect(this.ctx.destination);
-          osc.start(now + i * 0.075); osc.stop(now + i * 0.075 + 0.07);
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.08);
+          gain.gain.setValueAtTime(0.08, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.002, now + i * 0.08 + 0.07);
+          osc.connect(gain); gain.connect(this.master || this.ctx.destination);
+          osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.075);
         });
       }
 
       playShieldReflect() {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(620, now);
-        osc.frequency.exponentialRampToValueAtTime(1480, now + 0.15);
-        gain.gain.setValueAtTime(0.24, now);
-        gain.gain.exponentialRampToValueAtTime(0.004, now + 0.17);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.18);
+        this._subPunch(now, 260, 110, 0.14, 0.32);
+        this._metalRing(now, [780, 1170, 1560], 0.22, 0.12);
       }
 
       playUltimateBeam() {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(120, now);
-        osc.frequency.exponentialRampToValueAtTime(540, now + 0.3);
-        osc.frequency.exponentialRampToValueAtTime(95, now + 1.4);
-        gain.gain.setValueAtTime(0.32, now);
-        gain.gain.exponentialRampToValueAtTime(0.004, now + 1.45);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 1.5);
-        this._noise(now, 0.9, 900, 0.38);
+        // 電影級充能釋放＋巨型震波轟鳴
+        this._subPunch(now, 140, 28, 1.15, 0.68);
+        this._noiseSweep(now, 0.35, 320, 2400, 0.36, 'bandpass', 1.4);
+        this._noiseSweep(now + 0.18, 1.1, 1400, 140, 0.48, 'lowpass', 1.0);
+        this._metalRing(now + 0.12, [440, 660, 880], 0.55, 0.11);
       }
 
       playHitPlayer() {
         if (!this.ctx || state.muted) return;
         const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(120, now);
-        osc.frequency.exponentialRampToValueAtTime(38, now + 0.24);
-        gain.gain.setValueAtTime(0.42, now);
-        gain.gain.exponentialRampToValueAtTime(0.004, now + 0.26);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.28);
+        this._subPunch(now, 115, 30, 0.28, 0.58);
+        this._noiseSweep(now, 0.22, 950, 180, 0.42, 'lowpass', 1.2);
       }
 
       playGachaChime(rarity) {
@@ -1443,8 +1637,9 @@
       state.enemies = [];
       state.hazards = [];
       state.missiles = [];
+      state.pendingBossMissiles = [];
       state.boss = null;
-      state.spawnTimer = 0.65;
+      state.spawnTimer = 0.55;
 
       if (w <= stg.waves.length) {
         state.waveEnemiesLeft = stg.waves[w - 1];
@@ -1477,28 +1672,54 @@
       const r = Math.random();
       const id = state.nextEnemyId++;
       const hasChargingLaser = state.hazards.some(h => !h.fired);
-      const hpMult = 1 + (stg.id - 1) * 0.16;
+      const hpMult = (1 + (stg.id - 1) * 0.22) * (diff.enemyHpScale || 1.0);
       const spdMult = diff.enemySpeed * stg.speedScale;
-      const warnSec = Math.max(1.05, diff.warnTime + stg.warnBonus);
+      const warnSec = Math.max(1.0, diff.warnTime + stg.warnBonus);
 
       const allowSniper = stg.id >= 2 || state.wave >= 2;
-      const allowTrooper = stg.id >= 2 || state.wave >= 2;
+      const allowTrooper = true; // 第 1 關就有重甲機兵登場，更有壓迫感
 
-      if (!allowTrooper || (state.wave === 1 && r < 0.62) || r < 0.35) {
-        const hp = Math.round(28 * hpMult);
-        state.enemies.push({ id, type: 'drone', lane, x: lane * 0.52 + (Math.random() - 0.5) * 0.1, y: -0.08 + (Math.random() - 0.5) * 0.12, z: 1.0, speed: 0.27 * spdMult, hp, maxHp: hp, hitFlash: 0, wobble: Math.random() * 6, frostTimer: 0, burnTimer: 0, burnTick: 0 });
+      let spawned;
+      if (!allowTrooper || (stg.id === 1 && state.wave === 1 && r < 0.52) || r < 0.30) {
+        const hp = Math.round(54 * hpMult);
+        spawned = {
+          id, type: 'drone', lane,
+          x: lane * 0.52 + (Math.random() - 0.5) * 0.1,
+          y: -0.08 + (Math.random() - 0.5) * 0.12,
+          z: 1.0, speed: 0.28 * spdMult, hp, maxHp: hp,
+          hitFlash: 0, wobble: Math.random() * 6, frostTimer: 0, burnTimer: 0, burnTick: 0,
+          missileCd: Math.max(1.4, (2.4 + Math.random() * 1.4) / Math.sqrt(stg.speedScale))
+        };
       } else if (!allowSniper || r < 0.72 || hasChargingLaser) {
-        const hp = Math.round(74 * hpMult);
-        state.enemies.push({ id, type: 'trooper', lane, x: lane * 0.48, y: 0.04, z: 1.0, speed: 0.21 * spdMult, hp, maxHp: hp, hitFlash: 0, wobble: Math.random() * 6, frostTimer: 0, burnTimer: 0, burnTick: 0 });
+        const hp = Math.round(140 * hpMult);
+        spawned = {
+          id, type: 'trooper', lane,
+          x: lane * 0.48, y: 0.04,
+          z: 1.0, speed: 0.22 * spdMult, hp, maxHp: hp,
+          hitFlash: 0, wobble: Math.random() * 6, frostTimer: 0, burnTimer: 0, burnTick: 0,
+          missileCd: Math.max(1.1, (1.7 + Math.random() * 1.1) / Math.sqrt(stg.speedScale))
+        };
       } else {
         const side = Math.random() < 0.5 ? -1 : 1;
-        const hp = Math.round(48 * hpMult);
-        state.enemies.push({ id, type: 'sniper', lane: side, x: side * 0.55, y: -0.10, z: 0.90, speed: 0.18 * spdMult, hp, maxHp: hp, hitFlash: 0, wobble: Math.random() * 6, frostTimer: 0, burnTimer: 0, burnTick: 0 });
+        const hp = Math.round(92 * hpMult);
+        spawned = {
+          id, type: 'sniper', lane: side,
+          x: side * 0.55, y: -0.10,
+          z: 0.90, speed: 0.19 * spdMult, hp, maxHp: hp,
+          hitFlash: 0, wobble: Math.random() * 6, frostTimer: 0, burnTimer: 0, burnTick: 0,
+          missileCd: Math.max(1.5, (2.2 + Math.random() * 1.2) / Math.sqrt(stg.speedScale))
+        };
         spawnLaserHazard(side, warnSec, id);
       }
+      state.enemies.push(spawned);
 
-      if ((stg.id >= 3 || state.wave >= 3) && Math.random() < (0.35 + stg.id * 0.08)) {
-        spawnMissile((Math.random() - 0.5) * 0.72, -0.06);
+      // 進場即可能發射先制飛彈（隨波次與關卡加密）
+      const openerChance = Math.min(0.88, 0.36 + (state.wave - 1) * 0.14 + (stg.id - 1) * 0.10);
+      if (Math.random() < openerChance) {
+        spawnMissile(spawned.x, spawned.y - 0.05, Math.min(0.95, spawned.z));
+        if ((stg.id >= 3 || state.wave >= 3) && Math.random() < 0.42) {
+          spawnMissile(spawned.x + (Math.random() < 0.5 ? -0.18 : 0.18), spawned.y - 0.08, Math.min(0.95, spawned.z));
+        }
       }
     }
 
@@ -1511,10 +1732,28 @@
       audio.speak(safeRight ? 'dodge_right' : 'dodge_left', false);
     }
 
-    function spawnMissile(startX, startY) {
+    function spawnMissile(startX, startY, startZ = 0.95) {
+      // 同場最多 9 枚未反彈敵方飛彈，維持密集刺激感且畫面清爽
+      const activeEnemyMissiles = state.missiles.filter(m => !m.reflected).length;
+      if (activeEnemyMissiles >= 9) return;
       const stg = getStageCfg();
       const diff = DIFFS[save.selectedDiff];
-      state.missiles.push({ x: startX, y: startY, z: 0.95, speed: 0.34 * diff.enemySpeed * stg.speedScale, reflected: false, frostTimer: 0 });
+      const clampedZ = Math.max(0.45, Math.min(0.96, startZ));
+      const arcDir = Math.abs(startX) < 0.05 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(startX);
+      state.missiles.push({
+        startX, startY, startZ: clampedZ,
+        x: startX, y: startY, z: clampedZ,
+        arcX: arcDir * (0.30 + Math.random() * 0.24),
+        arcY: -0.20 - Math.random() * 0.16,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.34 * diff.enemySpeed * stg.speedScale,
+        reflected: false,
+        targetEnemyId: null,
+        frostTimer: 0,
+        trail: [{ x: startX, y: startY, z: clampedZ }]
+      });
+      const sp = worldToScreen(startX, startY, clampedZ);
+      spawnSparks(sp.x, sp.y, ['#fb923c', '#fde047', '#ffffff'], 8, false);
     }
 
     function damagePlayer(rawDmg) {
@@ -1636,21 +1875,43 @@
 
       let hitAny = false;
 
-      // 1. 攔截迎面飛彈（SHOGUN 巨劍一次全劈、DEADEYE 超遠狙擊、FROST 冷凍減速）
-      const missileRange = weapon === 'dual_pistol' || weapon === 'rail_sniper' ? 0.90 : weapon === 'greatsword' ? 0.76 : 0.66;
-      for (let i = state.missiles.length - 1; i >= 0; i--) {
-        const ms = state.missiles[i];
-        if (!ms.reflected && ms.z < missileRange) {
-          hitAny = true;
-          const pt = worldToScreen(ms.x, ms.y, ms.z);
-          if (weapon === 'dual_pistol' || weapon === 'rail_sniper') spawnBeam(gunOriginX, gunOriginY, pt.x, pt.y, mecha.fxColor, 4);
-          spawnSparks(pt.x, pt.y, [mecha.fxColor, '#f97316', '#ffffff'], 18, true);
-          addPopText(pt.x, pt.y, 'INTERCEPT +10 CR', '#38bdf8', 0.95);
-          state.missiles.splice(i, 1);
-          state.score += 120; addBattleCredits(10); state.combo++; addEnergy(10);
-          audio.playExplosion(false);
-          if (weapon !== 'greatsword') break;
+      // 1. 揮拳／射擊強力攔截迎面飛彈（全機甲高感應攔截距離＋近距衝擊波連消＋巨劍全場劈碎！）
+      const isRangedWpn = ['dual_pistol', 'rail_sniper', 'rail_cannon', 'autocannon', 'beam_lance', 'cryo_pulse', 'scattergun', 'flamethrower'].includes(weapon);
+      const missileRange = isRangedWpn ? 0.96 : 0.92;
+      const isPrefMsl = (m) => side === 'left' ? m.x <= 0.28 : m.x >= -0.28;
+      const interceptTargets = state.missiles
+        .filter(ms => !ms.reflected && ms.z < missileRange)
+        .sort((a, b) => (a.z - b.z) || ((isPrefMsl(a) ? 0 : 1) - (isPrefMsl(b) ? 0 : 1)));
+
+      const maxMissileKills = weapon === 'greatsword' ? 99 : Math.max(2, maxHits + 1);
+      let missilesKilled = 0;
+      let firstMslPt = null;
+      for (const ms of interceptTargets) {
+        if (missilesKilled >= maxMissileKills) break;
+        const pt = worldToScreen(ms.x, ms.y, ms.z);
+        // 單體武器優先打爆最近 1 顆，並順帶震碎周圍 220px 內的貼身飛彈（揮拳打爆超有爽感！）
+        if (missilesKilled >= Math.max(1, maxHits) && firstMslPt && Math.hypot(pt.x - firstMslPt.x, pt.y - firstMslPt.y) > 220) {
+          continue;
         }
+        const idx = state.missiles.indexOf(ms);
+        if (idx === -1) continue;
+        state.missiles.splice(idx, 1);
+        hitAny = true;
+        missilesKilled++;
+        if (!firstMslPt) {
+          firstMslPt = pt;
+          if (state.slashes.length > 0) {
+            state.slashes[state.slashes.length - 1].x = pt.x;
+            state.slashes[state.slashes.length - 1].y = pt.y;
+          }
+        }
+        if (isRangedWpn || weapon === 'arc_fist') {
+          spawnBeam(gunOriginX, gunOriginY, pt.x, pt.y, mecha.fxColor, weapon === 'rail_cannon' ? 7 : 4.5, weapon === 'arc_fist');
+        }
+        spawnSparks(pt.x, pt.y, [mecha.fxColor, '#fbbf24', '#f97316', '#ffffff'], 24, true);
+        addPopText(pt.x, pt.y - 14, '擊落飛彈！+12 CR', '#38bdf8', 1.05);
+        state.score += 140; addBattleCredits(12); state.combo++; addEnergy(11);
+        audio.playExplosion(false);
       }
 
       // 2. 鎖定並攻擊敵機
@@ -1970,7 +2231,7 @@
       state.boss = null;
       state.hazards = [];
       state.missiles = [];
-      state.pendingBossMissileTimer = 0;
+      state.pendingBossMissiles = [];
       state.bossDefeatTimer = 1.05;
       state.score += 1800 + state.stageId * 300;
       state.kills++;
@@ -2110,10 +2371,10 @@
       if (state.wave <= stg.waves.length) {
         if (state.waveEnemiesLeft > 0) {
           state.spawnTimer -= enemyDt;
-          if (state.spawnTimer <= 0 && state.enemies.length < 4) {
+          if (state.spawnTimer <= 0 && state.enemies.length < 5) {
             spawnEnemyForWave();
             state.waveEnemiesLeft--;
-            state.spawnTimer = (1.25 + Math.random() * 0.55) * diff.spawnRate;
+            state.spawnTimer = (1.05 + Math.random() * 0.45) * diff.spawnRate;
           }
         } else if (state.enemies.length === 0 && state.hazards.length === 0 && state.missiles.length === 0) {
           state.waveClearPause += dt;
@@ -2124,7 +2385,7 @@
         }
       }
 
-      // 更新敵機（含冰凍減速與燃燒灼傷 DoT）
+      // 更新敵機（含冰凍減速、燃燒灼傷 DoT 與敵機主動連發飛彈！）
       for (let i = state.enemies.length - 1; i >= 0; i--) {
         const e = state.enemies[i];
         if (e.frostTimer > 0) e.frostTimer -= dt;
@@ -2145,6 +2406,22 @@
         e.wobble += enemyDt * 4.5 * frostScale;
         if (e.hitFlash > 0) e.hitFlash -= dt;
         e.z -= e.speed * enemyDt * frostScale;
+
+        // 敵機主動發射飛彈攻擊玩家（從機身真實位置射出！）
+        if (typeof e.missileCd === 'number') {
+          e.missileCd -= enemyDt * frostScale;
+          if (e.missileCd <= 0 && e.z > 0.34 && e.z < 0.88) {
+            spawnMissile(e.x, e.y - 0.04, e.z);
+            audio.playMissileLaunch(1);
+            // 重甲機兵在高關卡有機會一次左右雙發！
+            if (e.type === 'trooper' && stg.id >= 2 && Math.random() < 0.45) {
+              spawnMissile(e.x + (Math.random() < 0.5 ? -0.14 : 0.14), e.y - 0.06, e.z);
+            }
+            const baseCd = e.type === 'trooper' ? 2.4 : e.type === 'sniper' ? 2.9 : 3.4;
+            e.missileCd = Math.max(1.3, (baseCd + Math.random() * 1.1) / Math.sqrt(stg.speedScale));
+          }
+        }
+
         if (e.z <= 0.08) {
           if (state.cloakTimer > 0) {
             addPopText(canvas.width * 0.5, canvas.height * 0.45, '光學隱身閃避！', '#c084fc', 1.05);
@@ -2156,7 +2433,7 @@
             state.shieldReflects++; state.score += 110; addBattleCredits(12); addEnergy(12);
             if (mecha.id === 'shogun') state.iaidoReady = true;
           } else {
-            damagePlayer(e.type === 'trooper' ? 18 : 13);
+            damagePlayer(e.type === 'trooper' ? 22 : 16);
           }
           state.enemies.splice(i, 1);
         }
@@ -2197,7 +2474,7 @@
               }
               if (mecha.id === 'shogun') state.iaidoReady = true;
             } else {
-              damagePlayer(22);
+              damagePlayer(26);
             }
           }
         } else {
@@ -2206,38 +2483,86 @@
         }
       }
 
-      // 飛彈更新與反彈
+      // 飛彈 3D 弧線飛行、真實尾跡與護盾反彈／消彈更新
       for (let i = state.missiles.length - 1; i >= 0; i--) {
         const ms = state.missiles[i];
         if (!ms.reflected) {
           if (ms.frostTimer > 0) ms.frostTimer -= dt;
           ms.z -= ms.speed * enemyDt * (ms.frostTimer > 0 ? 0.5 : 1.0);
-          if (ms.z <= 0.12) {
-            if (state.isShielding) {
+          // 3D 弧線彈道：從發射機身向外拋射再急彎直衝駕駛艙，立體感爆棚！
+          const sZ = ms.startZ || 0.95;
+          const prog = Math.max(0, Math.min(1, (sZ - ms.z) / Math.max(0.25, sZ - 0.12)));
+          const arcEnv = Math.sin(prog * Math.PI);
+          ms.x = ms.startX * (1 - prog * 0.72) + ms.arcX * arcEnv + Math.sin(prog * 10 + ms.phase) * 0.03 * arcEnv;
+          ms.y = ms.startY * (1 - prog * 0.78) + ms.arcY * arcEnv + 0.04 * prog;
+          ms.trail.push({ x: ms.x, y: ms.y, z: ms.z });
+          if (ms.trail.length > 26) ms.trail.shift();
+
+          // 舉盾反彈／消除判定：放寬至 z <= 0.28，手感極順！
+          if (state.isShielding && ms.z <= 0.28) {
+            const sp = worldToScreen(ms.x, ms.y, ms.z);
+            spawnSparks(sp.x, sp.y, ['#38bdf8', '#7dd3fc', '#ffffff'], 22, false);
+            state.shieldReflects++; state.score += 190; addBattleCredits(14); state.combo++; addEnergy(15);
+            audio.playShieldReflect();
+            audio.speak('shield_reflect', false);
+            if (mecha.id === 'shogun') state.iaidoReady = true;
+
+            if (state.boss || state.enemies.length > 0) {
               ms.reflected = true;
-              state.shieldReflects++; state.score += 190; addBattleCredits(12); addEnergy(16);
-              addPopText(canvas.width * 0.5, canvas.height * 0.5, mecha.id === 'titan' ? '2x 重裝反彈！' : 'MISSILE DEFLECTED', '#38bdf8', 1.15);
-              audio.playShieldReflect();
-              audio.speak('shield_reflect', false);
-              if (mecha.id === 'shogun') state.iaidoReady = true;
+              ms.trail = [{ x: ms.x, y: ms.y, z: ms.z }];
+              if (!state.boss && state.enemies.length > 0) {
+                const nearest = [...state.enemies].sort((a, b) => a.z - b.z)[0];
+                ms.targetEnemyId = nearest.id;
+              }
+              addPopText(sp.x, sp.y - 12, mecha.id === 'titan' ? '2x 重裝反彈！' : '護盾反彈！', '#38bdf8', 1.15);
             } else {
-              damagePlayer(15);
+              // 場上無敵人時直接在盾前震碎消除
+              spawnSparks(sp.x, sp.y, ['#38bdf8', '#fbbf24', '#ffffff'], 24, true);
+              addPopText(sp.x, sp.y - 12, '護盾消彈！+14 CR', '#38bdf8', 1.1);
+              audio.playExplosion(false);
               state.missiles.splice(i, 1);
             }
+          } else if (ms.z <= 0.12) {
+            damagePlayer(18);
+            state.missiles.splice(i, 1);
           }
         } else {
-          ms.z += 0.9 * dt;
+          ms.z += 1.05 * dt;
+          let targetEnemy = null;
+          if (!state.boss) {
+            targetEnemy = state.enemies.find(e => e.id === ms.targetEnemyId) || state.enemies[0] || null;
+          }
+          if (state.boss) {
+            ms.x += (state.boss.x - ms.x) * Math.min(1, dt * 7.5);
+            ms.y += (-0.02 - ms.y) * Math.min(1, dt * 7.5);
+          } else if (targetEnemy) {
+            ms.x += (targetEnemy.x - ms.x) * Math.min(1, dt * 8.5);
+            ms.y += (targetEnemy.y - ms.y) * Math.min(1, dt * 8.5);
+          }
+          ms.trail.push({ x: ms.x, y: ms.y, z: ms.z });
+          if (ms.trail.length > 18) ms.trail.shift();
+
           if (ms.z >= 0.42 && state.boss) {
-            const dmg = mecha.id === 'titan' ? 120 : 60;
+            const dmg = mecha.id === 'titan' ? 140 : 75;
             state.boss.hp = Math.max(0, state.boss.hp - dmg);
             state.boss.hitFlash = 0.2;
             const bp = worldToScreen(state.boss.x, -0.02, state.boss.z);
-            spawnSparks(bp.x, bp.y, ['#38bdf8', '#fbbf24', '#f97316'], 30, true);
-            addPopText(bp.x, bp.y - 30, `COUNTER -${dmg}`, '#38bdf8', 1.25);
+            spawnSparks(bp.x, bp.y, ['#38bdf8', '#fbbf24', '#f97316'], 32, true);
+            addPopText(bp.x, bp.y - 30, `反彈爆破 -${dmg}`, '#38bdf8', 1.25);
             audio.playExplosion(false);
             state.missiles.splice(i, 1);
             if (state.boss.hp <= 0) defeatBoss();
-          } else if (ms.z >= 1.0) {
+          } else if (targetEnemy && ms.z >= Math.max(0.24, targetEnemy.z - 0.06)) {
+            const dmg = mecha.id === 'titan' ? 140 : 75;
+            targetEnemy.hp -= dmg;
+            targetEnemy.hitFlash = 0.22;
+            const ep = worldToScreen(targetEnemy.x, targetEnemy.y, targetEnemy.z);
+            spawnSparks(ep.x, ep.y, ['#38bdf8', '#fbbf24', '#f97316'], 28, true);
+            addPopText(ep.x, ep.y - 26, `反彈爆破 -${dmg}`, '#38bdf8', 1.2);
+            audio.playExplosion(false);
+            state.missiles.splice(i, 1);
+            if (targetEnemy.hp <= 0) handleEnemyKilled(targetEnemy, ep);
+          } else if (ms.z >= 0.98) {
             state.missiles.splice(i, 1);
           }
         }
@@ -2247,12 +2572,22 @@
         state.bossDefeatTimer -= dt;
         if (state.bossDefeatTimer <= 0) { endMatch(true); return; }
       }
-      if (state.pendingBossMissileTimer > 0) {
-        state.pendingBossMissileTimer -= dt;
-        if (state.pendingBossMissileTimer <= 0 && state.boss) spawnMissile(0.35, -0.06);
+      // 處理 Boss 密集飛彈連發隊列
+      if (state.pendingBossMissiles.length > 0) {
+        for (let i = state.pendingBossMissiles.length - 1; i >= 0; i--) {
+          const item = state.pendingBossMissiles[i];
+          item.delay -= enemyDt;
+          if (item.delay <= 0) {
+            if (state.boss) {
+              spawnMissile(item.x, item.y, Math.max(0.55, state.boss.z + 0.16));
+              audio.playMissileLaunch(1);
+            }
+            state.pendingBossMissiles.splice(i, 1);
+          }
+        }
       }
 
-      // BOSS 行為循環
+      // BOSS 行為循環（密集飛彈齊射＋狙擊雷射壓制）
       if (state.boss) {
         const b = state.boss;
         if (b.hitFlash > 0) b.hitFlash -= dt;
@@ -2273,26 +2608,36 @@
         b.x += (b.targetX - b.x) * Math.min(1, bossDt * 3);
         b.timer -= bossDt;
         if (b.timer <= 0) {
-          const pattern = ['laser', 'missiles', 'core'][b.cycleIdx % 3];
+          const pattern = ['missiles', 'laser', 'missiles', 'core'][b.cycleIdx % 4];
           b.cycleIdx++;
           b.phase = pattern;
-          const warnSec = Math.max(1.05, diff.warnTime + stg.warnBonus);
+          const warnSec = Math.max(1.0, diff.warnTime + stg.warnBonus);
           if (pattern === 'laser') {
             const side = Math.random() < 0.5 ? -1 : 1;
             b.targetX = side * 0.25;
             spawnLaserHazard(side, warnSec);
+            // 雷射壓制同時加碼 1~2 枚牽制飛彈！
+            state.pendingBossMissiles.push({ delay: 0.35, x: -side * 0.32, y: -0.08 });
+            if (stg.id >= 3) state.pendingBossMissiles.push({ delay: 0.75, x: side * 0.28, y: -0.04 });
             b.timer = warnSec + 0.95;
           } else if (pattern === 'missiles') {
             b.targetX = 0;
-            spawnMissile(-0.35, -0.06);
-            state.pendingBossMissileTimer = stg.id >= 4 ? 0.38 : 0.55;
-            showBanner('MISSILE SALVO // 揮拳攔截或交叉護盾反彈', 'border-orange-400 text-orange-200', 1500);
-            b.timer = stg.id >= 4 ? 2.2 : 2.6;
+            const salvoCount = Math.min(8, 3 + stg.id); // Stage1: 4發 → Stage5: 8發密集連射！
+            const interval = stg.id >= 4 ? 0.24 : 0.30;
+            spawnMissile(-0.38, -0.08, Math.max(0.55, b.z + 0.16));
+            audio.playMissileLaunch(1);
+            for (let k = 1; k < salvoCount; k++) {
+              const sideX = (k % 2 === 0 ? -1 : 1) * (0.24 + (k % 3) * 0.14);
+              const offY = -0.14 + (k % 3) * 0.07;
+              state.pendingBossMissiles.push({ delay: k * interval, x: sideX, y: offY });
+            }
+            showBanner(`MISSILE BARRAGE ×${salvoCount} // 揮拳擊落或舉盾反彈消除飛彈！`, 'border-orange-400 text-orange-200', 1700);
+            b.timer = salvoCount * interval + (stg.id >= 4 ? 1.55 : 1.9);
           } else {
             b.targetX = 0;
             showBanner('REACTOR EXPOSED // 魔王核心過熱・全力連擊！', 'border-amber-400 text-amber-300', 2000);
             audio.speak('boss_core', true);
-            b.timer = 3.6;
+            b.timer = 3.2;
           }
         }
       }
@@ -2619,45 +2964,228 @@
       });
     }
 
+    // 共用電影級超音速馬赫環尾焰＋橫向變形鏡頭光暈（Armored Core / Ace Combat 寫實電影 VFX！）
+    function drawSupersonicPlume(tx, ty, ang, scale, isCyan, phase, now, addFlare = true) {
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(ang);
+      ctx.globalCompositeOperation = 'lighter';
+
+      const flicker = 0.88 + Math.sin(now * 0.055 + phase) * 0.16 + Math.cos(now * 0.091 + phase * 1.7) * 0.08;
+      const jetLen = scale * 4.4 * flicker;
+      const jetW = scale * 0.56;
+
+      // 1. 外層高溫氣流羽煙（柔光錐形）
+      const og = ctx.createRadialGradient(-jetLen * 0.18, 0, 0.5, -jetLen * 0.35, 0, jetLen * 0.92);
+      if (isCyan) {
+        og.addColorStop(0, 'rgba(224, 242, 254, 0.95)');
+        og.addColorStop(0.28, 'rgba(56, 189, 248, 0.65)');
+        og.addColorStop(0.65, 'rgba(37, 99, 235, 0.22)');
+        og.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      } else {
+        og.addColorStop(0, 'rgba(255, 251, 235, 0.96)');
+        og.addColorStop(0.22, 'rgba(251, 146, 60, 0.72)');
+        og.addColorStop(0.58, 'rgba(220, 38, 38, 0.24)');
+        og.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      }
+      ctx.fillStyle = og;
+      ctx.beginPath();
+      ctx.ellipse(-jetLen * 0.38, 0, jetLen * 0.68, jetW * 1.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. 銳利超音速噴射核心與 3 顆白熱「馬赫激波菱形（Mach Shock Diamonds）」
+      const cg = ctx.createLinearGradient(0, 0, -jetLen, 0);
+      cg.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      cg.addColorStop(0.42, isCyan ? 'rgba(125, 211, 252, 0.92)' : 'rgba(254, 215, 170, 0.92)');
+      cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.moveTo(0, -jetW * 0.52);
+      ctx.lineTo(-jetLen * 0.95, 0);
+      ctx.lineTo(0, jetW * 0.52);
+      ctx.closePath();
+      ctx.fill();
+
+      for (let d = 0; d < 3; d++) {
+        const dx = -scale * (0.65 + d * 0.92) * flicker;
+        const dw = scale * (0.42 - d * 0.08);
+        const dh = scale * (0.28 - d * 0.06);
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.88 - d * 0.22})`;
+        ctx.beginPath();
+        ctx.moveTo(dx + dw, 0);
+        ctx.lineTo(dx, -dh);
+        ctx.lineTo(dx - dw, 0);
+        ctx.lineTo(dx, dh);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. 電影級橫向變形鏡頭光暈（Anamorphic Lens Flare：非水平旋轉，保持真實攝影機水平光帶！）
+      if (addFlare) {
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.globalCompositeOperation = 'lighter';
+        const flareW = scale * (4.6 + Math.sin(now * 0.03 + phase) * 0.6);
+        const flareH = Math.max(1.4, scale * 0.16);
+        const lg = ctx.createLinearGradient(-flareW, 0, flareW, 0);
+        lg.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        lg.addColorStop(0.32, isCyan ? 'rgba(56, 189, 248, 0.25)' : 'rgba(251, 146, 60, 0.28)');
+        lg.addColorStop(0.5, 'rgba(255, 255, 255, 0.78)');
+        lg.addColorStop(0.68, isCyan ? 'rgba(56, 189, 248, 0.25)' : 'rgba(251, 146, 60, 0.28)');
+        lg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, flareW, flareH, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 繪製寫實軍規來襲飛彈（連續紊流凝結煙帶＋離屏 PBR 金屬飛彈貼圖＋馬赫激波尾焰＋戰機 HMD 細線鎖定菱框！）
     function drawMissiles() {
+      const now = performance.now();
       state.missiles.forEach(ms => {
-        const pt = worldToScreen(ms.x, ms.y, ms.z);
-        const r = Math.max(9, pt.s * 0.22);
-        ctx.save(); ctx.translate(pt.x, pt.y);
-        ctx.fillStyle = ms.reflected ? '#38bdf8' : ms.frostTimer > 0 ? '#67e8f9' : '#f97316';
-        ctx.shadowColor = ms.reflected ? '#38bdf8' : '#ef4444'; ctx.shadowBlur = 20;
-        ctx.beginPath(); ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.52, 0, Math.PI * 2); ctx.fill();
+        const nose = worldToScreen(ms.x, ms.y, ms.z);
+        const trail = ms.trail || [];
+        let tail;
+        if (trail.length >= 4) {
+          const ref = trail[Math.max(0, trail.length - 5)];
+          tail = worldToScreen(ref.x, ref.y, ref.z);
+        } else {
+          tail = worldToScreen(ms.x * 1.08, ms.y - 0.04, Math.min(1.05, ms.z + (ms.reflected ? -0.10 : 0.12)));
+        }
+
+        const r = Math.max(5.5, nose.s * 0.155);
+        const dx = nose.x - tail.x, dy = nose.y - tail.y;
+        const distPx = Math.hypot(dx, dy);
+        // 軍規纖長飛彈比例（非肥短卡通火箭！）
+        const bodyLen = Math.max(r * 4.4, Math.min(r * 8.6, distPx * 1.55));
+        const bodyH = bodyLen * (120 / 400);
+        const ang = distPx > 1 ? Math.atan2(dy, dx) : Math.PI * 0.5;
+        // 貼圖中噴口約在整張圖寬度的 10% 處、鼻尖在 95.5% 處
+        const spriteSpan = bodyLen / 0.855;
+        const tailX = nose.x - Math.cos(ang) * bodyLen;
+        const tailY = nose.y - Math.sin(ang) * bodyLen;
+
+        ctx.save();
+        // 1. 連續紊流凝結煙帶（先鋪連續漸細氣流帶消除串珠感，再疊自然擴散紊流煙團與炙熱餘燼！）
+        if (trail.length > 2) {
+          const pts = trail.map(p => worldToScreen(p.x, p.y, p.z));
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          for (let i = 1; i < pts.length; i++) {
+            const p0 = pts[i - 1], p1 = pts[i];
+            const frac = i / (pts.length - 1); // 0(舊/遠) -> 1(新/噴口)
+            const wBase = Math.max(1.5, p1.s * (0.045 + (1 - frac) * 0.085));
+            // 外層戰場暗煙暈邊
+            ctx.strokeStyle = `rgba(30, 41, 59, ${frac * 0.24})`;
+            ctx.lineWidth = wBase * 2.1;
+            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+            // 中層逆光銀灰廢氣凝結帶
+            ctx.strokeStyle = frac > 0.82
+              ? (ms.reflected ? `rgba(186, 230, 253, ${frac * 0.65})` : `rgba(254, 215, 170, ${frac * 0.62})`)
+              : `rgba(203, 213, 225, ${frac * 0.36})`;
+            ctx.lineWidth = wBase;
+            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+
+            // 間隔疊加非對稱自然擴散煙霧紊流團（決定性偏移不閃爍！）
+            if (i % 2 === 0) {
+              const drift = (1 - frac) * p1.s * 0.09;
+              const ox = Math.sin(i * 2.3 + ms.phase) * drift;
+              const oy = Math.cos(i * 1.7 + ms.phase) * drift - (1 - frac) * 4;
+              const puffR = Math.max(3, p1.s * (0.06 + (1 - frac) * 0.16));
+              const sg = ctx.createRadialGradient(p1.x + ox, p1.y + oy, 0.5, p1.x + ox, p1.y + oy, puffR);
+              sg.addColorStop(0, `rgba(226, 232, 240, ${frac * 0.26})`);
+              sg.addColorStop(0.55, `rgba(71, 85, 105, ${frac * 0.16})`);
+              sg.addColorStop(1, 'rgba(15, 23, 42, 0)');
+              ctx.fillStyle = sg;
+              ctx.beginPath(); ctx.arc(p1.x + ox, p1.y + oy, puffR, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+
+        // 2. 超音速火箭馬赫環尾焰＋電影級橫向鏡頭光暈
+        drawSupersonicPlume(tailX, tailY, ang, r, ms.reflected || ms.frostTimer > 0, ms.phase, now, true);
+
+        // 3. 高解析 PBR 軍規寫實飛彈本體（依飛行向量精準對齊，帶細微運動光影）
+        const sprite = (ms.reflected || ms.frostTimer > 0) ? assets.missileReflected : assets.missileHostile;
+        ctx.save();
+        ctx.translate(nose.x, nose.y);
+        ctx.rotate(ang);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        // 鼻尖對齊 (0, 0)，整支飛彈往 -X 延伸
+        ctx.drawImage(sprite, -spriteSpan * 0.955, -bodyH * 0.5, spriteSpan, bodyH);
+        ctx.restore();
+
+        // 4. 戰機 HMD 風格極細軍規鎖定菱框（1px 俐落戰術線條＋小字測距，徹底擺脫兒童感！）
+        if (!ms.reflected) {
+          const b = Math.max(12, r * 1.9);
+          const distM = Math.max(5, Math.round(ms.z * 180));
+          const urgent = ms.z < 0.36;
+          ctx.strokeStyle = urgent ? 'rgba(251, 191, 36, 0.92)' : 'rgba(248, 113, 113, 0.68)';
+          ctx.lineWidth = urgent ? 1.4 : 1.0;
+          // 旋轉 45 度極細戰術鎖定菱形
+          ctx.beginPath();
+          ctx.moveTo(nose.x, nose.y - b);
+          ctx.lineTo(nose.x + b, nose.y);
+          ctx.lineTo(nose.x, nose.y + b);
+          ctx.lineTo(nose.x - b, nose.y);
+          ctx.closePath();
+          ctx.stroke();
+          // 左右細小測距刻度線
+          ctx.beginPath();
+          ctx.moveTo(nose.x - b - 5, nose.y); ctx.lineTo(nose.x - b + 2, nose.y);
+          ctx.moveTo(nose.x + b - 2, nose.y); ctx.lineTo(nose.x + b + 5, nose.y);
+          ctx.stroke();
+
+          ctx.fillStyle = urgent ? 'rgba(253, 224, 71, 0.95)' : 'rgba(252, 165, 165, 0.85)';
+          ctx.font = '600 9px "Chakra Petch", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(urgent ? `LOCK ${distM}M` : `${distM}M`, nose.x, nose.y - b - 5);
+        }
         ctx.restore();
       });
     }
 
-    // 繪製己方肩部發射的曲線追蹤飛彈與白色煙霧尾跡
+    // 繪製己方肩部發射的寫實軍規追蹤飛彈（同樣採用 PBR 金屬貼圖＋連續凝結煙帶＋超音速馬赫環尾焰！）
     function drawPlayerMissiles() {
-      state.playerMissiles.forEach(pm => {
+      const now = performance.now();
+      state.playerMissiles.forEach((pm, idx) => {
         if (pm.delay > 0) return;
         ctx.save();
-        // 弧線白色推進煙霧尾跡
+        // 1. 連續凝結尾跡煙帶（無串珠顆粒感！）
         if (pm.trail.length > 1) {
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
           for (let i = 1; i < pm.trail.length; i++) {
             const p0 = pm.trail[i - 1], p1 = pm.trail[i];
             const frac = i / pm.trail.length;
-            ctx.strokeStyle = `rgba(226, 232, 240, ${frac * 0.65})`;
-            ctx.lineWidth = 2 + frac * 6;
-            ctx.lineCap = 'round';
+            const wBase = 2 + (1 - frac) * 4.5;
+            ctx.strokeStyle = `rgba(51, 65, 85, ${frac * 0.22})`;
+            ctx.lineWidth = wBase * 2.0;
+            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+
+            ctx.strokeStyle = frac > 0.78
+              ? `rgba(254, 215, 170, ${frac * 0.65})`
+              : `rgba(226, 232, 240, ${frac * 0.42})`;
+            ctx.lineWidth = wBase;
             ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
           }
         }
-        // 金屬飛彈彈體 + 熾熱火箭尾焰
+
+        // 2. PBR 軍規飛彈本體＋超音速馬赫尾焰
         const ang = Math.atan2(pm.y - pm.prevY, pm.x - pm.prevX);
+        const bodyLen = 44;
+        const bodyH = bodyLen * (120 / 400);
+        const tailX = pm.x - Math.cos(ang) * (bodyLen * 0.855);
+        const tailY = pm.y - Math.sin(ang) * (bodyLen * 0.855);
+        drawSupersonicPlume(tailX, tailY, ang, 5.2, false, idx * 1.7, now, false);
+
         ctx.translate(pm.x, pm.y);
         ctx.rotate(ang);
-        ctx.fillStyle = '#fbbf24'; ctx.shadowColor = '#f97316'; ctx.shadowBlur = 16;
-        ctx.beginPath(); ctx.ellipse(-10, 0, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-5, -3, 12, 6);
-        ctx.fillStyle = '#dc2626';
-        ctx.beginPath(); ctx.moveTo(7, -3); ctx.lineTo(13, 0); ctx.lineTo(7, 3); ctx.closePath(); ctx.fill();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(assets.missileFriendly, -bodyLen * 0.955, -bodyH * 0.5, bodyLen, bodyH);
         ctx.restore();
       });
     }
@@ -2952,15 +3480,42 @@
       };
 
       const drawMuzzleFlash = (mx, my, scale, color) => {
-        ctx.save(); ctx.translate(mx, my);
-        ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 30;
-        for (let k = 0; k < 4; k++) {
-          ctx.rotate(Math.PI / 4);
-          ctx.beginPath(); ctx.ellipse(0, 0, scale * 0.16, scale * 0.65, 0, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(0, 0, scale * 0.22, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0; ctx.restore();
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.globalCompositeOperation = 'lighter';
+        // 1. 寬廣熱能光暈
+        const bloom = ctx.createRadialGradient(0, 0, scale * 0.06, 0, 0, scale * 1.15);
+        bloom.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        bloom.addColorStop(0.28, color + 'cc');
+        bloom.addColorStop(0.65, color + '33');
+        bloom.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = bloom;
+        ctx.beginPath(); ctx.arc(0, 0, scale * 1.15, 0, Math.PI * 2); ctx.fill();
+
+        // 2. 不對稱高壓火藥氣體噴射瓣（真實槍口制退器側噴＋前噴！）
+        const jets = [
+          { ang: -Math.PI / 2, len: scale * 1.15, w: scale * 0.22 }, // 主前噴焰
+          { ang: -Math.PI / 2 - 0.55, len: scale * 0.72, w: scale * 0.14 },
+          { ang: -Math.PI / 2 + 0.55, len: scale * 0.72, w: scale * 0.14 },
+          { ang: 0, len: scale * 0.65, w: scale * 0.11 }, // 右側制退器噴氣
+          { ang: Math.PI, len: scale * 0.65, w: scale * 0.11 } // 左側制退器噴氣
+        ];
+        jets.forEach(j => {
+          ctx.save();
+          ctx.rotate(j.ang + (Math.random() - 0.5) * 0.12);
+          const jg = ctx.createLinearGradient(0, 0, j.len, 0);
+          jg.addColorStop(0, '#ffffff');
+          jg.addColorStop(0.4, color);
+          jg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = jg;
+          ctx.beginPath();
+          ctx.moveTo(0, -j.w * 0.4);
+          ctx.quadraticCurveTo(j.len * 0.55, -j.w, j.len, 0);
+          ctx.quadraticCurveTo(j.len * 0.55, j.w, 0, j.w * 0.4);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        });
+        ctx.restore();
       };
 
       const drawWeaponArm = (side, anim, weapon) => {
@@ -2980,7 +3535,7 @@
         ctx.scale(1 + (isMelee ? anim * 0.22 : anim * 0.05), 1 + (isMelee ? anim * 0.22 : anim * 0.05));
         ctx.rotate(dir * (isMelee ? (-0.16 + anim * 0.42) : (-0.12 - anim * 0.10)) + state.cockpitShift * 0.10);
 
-        // 0. 優先使用 AI 生成高精細去背寫實武器靈圖！
+        // 0. 全部 11 台機甲全面使用 AI 生成高精細去背寫實武器靈圖（包含 VOLT-05 雷霆電磁砲拳！）
         const wpnSpriteCfg = {
           autocannon:     { img: assets.wpnMinigun,    h: 3.15, wMul: 1.00, filter: '',                                                     flash: '#fbbf24', flashScale: 1.15 },
           scattergun:     { img: assets.wpnMinigun,    h: 2.75, wMul: 1.08, filter: 'contrast(1.12) brightness(0.92)',                      flash: '#fb923c', flashScale: 1.25 },
@@ -2989,6 +3544,7 @@
           rail_sniper:    { img: assets.wpnRailgun,    h: 3.60, wMul: 0.98, filter: 'brightness(1.08) saturate(1.2)',                       flash: '#67e8f9', flashScale: 1.25, laser: 'rgba(103, 232, 249, 0.45)' },
           cryo_pulse:     { img: assets.wpnRailgun,    h: 2.95, wMul: 1.12, filter: 'hue-rotate(8deg) brightness(1.18) saturate(1.45)',     flash: '#67e8f9', flashScale: 1.05 },
           dual_pistol:    { img: assets.wpnRailgun,    h: 2.55, wMul: 1.08, filter: 'sepia(0.38) hue-rotate(-8deg) saturate(1.5)',          flash: '#fde047', flashScale: 0.92, laser: 'rgba(251, 191, 36, 0.42)' },
+          arc_fist:       { img: assets.wpnRailgun,    h: 2.85, wMul: 1.48, filter: 'hue-rotate(-14deg) saturate(1.65) brightness(1.08) contrast(1.12)', flash: '#38bdf8', flashScale: 1.35, electric: true, glow: '#38bdf8' },
           blade:          { img: assets.wpnBlade,      h: 3.25, wMul: 1.05, filter: '' },
           plasma_blade:   { img: assets.wpnBlade,      h: 3.25, wMul: 1.08, filter: 'hue-rotate(192deg) saturate(1.9) brightness(1.08)' },
           stealth_dagger: { img: assets.wpnBlade,      h: 2.75, wMul: 0.96, filter: 'hue-rotate(96deg) saturate(1.65) brightness(0.94)' },
@@ -3026,6 +3582,29 @@
           ctx.filter = 'none';
           ctx.shadowBlur = 0;
           ctx.restore();
+
+          // VOLT-05 雷霆電磁砲拳：即時纏繞特斯拉高壓電弧閃電！
+          if (wpnSpriteCfg.electric) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            for (let b = 0; b < (anim > 0.2 ? 4 : 2); b++) {
+              ctx.strokeStyle = b % 2 === 0 ? '#38bdf8' : '#fef08a';
+              ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 16;
+              ctx.lineWidth = b === 0 ? 3.2 : 1.8;
+              ctx.beginPath();
+              let ex = -drawW * 0.28 + Math.random() * drawW * 0.12;
+              let ey = topY + drawH * (0.12 + b * 0.12);
+              ctx.moveTo(ex, ey);
+              for (let s = 1; s <= 4; s++) {
+                ex += drawW * 0.15 + (Math.random() - 0.5) * 16;
+                ey += (Math.random() - 0.5) * 28 - (anim > 0.2 ? 8 : 0);
+                ctx.lineTo(ex, ey);
+              }
+              ctx.stroke();
+              ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2; ctx.stroke();
+            }
+            ctx.restore();
+          }
 
           // 槍口火光爆發
           if (wpnSpriteCfg.flash && anim > 0.30) {
@@ -3191,34 +3770,88 @@
       drawWeaponArm('left', state.leftPunchAnim, mecha.leftWeapon);
       drawWeaponArm('right', state.rightPunchAnim, mecha.rightWeapon);
 
-      // 繪製雷射光束 / 閃電鏈 / 子彈軌跡
+      // 電影級多層電漿光束 / 分叉閃電鏈 / 高熱曳光彈道
       state.beams.forEach(bm => {
+        const alpha = Math.max(0, bm.life / bm.maxLife);
         ctx.save();
-        ctx.globalAlpha = Math.max(0, bm.life / bm.maxLife);
-        ctx.strokeStyle = bm.color; ctx.shadowColor = bm.color; ctx.shadowBlur = 16;
-        ctx.lineWidth = bm.width;
-        ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+        const pts = [{ x: bm.x1, y: bm.y1 }];
         if (bm.jagged) {
-          ctx.lineTo((bm.x1 + bm.x2) / 2 + (Math.random() - 0.5) * 45, (bm.y1 + bm.y2) / 2 + (Math.random() - 0.5) * 45);
+          const segs = 5;
+          for (let i = 1; i < segs; i++) {
+            const f = i / segs;
+            pts.push({
+              x: bm.x1 + (bm.x2 - bm.x1) * f + (Math.random() - 0.5) * 44,
+              y: bm.y1 + (bm.y2 - bm.y1) * f + (Math.random() - 0.5) * 44
+            });
+          }
         }
-        ctx.lineTo(bm.x2, bm.y2); ctx.stroke();
+        pts.push({ x: bm.x2, y: bm.y2 });
+
+        const strokePath = (w, col, blur) => {
+          ctx.strokeStyle = col; ctx.lineWidth = w;
+          ctx.shadowColor = col; ctx.shadowBlur = blur;
+          ctx.beginPath();
+          pts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+        };
+        // 外層輝光 → 中層飽和電漿 → 內層純白高熱核心
+        strokePath(bm.width * 2.3, bm.color + '66', 22);
+        strokePath(bm.width * 1.05, bm.color, 12);
+        strokePath(Math.max(1.5, bm.width * 0.42), '#ffffff', 4);
+
+        // 命中終點高熱閃耀星芒
+        const hitG = ctx.createRadialGradient(bm.x2, bm.y2, 2, bm.x2, bm.y2, bm.width * 3.8);
+        hitG.addColorStop(0, '#ffffff'); hitG.addColorStop(0.4, bm.color); hitG.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = hitG;
+        ctx.beginPath(); ctx.arc(bm.x2, bm.y2, bm.width * 3.8, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       });
 
-      // 斬擊光刃弧線 / 砲擊衝擊環
+      // 電影級斬擊月牙光刃波 / 砲擊多層衝擊波環
       state.slashes.forEach(sl => {
         const p = 1 - sl.life / sl.maxLife;
-        ctx.save(); ctx.globalAlpha = 1 - p; ctx.translate(sl.x, sl.y);
-        ctx.strokeStyle = sl.color; ctx.shadowColor = sl.color; ctx.shadowBlur = 20;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.max(0, 1 - p);
+        ctx.translate(sl.x, sl.y);
+
         if (['blade', 'plasma_blade', 'stealth_dagger', 'greatsword', 'iaido_katana', 'beam_lance'].includes(sl.weapon)) {
-          ctx.lineWidth = (sl.weapon === 'greatsword' ? 18 : 10) * (1 - p * 0.45);
+          const isBig = sl.weapon === 'greatsword';
+          const rad = (isBig ? 90 : 54) + p * (isBig ? 225 : 145);
+          const thick = (isBig ? 34 : 20) * (1 - p * 0.55);
+          const aStart = sl.side === 'left' ? -1.05 : 2.05;
+          const aEnd = sl.side === 'left' ? 1.05 : 4.15;
+          // 漸尖月牙劍氣外層（兩端收尖、中央鋒銳！）
+          ctx.fillStyle = sl.color;
+          ctx.shadowColor = sl.color; ctx.shadowBlur = 24;
           ctx.beginPath();
-          const rad = (sl.weapon === 'greatsword' ? 85 : 48) + p * (sl.weapon === 'greatsword' ? 210 : 130);
-          ctx.arc(0, 0, rad, sl.side === 'left' ? -0.95 : 2.0, sl.side === 'left' ? 0.95 : 4.0);
-          ctx.stroke();
+          ctx.arc(0, 0, rad + thick * 0.5, aStart, aEnd);
+          ctx.arc(0, 0, Math.max(8, rad - thick * 0.5), aEnd, aStart, true);
+          ctx.closePath(); ctx.fill();
+          // 內層白熱鋒刃高光線
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = (isBig ? 6 : 3.5) * (1 - p * 0.5);
+          ctx.beginPath(); ctx.arc(0, 0, rad + thick * 0.16, aStart + 0.15, aEnd - 0.15); ctx.stroke();
         } else {
-          ctx.lineWidth = 5 * (1 - p * 0.4);
-          ctx.beginPath(); ctx.arc(0, 0, 22 + p * 95, 0, Math.PI * 2); ctx.stroke();
+          // 砲擊／重拳命中：白熱衝擊波閃光＋雙層擴散氣壓環！
+          const rad = 24 + p * 115;
+          if (p < 0.45) {
+            const flashR = rad * 0.85;
+            const fg = ctx.createRadialGradient(0, 0, 2, 0, 0, flashR);
+            fg.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+            fg.addColorStop(0.45, sl.color + '88');
+            fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = fg;
+            ctx.beginPath(); ctx.arc(0, 0, flashR, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.strokeStyle = sl.color; ctx.shadowColor = sl.color; ctx.shadowBlur = 18;
+          ctx.lineWidth = 7 * (1 - p * 0.65);
+          ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5 * (1 - p * 0.65);
+          ctx.beginPath(); ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2); ctx.stroke();
         }
         ctx.restore();
       });
@@ -3279,16 +3912,55 @@
     }
 
     function drawParticlesShellsAndText() {
+      // 立體金屬反光拋出黃銅彈殼
       state.shells.forEach(sh => {
         ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot);
-        ctx.fillStyle = '#fbbf24'; ctx.fillRect(-5, -2.5, 10, 5); ctx.restore();
-      });
-      state.particles.forEach(p => {
-        ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2.1)); ctx.fillStyle = p.color;
-        if (p.type === 'smoke') { ctx.globalAlpha *= 0.45; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); }
-        else ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size * 0.6);
+        const sg = ctx.createLinearGradient(0, -3, 0, 3);
+        sg.addColorStop(0, '#fef08a'); sg.addColorStop(0.5, '#d97706'); sg.addColorStop(1, '#78350f');
+        ctx.fillStyle = sg; ctx.fillRect(-6, -2.6, 12, 5.2);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(-4, -1.8, 7, 1.2);
         ctx.restore();
       });
+
+      // 電影級熾熱飛濺拉絲火花 + 體積感爆炸火球煙雲（徹底告別方塊粒子！）
+      state.particles.forEach(p => {
+        const alpha = Math.max(0, Math.min(1, p.life * 2.0));
+        ctx.save();
+        if (p.type === 'smoke') {
+          const r = p.size * (1.25 + (1 - alpha) * 0.9);
+          const sg = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, r);
+          if (alpha > 0.55) {
+            // 剛炸開時帶熾熱暗紅火芯
+            sg.addColorStop(0, `rgba(251, 146, 60, ${alpha * 0.55})`);
+            sg.addColorStop(0.45, `rgba(71, 85, 105, ${alpha * 0.42})`);
+            sg.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          } else {
+            sg.addColorStop(0, `rgba(100, 116, 139, ${alpha * 0.38})`);
+            sg.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          }
+          ctx.fillStyle = sg;
+          ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // 速度拉絲白熱金屬火花（疊加發光混合！）
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = alpha;
+          const tailX = p.x - (p.vx || 0) * 0.045;
+          const tailY = p.y - (p.vy || 0) * 0.045;
+          const grad = ctx.createLinearGradient(p.x, p.y, tailX, tailY);
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.35, p.color);
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = Math.max(2, p.size * 0.48);
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(tailX, tailY); ctx.stroke();
+          // 前端熾熱火星核
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1.4, p.size * 0.25), 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      });
+
       state.popTexts.forEach(t => {
         ctx.save(); ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
         ctx.font = `700 ${Math.round(23 * t.scale)}px "Chakra Petch", "Noto Sans TC", sans-serif`;
@@ -3663,7 +4335,7 @@
       state.slowMoTimer = 0; state.cloakTimer = 0; state.iaidoReady = true; state.shogunIdleTimer = 0;
       state.roninCounterCd = 0; state.funnelTimer = 1.6; state.bossFreezeTimer = 0;
       state.lastPunchSide = null; state.lastTargetId = null; state.sameTargetStreak = 0;
-      state.pendingBossMissileTimer = 0; state.bossDefeatTimer = 0;
+      state.pendingBossMissiles = []; state.bossDefeatTimer = 0;
       state.enemies = []; state.hazards = []; state.missiles = []; state.beams = []; state.boss = null;
       poseTracker.centerX = null; poseTracker.calibSamples = []; poseTracker.prevRelL = null; poseTracker.prevRelR = null;
 

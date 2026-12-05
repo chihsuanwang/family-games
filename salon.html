@@ -2360,15 +2360,20 @@
     }
 
     function drawSPALayer(g, lm, now) {
-      // Face foam bubbles
+      // Fluffy glossy strawberry face foam bubbles
       state.faceBubbles.forEach(b => {
-        const wob = Math.sin(now * 0.005 + b.phase) * 2;
-        const bg = g.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 2, b.x, b.y, b.r);
-        bg.addColorStop(0, 'rgba(255,255,255,0.95)');
-        bg.addColorStop(0.65, 'rgba(255, 228, 242, 0.78)');
-        bg.addColorStop(1, 'rgba(244, 114, 182, 0.35)');
+        const wob = Math.sin(now * 0.005 + b.phase) * 2.2;
+        const bx = b.x + wob, by = b.y;
+        const bg = g.createRadialGradient(bx - b.r * 0.32, by - b.r * 0.32, 2, bx, by, b.r);
+        bg.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+        bg.addColorStop(0.62, 'rgba(255, 226, 240, 0.86)');
+        bg.addColorStop(1, 'rgba(244, 114, 182, 0.42)');
         g.fillStyle = bg;
-        g.beginPath(); g.arc(b.x + wob, b.y, b.r, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(bx, by, b.r, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(255, 255, 255, 0.82)'; g.lineWidth = 1.4; g.stroke();
+        // Crisp glossy highlight dot
+        g.fillStyle = 'rgba(255, 255, 255, 0.95)';
+        g.beginPath(); g.arc(bx - b.r * 0.34, by - b.r * 0.34, Math.max(2, b.r * 0.22), 0, Math.PI * 2); g.fill();
       });
 
       // Active cute sheet mask
@@ -2419,63 +2424,390 @@
       g.rotate(lm.roll);
       g.translate(-lm.cx, -lm.cy);
 
-      // 1. Necklace
-      if (state.necklace !== 'none') {
-        const ny = lm.neckY + 6;
-        g.strokeStyle = state.necklace === 'pearl' ? '#ffffff' : '#fbbf24';
-        g.lineWidth = 4;
+      // ===== 高精細迪士尼童話珠寶與繪本飾品繪製工具（告別 Emoji，全部採用多層立體高光與金屬光澤！）=====
+      const drawPearl = (x, y, r) => {
+        g.save();
+        g.shadowColor = 'rgba(107, 83, 68, 0.25)'; g.shadowBlur = 4; g.shadowOffsetY = 1.5;
+        const pg = g.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.08, x, y, r);
+        pg.addColorStop(0, '#ffffff');
+        pg.addColorStop(0.45, '#fff6fa');
+        pg.addColorStop(0.82, '#e2d0e6');
+        pg.addColorStop(1, '#b89fb8');
+        g.fillStyle = pg;
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        g.shadowBlur = 0; g.shadowOffsetY = 0;
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.arc(x - r * 0.32, y - r * 0.32, Math.max(1.2, r * 0.24), 0, Math.PI * 2); g.fill();
+        g.restore();
+      };
+
+      const drawSparkleStar = (x, y, r, col = '#ffffff') => {
+        g.save();
+        g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 8;
         g.beginPath();
-        g.arc(lm.cx, ny - 28, lm.faceW * 0.32, 0.22 * Math.PI, 0.78 * Math.PI);
-        g.stroke();
+        for (let i = 0; i < 8; i++) {
+          const ang = (i * Math.PI) / 4;
+          const rad = i % 2 === 0 ? r : r * 0.26;
+          if (i === 0) g.moveTo(x + Math.cos(ang) * rad, y + Math.sin(ang) * rad);
+          else g.lineTo(x + Math.cos(ang) * rad, y + Math.sin(ang) * rad);
+        }
+        g.closePath(); g.fill();
+        g.restore();
+      };
+
+      const drawHeartPath = (cx, cy, s) => {
+        g.beginPath();
+        g.moveTo(cx, cy + s * 0.85);
+        g.bezierCurveTo(cx - s * 1.25, cy + s * 0.12, cx - s * 0.92, cy - s * 0.92, cx, cy - s * 0.24);
+        g.bezierCurveTo(cx + s * 0.92, cy - s * 0.92, cx + s * 1.25, cy + s * 0.12, cx, cy + s * 0.85);
+        g.closePath();
+      };
+
+      const drawFacetedHeartGem = (cx, cy, s, cLight, cMid, cDark, bezelGold = true) => {
+        g.save();
+        g.shadowColor = 'rgba(74, 55, 40, 0.32)'; g.shadowBlur = 7; g.shadowOffsetY = 2;
+        if (bezelGold) {
+          const mg = g.createLinearGradient(cx - s, cy - s, cx + s, cy + s);
+          mg.addColorStop(0, '#fef08a'); mg.addColorStop(0.5, '#eab308'); mg.addColorStop(1, '#92400e');
+          g.fillStyle = mg;
+          drawHeartPath(cx, cy, s * 1.18);
+          g.fill();
+        }
+        const gg = g.createRadialGradient(cx - s * 0.28, cy - s * 0.25, s * 0.08, cx, cy, s * 1.05);
+        gg.addColorStop(0, cLight); gg.addColorStop(0.52, cMid); gg.addColorStop(1, cDark);
+        g.fillStyle = gg;
+        drawHeartPath(cx, cy, s);
+        g.fill();
+        g.shadowBlur = 0; g.shadowOffsetY = 0;
+        // 鑽石切面高光
+        g.fillStyle = 'rgba(255,255,255,0.52)';
+        g.beginPath();
+        g.moveTo(cx - s * 0.48, cy - s * 0.25);
+        g.lineTo(cx - s * 0.10, cy - s * 0.42);
+        g.lineTo(cx - s * 0.18, cy + s * 0.10);
+        g.lineTo(cx - s * 0.56, cy - s * 0.02);
+        g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,0.28)';
+        g.beginPath();
+        g.moveTo(cx, cy - s * 0.18); g.lineTo(cx + s * 0.45, cy - s * 0.22); g.lineTo(cx, cy + s * 0.62);
+        g.closePath(); g.fill();
+        drawSparkleStar(cx - s * 0.38, cy - s * 0.34, s * 0.34, '#ffffff');
+        g.restore();
+      };
+
+      const drawStarPoly = (cx, cy, outerR, innerR, pts = 5, rot = -Math.PI / 2) => {
+        g.beginPath();
+        for (let i = 0; i < pts * 2; i++) {
+          const ang = rot + (i * Math.PI) / pts;
+          const r = i % 2 === 0 ? outerR : innerR;
+          if (i === 0) g.moveTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+          else g.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+        }
+        g.closePath();
+      };
+
+      const drawPaintedRose = (x, y, r, cOuter, cInner, cDeep) => {
+        g.save();
+        g.translate(x, y);
+        g.shadowColor = 'rgba(107, 83, 68, 0.22)'; g.shadowBlur = 6;
+        // Outer ruffled petals
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const pg = g.createRadialGradient(Math.cos(a) * r * 0.2, Math.sin(a) * r * 0.2, 1, Math.cos(a) * r * 0.36, Math.sin(a) * r * 0.36, r * 0.62);
+          pg.addColorStop(0, cInner); pg.addColorStop(0.7, cOuter); pg.addColorStop(1, cDeep);
+          g.fillStyle = pg;
+          g.beginPath(); g.arc(Math.cos(a) * r * 0.38, Math.sin(a) * r * 0.38, r * 0.52, 0, Math.PI * 2); g.fill();
+        }
+        // Inner swirling petals
+        g.shadowBlur = 0;
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2 + 0.4;
+          g.fillStyle = i % 2 === 0 ? cInner : cOuter;
+          g.beginPath(); g.arc(Math.cos(a) * r * 0.2, Math.sin(a) * r * 0.2, r * 0.34, 0, Math.PI * 2); g.fill();
+        }
+        // Center rose swirl
+        g.fillStyle = cDeep;
+        g.beginPath(); g.arc(0, 0, r * 0.24, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 1.6;
+        g.beginPath(); g.arc(0, 0, r * 0.22, 0.3, Math.PI * 1.4); g.stroke();
+        g.beginPath(); g.arc(0, 0, r * 0.42, 2.2, Math.PI * 1.9); g.stroke();
+        g.restore();
+      };
+
+      const drawWatercolorLeaf = (x, y, len, ang) => {
+        g.save();
+        g.translate(x, y); g.rotate(ang);
+        const lg = g.createLinearGradient(0, 0, len, 0);
+        lg.addColorStop(0, '#4d7c0f'); lg.addColorStop(0.55, '#84cc16'); lg.addColorStop(1, '#d9f99d');
+        g.fillStyle = lg; g.strokeStyle = '#3f6212'; g.lineWidth = 1.2;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.quadraticCurveTo(len * 0.5, -len * 0.38, len, 0);
+        g.quadraticCurveTo(len * 0.5, len * 0.38, 0, 0);
+        g.fill(); g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(2, 0); g.lineTo(len * 0.82, 0); g.stroke();
+        g.restore();
+      };
+
+      const drawGoldChainArc = (cx, cy, rad, a1, a2, color1 = '#fef08a', color2 = '#d97706') => {
+        g.save();
+        g.shadowColor = 'rgba(74, 55, 40, 0.28)'; g.shadowBlur = 4; g.shadowOffsetY = 2;
+        const cg = g.createLinearGradient(cx - rad, cy, cx + rad, cy + rad);
+        cg.addColorStop(0, color2); cg.addColorStop(0.35, color1); cg.addColorStop(0.65, color2); cg.addColorStop(1, color1);
+        g.strokeStyle = cg; g.lineWidth = 3.6; g.lineCap = 'round';
+        g.beginPath(); g.arc(cx, cy, rad, a1, a2); g.stroke();
+        // Micro gold chain beads
+        const steps = 16;
+        for (let i = 0; i <= steps; i++) {
+          const a = a1 + (i / steps) * (a2 - a1);
+          g.fillStyle = i % 2 === 0 ? color1 : color2;
+          g.beginPath(); g.arc(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, 2.2, 0, Math.PI * 2); g.fill();
+        }
+        g.restore();
+      };
+
+      // ===== 1. 皇家精緻項鍊 (Necklace) =====
+      if (state.necklace !== 'none') {
+        const arcCy = lm.neckY - 26;
+        const rad = lm.faceW * 0.34;
+        const bottomY = arcCy + rad;
         if (state.necklace === 'pearl') {
-          for (let i = -4; i <= 4; i++) {
-            const a = Math.PI * 0.5 + i * 0.14;
-            g.fillStyle = '#ffffff'; g.strokeStyle = '#cbd5e1'; g.lineWidth = 1.5;
-            g.beginPath(); g.arc(lm.cx + Math.cos(a) * lm.faceW * 0.32, ny - 28 + Math.sin(a) * lm.faceW * 0.32, 7.5, 0, Math.PI * 2); g.fill(); g.stroke();
+          drawGoldChainArc(lm.cx, arcCy, rad, 0.20 * Math.PI, 0.80 * Math.PI, '#ffffff', '#e2d0e6');
+          // 漸層大小排列的圓潤珍珠項鍊（中間最大顆！）
+          for (let i = -6; i <= 6; i++) {
+            const a = Math.PI * 0.5 + i * 0.145;
+            const pr = 8.4 - Math.abs(i) * 0.52;
+            drawPearl(lm.cx + Math.cos(a) * rad, arcCy + Math.sin(a) * rad, pr);
           }
-        } else {
-          const sym = { sapphire: '💎', sakura: '🌸', rainbow: '🌈' }[state.necklace] || '💎';
-          g.font = '28px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.fillText(sym, lm.cx, ny + lm.faceW * 0.32 - 22);
+          // 中央小鑽石垂墜
+          drawFacetedHeartGem(lm.cx, bottomY + 13, 9.5, '#ffffff', '#fbcfe8', '#db2777', true);
+        } else if (state.necklace === 'sapphire') {
+          drawGoldChainArc(lm.cx, arcCy, rad, 0.19 * Math.PI, 0.81 * Math.PI);
+          // 珍珠光環圍繞的皇家藍寶石之心！
+          const py = bottomY + 11;
+          for (let i = 0; i < 10; i++) {
+            const a = (i / 10) * Math.PI * 2;
+            drawPearl(lm.cx + Math.cos(a) * 18, py + Math.sin(a) * 17, 3.2);
+          }
+          drawFacetedHeartGem(lm.cx, py, 14.5, '#e0f2fe', '#0284c7', '#1e3a8a', true);
+        } else if (state.necklace === 'sakura') {
+          drawGoldChainArc(lm.cx, arcCy, rad, 0.19 * Math.PI, 0.81 * Math.PI, '#fde68a', '#f472b6');
+          const py = bottomY + 10;
+          // 精緻五瓣手繪櫻花吊墜 + 下方垂墜粉珍珠
+          g.save();
+          g.shadowColor = 'rgba(131, 24, 67, 0.25)'; g.shadowBlur = 6;
+          for (let i = 0; i < 5; i++) {
+            const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+            g.save();
+            g.translate(lm.cx, py); g.rotate(a);
+            const pg = g.createLinearGradient(0, 0, 18, 0);
+            pg.addColorStop(0, '#f472b6'); pg.addColorStop(0.55, '#fbcfe8'); pg.addColorStop(1, '#ffffff');
+            g.fillStyle = pg; g.strokeStyle = '#db2777'; g.lineWidth = 1.2;
+            g.beginPath();
+            g.moveTo(0, 0); g.quadraticCurveTo(9, -9, 17, -3); g.lineTo(14, 0); g.lineTo(17, 3); g.quadraticCurveTo(9, 9, 0, 0);
+            g.fill(); g.stroke();
+            g.restore();
+          }
+          g.restore();
+          drawPearl(lm.cx, py, 4.5);
+          drawPearl(lm.cx, py + 21, 5.5);
+        } else if (state.necklace === 'rainbow') {
+          drawGoldChainArc(lm.cx, arcCy, rad, 0.18 * Math.PI, 0.82 * Math.PI);
+          // 7 顆切割彩色寶石交替白珍珠！
+          const gems = [
+            ['#fecdd3', '#f43f5e', '#9f1239'],
+            ['#fef08a', '#f59e0b', '#b45309'],
+            ['#bbf7d0', '#10b981', '#065f46'],
+            ['#e0f2fe', '#38bdf8', '#0369a1'],
+            ['#e9d5ff', '#a855f7', '#581c87'],
+            ['#fbcfe8', '#ec4899', '#9d174d'],
+            ['#fef3c7', '#fb923c', '#9a3412']
+          ];
+          gems.forEach(([cl, cm, cd], idx) => {
+            const frac = idx - 3;
+            const a = Math.PI * 0.5 + frac * 0.22;
+            const gx = lm.cx + Math.cos(a) * rad;
+            const gy = arcCy + Math.sin(a) * rad;
+            const gs = idx === 3 ? 11.5 : 8.5;
+            drawFacetedHeartGem(gx, gy + (idx === 3 ? 6 : 2), gs, cl, cm, cd, true);
+            if (idx < gems.length - 1) {
+              const ma = Math.PI * 0.5 + (frac + 0.5) * 0.22;
+              drawPearl(lm.cx + Math.cos(ma) * rad, arcCy + Math.sin(ma) * rad, 3.8);
+            }
+          });
         }
       }
 
-      // 2. Earrings
+      // ===== 2. 皇家垂墜寶石耳環 (Earrings) =====
       if (state.earring !== 'none') {
-        const sym = { pearl: '⚪', heart: '💖', snow: '❄️', star: '⭐' }[state.earring] || '💎';
-        g.font = '26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(sym, lm.leftEar.x - 4, lm.leftEar.y + 24);
-        g.fillText(sym, lm.rightEar.x + 4, lm.rightEar.y + 24);
-      }
+        const earPts = [
+          { x: lm.leftEar.x + 4, y: lm.leftEar.y + 20 },
+          { x: lm.rightEar.x - 4, y: lm.rightEar.y + 20 }
+        ];
+        earPts.forEach(ep => {
+          // 精緻金色耳針扣環
+          g.save();
+          const sg = g.createRadialGradient(ep.x - 1.5, ep.y - 1.5, 1, ep.x, ep.y, 5);
+          sg.addColorStop(0, '#fef9c3'); sg.addColorStop(0.6, '#eab308'); sg.addColorStop(1, '#92400e');
+          g.fillStyle = sg;
+          g.beginPath(); g.arc(ep.x, ep.y, 4.5, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = '#eab308'; g.lineWidth = 2.2;
+          g.beginPath(); g.moveTo(ep.x, ep.y + 4); g.lineTo(ep.x, ep.y + 13); g.stroke();
+          g.restore();
 
-      // 3. Cute Glasses
-      if (state.glasses !== 'none') {
-        const ey = (lm.leftEye.y + lm.rightEye.y) / 2;
-        const dist = lm.rightEye.x - lm.leftEye.x;
-        const r = Math.max(28, dist * 0.34);
-        g.strokeStyle = state.glasses === 'round' ? '#d97706' : '#ec4899';
-        g.lineWidth = 5;
-        // Bridge
-        g.beginPath(); g.moveTo(lm.leftEye.x + r * 0.85, ey); g.lineTo(lm.rightEye.x - r * 0.85, ey); g.stroke();
-        [lm.leftEye, lm.rightEye].forEach(eye => {
-          g.fillStyle = state.glasses === 'round' ? 'rgba(255,255,255,0.22)' : 'rgba(244, 114, 182, 0.36)';
-          if (state.glasses === 'heart') {
+          if (state.earring === 'pearl') {
+            drawPearl(ep.x, ep.y + 11, 4.5);
+            // 優雅水滴珍珠墜飾
+            g.save();
+            g.shadowColor = 'rgba(107, 83, 68, 0.26)'; g.shadowBlur = 5;
+            const pg = g.createRadialGradient(ep.x - 3, ep.y + 21, 1.5, ep.x, ep.y + 24, 11);
+            pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.5, '#fff6fa'); pg.addColorStop(0.85, '#dfcde3'); pg.addColorStop(1, '#b59cb8');
+            g.fillStyle = pg;
             g.beginPath();
-            g.moveTo(eye.x, eye.y + r * 0.85);
-            g.bezierCurveTo(eye.x - r * 1.25, eye.y + r * 0.1, eye.x - r * 0.9, eye.y - r * 0.95, eye.x, eye.y - r * 0.25);
-            g.bezierCurveTo(eye.x + r * 0.9, eye.y - r * 0.95, eye.x + r * 1.25, eye.y + r * 0.1, eye.x, eye.y + r * 0.85);
-            g.fill(); g.stroke();
-          } else {
-            g.beginPath(); g.arc(eye.x, ey, r * 0.88, 0, Math.PI * 2); g.fill(); g.stroke();
-            if (state.glasses === 'star') {
-              g.font = '24px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-              g.fillText('⭐', eye.x - r * 0.5, ey - r * 0.55);
+            g.moveTo(ep.x, ep.y + 13);
+            g.bezierCurveTo(ep.x + 11, ep.y + 23, ep.x + 9, ep.y + 34, ep.x, ep.y + 34);
+            g.bezierCurveTo(ep.x - 9, ep.y + 34, ep.x - 11, ep.y + 23, ep.x, ep.y + 13);
+            g.fill();
+            g.fillStyle = '#ffffff'; g.beginPath(); g.arc(ep.x - 3, ep.y + 23, 2.5, 0, Math.PI * 2); g.fill();
+            g.restore();
+          } else if (state.earring === 'heart') {
+            drawFacetedHeartGem(ep.x, ep.y + 21, 11, '#fce7f3', '#ec4899', '#9d174d', true);
+          } else if (state.earring === 'snow') {
+            // 銀白冰雪水晶六芒星耳環
+            const sy = ep.y + 21;
+            g.save();
+            g.strokeStyle = '#e0f2fe'; g.lineWidth = 2.6; g.lineCap = 'round';
+            g.shadowColor = '#38bdf8'; g.shadowBlur = 9;
+            for (let i = 0; i < 6; i++) {
+              const a = (i * Math.PI) / 3;
+              const x2 = ep.x + Math.cos(a) * 12, y2 = sy + Math.sin(a) * 12;
+              g.beginPath(); g.moveTo(ep.x, sy); g.lineTo(x2, y2); g.stroke();
+              const mx = ep.x + Math.cos(a) * 7.5, my = sy + Math.sin(a) * 7.5;
+              g.lineWidth = 1.6;
+              g.beginPath();
+              g.moveTo(mx + Math.cos(a + 0.7) * 4, my + Math.sin(a + 0.7) * 4);
+              g.lineTo(mx, my);
+              g.lineTo(mx + Math.cos(a - 0.7) * 4, my + Math.sin(a - 0.7) * 4);
+              g.stroke();
+              g.lineWidth = 2.6;
             }
+            g.fillStyle = '#38bdf8'; g.beginPath(); g.arc(ep.x, sy, 4.2, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#ffffff'; g.beginPath(); g.arc(ep.x - 1, sy - 1, 2, 0, Math.PI * 2); g.fill();
+            g.restore();
+          } else if (state.earring === 'star') {
+            const sy = ep.y + 21;
+            g.save();
+            g.shadowColor = 'rgba(217, 119, 6, 0.35)'; g.shadowBlur = 7;
+            const stg = g.createLinearGradient(ep.x - 12, sy - 12, ep.x + 12, sy + 12);
+            stg.addColorStop(0, '#fef9c3'); stg.addColorStop(0.5, '#f59e0b'); stg.addColorStop(1, '#b45309');
+            g.fillStyle = stg; g.strokeStyle = '#92400e'; g.lineWidth = 1.4;
+            drawStarPoly(ep.x, sy, 13, 5.8, 5);
+            g.fill(); g.stroke();
+            drawSparkleStar(ep.x - 3, sy - 3, 5, '#ffffff');
+            g.restore();
+            drawPearl(ep.x, sy + 15, 3.8);
           }
         });
       }
 
-      // 4. Tiaras & Headbands (AI 迪士尼雕花皇冠 & 獨角獸珍珠玫瑰髮箍)
+      // ===== 3. 迪士尼時尚公主眼鏡 (Glasses) =====
+      if (state.glasses !== 'none') {
+        const ey = (lm.leftEye.y + lm.rightEye.y) / 2;
+        const dist = lm.rightEye.x - lm.leftEye.x;
+        const r = Math.max(36, dist * 0.36);
+
+        g.save();
+        g.shadowColor = 'rgba(74, 55, 40, 0.24)'; g.shadowBlur = 8; g.shadowOffsetY = 3;
+        // 精緻金屬鼻橋與兩側鏡腳
+        const bridgeGrad = g.createLinearGradient(lm.leftEye.x, ey - 10, lm.rightEye.x, ey + 10);
+        bridgeGrad.addColorStop(0, '#d97706'); bridgeGrad.addColorStop(0.5, '#fef08a'); bridgeGrad.addColorStop(1, '#d97706');
+        g.strokeStyle = state.glasses === 'heart' ? '#ec4899' : bridgeGrad;
+        g.lineWidth = state.glasses === 'round' ? 3.5 : 5;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(lm.leftEye.x + r * 0.78, ey - 2);
+        g.quadraticCurveTo(lm.cx, ey - 12, lm.rightEye.x - r * 0.78, ey - 2);
+        g.stroke();
+
+        [lm.leftEye, lm.rightEye].forEach((eye, idx) => {
+          const dir = idx === 0 ? -1 : 1;
+          // 鏡框外側鏡腳延伸
+          g.beginPath();
+          g.moveTo(eye.x + dir * r * 0.85, ey - 4);
+          g.lineTo(eye.x + dir * (r * 1.18), ey - 8);
+          g.stroke();
+
+          if (state.glasses === 'heart') {
+            // 漸層粉紫愛心太陽眼鏡＋玻璃斜切高光＋小珍珠鑲邊
+            const lg = g.createLinearGradient(eye.x, eye.y - r, eye.x, eye.y + r);
+            lg.addColorStop(0, 'rgba(244, 114, 182, 0.50)');
+            lg.addColorStop(0.55, 'rgba(192, 132, 252, 0.34)');
+            lg.addColorStop(1, 'rgba(253, 224, 71, 0.22)');
+            g.fillStyle = lg;
+            drawHeartPath(eye.x, eye.y + 4, r * 1.02);
+            g.fill();
+            // 玻璃斜向反光條
+            g.save();
+            drawHeartPath(eye.x, eye.y + 4, r * 0.96);
+            g.clip();
+            g.fillStyle = 'rgba(255,255,255,0.34)';
+            g.beginPath();
+            g.moveTo(eye.x - r, eye.y + r * 0.3); g.lineTo(eye.x + r * 0.2, eye.y - r);
+            g.lineTo(eye.x + r * 0.55, eye.y - r); g.lineTo(eye.x - r * 0.65, eye.y + r * 0.3);
+            g.closePath(); g.fill();
+            g.restore();
+            // 立體玫瑰金愛心鏡框
+            const fg = g.createLinearGradient(eye.x - r, eye.y - r, eye.x + r, eye.y + r);
+            fg.addColorStop(0, '#fbcfe8'); fg.addColorStop(0.45, '#ec4899'); fg.addColorStop(1, '#9d174d');
+            g.strokeStyle = fg; g.lineWidth = 6.5;
+            drawHeartPath(eye.x, eye.y + 4, r * 1.02);
+            g.stroke();
+            g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 1.6;
+            drawHeartPath(eye.x, eye.y + 4, r * 0.96);
+            g.stroke();
+            drawPearl(eye.x + dir * r * 0.88, eye.y - r * 0.22, 4.2);
+          } else if (state.glasses === 'star') {
+            // 香檳金立體五角星眼鏡＋星空漸層鏡片
+            const lg = g.createLinearGradient(eye.x, ey - r, eye.x, ey + r);
+            lg.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
+            lg.addColorStop(0.5, 'rgba(168, 85, 247, 0.30)');
+            lg.addColorStop(1, 'rgba(244, 114, 182, 0.35)');
+            g.fillStyle = lg;
+            drawStarPoly(eye.x, ey + 2, r * 1.18, r * 0.66, 5);
+            g.fill();
+            const fg = g.createLinearGradient(eye.x - r, ey - r, eye.x + r, ey + r);
+            fg.addColorStop(0, '#fef9c3'); fg.addColorStop(0.5, '#f59e0b'); fg.addColorStop(1, '#b45309');
+            g.strokeStyle = fg; g.lineWidth = 5.5; g.lineJoin = 'round';
+            drawStarPoly(eye.x, ey + 2, r * 1.18, r * 0.66, 5);
+            g.stroke();
+            drawSparkleStar(eye.x + dir * r * 0.65, ey - r * 0.55, 8, '#ffffff');
+          } else {
+            // 復古細金絲公主圓框眼鏡＋鏡片柔光反光＋可愛小蝴蝶結綴飾
+            const lg = g.createLinearGradient(eye.x - r, ey - r, eye.x + r, ey + r);
+            lg.addColorStop(0, 'rgba(255, 255, 255, 0.32)');
+            lg.addColorStop(0.5, 'rgba(224, 242, 254, 0.14)');
+            lg.addColorStop(1, 'rgba(255, 255, 255, 0.05)');
+            g.fillStyle = lg;
+            g.beginPath(); g.arc(eye.x, ey, r * 0.92, 0, Math.PI * 2); g.fill();
+            // 玻璃斜高光
+            g.strokeStyle = 'rgba(255,255,255,0.58)'; g.lineWidth = 4; g.lineCap = 'round';
+            g.beginPath(); g.arc(eye.x, ey, r * 0.72, Math.PI * 1.15, Math.PI * 1.42); g.stroke();
+            // 細緻金絲外框
+            g.strokeStyle = bridgeGrad; g.lineWidth = 4.2;
+            g.beginPath(); g.arc(eye.x, ey, r * 0.92, 0, Math.PI * 2); g.stroke();
+            // 鏡角小粉紅緞帶蝴蝶結
+            const bx = eye.x + dir * r * 0.88, by = ey - r * 0.38;
+            g.fillStyle = '#f472b6'; g.strokeStyle = '#9d174d'; g.lineWidth = 1.2;
+            g.beginPath(); g.ellipse(bx - 6, by, 6, 4, -0.3, 0, Math.PI * 2); g.fill(); g.stroke();
+            g.beginPath(); g.ellipse(bx + 6, by, 6, 4, 0.3, 0, Math.PI * 2); g.fill(); g.stroke();
+            drawPearl(bx, by, 2.8);
+          }
+        });
+        g.restore();
+      }
+
+      // ===== 4. 華麗頭飾與皇冠 (Tiaras & Headbands) =====
       if (state.tiara !== 'none') {
         const ty = lm.foreheadY - lm.faceH * 0.14;
         const tw = lm.faceW * 0.62;
@@ -2512,41 +2844,129 @@
           g.shadowBlur = 0;
           g.restore();
         } else if (state.tiara === 'bunny') {
+          // 絨毛絲緞兔耳朵髮箍＋玫瑰珍珠綴飾
+          g.save();
+          // 絲緞粉紅髮箍弧線
+          const hbg = g.createLinearGradient(lm.cx - tw, ty, lm.cx + tw, ty);
+          hbg.addColorStop(0, '#f472b6'); hbg.addColorStop(0.5, '#fbcfe8'); hbg.addColorStop(1, '#f472b6');
+          g.strokeStyle = hbg; g.lineWidth = 10; g.lineCap = 'round';
+          g.beginPath(); g.arc(lm.cx, ty + 78, lm.faceW * 0.50, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
           [-1, 1].forEach(dir => {
             g.save();
-            g.translate(lm.cx + dir * 64, ty - 52);
-            g.rotate(dir * 0.16 + Math.sin(now * 0.004 + dir) * 0.05);
-            const eg = g.createRadialGradient(-6, -12, 6, 0, 0, 74);
-            eg.addColorStop(0, '#ffffff'); eg.addColorStop(1, '#f1e4eb');
-            g.fillStyle = eg; g.strokeStyle = '#9d7a8b'; g.lineWidth = 3;
-            g.shadowColor = 'rgba(107,83,68,0.22)'; g.shadowBlur = 8;
-            g.beginPath(); g.ellipse(0, 0, 28, 72, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-            g.shadowBlur = 0;
-            g.fillStyle = '#f9a8d4';
-            g.beginPath(); g.ellipse(0, 6, 15, 50, 0, 0, Math.PI * 2); g.fill();
+            g.translate(lm.cx + dir * 56, ty - 58);
+            g.rotate(dir * 0.22 + Math.sin(now * 0.004 + dir) * 0.045);
+            g.shadowColor = 'rgba(107, 83, 68, 0.25)'; g.shadowBlur = 10; g.shadowOffsetY = 3;
+            const eg = g.createRadialGradient(-8, -18, 6, 0, 0, 76);
+            eg.addColorStop(0, '#ffffff'); eg.addColorStop(0.65, '#fff5f9'); eg.addColorStop(1, '#e8d2de');
+            g.fillStyle = eg; g.strokeStyle = '#c4a4b4'; g.lineWidth = 2.5;
+            g.beginPath(); g.ellipse(0, 0, 27, 74, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+            g.shadowBlur = 0; g.shadowOffsetY = 0;
+            const ig = g.createLinearGradient(0, -45, 0, 52);
+            ig.addColorStop(0, '#fbcfe8'); ig.addColorStop(0.55, '#f9a8d4'); ig.addColorStop(1, '#f472b6');
+            g.fillStyle = ig;
+            g.beginPath(); g.ellipse(0, 8, 14, 52, 0, 0, Math.PI * 2); g.fill();
             g.restore();
           });
+          // 髮箍中央手繪小玫瑰＋珍珠
+          drawWatercolorLeaf(lm.cx - 26, ty - 22, 24, 2.7);
+          drawWatercolorLeaf(lm.cx + 26, ty - 22, 24, 0.45);
+          drawPaintedRose(lm.cx - 18, ty - 26, 13, '#f9a8d4', '#fce7f3', '#db2777');
+          drawPaintedRose(lm.cx + 18, ty - 26, 13, '#d8b4fe', '#f3e8ff', '#9333ea');
+          drawPaintedRose(lm.cx, ty - 30, 16, '#fb7185', '#ffe4e6', '#be123c');
+          drawPearl(lm.cx - 32, ty - 20, 4); drawPearl(lm.cx + 32, ty - 20, 4);
+          g.restore();
         } else if (state.tiara === 'flower') {
-          const flowers = ['🌸', '🌼', '🌷', '🌺', '🌸', '🌼', '🌷'];
-          g.font = '34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-          flowers.forEach((f, i) => {
-            const frac = (i / (flowers.length - 1)) - 0.5;
-            g.fillText(f, lm.cx + frac * tw * 1.9, ty - 14 + Math.abs(frac) * 34);
+          // 迪士尼手繪水彩玫瑰＋金葉＋珍珠春日花環（完全手繪零 Emoji！）
+          g.save();
+          // 編織金色藤蔓基底
+          g.strokeStyle = '#65a30d'; g.lineWidth = 5; g.lineCap = 'round';
+          g.beginPath(); g.arc(lm.cx, ty + 84, lm.faceW * 0.54, Math.PI * 1.14, Math.PI * 1.86); g.stroke();
+          g.strokeStyle = '#fde047'; g.lineWidth = 2;
+          g.beginPath(); g.arc(lm.cx, ty + 82, lm.faceW * 0.54, Math.PI * 1.16, Math.PI * 1.84); g.stroke();
+
+          // 水彩綠葉群
+          const leafSlots = [-0.46, -0.30, -0.15, 0.0, 0.15, 0.30, 0.46];
+          leafSlots.forEach((f, idx) => {
+            const lx = lm.cx + f * lm.faceW * 1.02;
+            const ly = ty - 22 + Math.abs(f) * 58;
+            drawWatercolorLeaf(lx, ly, 26, (idx % 2 === 0 ? -0.6 : 0.4) + f * 1.4);
+            drawWatercolorLeaf(lx, ly, 22, (idx % 2 === 0 ? 2.5 : -2.4) + f * 1.2);
           });
+
+          // 7 朵層次手繪童話玫瑰（粉紅、蜜桃、薰衣草紫、奶油白交替）
+          const roseSpecs = [
+            { f: -0.44, r: 15, c: ['#d8b4fe', '#f3e8ff', '#7e22ce'] },
+            { f: -0.30, r: 18, c: ['#f9a8d4', '#fdf2f8', '#db2777'] },
+            { f: -0.15, r: 20, c: ['#fdba74', '#fff7ed', '#ea580c'] },
+            { f:  0.00, r: 23, c: ['#fb7185', '#fff1f2', '#be123c'] },
+            { f:  0.15, r: 20, c: ['#fdba74', '#fff7ed', '#ea580c'] },
+            { f:  0.30, r: 18, c: ['#f9a8d4', '#fdf2f8', '#db2777'] },
+            { f:  0.44, r: 15, c: ['#d8b4fe', '#f3e8ff', '#7e22ce'] }
+          ];
+          roseSpecs.forEach(rs => {
+            const rx = lm.cx + rs.f * lm.faceW * 0.98;
+            const ry = ty - 28 + Math.abs(rs.f) * 62;
+            drawPaintedRose(rx, ry, rs.r, rs.c[0], rs.c[1], rs.c[2]);
+          });
+          // 點綴珍珠與星光
+          [-0.37, -0.22, -0.07, 0.07, 0.22, 0.37].forEach(f => {
+            drawPearl(lm.cx + f * lm.faceW * 0.98, ty - 14 + Math.abs(f) * 58, 4.2);
+          });
+          drawSparkleStar(lm.cx - 48, ty - 42, 9, '#fef08a');
+          drawSparkleStar(lm.cx + 52, ty - 38, 8, '#ffffff');
+          g.restore();
         } else if (state.tiara === 'bow') {
-          const bg = g.createLinearGradient(lm.cx - 95, ty - 65, lm.cx + 95, ty + 25);
-          bg.addColorStop(0, '#fbcfe8'); bg.addColorStop(0.5, '#f472b6'); bg.addColorStop(1, '#db2777');
-          g.fillStyle = bg; g.strokeStyle = '#831843'; g.lineWidth = 3;
-          g.shadowColor = 'rgba(131, 24, 67, 0.25)'; g.shadowBlur = 10;
+          // 華麗立體絲緞大蝴蝶結（垂墜緞帶尾＋皺摺光影＋中央金框粉鑽愛心胸針！）
+          const by = ty - 28;
+          g.save();
+          g.shadowColor = 'rgba(131, 24, 67, 0.30)'; g.shadowBlur = 12; g.shadowOffsetY = 4;
+          // 雙側飄逸緞帶尾巴
           [-1, 1].forEach(dir => {
+            const tg = g.createLinearGradient(lm.cx, by, lm.cx + dir * 75, by + 76);
+            tg.addColorStop(0, '#db2777'); tg.addColorStop(0.55, '#f472b6'); tg.addColorStop(1, '#fbcfe8');
+            g.fillStyle = tg; g.strokeStyle = '#9d174d'; g.lineWidth = 2.2;
             g.beginPath();
-            g.moveTo(lm.cx, ty - 26);
-            g.bezierCurveTo(lm.cx + dir * 94, ty - 88, lm.cx + dir * 108, ty + 18, lm.cx, ty - 8);
+            g.moveTo(lm.cx + dir * 8, by + 6);
+            g.quadraticCurveTo(lm.cx + dir * 56, by + 32, lm.cx + dir * 76, by + 72);
+            g.lineTo(lm.cx + dir * 54, by + 62);
+            g.lineTo(lm.cx + dir * 42, by + 78);
+            g.quadraticCurveTo(lm.cx + dir * 28, by + 38, lm.cx + dir * 4, by + 12);
             g.closePath(); g.fill(); g.stroke();
           });
-          g.fillStyle = '#fde047';
-          g.beginPath(); g.arc(lm.cx, ty - 18, 17, 0, Math.PI * 2); g.fill(); g.stroke();
-          g.shadowBlur = 0;
+          // 左右蓬鬆絲緞蝴蝶結耳（含內凹陰影與高光絲綢光帶）
+          [-1, 1].forEach(dir => {
+            const lg = g.createLinearGradient(lm.cx, by - 55, lm.cx + dir * 105, by + 32);
+            lg.addColorStop(0, '#be185d'); lg.addColorStop(0.32, '#f472b6'); lg.addColorStop(0.58, '#fce7f3'); lg.addColorStop(1, '#db2777');
+            g.fillStyle = lg; g.strokeStyle = '#9d174d'; g.lineWidth = 2.4;
+            g.beginPath();
+            g.moveTo(lm.cx, by - 10);
+            g.bezierCurveTo(lm.cx + dir * 58, by - 78, lm.cx + dir * 116, by - 46, lm.cx + dir * 106, by + 6);
+            g.bezierCurveTo(lm.cx + dir * 98, by + 44, lm.cx + dir * 44, by + 36, lm.cx, by + 10);
+            g.closePath(); g.fill(); g.stroke();
+            // 緞帶內摺皺摺線
+            g.strokeStyle = 'rgba(157, 23, 77, 0.45)'; g.lineWidth = 2.4;
+            g.beginPath();
+            g.moveTo(lm.cx + dir * 14, by);
+            g.quadraticCurveTo(lm.cx + dir * 48, by - 14, lm.cx + dir * 76, by - 8);
+            g.moveTo(lm.cx + dir * 14, by + 4);
+            g.quadraticCurveTo(lm.cx + dir * 46, by + 12, lm.cx + dir * 72, by + 16);
+            g.stroke();
+            // 絲綢白色光澤反光弧
+            g.strokeStyle = 'rgba(255,255,255,0.58)'; g.lineWidth = 3;
+            g.beginPath();
+            g.moveTo(lm.cx + dir * 32, by - 36);
+            g.quadraticCurveTo(lm.cx + dir * 68, by - 44, lm.cx + dir * 88, by - 22);
+            g.stroke();
+          });
+          // 中央緞帶結＋金框粉鑽愛心胸針！
+          const kg = g.createLinearGradient(lm.cx - 20, by - 22, lm.cx + 20, by + 22);
+          kg.addColorStop(0, '#fbcfe8'); kg.addColorStop(0.5, '#ec4899'); kg.addColorStop(1, '#9d174d');
+          g.fillStyle = kg; g.strokeStyle = '#831843'; g.lineWidth = 2.2;
+          g.beginPath(); g.roundRect(lm.cx - 20, by - 19, 40, 38, 13); g.fill(); g.stroke();
+          g.shadowBlur = 0; g.shadowOffsetY = 0;
+          drawFacetedHeartGem(lm.cx, by, 13.5, '#fff1f2', '#f43f5e', '#9f1239', true);
+          drawSparkleStar(lm.cx + 80, by - 32, 9, '#ffffff');
+          g.restore();
         }
       }
       g.restore();
@@ -2706,6 +3126,8 @@
     }
 
     let lastRubSound = 0;
+    let lastFaceBubblePt = { x: -999, y: -999, t: 0 };
+    let lastHairBubblePt = { x: -999, y: -999, t: 0 };
     function applyTouchAction(x, y, isTap = false) {
       if (state.sourceMode === 'camera_live') return;
       const lm = getLM();
@@ -2713,19 +3135,33 @@
 
       if (state.station === 'spa') {
         if (state.spaTool === 'soap') {
-          if (state.faceBubbles.length < 48 && Math.hypot(x - lm.cx, y - lm.cy) < lm.faceW * 0.72) {
-            state.faceBubbles.push({ x: x + (Math.random() - 0.5) * 18, y: y + (Math.random() - 0.5) * 18, r: 12 + Math.random() * 14, phase: Math.random() * 6 });
-            if (now - lastRubSound > 160) { audio.playBubblePop(); lastRubSound = now; }
-            if (state.faceBubbles.length === 12) {
+          const inFaceArea = Math.hypot(x - lm.cx, (y - lm.cy) * 0.85) < lm.faceW * 0.92;
+          const movedEnough = isTap || Math.hypot(x - lastFaceBubblePt.x, y - lastFaceBubblePt.y) >= 14 || (now - lastFaceBubblePt.t > 95);
+          if (inFaceArea && movedEnough) {
+            lastFaceBubblePt = { x, y, t: now };
+            // 每次滑動生成 2～3 顆大小錯落的綿密草莓泡泡，上限 200 顆且滿了會循環更新，永不斷泡！
+            const count = isTap ? 3 : 2;
+            for (let k = 0; k < count; k++) {
+              if (state.faceBubbles.length >= 200) state.faceBubbles.shift();
+              state.faceBubbles.push({
+                x: x + (Math.random() - 0.5) * 34,
+                y: y + (Math.random() - 0.5) * 34,
+                r: 11 + Math.random() * 17,
+                phase: Math.random() * 6.28
+              });
+            }
+            if (Math.random() < 0.25) spawnBurst(x, y, ['🫧', '✨'], 1);
+            if (now - lastRubSound > 150) { audio.playBubblePop(); lastRubSound = now; }
+            if (state.faceBubbles.length >= 16 && state.faceBubbles.length <= 20) {
               audio.speak('spa_soap');
-              document.getElementById('spa-status-text').textContent = '🚿 好多草莓泡泡喔！換「溫水小花灑」沖乾淨吧！';
+              document.getElementById('spa-status-text').textContent = '🚿 好多綿密草莓泡泡喔！可以繼續搓，或換「溫水小花灑」沖乾淨！';
             }
           }
         } else if (state.spaTool === 'rinse') {
           const before = state.faceBubbles.length;
-          state.faceBubbles = state.faceBubbles.filter(b => Math.hypot(b.x - x, b.y - y) > 48);
-          if (Math.random() < 0.45) spawnBurst(x, y, ['💧', '✨'], 2);
-          if (now - lastRubSound > 140) { audio.playWaterDrop(); lastRubSound = now; }
+          state.faceBubbles = state.faceBubbles.filter(b => Math.hypot(b.x - x, b.y - y) > 64);
+          if (Math.random() < 0.5) spawnBurst(x, y, ['💧', '✨'], 2);
+          if (now - lastRubSound > 130) { audio.playWaterDrop(); lastRubSound = now; }
           if (before > 0 && state.faceBubbles.length === 0) {
             state.skinGlow = true;
             document.getElementById('spa-glow-badge').classList.remove('hidden');
@@ -2746,20 +3182,26 @@
               return;
             }
           }
-          if (state.hairBubbles.length < 44 && y < lm.cy + 40) {
-            const tints = ['rgba(244,114,182,0.45)', 'rgba(192,132,252,0.45)', 'rgba(56,189,248,0.45)', 'rgba(253,224,71,0.45)'];
-            state.hairBubbles.push({
-              x: x + (Math.random() - 0.5) * 24, y: y + (Math.random() - 0.5) * 24,
-              r: 14 + Math.random() * 18, phase: Math.random() * 6,
-              tint: tints[Math.floor(Math.random() * tints.length)]
-            });
-            if (now - lastRubSound > 170) { audio.playBubblePop(); lastRubSound = now; }
-            if (state.hairBubbles.length === 10) audio.speak('hair_shampoo');
+          const movedEnough = isTap || Math.hypot(x - lastHairBubblePt.x, y - lastHairBubblePt.y) >= 16 || (now - lastHairBubblePt.t > 100);
+          if (y < lm.cy + 120 && movedEnough) {
+            lastHairBubblePt = { x, y, t: now };
+            const tints = ['rgba(244,114,182,0.52)', 'rgba(192,132,252,0.52)', 'rgba(56,189,248,0.52)', 'rgba(253,224,71,0.52)'];
+            for (let k = 0; k < 2; k++) {
+              if (state.hairBubbles.length >= 160) state.hairBubbles.shift();
+              state.hairBubbles.push({
+                x: x + (Math.random() - 0.5) * 36, y: y + (Math.random() - 0.5) * 36,
+                r: 13 + Math.random() * 19, phase: Math.random() * 6.28,
+                tint: tints[Math.floor(Math.random() * tints.length)]
+              });
+            }
+            if (Math.random() < 0.25) spawnBurst(x, y, ['🫧'], 1);
+            if (now - lastRubSound > 160) { audio.playBubblePop(); lastRubSound = now; }
+            if (state.hairBubbles.length >= 14 && state.hairBubbles.length <= 18) audio.speak('hair_shampoo');
             updateHairStatusPill();
           }
         } else if (state.hairTool === 'shower') {
           const before = state.hairBubbles.length;
-          state.hairBubbles = state.hairBubbles.filter(b => Math.hypot(b.x - x, b.y - y) > 54);
+          state.hairBubbles = state.hairBubbles.filter(b => Math.hypot(b.x - x, b.y - y) > 68);
           state.hairWetness = Math.min(1, state.hairWetness + 0.045);
           state.hairFluff = Math.max(0, state.hairFluff - 0.03);
           if (Math.random() < 0.5) spawnBurst(x, y, ['💧'], 2);
