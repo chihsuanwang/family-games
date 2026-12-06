@@ -482,6 +482,28 @@
           </div>
         </div>
       </a>
+
+      <!-- 遊戲 7：公主夢幻美甲沙龍 -->
+      <a href="nails.html" class="card">
+        <div class="card-banner" style="background: linear-gradient(135deg, #fce7f3 0%, #ede9fe 52%, #e0f2fe 100%); gap: 10px;">
+          <img src="assets/nails/princess_rose.jpg" alt="薔薇公主" style="height: 106px; width: 106px; object-fit: cover; border-radius: 20px; border: 3px solid #f472b6; box-shadow: 0 6px 16px rgba(107,83,68,0.28);" />
+          <img src="assets/nails/princess_unicorn.jpg" alt="獨角獸公主" style="height: 92px; width: 92px; object-fit: cover; border-radius: 18px; border: 2.5px solid #a855f7; box-shadow: 0 6px 14px rgba(107,83,68,0.24);" />
+          <span class="orient-pill">📱 橫／直皆可</span>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="title">公主夢幻美甲沙龍</h2>
+            <span class="play-chip">開始 ▶</span>
+          </div>
+          <p class="desc">幫 6 位迪士尼繪本風公主做 7 步驟夢幻美甲！泡泡 SPA、修甲塗油、貼立體水鑽與光療照燈，評分賺金幣買亮粉漸層，還有美人魚、獨角獸、長髮公主慕名來訪！</p>
+          <div id="nails-record" class="record-pill"></div>
+          <div class="tags">
+            <span class="tag tag-pink">💅 7 步驟美甲</span>
+            <span class="tag tag-purple">👑 6 位公主推薦</span>
+            <span class="tag tag-amber">🛍️ 評分賺金幣商店</span>
+          </div>
+        </div>
+      </a>
     </section>
 
     <footer class="ipad-tip">
@@ -559,6 +581,13 @@
         const pCnt = (sSave.album || []).length;
         sel.textContent = `👑 派對徽章 ${bCnt}/4 · 📸 造型照 ${pCnt} 張`;
         sel.style.display = 'inline-block';
+      }
+      const nSave = JSON.parse(localStorage.getItem('princess_nail_salon_v1') || 'null');
+      if (nSave && ((nSave.completedCount || 0) > 0 || (nSave.coins || 0) !== 80 || (nSave.reputation || 0) > 0)) {
+        const nel = document.getElementById('nails-record');
+        const pUnlocked = 3 + (nSave.unlockedVIPs ? nSave.unlockedVIPs.length : 0);
+        nel.textContent = `👑 公主 ${pUnlocked}/6 · 💰 ${nSave.coins || 0} 金幣 · ⭐ 口碑 ${nSave.reputation || 0}`;
+        nel.style.display = 'inline-block';
       }
     } catch (_) {}
   </script>

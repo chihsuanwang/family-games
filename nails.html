@@ -1,0 +1,3514 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#fff1f5" />
+  <link rel="manifest" href="manifest.json" />
+  <title>💅 公主夢幻美甲沙龍</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #4a3728;
+      background: linear-gradient(180deg, #fff1f5 0%, #fde8f0 55%, #f9dce8 100%);
+      touch-action: manipulation;
+    }
+    .story-card {
+      border: 3px solid #6b5344;
+      box-shadow: 0 5px 0 #6b5344, 0 12px 28px rgba(107, 83, 68, 0.16);
+    }
+    .story-pill {
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 3px 0 #6b5344;
+    }
+    .story-btn {
+      border: 2.5px solid #6b5344;
+      box-shadow: 0 3.5px 0 #6b5344;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    .story-btn:active {
+      transform: translateY(2.5px);
+      box-shadow: 0 1px 0 #6b5344;
+    }
+    .story-btn.active-tool {
+      background: linear-gradient(180deg, #fef08a 0%, #fde047 100%) !important;
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 #6b5344, 0 0 0 3px rgba(244, 114, 182, 0.45);
+    }
+    .step-btn {
+      border: 2px solid #6b5344;
+      box-shadow: 0 2.5px 0 #6b5344;
+      transition: all 0.12s ease;
+    }
+    .step-btn.step-active {
+      background: linear-gradient(180deg, #f472b6 0%, #ec4899 100%);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 3.5px 0 #6b5344;
+    }
+    .step-btn.step-done:not(.step-active) {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      72% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes uvPulse {
+      0%, 100% { opacity: 0.72; box-shadow: 0 0 32px rgba(168, 85, 247, 0.75), inset 0 0 40px rgba(216, 180, 254, 0.85); }
+      50% { opacity: 1; box-shadow: 0 0 54px rgba(192, 132, 252, 0.95), inset 0 0 64px rgba(233, 213, 255, 1); }
+    }
+    @keyframes shimmerGold {
+      0% { filter: brightness(1); }
+      50% { filter: brightness(1.16); }
+      100% { filter: brightness(1); }
+    }
+    .pop-in { animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .float-soft { animation: floatSoft 2.6s ease-in-out infinite; }
+    .uv-glow { animation: uvPulse 0.85s ease-in-out infinite; }
+    .shimmer-gold { animation: shimmerGold 1.8s ease-in-out infinite; }
+
+    /* Table themes */
+    .table-pink {
+      background:
+        radial-gradient(circle at 22px 22px, rgba(255,255,255,0.55) 2.5px, transparent 2.5px) 0 0 / 34px 34px,
+        linear-gradient(180deg, #fff1f5 0%, #fce0ec 52%, #f5c9de 100%);
+    }
+    .table-ice {
+      background:
+        radial-gradient(circle at 24px 24px, rgba(255,255,255,0.65) 2px, transparent 2px) 0 0 / 36px 36px,
+        linear-gradient(180deg, #e0f2fe 0%, #bae6fd 52%, #93c5fd 100%);
+    }
+    .table-sakura {
+      background:
+        radial-gradient(circle at 20px 20px, rgba(255,240,245,0.75) 3px, transparent 3px) 0 0 / 38px 38px,
+        linear-gradient(180deg, #fff7ed 0%, #ffe4e6 50%, #fbcfe8 100%);
+    }
+    .table-unicorn {
+      background:
+        radial-gradient(circle at 24px 24px, rgba(255,255,255,0.65) 2.5px, transparent 2.5px) 0 0 / 32px 32px,
+        linear-gradient(135deg, #ede9fe 0%, #fce7f3 45%, #dbeafe 85%, #fef9c3 100%);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="table-pink relative w-screen h-[100dvh] flex flex-col overflow-hidden">
+
+    <!-- ================= TOP HUD ================= -->
+    <header class="relative z-20 shrink-0 px-2 pt-1.5 sm:px-3.5 sm:pt-2 flex flex-wrap items-center justify-between gap-1.5">
+      <!-- Left: Current Princess + Switch Button -->
+      <div class="flex items-center gap-1.5 rounded-2xl bg-white/95 px-2 py-1 story-pill shrink-0">
+        <img id="hud-princess-img" src="assets/nails/princess_rose.jpg" alt="公主" class="w-9 h-9 rounded-full object-cover border-2 border-[#6b5344]" />
+        <div class="leading-tight">
+          <div class="flex items-center gap-1">
+            <span id="hud-princess-name" class="text-xs sm:text-sm font-black text-[#4a3728]">薔薇公主・貝拉</span>
+            <span id="hud-mode-tag" class="rounded-full bg-pink-100 px-1.5 py-0.5 text-[9px] font-black text-pink-700 border border-pink-300">許願訂單</span>
+          </div>
+          <div class="text-[10px] font-bold text-[#7c5f4c]">⭐ 口碑 <span id="hud-rep" class="text-amber-600 font-black">0</span> 分</div>
+        </div>
+        <button id="switch-princess-btn" class="story-btn ml-1 rounded-xl bg-amber-100 px-2 py-1 text-[11px] font-black text-[#4a3728] hover:bg-amber-200 whitespace-nowrap">
+          👑 換公主
+        </button>
+      </div>
+
+      <!-- Right: Coins, Shop, Album, Mute, Settings, Lobby -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 rounded-2xl bg-amber-100 px-2.5 py-1 story-pill">
+          <span class="text-sm">💰</span>
+          <span id="hud-coins" class="text-xs sm:text-sm font-black text-amber-800">80</span>
+        </div>
+        <button id="open-shop-btn" class="story-btn relative rounded-xl bg-gradient-to-b from-pink-200 to-rose-300 px-2.5 py-1.5 text-xs font-black text-[#4a3728] whitespace-nowrap">
+          🛍️ 商店
+          <span id="shop-badge-dot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500 ring-2 ring-white animate-bounce"></span>
+        </button>
+        <button id="open-album-btn" class="story-btn rounded-xl bg-sky-100 px-2 py-1.5 text-xs sm:text-sm font-black" title="美甲作品相簿">📸</button>
+        <button id="mute-btn" class="story-btn rounded-xl bg-white px-2 py-1.5 text-xs sm:text-sm font-black" title="聲音開關">🔊</button>
+        <button id="settings-btn" class="story-btn rounded-xl bg-white px-2 py-1.5 text-xs sm:text-sm font-black" title="設定">⚙️</button>
+        <a id="home-link" href="index.html" class="story-btn rounded-xl bg-[#fde68a] px-2.5 py-1.5 text-xs font-black text-[#4a3728] no-underline inline-flex items-center gap-1 whitespace-nowrap">
+          🏠 <span class="hidden md:inline">大廳</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- ================= 7-STEP SALON STEPPER ================= -->
+    <nav id="step-bar" class="relative z-20 shrink-0 px-2 pt-1.5 pb-1 flex items-center justify-start sm:justify-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
+      <!-- Populated dynamically by JS -->
+    </nav>
+
+    <!-- ================= CENTER STAGE (WISH STRIP + INTERACTIVE HAND CANVAS) ================= -->
+    <main class="relative flex-1 min-h-0 flex flex-col items-center justify-between px-2 pb-1 overflow-hidden">
+      <!-- Princess Speech & Wish Bar -->
+      <div class="w-full max-w-3xl flex flex-wrap items-center justify-center gap-1.5 z-20 shrink-0">
+        <div id="speech-pill" class="rounded-2xl bg-white/95 px-3 py-1 story-pill text-center max-w-xl">
+          <div id="speech-text" class="text-[11px] sm:text-xs font-black text-[#4a3728] leading-snug">
+            歡迎來到公主夢幻美甲沙龍！先幫公主的小手做泡泡 SPA 吧！🫧
+          </div>
+        </div>
+        <div id="wish-pill" class="rounded-2xl bg-pink-50/95 px-2.5 py-1 border-2 border-pink-300 text-[10px] sm:text-xs font-black text-pink-800 flex items-center gap-1.5 flex-wrap justify-center">
+          <!-- Wish tags rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Canvas Stage Wrapper -->
+      <div id="canvas-wrap" class="relative flex-1 min-h-0 w-full max-w-4xl my-1 flex items-center justify-center">
+        <canvas id="nail-canvas" class="w-full h-full block rounded-3xl" style="touch-action:none;"></canvas>
+
+        <!-- Zoom / Finger Switch Controls (Visible in Step 4 & Step 5) -->
+        <div id="finger-zoom-bar" class="hidden absolute top-1.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 rounded-2xl bg-white/95 px-2 py-1 story-pill">
+          <button id="zoom-toggle-btn" class="story-btn rounded-xl bg-pink-200 px-2.5 py-1 text-[11px] font-black text-[#4a3728] whitespace-nowrap">
+            🔍 放大單指塗
+          </button>
+          <div id="finger-pills" class="flex items-center gap-1"></div>
+        </div>
+
+        <!-- Giant Left/Right Finger Switch Arrows (Shown in Zoom Mode for easy 6yo tapping!) -->
+        <button id="zoom-prev-btn" class="hidden story-btn absolute left-2 top-1/2 -translate-y-1/2 z-20 rounded-2xl bg-white/95 px-3 py-3 text-sm sm:text-base font-black text-pink-600">
+          ◀<span class="block text-[10px] text-[#6b5344]">上一指</span>
+        </button>
+        <button id="zoom-next-btn" class="hidden story-btn absolute right-2 top-1/2 -translate-y-1/2 z-20 rounded-2xl bg-white/95 px-3 py-3 text-sm sm:text-base font-black text-pink-600">
+          ▶<span class="block text-[10px] text-[#6b5344]">下一指</span>
+        </button>
+
+        <!-- Step Progress Pill -->
+        <div id="step-progress-pill" class="hidden absolute top-1.5 right-2 z-20 rounded-2xl bg-white/95 px-3 py-1 story-pill text-xs font-black text-sky-800">
+          進度 <span id="step-progress-val">0%</span>
+        </div>
+
+        <!-- Quick Next-Step / Finish Floating Action Button -->
+        <button id="next-step-fab" class="story-btn absolute bottom-2 right-2 z-20 rounded-2xl bg-gradient-to-r from-amber-300 to-pink-300 px-3.5 py-2 text-xs sm:text-sm font-black text-[#4a3728] whitespace-nowrap">
+          下一步 ▶
+        </button>
+      </div>
+    </main>
+
+    <!-- ================= BOTTOM INTERACTIVE TOOL TRAY ================= -->
+    <footer class="relative z-20 shrink-0 px-2 pb-2 sm:px-3.5 sm:pb-2.5">
+      <div id="tool-tray" class="w-full max-w-4xl mx-auto rounded-2xl bg-white/95 px-2.5 py-2 story-pill flex flex-col gap-1.5">
+        <!-- Populated dynamically per step -->
+      </div>
+    </footer>
+
+    <!-- ================= PRINCESS SELECTION LOBBY MODAL ================= -->
+    <div id="princess-modal" class="fixed inset-0 z-40 flex items-center justify-center bg-[#4a3728]/60 p-2.5 sm:p-4 backdrop-blur-sm">
+      <div class="pop-in w-full max-w-3xl max-h-[94dvh] flex flex-col rounded-[28px] bg-gradient-to-b from-[#fffdf9] to-[#fff0f5] p-3.5 sm:p-5 story-card overflow-hidden">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-pink-200 shrink-0">
+          <div>
+            <div class="text-[11px] font-black text-pink-600">✨ DISNEY STORYBOOK NAIL SALON ✨</div>
+            <h1 class="text-xl sm:text-2xl font-black text-[#4a3728]">💅 公主夢幻美甲沙龍</h1>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="rounded-xl bg-amber-100 px-2.5 py-1 border-2 border-[#6b5344] text-xs font-black text-amber-800">
+              💰 <span id="lobby-coins">80</span> 金幣
+            </div>
+            <button id="close-princess-modal-btn" class="hidden story-btn rounded-xl bg-white px-2.5 py-1 text-xs font-black">✕ 返回美甲</button>
+          </div>
+        </div>
+
+        <!-- Mode Selector + Reputation Progress -->
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <button data-play-mode="order" class="play-mode-btn story-btn active-tool rounded-xl bg-white px-3 py-1 text-xs font-black text-[#4a3728]">
+              📜 許願訂單（賺更多金幣）
+            </button>
+            <button data-play-mode="free" class="play-mode-btn story-btn rounded-xl bg-white px-3 py-1 text-xs font-black text-[#4a3728]">
+              🎨 自由創作模式
+            </button>
+          </div>
+          <div id="rep-progress-box" class="rounded-xl bg-purple-50 border-2 border-purple-200 px-2.5 py-1 text-[11px] font-black text-purple-800">
+            ⭐ 口碑 0 / 180 分 → 解鎖美人魚公主！
+          </div>
+        </div>
+
+        <!-- 6 Princess Cards Grid (3 Starter + 3 VIP Referral Princesses) -->
+        <div class="flex-1 min-h-0 overflow-y-auto mt-2.5 pr-0.5">
+          <div id="princess-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PRINCESS THANK-YOU & SCORING STAGE MODAL ================= -->
+    <div id="score-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#3b1d45]/75 p-2.5 sm:p-4 backdrop-blur-sm">
+      <div class="pop-in w-full max-w-lg max-h-[94dvh] overflow-y-auto rounded-[30px] bg-gradient-to-b from-[#fffdf9] via-[#fff1f7] to-[#f5e8ff] p-4 sm:p-5 text-center story-card">
+        <!-- Grand Princess Showcase Stage -->
+        <div id="score-stage-banner" class="relative rounded-3xl bg-gradient-to-r from-pink-100 via-amber-50 to-purple-100 border-2 border-pink-300 p-3 overflow-hidden">
+          <div id="score-rank-badge" class="inline-block rounded-full bg-amber-300 px-3.5 py-0.5 border-2 border-[#6b5344] text-xs font-black text-[#4a3728] mb-2">
+            👑 S 級皇室御用美甲師
+          </div>
+          <div class="flex items-center justify-center gap-3 sm:gap-4">
+            <div class="relative shrink-0">
+              <img id="score-princess-img" src="assets/nails/princess_rose.jpg" class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl object-cover border-[3.5px] border-[#6b5344] shadow-lg float-soft" />
+              <span id="score-princess-mood" class="absolute -top-2 -right-2 text-2xl drop-shadow">💖</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <img id="score-hand-preview" alt="剛完成的美甲" class="w-32 h-24 sm:w-36 sm:h-28 rounded-2xl object-cover border-2 border-[#6b5344] bg-white shadow" />
+              <div id="score-stars" class="text-xl sm:text-2xl tracking-widest leading-none">⭐⭐⭐⭐⭐</div>
+            </div>
+          </div>
+          <div id="score-princess-thankyou" class="mt-2.5 rounded-2xl bg-white/95 px-3 py-2 border-2 border-pink-200 text-xs sm:text-sm font-black text-[#4a3728] leading-snug">
+            🌹 薔薇公主・貝拉：「謝謝妳幫我做這麼夢幻的派對美甲，我超級喜歡的！」💖
+          </div>
+        </div>
+
+        <!-- Detailed 4-Dimension Strict Score Card -->
+        <div class="mt-2.5 rounded-2xl bg-white p-3 border-2 border-pink-200">
+          <div class="flex items-baseline justify-center gap-2">
+            <span class="text-3xl font-black text-pink-600"><span id="score-total">96</span></span>
+            <span class="text-sm font-black text-[#6b5344]">/ 100 分</span>
+            <span class="rounded-full bg-amber-100 px-2.5 py-0.5 border border-amber-300 text-xs font-black text-amber-800">
+              💰 +<span id="score-coins-earned">140</span> 金幣
+            </span>
+          </div>
+          <div id="score-coins-detail" class="text-[10px] font-bold text-amber-700 mt-0.5"></div>
+          <div id="score-breakdown" class="mt-2 grid grid-cols-2 gap-1.5 text-[11px] font-bold text-[#5a4232]"></div>
+          <div id="score-tips-box" class="hidden mt-2 rounded-xl bg-rose-50 px-2.5 py-1.5 border border-rose-200 text-[11px] font-black text-rose-700 text-left leading-snug"></div>
+        </div>
+
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <button id="score-edit-again-btn" class="story-btn rounded-2xl bg-amber-200 py-2 text-xs sm:text-sm font-black text-[#4a3728]">💅 繼續修改這隻手</button>
+          <button id="save-polaroid-btn" class="story-btn rounded-2xl bg-sky-200 py-2 text-xs sm:text-sm font-black text-[#4a3728]">📸 收藏拍立得</button>
+        </div>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <button id="score-open-shop-btn" class="story-btn rounded-2xl bg-pink-200 py-2 text-xs sm:text-sm font-black text-[#4a3728]">🛍️ 去商店買新用品</button>
+          <button id="score-next-btn" class="story-btn rounded-2xl bg-gradient-to-r from-amber-300 to-pink-300 py-2 text-xs sm:text-sm font-black text-[#4a3728]">👑 換下一位公主</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= VIP REFERRAL PRINCESS ARRIVAL MODAL ================= -->
+    <div id="vip-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-[#2e1065]/75 p-4 backdrop-blur-sm">
+      <div class="pop-in w-full max-w-sm rounded-[30px] bg-gradient-to-b from-[#fffdf9] via-[#fdf2f8] to-[#f3e8ff] p-5 text-center story-card">
+        <div class="inline-block rounded-full bg-gradient-to-r from-amber-300 to-pink-300 px-3.5 py-1 border-2 border-[#6b5344] text-xs font-black text-[#4a3728] shimmer-gold">
+          🌟 新公主慕名來訪！VIP 解鎖 🌟
+        </div>
+        <img id="vip-princess-img" src="assets/nails/princess_mermaid.jpg" class="w-36 h-36 mx-auto mt-3 rounded-3xl object-cover border-4 border-[#6b5344] shadow-lg float-soft" />
+        <h2 id="vip-princess-name" class="mt-3 text-xl font-black text-[#4a3728]">🧜‍♀️ 美人魚公主・珊瑚</h2>
+        <div id="vip-referral-badge" class="mt-1 inline-block rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-black text-sky-800 border border-sky-300">
+          💌 是冰雪公主介紹來的！
+        </div>
+        <p id="vip-speech" class="mt-2.5 rounded-2xl bg-white p-3 border-2 border-pink-200 text-xs sm:text-sm font-black text-[#4a3728] leading-relaxed"></p>
+        <div class="mt-4 flex flex-col gap-2">
+          <button id="vip-serve-now-btn" class="story-btn w-full rounded-2xl bg-gradient-to-r from-pink-400 to-amber-300 py-3 text-sm font-black text-[#4a3728]">
+            💅 立刻幫她做夢幻美甲！
+          </button>
+          <button id="vip-close-btn" class="story-btn w-full rounded-2xl bg-white py-2 text-xs font-black text-[#6b5344]">
+            稍後再幫她做
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= DREAM NAIL SHOP MODAL ================= -->
+    <div id="shop-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#4a3728]/60 p-3 backdrop-blur-sm">
+      <div class="pop-in w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-[28px] bg-[#fffdf8] p-4 sm:p-5 story-card overflow-hidden">
+        <div class="flex items-center justify-between pb-2.5 border-b-2 border-pink-200 shrink-0">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-[#4a3728]">🛍️ 夢幻美甲精品商店</h2>
+            <div class="text-[11px] font-bold text-[#7c5f4c]">用美甲賺到的金幣買新指甲油、水鑽、豪華工具與桌景！</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="rounded-xl bg-amber-100 px-2.5 py-1 border-2 border-[#6b5344] text-xs sm:text-sm font-black text-amber-800">
+              💰 <span id="shop-coins">80</span>
+            </div>
+            <button id="close-shop-btn" class="story-btn rounded-xl bg-white px-2.5 py-1 text-sm font-black">✕</button>
+          </div>
+        </div>
+        <div class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 pb-1">
+          <button data-shop-tab="polish" class="shop-tab-btn story-btn active-tool rounded-xl bg-white px-3 py-1.5 text-xs font-black whitespace-nowrap">💅 指甲油質感</button>
+          <button data-shop-tab="decor" class="shop-tab-btn story-btn rounded-xl bg-white px-3 py-1.5 text-xs font-black whitespace-nowrap">💎 貼紙與水鑽</button>
+          <button data-shop-tab="tools" class="shop-tab-btn story-btn rounded-xl bg-white px-3 py-1.5 text-xs font-black whitespace-nowrap">🛠️ 工具與功能</button>
+          <button data-shop-tab="table" class="shop-tab-btn story-btn rounded-xl bg-white px-3 py-1.5 text-xs font-black whitespace-nowrap">🏰 美甲桌景</button>
+        </div>
+        <div id="shop-grid" class="flex-1 min-h-0 overflow-y-auto mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-0.5"></div>
+      </div>
+    </div>
+
+    <!-- ================= POLAROID ALBUM MODAL ================= -->
+    <div id="album-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#4a3728]/60 p-3 backdrop-blur-sm">
+      <div class="pop-in w-full max-w-2xl max-h-[88dvh] flex flex-col rounded-[28px] bg-[#fffdf8] p-4 sm:p-5 story-card overflow-hidden">
+        <div class="flex items-center justify-between pb-2 border-b-2 border-sky-200 shrink-0">
+          <h2 class="text-lg sm:text-xl font-black text-[#4a3728]">📸 我的夢幻美甲作品相簿</h2>
+          <button id="close-album-btn" class="story-btn rounded-xl bg-white px-2.5 py-1 text-sm font-black">✕</button>
+        </div>
+        <div id="album-grid" class="flex-1 min-h-0 overflow-y-auto mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3 pr-0.5"></div>
+      </div>
+    </div>
+
+    <!-- ================= SETTINGS MODAL ================= -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-[#4a3728]/60 p-4 backdrop-blur-sm">
+      <div class="pop-in w-full max-w-sm rounded-3xl bg-[#fffdf8] p-5 story-card space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-black text-[#4a3728]">⚙️ 美甲沙龍設定</h2>
+          <button id="close-settings-btn" class="story-btn rounded-xl bg-white px-2.5 py-1 text-sm font-black">✕</button>
+        </div>
+        <label class="flex items-center justify-between rounded-2xl bg-pink-50 p-3 border-2 border-pink-200 cursor-pointer">
+          <span class="text-sm font-black text-[#4a3728]">👧 公主女童中文語音</span>
+          <input id="toggle-voice" type="checkbox" checked class="w-5 h-5 accent-pink-500" />
+        </label>
+        <label class="flex items-center justify-between rounded-2xl bg-amber-50 p-3 border-2 border-amber-200 cursor-pointer">
+          <span class="text-sm font-black text-[#4a3728]">🎵 可愛互動音效</span>
+          <input id="toggle-sfx" type="checkbox" checked class="w-5 h-5 accent-amber-500" />
+        </label>
+        <button id="parent-bonus-btn" class="story-btn w-full rounded-2xl bg-amber-100 py-2.5 text-xs font-black text-amber-900">
+          🎁 家長小紅包：送 +200 金幣
+        </button>
+        <button id="parent-rep-btn" class="story-btn w-full rounded-2xl bg-purple-100 py-2.5 text-xs font-black text-purple-900">
+          🌟 家長小測試：+180 口碑（立即解鎖下一位推薦公主）
+        </button>
+        <button id="reset-save-btn" class="story-btn w-full rounded-2xl bg-rose-100 py-2 text-xs font-black text-rose-700">
+          🔄 重置美甲沙龍進度
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+     * 💅 公主夢幻美甲沙龍 (Princess Storybook Nail Salon)
+     * - 6 位迪士尼繪本風公主（3 位初始 ＋ 3 位高分口碑推薦來訪：美人魚、獨角獸、長髮公主）
+     * - 7 步驟完整美甲體驗（SPA → 磨甲型 → 底油 → 單指放大防出界上色 → 貼紙水鑽 → 光療照燈 → 戒指評分）
+     * - 4 維度評分賺金幣 ＋ 夢幻商店升級 ＋ 拍立得作品相簿 ＋ 三重永久存檔
+     * ========================================================================== */
+
+    const SAVE_KEY = 'princess_nail_salon_v1';
+    const IDB_NAME = 'princess_nail_salon_db';
+    const IDB_STORE = 'kv';
+    const COOKIE_KEY = 'princess_nail_v1';
+
+    // --------------------------------------------------------------------------
+    // 1. 6 位迪士尼繪本風公主資料庫（3 初始 ＋ 3 口碑推薦登場）
+    // --------------------------------------------------------------------------
+    const PRINCESSES = [
+      {
+        id: 'rose', name: '薔薇公主・貝拉', emoji: '🌹', img: 'assets/nails/princess_rose.jpg',
+        unlockRep: 0, referrer: null,
+        skinLight: '#ffebe0', skinMid: '#f7cdb8', skinDark: '#dea58c',
+        sleeve: { c1: '#fbcfe8', c2: '#ec4899', stroke: '#9d174d', lace: '#fff5f8', trim: '#fde68a', emblem: 'bow' },
+        themeBg: 'from-pink-100 to-rose-200', badgeColor: 'bg-rose-100 text-rose-700 border-rose-300',
+        greetClip: 'p_rose',
+        wish: {
+          title: '玫瑰下午茶派對',
+          colorGroup: 'pink', colorLabel: '粉紅／珊瑚玫瑰',
+          preferredColors: ['strawberry', 'coral', 'glitter_pink', 'ombre_peach', 'cateye_rose'],
+          preferredDecors: ['bow', 'pearl', 'heart_gem', 'strawberry', 'flower'],
+          decorLabel: '花朵、愛心、蝴蝶結或珍珠',
+          preferredShapes: ['oval', 'round', 'heart'],
+          shapeLabel: '甜美橢圓／圓甲'
+        },
+        intro: '哈囉！我是薔薇公主貝拉！等等要去玫瑰茶會，想要粉嫩甜美又有蝴蝶結或珍珠的美甲哦！🌹'
+      },
+      {
+        id: 'snow', name: '冰雪公主・艾莉絲', emoji: '❄️', img: 'assets/nails/princess_snow.jpg',
+        unlockRep: 0, referrer: null,
+        skinLight: '#fff3f0', skinMid: '#f9ded7', skinDark: '#dfb8ae',
+        sleeve: { c1: '#e0f2fe', c2: '#38bdf8', stroke: '#0369a1', lace: '#f8fafc', trim: '#bae6fd', emblem: 'snowflake' },
+        themeBg: 'from-sky-100 to-blue-200', badgeColor: 'bg-sky-100 text-sky-700 border-sky-300',
+        greetClip: 'p_snow',
+        wish: {
+          title: '水晶城堡冰雪舞會',
+          colorGroup: 'blue', colorLabel: '冰藍／銀白薄荷',
+          preferredColors: ['sky', 'milk', 'mint', 'glitter_ice', 'ombre_ice', 'cateye_aurora'],
+          preferredDecors: ['snowflake', 'sapphire', 'pearl', 'star', 'crown'],
+          decorLabel: '星星、雪花或藍鑽',
+          preferredShapes: ['oval', 'almond', 'star'],
+          shapeLabel: '甜美橢圓／杏仁甲'
+        },
+        intro: '你好呀！我是冰雪公主艾莉絲！晚上要在水晶城堡跳舞，想要冰藍色像雪花一樣閃亮的美甲！❄️'
+      },
+      {
+        id: 'fairy', name: '花仙公主・莉莉', emoji: '🌸', img: 'assets/nails/princess_fairy.jpg',
+        unlockRep: 0, referrer: null,
+        skinLight: '#fff0e6', skinMid: '#f7d5c2', skinDark: '#dba990',
+        sleeve: { c1: '#f5d0fe', c2: '#e879f9', stroke: '#86198f', lace: '#fdf4ff', trim: '#fbcfe8', emblem: 'flower' },
+        themeBg: 'from-fuchsia-100 to-pink-200', badgeColor: 'bg-fuchsia-100 text-fuchsia-700 border-fuchsia-300',
+        greetClip: 'p_fairy',
+        wish: {
+          title: '櫻花精靈花園野餐',
+          colorGroup: 'pastel', colorLabel: '薰衣草／蜜桃櫻花',
+          preferredColors: ['lavender', 'strawberry', 'peach', 'glitter_lilac', 'ombre_unicorn', 'ombre_peach'],
+          preferredDecors: ['flower', 'butterfly', 'heart_gem', 'bow', 'strawberry'],
+          decorLabel: '小櫻花、蝴蝶或愛心',
+          preferredShapes: ['round', 'oval', 'heart'],
+          shapeLabel: '圓圓自然／橢圓甲'
+        },
+        intro: '嗨嗨！我是花仙公主莉莉！我想戴著粉嫩櫻花和小花朵的美甲，去夢幻花園野餐！🌸'
+      },
+      // === 3 位口碑推薦 VIP 公主 ===
+      {
+        id: 'mermaid', name: '美人魚公主・珊瑚', emoji: '🧜‍♀️', img: 'assets/nails/princess_mermaid.jpg',
+        unlockRep: 180, referrer: '冰雪公主・艾莉絲',
+        skinLight: '#ffede4', skinMid: '#f6d0bc', skinDark: '#d9a48a',
+        sleeve: { c1: '#ccfbf1', c2: '#2dd4bf', stroke: '#0f766e', lace: '#f0fdfa', trim: '#fde68a', emblem: 'shell' },
+        themeBg: 'from-cyan-100 to-teal-200', badgeColor: 'bg-teal-100 text-teal-800 border-teal-300',
+        greetClip: 'p_mermaid', vipClip: 'vip_mermaid',
+        vipIntro: '哇！嗨！我是美人魚公主珊瑚！是「冰雪公主」介紹我來的哦！聽說妳幫她做的美甲超漂亮，我想要海洋貝殼和珍珠美甲！🧜‍♀️🫧',
+        wish: {
+          title: '海底珍珠音樂會',
+          colorGroup: 'ocean', colorLabel: '海洋薄荷／冰藍珊瑚',
+          preferredColors: ['mint', 'sky', 'coral', 'glitter_ice', 'ombre_ice', 'cateye_aurora'],
+          preferredDecors: ['shell', 'pearl', 'sapphire', 'star', 'snowflake'],
+          decorLabel: '貝殼、珍珠或藍鑽',
+          preferredShapes: ['oval', 'almond', 'round'],
+          shapeLabel: '甜美橢圓／杏仁甲'
+        },
+        intro: '泡泡咕嚕咕嚕！是冰雪公主介紹我來的！請幫我畫閃亮的海洋貝殼與珍珠美甲吧！🧜‍♀️'
+      },
+      {
+        id: 'unicorn', name: '獨角獸公主・星夢', emoji: '🦄', img: 'assets/nails/princess_unicorn.jpg',
+        unlockRep: 360, referrer: '薔薇公主與美人魚公主',
+        skinLight: '#fff0eb', skinMid: '#f8d5c8', skinDark: '#ddae9c',
+        sleeve: { c1: '#e9d5ff', c2: '#c084fc', stroke: '#6b21a8', lace: '#fff7fb', trim: '#fef08a', emblem: 'star' },
+        themeBg: 'from-purple-100 via-pink-100 to-sky-100', badgeColor: 'bg-purple-100 text-purple-800 border-purple-300',
+        greetClip: 'p_unicorn', vipClip: 'vip_unicorn',
+        vipIntro: '耶！我是獨角獸公主星夢！是「薔薇公主和美人魚公主」推薦我來的哦！請幫我做彩虹獨角獸魔法美甲吧！🦄🌈',
+        wish: {
+          title: '彩虹雲朵星空派對',
+          colorGroup: 'rainbow', colorLabel: '彩虹漸層／粉紫星光',
+          preferredColors: ['lavender', 'strawberry', 'sky', 'cream', 'ombre_unicorn', 'glitter_lilac', 'glitter_pink', 'cateye_galaxy'],
+          preferredDecors: ['unicorn', 'rainbow', 'star', 'heart_gem', 'crown'],
+          decorLabel: '獨角獸、彩虹或星星',
+          preferredShapes: ['oval', 'star', 'heart', 'almond'],
+          shapeLabel: '星願／愛心／橢圓甲'
+        },
+        intro: '星光閃閃！是好姊妹們推薦我來的！好期待繽紛的彩虹獨角獸魔法美甲哦！🦄'
+      },
+      {
+        id: 'longhair', name: '長髮公主・樂雅', emoji: '🌼', img: 'assets/nails/princess_longhair.jpg',
+        unlockRep: 540, referrer: '獨角獸公主・星夢',
+        skinLight: '#ffebd8', skinMid: '#f5caa9', skinDark: '#d69d75',
+        sleeve: { c1: '#f3e8ff', c2: '#a855f7', stroke: '#6b21a8', lace: '#fffbeb', trim: '#fde047', emblem: 'flower' },
+        themeBg: 'from-amber-100 via-yellow-100 to-purple-100', badgeColor: 'bg-amber-100 text-amber-800 border-amber-300',
+        greetClip: 'p_longhair', vipClip: 'vip_longhair',
+        vipIntro: '哈囉！我是長髮公主樂雅！大家都說妳是王國最厲害的美甲師，是「獨角獸公主」介紹我來的哦！我想要金色花朵和星星美甲！🌼✨',
+        wish: {
+          title: '黃金天燈慶典晚會',
+          colorGroup: 'gold', colorLabel: '暖陽金／薰衣草紫',
+          preferredColors: ['cream', 'lavender', 'peach', 'glitter_gold', 'ombre_sunset', 'cateye_rose'],
+          preferredDecors: ['flower', 'star', 'crown', 'pearl', 'butterfly'],
+          decorLabel: '小花朵、星星或皇冠',
+          preferredShapes: ['oval', 'almond', 'square'],
+          shapeLabel: '杏仁／橢圓／方甲'
+        },
+        intro: '哈囉！是獨角獸公主介紹我來的！我想做閃耀金色花朵和星星的夢幻天燈美甲！🌼'
+      }
+    ];
+
+    // --------------------------------------------------------------------------
+    // 2. 美甲步驟、甲型、指甲油、圖案、貼紙水鑽、戒指手鍊、商店目錄
+    // --------------------------------------------------------------------------
+    const STEPS = [
+      { id: 1, icon: '🫧', label: '1.泡泡SPA' },
+      { id: 2, icon: '✂️', label: '2.修甲型' },
+      { id: 3, icon: '🧴', label: '3.護甲底油' },
+      { id: 4, icon: '💅', label: '4.塗指甲油' },
+      { id: 5, icon: '💎', label: '5.貼紙水鑽' },
+      { id: 6, icon: '💡', label: '6.光療照燈' },
+      { id: 7, icon: '💍', label: '7.配飾評分' }
+    ];
+
+    const NAIL_SHAPES = [
+      { id: 'round', name: '圓圓自然', icon: '⚪', reqPack: null },
+      { id: 'oval', name: '甜美橢圓', icon: '🥚', reqPack: null },
+      { id: 'almond', name: '公主杏仁', icon: '💧', reqPack: 'tool_shapes' },
+      { id: 'square', name: '時尚方甲', icon: '▫️', reqPack: 'tool_shapes' },
+      { id: 'heart', name: '愛心魔法', icon: '💖', reqPack: 'tool_shapes' },
+      { id: 'star', name: '星願尖甲', icon: '⭐', reqPack: 'tool_shapes' }
+    ];
+
+    const POLISHES = [
+      // 基礎免費 8 色果凍純色
+      { id: 'strawberry', name: '草莓粉', type: 'solid', c1: '#fb7185', c2: '#f43f5e', reqPack: null },
+      { id: 'peach', name: '蜜桃橘', type: 'solid', c1: '#fdba74', c2: '#fb923c', reqPack: null },
+      { id: 'sky', name: '冰雪藍', type: 'solid', c1: '#7dd3fc', c2: '#38bdf8', reqPack: null },
+      { id: 'lavender', name: '薰衣草', type: 'solid', c1: '#d8b4fe', c2: '#c084fc', reqPack: null },
+      { id: 'cream', name: '暖陽金黃', type: 'solid', c1: '#fef08a', c2: '#facc15', reqPack: null },
+      { id: 'mint', name: '海洋薄荷', type: 'solid', c1: '#6ee7b7', c2: '#34d399', reqPack: null },
+      { id: 'coral', name: '珊瑚紅', type: 'solid', c1: '#fca5a5', c2: '#ef4444', reqPack: null },
+      { id: 'milk', name: '牛奶珍珠', type: 'solid', c1: '#fffdf7', c2: '#f1e6dd', reqPack: null },
+      // 商店解鎖：星鑽亮粉包
+      { id: 'glitter_pink', name: '粉鑽閃粉', type: 'glitter', c1: '#f472b6', c2: '#ec4899', spark: '#fff1f2', reqPack: 'polish_glitter' },
+      { id: 'glitter_ice', name: '雪花冰閃', type: 'glitter', c1: '#60a5fa', c2: '#38bdf8', spark: '#ffffff', reqPack: 'polish_glitter' },
+      { id: 'glitter_gold', name: '太陽金粉', type: 'glitter', c1: '#fde047', c2: '#f59e0b', spark: '#fefce8', reqPack: 'polish_glitter' },
+      { id: 'glitter_lilac', name: '星塵紫閃', type: 'glitter', c1: '#c084fc', c2: '#9333ea', spark: '#faf5ff', reqPack: 'polish_glitter' },
+      // 商店解鎖：獨角獸雙色漸層包
+      { id: 'ombre_unicorn', name: '獨角獸彩虹', type: 'ombre', c1: '#f9a8d4', c2: '#93c5fd', c3: '#fde047', reqPack: 'polish_ombre' },
+      { id: 'ombre_peach', name: '蜜桃櫻花', type: 'ombre', c1: '#fff1f2', c2: '#fb7185', c3: '#fdba74', reqPack: 'polish_ombre' },
+      { id: 'ombre_ice', name: '極光海洋', type: 'ombre', c1: '#e0f2fe', c2: '#38bdf8', c3: '#34d399', reqPack: 'polish_ombre' },
+      { id: 'ombre_sunset', name: '黃金天燈', type: 'ombre', c1: '#fef08a', c2: '#f472b6', c3: '#a855f7', reqPack: 'polish_ombre' },
+      // 商店解鎖：魔幻極光貓眼包
+      { id: 'cateye_rose', name: '玫瑰貓眼', type: 'cateye', c1: '#9d174d', c2: '#f472b6', band: '#fbcfe8', reqPack: 'polish_cateye' },
+      { id: 'cateye_aurora', name: '極光貓眼', type: 'cateye', c1: '#0e7490', c2: '#22d3ee', band: '#a5f3fc', reqPack: 'polish_cateye' },
+      { id: 'cateye_galaxy', name: '星空貓眼', type: 'cateye', c1: '#3b0764', c2: '#a855f7', band: '#e9d5ff', reqPack: 'polish_cateye' }
+    ];
+
+    const PATTERNS = [
+      { id: 'french', name: '法式微笑邊', icon: '🌙' },
+      { id: 'dots', name: '甜美小波點', icon: '⚪' },
+      { id: 'hearts', name: '粉紅小愛心', icon: '💕' },
+      { id: 'stripes', name: '彩虹糖斜紋', icon: '🌈' }
+    ];
+
+    const DECORS = [
+      // 基礎免費貼紙
+      { id: 'flower', name: '小櫻花', icon: '🌸', reqPack: null },
+      { id: 'star', name: '金色星星', icon: '⭐', reqPack: null },
+      { id: 'heart_gem', name: '粉紅愛心鑽', icon: '💖', reqPack: null },
+      { id: 'butterfly', name: '小蝴蝶', icon: '🦋', reqPack: null },
+      // 商店：珍珠蝴蝶結組
+      { id: 'bow', name: '緞帶蝴蝶結', icon: '🎀', reqPack: 'decor_pearl' },
+      { id: 'pearl', name: '立體大珍珠', icon: '🫧', reqPack: 'decor_pearl' },
+      // 商店：冰雪海洋組
+      { id: 'snowflake', name: '水晶雪花', icon: '❄️', reqPack: 'decor_ocean' },
+      { id: 'shell', name: '人魚貝殼', icon: '🐚', reqPack: 'decor_ocean' },
+      { id: 'sapphire', name: '冰雪藍寶石', icon: '💎', reqPack: 'decor_ocean' },
+      // 商店：獨角獸甜點組
+      { id: 'unicorn', name: '夢幻獨角獸', icon: '🦄', reqPack: 'decor_fantasy' },
+      { id: 'rainbow', name: '小彩虹', icon: '🌈', reqPack: 'decor_fantasy' },
+      { id: 'strawberry', name: '甜草莓', icon: '🍓', reqPack: 'decor_fantasy' },
+      // 商店：皇室寶石組
+      { id: 'crown', name: '黃金小皇冠', icon: '👑', reqPack: 'decor_royal' },
+      { id: 'ruby', name: '紅寶石吊飾', icon: '❤️‍🔥', reqPack: 'decor_royal' }
+    ];
+
+    const RING_LIST = [
+      { id: 'none', name: '不戴戒指', icon: '✋', reqPack: null },
+      { id: 'ring_ribbon', name: '粉紅緞帶珍珠戒', icon: '🎀', reqPack: null },
+      { id: 'ring_rose', name: '玫瑰金愛心鑽戒', icon: '💍', reqPack: 'tool_jewelry' },
+      { id: 'ring_ice', name: '冰雪藍寶石皇冠戒', icon: '❄️', reqPack: 'tool_jewelry' },
+      { id: 'ring_pearl', name: '人魚貝殼珍珠戒', icon: '🐚', reqPack: 'tool_jewelry' },
+      { id: 'ring_unicorn', name: '獨角獸彩虹星鑽戒', icon: '🦄', reqPack: 'tool_jewelry' },
+      { id: 'ring_sun', name: '天燈太陽花金戒', icon: '🌼', reqPack: 'tool_jewelry' }
+    ];
+
+    const BRACELET_LIST = [
+      { id: 'none', name: '不戴手鍊', icon: '➖', reqPack: null },
+      { id: 'br_pearl', name: '奶油珍珠蝴蝶結鍊', icon: '🫧', reqPack: null },
+      { id: 'br_rose', name: '玫瑰金愛心細手鍊', icon: '💖', reqPack: 'tool_jewelry' },
+      { id: 'br_ice', name: '冰雪水晶雪花手環', icon: '❄️', reqPack: 'tool_jewelry' },
+      { id: 'br_ocean', name: '人魚貝殼星光手鍊', icon: '🐚', reqPack: 'tool_jewelry' }
+    ];
+
+    const SHOP_ITEMS = [
+      // 指甲油質感
+      { id: 'polish_glitter', tab: 'polish', icon: '✨', name: '星鑽亮粉指甲油組', desc: '解鎖 4 款超閃亮細鑽亮粉指甲油！', cost: 100 },
+      { id: 'polish_ombre', tab: 'polish', icon: '🌈', name: '獨角獸雙色漸層組', desc: '解鎖 4 款夢幻彩虹與櫻花漸層指甲油！', cost: 160 },
+      { id: 'polish_cateye', tab: 'polish', icon: '🌌', name: '魔幻極光貓眼組', desc: '解鎖 3 款星河磁光貓眼頂級指甲油！', cost: 240 },
+      // 貼紙水鑽
+      { id: 'decor_pearl', tab: 'decor', icon: '🎀', name: '立體珍珠＆蝴蝶結組', desc: '解鎖緞帶蝴蝶結與立體奶油珍珠！', cost: 90 },
+      { id: 'decor_ocean', tab: 'decor', icon: '❄️', name: '冰雪＆人魚海洋鑽組', desc: '解鎖水晶雪花、海洋貝殼、冰雪藍寶石！', cost: 130 },
+      { id: 'decor_fantasy', tab: 'decor', icon: '🦄', name: '獨角獸＆草莓甜點包', desc: '解鎖獨角獸、小彩虹、甜甜草莓貼紙！', cost: 150 },
+      { id: 'decor_royal', tab: 'decor', icon: '👑', name: '皇室小皇冠寶石組', desc: '解鎖黃金小皇冠與紅寶石立體吊飾！', cost: 200 },
+      // 工具與新功能
+      { id: 'tool_shapes', tab: 'tools', icon: '✂️', name: '豪華甲型修剪組', desc: '解鎖公主杏仁甲、時尚方甲、愛心與星星甲！', cost: 120 },
+      { id: 'tool_patterns', tab: 'tools', icon: '🪄', name: '魔法彩繪印章筆', desc: '一鍵畫出法式微笑邊、波點、愛心與彩虹條紋！', cost: 180 },
+      { id: 'tool_jewelry', tab: 'tools', icon: '💍', name: '公主奢華珠寶盒', desc: '解鎖 5 款寶石戒指與珍珠手鍊，評分更加分！', cost: 160 },
+      { id: 'tool_uv_pro', tab: 'tools', icon: '⚡', name: '鑽石級魔法光療機', desc: '照燈鍍上星芒寶石光澤＋每次評分金幣 +25%！', cost: 280 },
+      // 美甲桌景
+      { id: 'table_ice', tab: 'table', icon: '❄️', name: '冰雪水晶玻璃桌', desc: '冰藍雪花城堡的夢幻透亮美甲桌！', cost: 130, tableClass: 'table-ice' },
+      { id: 'table_sakura', tab: 'table', icon: '🌸', name: '浪漫櫻花花園桌', desc: '飄滿粉紅花瓣的暖陽公主美甲桌！', cost: 160, tableClass: 'table-sakura' },
+      { id: 'table_unicorn', tab: 'table', icon: '☁️', name: '星空獨角獸雲朵桌', desc: '七彩棉花糖雲朵與星光的夢幻桌景！', cost: 220, tableClass: 'table-unicorn' }
+    ];
+
+    // --------------------------------------------------------------------------
+    // 3. 三重永久存檔系統 (localStorage + IndexedDB + Cookie)
+    // --------------------------------------------------------------------------
+    function createDefaultSave() {
+      return {
+        coins: 80,
+        reputation: 0,
+        completedCount: 0,
+        unlockedShop: [],
+        unlockedVIPs: [],
+        activeTable: 'table-pink',
+        album: [], // [{ id, dataUrl, princessName, score, stars, date }]
+        settings: { voice: true, sfx: true },
+        updatedAt: 0
+      };
+    }
+
+    function normalizeSave(raw) {
+      const def = createDefaultSave();
+      if (!raw || typeof raw !== 'object') return def;
+      return {
+        ...def,
+        ...raw,
+        coins: Number.isFinite(raw.coins) ? Math.max(0, Math.round(raw.coins)) : def.coins,
+        reputation: Number.isFinite(raw.reputation) ? Math.max(0, Math.round(raw.reputation)) : 0,
+        unlockedShop: Array.isArray(raw.unlockedShop) ? Array.from(new Set(raw.unlockedShop)) : [],
+        unlockedVIPs: Array.isArray(raw.unlockedVIPs) ? Array.from(new Set(raw.unlockedVIPs)) : [],
+        album: Array.isArray(raw.album) ? raw.album.slice(0, 12) : [],
+        settings: { ...def.settings, ...(raw.settings || {}) }
+      };
+    }
+
+    function writeCookie(str) {
+      try {
+        if (str.length > 3500) return;
+        document.cookie = `${COOKIE_KEY}=${encodeURIComponent(str)}; max-age=31536000; path=/; SameSite=Lax`;
+      } catch (_) {}
+    }
+    function readCookie() {
+      try {
+        const hit = document.cookie.split('; ').find(r => r.startsWith(COOKIE_KEY + '='));
+        return hit ? decodeURIComponent(hit.split('=').slice(1).join('=')) : null;
+      } catch (_) { return null; }
+    }
+    function openIDB() {
+      return new Promise((res, rej) => {
+        if (!window.indexedDB) return rej();
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej();
+      });
+    }
+    async function writeIDB(str) {
+      try {
+        const db = await openIDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(str, SAVE_KEY);
+      } catch (_) {}
+    }
+    async function readIDB() {
+      try {
+        const db = await openIDB();
+        return await new Promise(res => {
+          const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(SAVE_KEY);
+          req.onsuccess = () => res(req.result || null);
+          req.onerror = () => res(null);
+        });
+      } catch (_) { return null; }
+    }
+
+    function loadSaveSync() {
+      let best = null;
+      try {
+        const ls = localStorage.getItem(SAVE_KEY);
+        if (ls) best = normalizeSave(JSON.parse(ls));
+      } catch (_) {}
+      try {
+        const ck = readCookie();
+        if (ck) {
+          const parsed = normalizeSave(JSON.parse(ck));
+          if (!best || (parsed.updatedAt || 0) > (best.updatedAt || 0)) best = parsed;
+        }
+      } catch (_) {}
+      return best || createDefaultSave();
+    }
+
+    let save = loadSaveSync();
+
+    function persistSave() {
+      save.updatedAt = Date.now();
+      const fullStr = JSON.stringify(save);
+      try { localStorage.setItem(SAVE_KEY, fullStr); } catch (_) {}
+      writeIDB(fullStr);
+      // Cookie stores lightweight backup without base64 album photos
+      const lite = { ...save, album: [] };
+      writeCookie(JSON.stringify(lite));
+    }
+
+    (async function hydrateIDB() {
+      const idbRaw = await readIDB();
+      if (!idbRaw) return;
+      try {
+        const idbSave = normalizeSave(JSON.parse(idbRaw));
+        if ((idbSave.updatedAt || 0) > (save.updatedAt || 0)) {
+          save = idbSave;
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+          applyTableTheme();
+          updateTopHUD();
+          renderPrincessLobby();
+        }
+      } catch (_) {}
+    })();
+
+    const hasPack = (packId) => !packId || save.unlockedShop.includes(packId);
+    const isPrincessUnlocked = (p) => p.unlockRep <= 0 || save.reputation >= p.unlockRep || save.unlockedVIPs.includes(p.id);
+
+    // --------------------------------------------------------------------------
+    // 4. 可愛女童語音與 Web Audio 擬真美甲音效引擎
+    // --------------------------------------------------------------------------
+    class NailAudio {
+      constructor() {
+        this.ctx = null;
+        this.voice = new Audio();
+        this.voice.preload = 'auto';
+        this.lastBrushAt = 0;
+      }
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      stopVoice() {
+        try { this.voice.pause(); this.voice.currentTime = 0; } catch (_) {}
+      }
+      speak(clipId) {
+        if (!save.settings.voice || !clipId) return;
+        try {
+          this.voice.pause();
+          this.voice.src = `audio/nails/${clipId}.mp3`;
+          this.voice.currentTime = 0;
+          this.voice.volume = 1.0;
+          const p = this.voice.play();
+          if (p && p.catch) p.catch(() => {});
+        } catch (_) {}
+      }
+      tone(freq, dur, type = 'sine', vol = 0.14, delay = 0, slideTo = null) {
+        if (!this.ctx || !save.settings.sfx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.002, t + dur);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      }
+      noise(dur, freq, q, vol) {
+        if (!this.ctx || !save.settings.sfx) return;
+        const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const flt = this.ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq; flt.Q.value = q;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(vol, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.003, this.ctx.currentTime + dur);
+        src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+        src.start();
+      }
+      playTap() { this.tone(580, 0.07, 'triangle', 0.12, 0, 760); }
+      playBubble() { const b = 520 + Math.random() * 240; this.tone(b, 0.08, 'sine', 0.13, 0, b * 1.65); }
+      playShower() { this.noise(0.11, 2400, 1.2, 0.09); }
+      playFile() {
+        const now = performance.now();
+        if (now - this.lastBrushAt < 95) return;
+        this.lastBrushAt = now;
+        this.noise(0.08, 3400, 2.5, 0.08);
+      }
+      playBrush() {
+        const now = performance.now();
+        if (now - this.lastBrushAt < 110) return;
+        this.lastBrushAt = now;
+        this.noise(0.09, 1800, 1.6, 0.055);
+      }
+      playGem() {
+        this.tone(880, 0.14, 'sine', 0.14, 0);
+        this.tone(1318, 0.18, 'triangle', 0.12, 0.045);
+      }
+      playMagic() { [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.13, i * 0.06)); }
+      playCoin() { this.tone(987, 0.11, 'sine', 0.16, 0); this.tone(1318, 0.24, 'sine', 0.16, 0.08); }
+      playUvTick(n) { this.tone(520 + (4 - n) * 120, 0.15, 'sine', 0.14, 0, 720 + (4 - n) * 120); }
+      playFanfare() {
+        [[523, 0], [659, 0.09], [784, 0.18], [1046, 0.28], [1318, 0.42]].forEach(([f, d]) => this.tone(f, 0.34, 'triangle', 0.16, d));
+      }
+    }
+    const audio = new NailAudio();
+
+    // --------------------------------------------------------------------------
+    // 5. 遊戲即時狀態 & 5 根手指模型（每指獨立 HiDPI 畫布防塗出界！）
+    // --------------------------------------------------------------------------
+    const FINGER_NAMES = ['大拇指', '食指', '中指', '無名指', '小指'];
+    // 5 根纖長迪士尼 2D 公主玉指的精準指尖與指甲座標（緊緻自然指縫＋流線貼合甲面！）
+    const FINGER_LAYOUT = [
+      { idx: 0, x: 248, y: 263, w: 36, ang: -0.30, nailW: 28, nailH: 43, nailY: 0 },
+      { idx: 1, x: 333, y:  93, w: 37, ang: -0.06, nailW: 29, nailH: 50, nailY: 0 },
+      { idx: 2, x: 396, y:  67, w: 39, ang:  0.00, nailW: 31, nailH: 54, nailY: 0 },
+      { idx: 3, x: 463, y:  93, w: 37, ang:  0.06, nailW: 29, nailH: 50, nailY: 0 },
+      { idx: 4, x: 523, y: 154, w: 31, ang:  0.14, nailW: 24, nailH: 42, nailY: 0 }
+    ];
+
+    const NAIL_TEX_W = 160;
+    const NAIL_TEX_H = 220;
+
+    function createEmptyNailState() {
+      const c = document.createElement('canvas');
+      c.width = NAIL_TEX_W; c.height = NAIL_TEX_H;
+      const cov = document.createElement('canvas');
+      cov.width = 24; cov.height = 32; // 低解析遮罩用於精準計算塗色覆蓋率！
+      return {
+        filed: 0,           // 0..100
+        baseCoat: false,
+        paintCanvas: c,
+        paintCtx: c.getContext('2d'),
+        covCanvas: cov,
+        covCtx: cov.getContext('2d'),
+        primaryPolish: null, // 該指最後主要覆蓋的指甲油 ID（嚴格評分精準判色！）
+        usedPolishes: new Set(),
+        patterns: [],
+        decors: []          // [{ id, nx, ny, scale }] in normalized [-0.5..0.5]
+      };
+    }
+
+    const rt = {
+      princessId: 'rose',
+      playMode: 'order', // 'order' | 'free'
+      step: 1,
+      zoomFinger: null,  // null (5-finger view) or 0..4 (zoomed single finger)
+      activeFinger: 2,   // currently selected finger for zoom/copy
+      // Step 1 SPA（可隨時無限次重洗，首次完成即保留保養分！）
+      spaSub: 'soap',    // 'soap' | 'rinse' | 'dry' | 'done'
+      spaBubbles: [],
+      spaDryPct: 0,
+      spaDone: false,
+      spaEverDone: false,
+      // Step 2 Shape
+      nailShape: 'oval',
+      // Step 4 Polish
+      polishTab: 'solid', // 'solid' | 'glitter' | 'ombre' | 'cateye' | 'pattern'
+      selectedPolish: 'strawberry',
+      selectedPattern: 'french',
+      brushSize: 28,
+      // Step 5 Decor
+      selectedDecor: 'flower',
+      decorSize: 1.0,
+      // Step 6 UV Lamp (Canvas 內建 3D 魔法光療機)
+      uvCuring: false,
+      uvCured: false,
+      uvSecLeft: 0,
+      uvProg: 0,
+      // Step 7 Mix-and-Match Jewelry (戒指 + 手鍊分開混搭！)
+      selectedRing: 'none',
+      selectedBracelet: 'none',
+      // Score tracking for 「繼續修改這隻手」
+      bestHandCoins: 0,
+      bestHandRep: 0,
+      // Nails array
+      nails: Array.from({ length: 5 }, createEmptyNailState),
+      // Shop & UI
+      shopTab: 'polish',
+      pendingVipQueue: [],
+      lastScoreResult: null,
+      // Pointer, Live Cursor Tool & Particles
+      isPointerDown: false,
+      lastPt: null,
+      cursorPt: null,
+      particles: []
+    };
+
+    const getPrincess = () => PRINCESSES.find(p => p.id === rt.princessId) || PRINCESSES[0];
+
+    function resetSessionForPrincess(princessId, playGreeting = true) {
+      rt.princessId = princessId;
+      rt.step = 1;
+      rt.zoomFinger = null;
+      rt.activeFinger = 2;
+      rt.spaSub = 'soap';
+      rt.spaBubbles = [];
+      rt.spaDryPct = 0;
+      rt.spaDone = false;
+      rt.spaEverDone = false;
+      rt.nailShape = 'oval';
+      rt.polishTab = 'solid';
+      rt.selectedPolish = 'strawberry';
+      rt.selectedDecor = 'flower';
+      rt.decorSize = 1.0;
+      rt.uvCuring = false;
+      rt.uvCured = false;
+      rt.uvSecLeft = 0;
+      rt.uvProg = 0;
+      rt.selectedRing = 'none';
+      rt.selectedBracelet = 'none';
+      rt.bestHandCoins = 0;
+      rt.bestHandRep = 0;
+      rt.nails = Array.from({ length: 5 }, createEmptyNailState);
+      rt.particles = [];
+      rt.lastScoreResult = null;
+      rt.cursorPt = null;
+
+      const p = getPrincess();
+      updateTopHUD();
+      renderStepBar();
+      renderWishPill();
+      renderToolTray();
+      updateStepOverlays();
+      say(p.intro, playGreeting ? p.greetClip : null);
+    }
+
+    // --------------------------------------------------------------------------
+    // 6. 甲型路徑生成器（圓形 / 橢圓 / 杏仁 / 方形 / 愛心 / 星星）
+    // --------------------------------------------------------------------------
+    function traceNailShapePath(c, cx, cy, w, h, shapeId) {
+      const hw = w / 2, hh = h / 2;
+      c.beginPath();
+      if (shapeId === 'round') {
+        c.moveTo(cx - hw, cy + hh * 0.55);
+        c.quadraticCurveTo(cx - hw, cy + hh, cx, cy + hh);
+        c.quadraticCurveTo(cx + hw, cy + hh, cx + hw, cy + hh * 0.55);
+        c.lineTo(cx + hw, cy - hh * 0.22);
+        c.quadraticCurveTo(cx + hw, cy - hh, cx, cy - hh);
+        c.quadraticCurveTo(cx - hw, cy - hh, cx - hw, cy - hh * 0.22);
+        c.closePath();
+      } else if (shapeId === 'square') {
+        const r = Math.min(hw * 0.28, 12);
+        c.moveTo(cx - hw, cy + hh * 0.55);
+        c.quadraticCurveTo(cx - hw, cy + hh, cx, cy + hh);
+        c.quadraticCurveTo(cx + hw, cy + hh, cx + hw, cy + hh * 0.55);
+        c.lineTo(cx + hw, cy - hh + r);
+        c.quadraticCurveTo(cx + hw, cy - hh, cx + hw - r, cy - hh);
+        c.lineTo(cx - hw + r, cy - hh);
+        c.quadraticCurveTo(cx - hw, cy - hh, cx - hw, cy - hh + r);
+        c.closePath();
+      } else if (shapeId === 'almond') {
+        c.moveTo(cx - hw, cy + hh * 0.55);
+        c.quadraticCurveTo(cx - hw, cy + hh, cx, cy + hh);
+        c.quadraticCurveTo(cx + hw, cy + hh, cx + hw, cy + hh * 0.55);
+        c.bezierCurveTo(cx + hw * 1.02, cy - hh * 0.1, cx + hw * 0.65, cy - hh * 0.78, cx, cy - hh * 1.12);
+        c.bezierCurveTo(cx - hw * 0.65, cy - hh * 0.78, cx - hw * 1.02, cy - hh * 0.1, cx - hw, cy + hh * 0.55);
+        c.closePath();
+      } else if (shapeId === 'heart') {
+        c.moveTo(cx - hw, cy + hh * 0.55);
+        c.quadraticCurveTo(cx - hw, cy + hh, cx, cy + hh);
+        c.quadraticCurveTo(cx + hw, cy + hh, cx + hw, cy + hh * 0.55);
+        c.bezierCurveTo(cx + hw * 1.15, cy - hh * 0.2, cx + hw * 1.05, cy - hh * 1.12, cx + hw * 0.45, cy - hh * 1.06);
+        c.quadraticCurveTo(cx + hw * 0.1, cy - hh * 1.0, cx, cy - hh * 0.78);
+        c.quadraticCurveTo(cx - hw * 0.1, cy - hh * 1.0, cx - hw * 0.45, cy - hh * 1.06);
+        c.bezierCurveTo(cx - hw * 1.05, cy - hh * 1.12, cx - hw * 1.15, cy - hh * 0.2, cx - hw, cy + hh * 0.55);
+        c.closePath();
+      } else if (shapeId === 'star') {
+        c.moveTo(cx - hw, cy + hh * 0.55);
+        c.quadraticCurveTo(cx - hw, cy + hh, cx, cy + hh);
+        c.quadraticCurveTo(cx + hw, cy + hh, cx + hw, cy + hh * 0.55);
+        c.lineTo(cx + hw * 0.96, cy - hh * 0.25);
+        c.lineTo(cx + hw * 0.45, cy - hh * 0.55);
+        c.lineTo(cx, cy - hh * 1.15);
+        c.lineTo(cx - hw * 0.45, cy - hh * 0.55);
+        c.lineTo(cx - hw * 0.96, cy - hh * 0.25);
+        c.closePath();
+      } else {
+        // Default: oval (甜美橢圓)
+        c.moveTo(cx - hw, cy + hh * 0.55);
+        c.quadraticCurveTo(cx - hw, cy + hh, cx, cy + hh);
+        c.quadraticCurveTo(cx + hw, cy + hh, cx + hw, cy + hh * 0.55);
+        c.bezierCurveTo(cx + hw, cy - hh * 0.35, cx + hw * 0.72, cy - hh * 1.02, cx, cy - hh * 1.02);
+        c.bezierCurveTo(cx - hw * 0.72, cy - hh * 1.02, cx - hw, cy - hh * 0.35, cx - hw, cy + hh * 0.55);
+        c.closePath();
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. 100% 手繪精品貼紙＆3D 切面珠寶水鑽繪製器（零系統 Emoji，全部多層立體金工高光！）
+    // --------------------------------------------------------------------------
+    function drawNailDecor(c, id, x, y, r) {
+      c.save();
+      c.translate(x, y);
+      // 每個立體飾品底座都帶柔和微陰影，像真實貼在甲面上的 3D 珠寶！
+      c.shadowColor = 'rgba(107, 63, 78, 0.24)';
+      c.shadowBlur = Math.max(2, r * 0.25);
+      c.shadowOffsetY = Math.max(1, r * 0.12);
+
+      if (id === 'pearl') {
+        // 金色細滾邊底座 + 奶油光澤立體珍珠
+        c.fillStyle = '#fde68a';
+        c.beginPath(); c.arc(0, 0, r * 1.08, 0, Math.PI * 2); c.fill();
+        c.shadowColor = 'transparent';
+        const g = c.createRadialGradient(-r * 0.32, -r * 0.34, r * 0.06, 0, 0, r);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.42, '#fff5f2');
+        g.addColorStop(0.78, '#ebd8d0');
+        g.addColorStop(1, '#c8afa5');
+        c.fillStyle = g;
+        c.beginPath(); c.arc(0, 0, r * 0.96, 0, Math.PI * 2); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.95)';
+        c.beginPath(); c.ellipse(-r * 0.3, -r * 0.32, r * 0.28, r * 0.18, -0.5, 0, Math.PI * 2); c.fill();
+      } else if (id === 'heart_gem') {
+        // 玫瑰金爪鑲底座 + 切面粉紅紅寶石愛心
+        c.fillStyle = '#f59e0b';
+        [[-0.78, -0.52], [0.78, -0.52], [0, 0.9]].forEach(([px, py]) => {
+          c.beginPath(); c.arc(px * r, py * r, r * 0.17, 0, Math.PI * 2); c.fill();
+        });
+        c.shadowColor = 'transparent';
+        const g = c.createRadialGradient(-r * 0.22, -r * 0.24, r * 0.08, 0, 0, r * 1.15);
+        g.addColorStop(0, '#fff1f2'); g.addColorStop(0.35, '#fb7185'); g.addColorStop(0.72, '#e11d48'); g.addColorStop(1, '#881337');
+        c.fillStyle = g; c.strokeStyle = '#fde68a'; c.lineWidth = Math.max(1.1, r * 0.12);
+        c.beginPath();
+        c.moveTo(0, r * 0.88);
+        c.bezierCurveTo(-r * 1.18, r * 0.14, -r * 1.12, -r * 0.94, 0, -r * 0.34);
+        c.bezierCurveTo(r * 1.12, -r * 0.94, r * 1.18, r * 0.14, 0, r * 0.88);
+        c.closePath(); c.fill(); c.stroke();
+        // 內層寶石切面反光
+        c.fillStyle = 'rgba(255,255,255,0.45)';
+        c.beginPath(); c.moveTo(-r * 0.52, -r * 0.38); c.lineTo(-r * 0.12, -r * 0.15); c.lineTo(-r * 0.38, r * 0.12); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.9)';
+        c.beginPath(); c.ellipse(-r * 0.36, -r * 0.34, r * 0.22, r * 0.11, -0.5, 0, Math.PI * 2); c.fill();
+      } else if (id === 'sapphire' || id === 'ruby') {
+        const isRuby = id === 'ruby';
+        // 四爪金銀鑲嵌底座
+        c.fillStyle = isRuby ? '#fbbf24' : '#e2e8f0';
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          c.beginPath(); c.arc(Math.cos(a) * r * 1.02, Math.sin(a) * r * 1.08, r * 0.16, 0, Math.PI * 2); c.fill();
+        }
+        c.shadowColor = 'transparent';
+        const g = c.createRadialGradient(-r * 0.24, -r * 0.24, r * 0.08, 0, 0, r * 1.12);
+        g.addColorStop(0, isRuby ? '#ffe4e6' : '#f0f9ff');
+        g.addColorStop(0.38, isRuby ? '#f43f5e' : '#38bdf8');
+        g.addColorStop(0.76, isRuby ? '#be123c' : '#0284c7');
+        g.addColorStop(1, isRuby ? '#4c0519' : '#1e3a8a');
+        c.fillStyle = g; c.strokeStyle = isRuby ? '#fde68a' : '#f8fafc'; c.lineWidth = Math.max(1.1, r * 0.12);
+        c.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          const px = Math.cos(a) * r * 0.96, py = Math.sin(a) * r * 1.08;
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.closePath(); c.fill(); c.stroke();
+        // 內切面六角星桌反光
+        c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = Math.max(0.8, r * 0.07);
+        c.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          const px = Math.cos(a) * r * 0.52, py = Math.sin(a) * r * 0.58;
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.closePath(); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,0.82)';
+        c.beginPath(); c.moveTo(-r * 0.36, -r * 0.45); c.lineTo(r * 0.22, -r * 0.45); c.lineTo(-r * 0.05, -r * 0.05); c.closePath(); c.fill();
+      } else if (id === 'bow') {
+        // 雙層緞面蝴蝶結＋飄逸緞帶尾＋中央小珍珠！
+        const rg = c.createLinearGradient(0, -r * 0.7, 0, r * 0.9);
+        rg.addColorStop(0, '#fbcfe8'); rg.addColorStop(0.45, '#f472b6'); rg.addColorStop(1, '#be185d');
+        c.fillStyle = rg; c.strokeStyle = '#9d174d'; c.lineWidth = Math.max(0.9, r * 0.09);
+        // 兩條優雅垂墜緞帶尾
+        [-1, 1].forEach(s => {
+          c.beginPath();
+          c.moveTo(s * r * 0.14, r * 0.15);
+          c.quadraticCurveTo(s * r * 0.65, r * 0.55, s * r * 0.72, r * 0.98);
+          c.lineTo(s * r * 0.35, r * 0.82);
+          c.quadraticCurveTo(s * r * 0.22, r * 0.52, 0, r * 0.2);
+          c.closePath(); c.fill(); c.stroke();
+        });
+        c.shadowColor = 'transparent';
+        // 兩片飽滿緞面翼＋內摺陰影
+        [-1, 1].forEach(s => {
+          c.fillStyle = rg;
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.bezierCurveTo(s * r * 0.75, -r * 0.92, s * r * 1.38, -r * 0.25, s * r * 1.12, r * 0.35);
+          c.bezierCurveTo(s * r * 0.85, r * 0.62, s * r * 0.25, r * 0.28, 0, r * 0.16);
+          c.closePath(); c.fill(); c.stroke();
+          c.strokeStyle = 'rgba(255,255,255,0.65)'; c.lineWidth = Math.max(0.8, r * 0.08);
+          c.beginPath(); c.moveTo(s * r * 0.25, -r * 0.14); c.quadraticCurveTo(s * r * 0.68, -r * 0.32, s * r * 0.82, -r * 0.05); c.stroke();
+          c.strokeStyle = '#9d174d';
+        });
+        // 中央奶油小珍珠結
+        const pg = c.createRadialGradient(-r * 0.1, -r * 0.1, 0.5, 0, r * 0.06, r * 0.32);
+        pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.6, '#fce7f3'); pg.addColorStop(1, '#db2777');
+        c.fillStyle = pg;
+        c.beginPath(); c.arc(0, r * 0.06, r * 0.3, 0, Math.PI * 2); c.fill(); c.stroke();
+      } else if (id === 'flower') {
+        // 兩片小嫩葉 + 5 片立體漸層櫻花瓣 + 金色花蕊珠
+        c.fillStyle = '#4ade80'; c.strokeStyle = '#15803d'; c.lineWidth = Math.max(0.8, r * 0.07);
+        c.beginPath(); c.ellipse(r * 0.72, r * 0.52, r * 0.38, r * 0.2, 0.5, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.shadowColor = 'transparent';
+        for (let i = 0; i < 5; i++) {
+          c.save();
+          c.rotate((i * Math.PI * 2) / 5);
+          const pg = c.createRadialGradient(0, -r * 0.35, 1, 0, -r * 0.55, r * 0.55);
+          pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.55, '#fbcfe8'); pg.addColorStop(1, '#f472b6');
+          c.fillStyle = pg; c.strokeStyle = '#ec4899'; c.lineWidth = Math.max(0.8, r * 0.07);
+          c.beginPath();
+          c.moveTo(0, -r * 0.12);
+          c.bezierCurveTo(-r * 0.42, -r * 0.38, -r * 0.46, -r * 0.96, 0, -r * 0.88);
+          c.bezierCurveTo(r * 0.46, -r * 0.96, r * 0.42, -r * 0.38, 0, -r * 0.12);
+          c.closePath(); c.fill(); c.stroke();
+          c.restore();
+        }
+        const cg = c.createRadialGradient(-r * 0.08, -r * 0.08, 0.5, 0, 0, r * 0.3);
+        cg.addColorStop(0, '#fef9c3'); cg.addColorStop(0.6, '#facc15'); cg.addColorStop(1, '#d97706');
+        c.fillStyle = cg; c.beginPath(); c.arc(0, 0, r * 0.28, 0, Math.PI * 2); c.fill();
+      } else if (id === 'snowflake') {
+        c.shadowColor = '#38bdf8'; c.shadowBlur = Math.max(4, r * 0.45);
+        c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(1.4, r * 0.15); c.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); c.stroke();
+          [0.48, 0.76].forEach((f, idx) => {
+            const mx = Math.cos(a) * r * f, my = Math.sin(a) * r * f;
+            const bl = r * (idx === 0 ? 0.34 : 0.22);
+            c.beginPath();
+            c.moveTo(mx + Math.cos(a + 0.75) * bl, my + Math.sin(a + 0.75) * bl);
+            c.lineTo(mx, my);
+            c.lineTo(mx + Math.cos(a - 0.75) * bl, my + Math.sin(a - 0.75) * bl);
+            c.stroke();
+          });
+        }
+        c.fillStyle = '#bae6fd'; c.beginPath(); c.arc(0, 0, r * 0.24, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(-r * 0.06, -r * 0.06, r * 0.1, 0, Math.PI * 2); c.fill();
+      } else if (id === 'crown') {
+        const g = c.createLinearGradient(0, -r * 0.9, 0, r * 0.65);
+        g.addColorStop(0, '#fef9c3'); g.addColorStop(0.45, '#facc15'); g.addColorStop(1, '#b45309');
+        c.fillStyle = g; c.strokeStyle = '#78350f'; c.lineWidth = Math.max(1, r * 0.1); c.lineJoin = 'round';
+        c.beginPath();
+        c.moveTo(-r * 0.88, r * 0.56); c.lineTo(-r * 1.02, -r * 0.42);
+        c.lineTo(-r * 0.45, r * 0.04); c.lineTo(0, -r * 0.88);
+        c.lineTo(r * 0.45, r * 0.04); c.lineTo(r * 1.02, -r * 0.42);
+        c.lineTo(r * 0.88, r * 0.56); c.closePath(); c.fill(); c.stroke();
+        c.shadowColor = 'transparent';
+        // 皇冠頂端珍珠＋鑲嵌紅藍寶石
+        [[-1.02, -0.46], [0, -0.92], [1.02, -0.46]].forEach(([px, py]) => {
+          c.fillStyle = '#fffdf7'; c.beginPath(); c.arc(px * r, py * r, r * 0.15, 0, Math.PI * 2); c.fill();
+        });
+        c.fillStyle = '#ec4899'; c.beginPath(); c.arc(0, r * 0.18, r * 0.22, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(-r * 0.52, r * 0.24, r * 0.14, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(r * 0.52, r * 0.24, r * 0.14, 0, Math.PI * 2); c.fill();
+      } else if (id === 'star') {
+        const g = c.createRadialGradient(-r * 0.2, -r * 0.22, 1, 0, 0, r);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#fef08a'); g.addColorStop(0.72, '#f59e0b'); g.addColorStop(1, '#b45309');
+        c.fillStyle = g; c.strokeStyle = '#92400e'; c.lineWidth = Math.max(0.9, r * 0.09);
+        c.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.45;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          if (i === 0) c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        c.closePath(); c.fill(); c.stroke();
+      } else if (id === 'shell') {
+        // 手繪人魚珠光貝殼 + 懷中珍珠！
+        const sg = c.createRadialGradient(0, r * 0.3, r * 0.1, 0, -r * 0.1, r * 1.15);
+        sg.addColorStop(0, '#fff5f5'); sg.addColorStop(0.45, '#fbcfe8'); sg.addColorStop(0.82, '#67e8f9'); sg.addColorStop(1, '#0891b2');
+        c.fillStyle = sg; c.strokeStyle = '#0e7490'; c.lineWidth = Math.max(1, r * 0.09);
+        c.beginPath();
+        c.moveTo(-r * 0.42, r * 0.68);
+        c.bezierCurveTo(-r * 1.18, r * 0.2, -r * 1.05, -r * 0.85, 0, -r * 0.92);
+        c.bezierCurveTo(r * 1.05, -r * 0.85, r * 1.18, r * 0.2, r * 0.42, r * 0.68);
+        c.quadraticCurveTo(0, r * 0.88, -r * 0.42, r * 0.68);
+        c.closePath(); c.fill(); c.stroke();
+        c.shadowColor = 'transparent';
+        c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = Math.max(0.9, r * 0.07);
+        [-0.55, -0.25, 0, 0.25, 0.55].forEach(ang => {
+          c.beginPath(); c.moveTo(0, r * 0.55); c.lineTo(Math.sin(ang) * r * 0.9, -Math.cos(ang) * r * 0.78); c.stroke();
+        });
+        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, r * 0.34, r * 0.24, 0, Math.PI * 2); c.fill();
+      } else if (id === 'strawberry') {
+        // 手繪亮面紅草莓＋金色小籽＋綠葉蒂
+        const sg = c.createRadialGradient(-r * 0.25, -r * 0.15, 1, 0, r * 0.1, r * 1.05);
+        sg.addColorStop(0, '#fda4af'); sg.addColorStop(0.45, '#f43f5e'); sg.addColorStop(1, '#9f1239');
+        c.fillStyle = sg; c.strokeStyle = '#881337'; c.lineWidth = Math.max(0.9, r * 0.09);
+        c.beginPath();
+        c.moveTo(0, r * 0.92);
+        c.bezierCurveTo(-r * 0.98, r * 0.35, -r * 0.92, -r * 0.58, 0, -r * 0.48);
+        c.bezierCurveTo(r * 0.92, -r * 0.58, r * 0.98, r * 0.35, 0, r * 0.92);
+        c.closePath(); c.fill(); c.stroke();
+        c.shadowColor = 'transparent';
+        c.fillStyle = '#fef08a';
+        [[-0.35, -0.05], [0.32, -0.05], [0, 0.12], [-0.26, 0.35], [0.24, 0.35], [0, 0.58]].forEach(([sx, sy]) => {
+          c.beginPath(); c.ellipse(sx * r, sy * r, r * 0.08, r * 0.11, 0, 0, Math.PI * 2); c.fill();
+        });
+        c.fillStyle = '#22c55e'; c.strokeStyle = '#15803d'; c.lineWidth = Math.max(0.8, r * 0.08);
+        c.beginPath();
+        c.moveTo(-r * 0.65, -r * 0.48); c.lineTo(-r * 0.22, -r * 0.26); c.lineTo(0, -r * 0.85);
+        c.lineTo(r * 0.22, -r * 0.26); c.lineTo(r * 0.65, -r * 0.48); c.lineTo(0, -r * 0.15);
+        c.closePath(); c.fill(); c.stroke();
+      } else if (id === 'butterfly') {
+        // 手繪夢幻紫粉精靈蝴蝶＋金線翼紋
+        const wg = c.createLinearGradient(-r, -r, r, r);
+        wg.addColorStop(0, '#f9a8d4'); wg.addColorStop(0.5, '#c084fc'); wg.addColorStop(1, '#38bdf8');
+        c.fillStyle = wg; c.strokeStyle = '#7e22ce'; c.lineWidth = Math.max(0.9, r * 0.08);
+        [-1, 1].forEach(s => {
+          c.beginPath();
+          c.moveTo(0, -r * 0.1);
+          c.bezierCurveTo(s * r * 0.72, -r * 1.05, s * r * 1.28, -r * 0.2, s * r * 0.55, r * 0.18);
+          c.closePath(); c.fill(); c.stroke();
+          c.beginPath();
+          c.moveTo(0, r * 0.12);
+          c.bezierCurveTo(s * r * 0.92, r * 0.18, s * r * 0.78, r * 0.95, 0, r * 0.58);
+          c.closePath(); c.fill(); c.stroke();
+        });
+        c.shadowColor = 'transparent';
+        c.fillStyle = '#fde047';
+        c.beginPath(); c.ellipse(0, r * 0.15, r * 0.14, r * 0.52, 0, 0, Math.PI * 2); c.fill();
+      } else if (id === 'rainbow') {
+        // 手繪 4 色粉嫩童話彩虹＋兩朵奶油白雲
+        c.shadowColor = 'transparent';
+        const cols = ['#fb7185', '#fde047', '#6ee7b7', '#7dd3fc', '#c084fc'];
+        cols.forEach((col, i) => {
+          c.strokeStyle = col; c.lineWidth = Math.max(1.5, r * 0.18); c.lineCap = 'round';
+          c.beginPath(); c.arc(0, r * 0.38, r * (0.95 - i * 0.14), Math.PI, 0); c.stroke();
+        });
+        [-0.72, 0.72].forEach(sx => {
+          c.fillStyle = '#ffffff'; c.strokeStyle = '#cbd5e1'; c.lineWidth = 1;
+          c.beginPath();
+          c.arc(sx * r, r * 0.42, r * 0.28, 0, Math.PI * 2);
+          c.arc((sx - 0.18) * r, r * 0.46, r * 0.22, 0, Math.PI * 2);
+          c.arc((sx + 0.18) * r, r * 0.46, r * 0.22, 0, Math.PI * 2);
+          c.fill();
+        });
+      } else if (id === 'unicorn') {
+        // 手繪童話獨角獸側影＋彩虹鬃毛＋金色螺旋獨角！
+        const mg = c.createLinearGradient(-r * 0.8, -r * 0.6, 0, r * 0.8);
+        mg.addColorStop(0, '#f472b6'); mg.addColorStop(0.5, '#c084fc'); mg.addColorStop(1, '#38bdf8');
+        c.fillStyle = mg;
+        c.beginPath();
+        c.moveTo(-r * 0.22, -r * 0.42);
+        c.bezierCurveTo(-r * 1.05, -r * 0.32, -r * 0.98, r * 0.45, -r * 0.32, r * 0.78);
+        c.lineTo(-r * 0.12, r * 0.2); c.closePath(); c.fill();
+        // 金色尖獨角
+        c.fillStyle = '#facc15'; c.strokeStyle = '#b45309'; c.lineWidth = Math.max(0.9, r * 0.08);
+        c.beginPath(); c.moveTo(r * 0.05, -r * 0.48); c.lineTo(r * 0.72, -r * 1.05); c.lineTo(r * 0.34, -r * 0.32); c.closePath(); c.fill(); c.stroke();
+        // 珍珠白獨角獸頭頸
+        c.fillStyle = '#ffffff'; c.strokeStyle = '#9d5c78'; c.lineWidth = Math.max(1, r * 0.09);
+        c.beginPath();
+        c.moveTo(-r * 0.42, r * 0.85);
+        c.quadraticCurveTo(-r * 0.38, -r * 0.15, -r * 0.12, -r * 0.56);
+        c.lineTo(r * 0.08, -r * 0.38);
+        c.quadraticCurveTo(r * 0.55, -r * 0.22, r * 0.82, r * 0.14);
+        c.quadraticCurveTo(r * 0.74, r * 0.42, r * 0.38, r * 0.34);
+        c.quadraticCurveTo(r * 0.15, r * 0.55, r * 0.24, r * 0.85);
+        c.closePath(); c.fill(); c.stroke();
+        c.shadowColor = 'transparent';
+        c.fillStyle = '#6b21a8'; c.beginPath(); c.arc(r * 0.24, -r * 0.04, r * 0.1, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#fbcfe8'; c.beginPath(); c.arc(r * 0.36, r * 0.14, r * 0.11, 0, Math.PI * 2); c.fill();
+      } else {
+        drawNailDecor(c, 'star', 0, 0, r);
+      }
+      c.restore();
+    }
+
+    // --------------------------------------------------------------------------
+    // 8. 高解析 Canvas 渲染引擎（美甲枕、公主優雅纖手、5 根甲面、泡泡、戒指、粒子）
+    // --------------------------------------------------------------------------
+    const canvas = document.getElementById('nail-canvas');
+    const ctx = canvas.getContext('2d');
+    const LOGICAL_W = 800;
+    const LOGICAL_H = 520;
+    let viewScale = 1, viewOffX = 0, viewOffY = 0;
+
+    function resizeCanvas() {
+      const wrap = document.getElementById('canvas-wrap');
+      const rect = wrap.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      viewScale = Math.min(rect.width / LOGICAL_W, rect.height / LOGICAL_H);
+      viewOffX = (rect.width - LOGICAL_W * viewScale) / 2;
+      viewOffY = (rect.height - LOGICAL_H * viewScale) / 2;
+    }
+
+    function clientToLogical(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left - viewOffX) / viewScale,
+        y: (clientY - rect.top - viewOffY) / viewScale
+      };
+    }
+
+    // 計算「單指放大模式」下的指甲在邏輯畫布上的大特寫矩形
+    function getZoomedNailGeom() {
+      return { cx: 400, cy: 230, nailW: 210, nailH: 300, fingerW: 270, fingerH: 520 };
+    }
+
+    function drawHandBackgroundPillow() {
+      // 奢華宮廷菱格紋絲絨公主美甲靠枕（繞邊白色蕾絲荷葉花邊＋珍珠鈕扣壓紋＋柔和陰影！）
+      ctx.save();
+      // 1. 桌面柔和靠枕投影
+      ctx.save();
+      ctx.shadowColor = 'rgba(157, 78, 114, 0.24)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.16)';
+      ctx.beginPath(); ctx.roundRect(122, 396, 556, 112, 54); ctx.fill();
+      ctx.restore();
+
+      // 2. 繞整圈靠枕的雪白香緹蕾絲花邊（波浪花瓣荷葉邊！）
+      ctx.fillStyle = 'rgba(255, 253, 255, 0.94)';
+      ctx.strokeStyle = 'rgba(236, 174, 200, 0.65)';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 18; i++) {
+        const cx = 148 + i * 29.6;
+        ctx.beginPath(); ctx.arc(cx, 394, 14, Math.PI, 0); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, 506, 14, 0, Math.PI); ctx.fill(); ctx.stroke();
+      }
+      for (let i = 0; i < 4; i++) {
+        const cy = 414 + i * 24;
+        ctx.beginPath(); ctx.arc(122, cy, 13, Math.PI * 0.5, Math.PI * 1.5); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(678, cy, 13, -Math.PI * 0.5, Math.PI * 0.5); ctx.fill(); ctx.stroke();
+      }
+
+      // 3. 蓬鬆立體絲絨靠枕本體
+      const pg = ctx.createLinearGradient(120, 388, 120, 514);
+      pg.addColorStop(0, '#fff7fb');
+      pg.addColorStop(0.26, '#fde2ef');
+      pg.addColorStop(0.68, '#f9a8d4');
+      pg.addColorStop(1, '#e879b0');
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.roundRect(122, 392, 556, 114, 54); ctx.fill();
+
+      // 4. 絲絨內部菱格絎縫壓紋＋珍珠微光點（裁切在枕頭內）
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(122, 392, 556, 114, 54); ctx.clip();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.lineWidth = 1.4;
+      for (let x = 80; x < 720; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, 388); ctx.lineTo(x + 76, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + 76, 388); ctx.lineTo(x, 512); ctx.stroke();
+      }
+      // 菱格交叉處的小珍珠微光
+      for (let x = 156; x <= 644; x += 48) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.beginPath(); ctx.arc(x, 450, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+      // 頂端絲緞柔光高光帶
+      const gloss = ctx.createLinearGradient(0, 394, 0, 428);
+      gloss.addColorStop(0, 'rgba(255,255,255,0.62)');
+      gloss.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gloss;
+      ctx.fillRect(130, 392, 540, 38);
+      ctx.restore();
+
+      // 5. 柔和玫瑰金滾邊線＋內層白縫線
+      ctx.strokeStyle = '#c47596';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.roundRect(122, 392, 556, 114, 54); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+      ctx.lineWidth = 1.8; ctx.setLineDash([7, 6]);
+      ctx.beginPath(); ctx.roundRect(134, 402, 532, 94, 45); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    function drawSingleNailContent(targetCtx, fingerIdx, cx, cy, w, h, now) {
+      const nail = rt.nails[fingerIdx];
+      const p = getPrincess();
+      targetCtx.save();
+
+      // 1. 甲面形狀裁切
+      traceNailShapePath(targetCtx, cx, cy, w, h, rt.nailShape);
+      targetCtx.save();
+      targetCtx.clip();
+
+      // 乾淨健康粉嫩原甲底色（不灰暗！洗完 SPA 更是透亮櫻花果凍粉！）
+      const ng = targetCtx.createLinearGradient(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+      ng.addColorStop(0, rt.spaDone ? '#fff9fb' : '#fff5f8');
+      ng.addColorStop(0.62, rt.spaDone ? '#ffe0eb' : '#fde2ea');
+      ng.addColorStop(1, rt.spaDone ? '#f9bdd1' : '#f4c7d6');
+      targetCtx.fillStyle = ng;
+      targetCtx.fillRect(cx - w * 0.7, cy - h * 0.7, w * 1.4, h * 1.4);
+
+      // 自然柔白月牙（Lunula）
+      targetCtx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      targetCtx.beginPath();
+      targetCtx.ellipse(cx, cy + h * 0.44, w * 0.32, h * 0.12, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      // 2. 護甲底油（Step 3 果凍光澤打底）
+      if (nail.baseCoat) {
+        const bg = targetCtx.createLinearGradient(cx - w * 0.4, cy - h * 0.4, cx + w * 0.4, cy + h * 0.4);
+        bg.addColorStop(0, 'rgba(255,255,255,0.48)');
+        bg.addColorStop(0.5, 'rgba(255,228,236,0.22)');
+        bg.addColorStop(1, 'rgba(255,255,255,0.32)');
+        targetCtx.fillStyle = bg;
+        targetCtx.fillRect(cx - w * 0.7, cy - h * 0.7, w * 1.4, h * 1.4);
+      }
+
+      // 3. 玩家親手塗上的指甲油與彩繪圖案層（精準縮放映射！）
+      targetCtx.drawImage(nail.paintCanvas, cx - w / 2, cy - h / 2, w, h);
+
+      // 4. 立體貼紙與 3D 水鑽
+      nail.decors.forEach(dec => {
+        const dx = cx + dec.nx * w;
+        const dy = cy + dec.ny * h;
+        const dr = Math.min(w, h) * 0.21 * (dec.scale || 1);
+        drawNailDecor(targetCtx, dec.id, dx, dy, dr);
+      });
+
+      // 5. 光療照燈後的超閃果凍鏡面反光（鑽石光療機再加星芒！）
+      const glossAlpha = rt.uvCured ? 0.68 : nail.baseCoat ? 0.34 : 0.18;
+      targetCtx.fillStyle = `rgba(255, 255, 255, ${glossAlpha})`;
+      targetCtx.beginPath();
+      targetCtx.ellipse(cx - w * 0.22, cy - h * 0.14, w * 0.13, h * 0.34, -0.12, 0, Math.PI * 2);
+      targetCtx.fill();
+      if (rt.uvCured) {
+        targetCtx.fillStyle = 'rgba(255,255,255,0.42)';
+        targetCtx.beginPath();
+        targetCtx.ellipse(cx + w * 0.24, cy + h * 0.14, w * 0.06, h * 0.18, -0.1, 0, Math.PI * 2);
+        targetCtx.fill();
+        if (hasPack('tool_uv_pro')) {
+          // 鑽石級光療機星芒閃光
+          const pulse = 0.65 + 0.35 * Math.sin(now * 0.006 + fingerIdx * 1.4);
+          const sx = cx - w * 0.18, sy = cy - h * 0.26, sr = w * 0.16 * pulse;
+          targetCtx.fillStyle = `rgba(255,255,255,${0.85 * pulse})`;
+          targetCtx.beginPath();
+          targetCtx.moveTo(sx, sy - sr); targetCtx.lineTo(sx + sr * 0.24, sy - sr * 0.24);
+          targetCtx.lineTo(sx + sr, sy); targetCtx.lineTo(sx + sr * 0.24, sy + sr * 0.24);
+          targetCtx.lineTo(sx, sy + sr); targetCtx.lineTo(sx - sr * 0.24, sy + sr * 0.24);
+          targetCtx.lineTo(sx - sr, sy); targetCtx.lineTo(sx - sr * 0.24, sy - sr * 0.24);
+          targetCtx.closePath(); targetCtx.fill();
+        }
+      }
+      targetCtx.restore(); // end clip
+
+      // 6. 甲面細緻柔粉描邊（不生硬！尚未打磨完成的甲緣會顯示柔和提示虛線）
+      traceNailShapePath(targetCtx, cx, cy, w, h, rt.nailShape);
+      targetCtx.strokeStyle = (rt.step === 2 && nail.filed < 100) ? '#f472b6' : 'rgba(202, 134, 152, 0.78)';
+      targetCtx.lineWidth = Math.max(1.4, w * 0.026);
+      if (rt.step === 2 && nail.filed < 100) targetCtx.setLineDash([5, 4]);
+      targetCtx.stroke();
+      targetCtx.setLineDash([]);
+
+      // Step 2 未磨好提示小閃點 / Step 3 未塗底油提示
+      if (rt.step === 2 && nail.filed < 100) {
+        targetCtx.fillStyle = 'rgba(244,114,182,0.85)';
+        targetCtx.font = `900 ${Math.max(10, Math.round(w * 0.22))}px "Noto Sans TC"`;
+        targetCtx.textAlign = 'center';
+        targetCtx.fillText(`${Math.round(nail.filed)}%`, cx, cy - h * 0.62);
+      } else if (rt.step === 3 && !nail.baseCoat) {
+        const b = 0.55 + 0.45 * Math.sin(now * 0.008 + fingerIdx);
+        targetCtx.fillStyle = `rgba(236,72,153,${b})`;
+        targetCtx.font = `900 ${Math.max(11, Math.round(w * 0.24))}px sans-serif`;
+        targetCtx.textAlign = 'center';
+        targetCtx.fillText('🧴', cx, cy + 4);
+      }
+
+      targetCtx.restore();
+    }
+
+    // 單一連續無接縫的「迪士尼 2D 公主繪本玉手 v3」（緊緻柔美 V 字指縫＋漸縮纖指＋柔和微彎大拇指！）
+    function traceUnifiedPrincessHand(c) {
+      c.beginPath();
+      // 纖細優雅左手腕起筆
+      c.moveTo(332, 524);
+      c.bezierCurveTo(331, 476, 325, 444, 310, 412);
+      // 柔美掌側弧線自然延伸入大拇指
+      c.bezierCurveTo(288, 386, 262, 356, 242, 314);
+      // 自然放鬆、微向內彎的迪士尼公主大拇指
+      c.bezierCurveTo(228, 286, 222, 256, 235, 242);
+      c.bezierCurveTo(249, 230, 266, 246, 275, 270);
+      // 柔和虎口滑入纖長食指
+      c.bezierCurveTo(284, 294, 294, 314, 308, 318);
+      c.bezierCurveTo(318, 318, 320, 270, 317, 210);
+      // 食指（指根豐潤、指尖柔和收細！）
+      c.bezierCurveTo(314, 152, 313, 74, 331, 68);
+      c.bezierCurveTo(349, 64, 355, 138, 360, 206);
+      // 食指與中指緊緻柔美 V 字指縫
+      c.bezierCurveTo(362, 232, 363, 247, 367, 247);
+      c.bezierCurveTo(371, 247, 372, 224, 374, 180);
+      // 中指（最修長優雅，頂端直達 y=40）
+      c.bezierCurveTo(375, 118, 376, 42, 396, 40);
+      c.bezierCurveTo(416, 42, 417, 118, 418, 180);
+      // 中指與無名指緊緻柔美 V 字指縫
+      c.bezierCurveTo(420, 224, 421, 249, 425, 249);
+      c.bezierCurveTo(429, 249, 433, 224, 439, 182);
+      // 無名指（優雅纖細，適合配戴珠寶戒指！）
+      c.bezierCurveTo(445, 126, 448, 66, 465, 68);
+      c.bezierCurveTo(482, 70, 481, 138, 476, 206);
+      // 無名指與小指緊緻柔美 V 字指縫
+      c.bezierCurveTo(474, 238, 474, 265, 478, 267);
+      c.bezierCurveTo(483, 269, 490, 242, 498, 210);
+      // 小指（秀氣纖細微向內弧）
+      c.bezierCurveTo(508, 170, 514, 126, 528, 130);
+      c.bezierCurveTo(542, 134, 538, 182, 524, 240);
+      // 柔和微圓右掌側優雅收進纖細手腕
+      c.bezierCurveTo(514, 290, 512, 348, 492, 402);
+      c.bezierCurveTo(476, 444, 465, 478, 463, 524);
+      c.closePath();
+    }
+
+    // 專屬每位公主的禮服「香緹蕾絲緞面袖口」（自然框住手腕底部，徹底告別手腕切斷感！）
+    function drawPrincessSleeveCuff() {
+      const p = getPrincess();
+      const sl = p.sleeve || { c1: '#fbcfe8', c2: '#ec4899', stroke: '#9d174d', lace: '#fff5f8', trim: '#fde68a', emblem: 'bow' };
+      ctx.save();
+      // 1. 柔和投影在手腕肌膚上
+      ctx.fillStyle = 'rgba(138, 84, 76, 0.18)';
+      ctx.beginPath(); ctx.ellipse(398, 488, 78, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 2. 蓬鬆微透雪白香緹蕾絲荷葉花邊（沿手腕弧線綻放！）
+      for (let i = 0; i < 9; i++) {
+        const t = i / 8;
+        const lx = 328 + t * 140;
+        const ly = 483 + Math.sin(t * Math.PI) * 8;
+        ctx.fillStyle = sl.lace;
+        ctx.strokeStyle = sl.c2;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(lx, ly, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 蕾絲內小孔點綴
+        ctx.fillStyle = sl.c1;
+        ctx.beginPath(); ctx.arc(lx, ly - 2, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 3. 絲綢禮服袖口本體（微拱立體絲緞光澤）
+      const sg = ctx.createLinearGradient(320, 486, 476, 526);
+      sg.addColorStop(0, sl.c2);
+      sg.addColorStop(0.28, sl.c1);
+      sg.addColorStop(0.54, '#ffffff');
+      sg.addColorStop(0.76, sl.c1);
+      sg.addColorStop(1, sl.c2);
+      ctx.fillStyle = sg;
+      ctx.strokeStyle = sl.stroke;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(318, 526);
+      ctx.quadraticCurveTo(320, 492, 326, 486);
+      ctx.quadraticCurveTo(398, 498, 470, 486);
+      ctx.quadraticCurveTo(476, 492, 478, 526);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // 4. 金絲織帶滾邊線
+      ctx.strokeStyle = sl.trim;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(326, 494);
+      ctx.quadraticCurveTo(398, 506, 470, 494);
+      ctx.stroke();
+
+      // 5. 袖口中央專屬公主徽章飾結
+      drawNailDecor(ctx, sl.emblem || 'bow', 398, 506, 13.5);
+      ctx.restore();
+    }
+
+    // 繪製手繪高級珠寶：可同時混搭「💍 戒指」＋「📿 手鍊」！
+    function drawPrincessJewelry() {
+      // === 1. 高級金工戒指（精準戴在修長無名指中下段！）===
+      const ring = rt.selectedRing;
+      if (ring && ring !== 'none') {
+        ctx.save();
+        ctx.translate(456, 218);
+        ctx.rotate(0.06);
+        const rw = 20.5;
+
+        // 投影在手指肌膚上的柔和陰影
+        ctx.strokeStyle = 'rgba(135, 84, 68, 0.24)';
+        ctx.lineWidth = 9.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-rw, 4); ctx.quadraticCurveTo(0, 12.5, rw, 4); ctx.stroke();
+
+        // 金屬光澤主戒環
+        const isSilver = ring === 'ring_ice' || ring === 'ring_pearl';
+        const bandG = ctx.createLinearGradient(-rw, 0, rw, 0);
+        if (isSilver) {
+          bandG.addColorStop(0, '#94a3b8'); bandG.addColorStop(0.35, '#f8fafc');
+          bandG.addColorStop(0.55, '#bae6fd'); bandG.addColorStop(0.85, '#e2e8f0'); bandG.addColorStop(1, '#64748b');
+        } else {
+          bandG.addColorStop(0, '#b45309'); bandG.addColorStop(0.32, '#fef08a');
+          bandG.addColorStop(0.52, '#f59e0b'); bandG.addColorStop(0.8, '#fde68a'); bandG.addColorStop(1, '#92400e');
+        }
+        ctx.strokeStyle = isSilver ? '#475569' : '#78350f';
+        ctx.lineWidth = 9.2;
+        ctx.beginPath(); ctx.moveTo(-rw, 0); ctx.quadraticCurveTo(0, 9.2, rw, 0); ctx.stroke();
+        ctx.strokeStyle = bandG;
+        ctx.lineWidth = 6.8;
+        ctx.beginPath(); ctx.moveTo(-rw, 0); ctx.quadraticCurveTo(0, 9.2, rw, 0); ctx.stroke();
+
+        // 兩側密釘小碎鑽（Pavé Diamonds）
+        [-11, -6.5, 6.5, 11].forEach(dx => {
+          const dy = 4.4 - Math.abs(dx) * 0.18;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(dx, dy, 1.8, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // 精緻戒面主寶石
+        if (ring === 'ring_ribbon') drawNailDecor(ctx, 'bow', 0, 3, 13);
+        else if (ring === 'ring_rose') drawNailDecor(ctx, 'heart_gem', 0, 3, 13);
+        else if (ring === 'ring_ice') drawNailDecor(ctx, 'sapphire', 0, 3, 13);
+        else if (ring === 'ring_pearl') drawNailDecor(ctx, 'shell', 0, 3, 13);
+        else if (ring === 'ring_unicorn') drawNailDecor(ctx, 'unicorn', 0, 2, 14);
+        else if (ring === 'ring_sun') drawNailDecor(ctx, 'flower', 0, 3, 13);
+        ctx.restore();
+      }
+
+      // === 2. 高級手腕珠寶手鍊（優雅垂墜在蕾絲袖口正上方！）===
+      const br = rt.selectedBracelet;
+      if (br && br !== 'none') {
+        ctx.save();
+        const x1 = 326, x2 = 469, midX = 397.5, baseY = 448, sag = 17;
+        // 肌膚投影
+        ctx.strokeStyle = 'rgba(135, 84, 68, 0.2)';
+        ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x1, baseY + 4.5); ctx.quadraticCurveTo(midX, baseY + sag + 7, x2, baseY + 4.5); ctx.stroke();
+
+        if (br === 'br_pearl') {
+          ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.3;
+          ctx.beginPath(); ctx.moveTo(x1, baseY); ctx.quadraticCurveTo(midX, baseY + sag, x2, baseY); ctx.stroke();
+          for (let i = 0; i <= 8; i++) {
+            const t = i / 8;
+            const bx = x1 + t * (x2 - x1);
+            const by = baseY + Math.sin(t * Math.PI) * sag;
+            drawNailDecor(ctx, 'pearl', bx, by, i === 4 ? 10 : 7.8);
+          }
+          drawNailDecor(ctx, 'bow', midX, baseY + sag + 10, 14.5);
+        } else if (br === 'br_rose') {
+          const cg = ctx.createLinearGradient(x1, baseY, x2, baseY);
+          cg.addColorStop(0, '#be185d'); cg.addColorStop(0.5, '#fbcfe8'); cg.addColorStop(1, '#b45309');
+          ctx.strokeStyle = cg; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(x1, baseY); ctx.quadraticCurveTo(midX, baseY + sag, x2, baseY); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 5]);
+          ctx.beginPath(); ctx.moveTo(x1, baseY - 1); ctx.quadraticCurveTo(midX, baseY + sag - 1, x2, baseY - 1); ctx.stroke();
+          ctx.setLineDash([]);
+          [0.2, 0.38, 0.5, 0.62, 0.8].forEach((t, i) => {
+            const bx = x1 + t * (x2 - x1);
+            const by = baseY + Math.sin(t * Math.PI) * sag + (i === 2 ? 8 : 4.5);
+            drawNailDecor(ctx, i === 2 ? 'heart_gem' : (i % 2 === 0 ? 'star' : 'pearl'), bx, by, i === 2 ? 12.5 : 8);
+          });
+        } else if (br === 'br_ice') {
+          const ig = ctx.createLinearGradient(x1, baseY, x2, baseY);
+          ig.addColorStop(0, '#60a5fa'); ig.addColorStop(0.5, '#ffffff'); ig.addColorStop(1, '#38bdf8');
+          ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 7.8;
+          ctx.beginPath(); ctx.moveTo(x1, baseY); ctx.quadraticCurveTo(midX, baseY + sag, x2, baseY); ctx.stroke();
+          ctx.strokeStyle = ig; ctx.lineWidth = 5.4;
+          ctx.beginPath(); ctx.moveTo(x1, baseY); ctx.quadraticCurveTo(midX, baseY + sag, x2, baseY); ctx.stroke();
+          [0.24, 0.5, 0.76].forEach((t, i) => {
+            const bx = x1 + t * (x2 - x1);
+            const by = baseY + Math.sin(t * Math.PI) * sag + 3.5;
+            drawNailDecor(ctx, i === 1 ? 'snowflake' : 'sapphire', bx, by, i === 1 ? 14 : 9);
+          });
+        } else if (br === 'br_ocean') {
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3.4;
+          ctx.beginPath(); ctx.moveTo(x1, baseY); ctx.quadraticCurveTo(midX, baseY + sag, x2, baseY); ctx.stroke();
+          for (let i = 0; i <= 8; i++) {
+            const t = i / 8;
+            const bx = x1 + t * (x2 - x1);
+            const by = baseY + Math.sin(t * Math.PI) * sag;
+            if (i === 4) drawNailDecor(ctx, 'shell', bx, by + 7.5, 13);
+            else if (i === 2 || i === 6) drawNailDecor(ctx, 'star', bx, by + 4.5, 8.5);
+            else drawNailDecor(ctx, 'pearl', bx, by, 6.8);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // 步驟 6：直接整合進 Canvas 座標系的 3D 夢幻拱形魔法光療機（優雅罩住纖長五指！）
+    function drawCanvasUvLamp(now) {
+      if (rt.step !== 6 && !rt.uvCuring) return;
+      ctx.save();
+      const pro = hasPack('tool_uv_pro');
+      const active = rt.uvCuring;
+
+      // 照燈時的夢幻紫羅蘭 UV 光罩與掃描光束
+      if (active) {
+        const pulse = 0.72 + 0.28 * Math.sin(now * 0.012);
+        const ug = ctx.createRadialGradient(400, 180, 26, 400, 210, 240);
+        ug.addColorStop(0, pro ? `rgba(216, 180, 254, ${0.72 * pulse})` : `rgba(192, 132, 252, ${0.58 * pulse})`);
+        ug.addColorStop(0.65, `rgba(168, 85, 247, ${0.26 * pulse})`);
+        ug.addColorStop(1, 'rgba(147, 51, 234, 0)');
+        ctx.fillStyle = ug;
+        ctx.beginPath(); ctx.ellipse(400, 200, 230, 175, 0, 0, Math.PI * 2); ctx.fill();
+
+        const scanY = 54 + ((now * 0.19) % 235);
+        const sg = ctx.createLinearGradient(185, scanY - 12, 185, scanY + 12);
+        sg.addColorStop(0, 'rgba(255,255,255,0)');
+        sg.addColorStop(0.5, 'rgba(255,255,255,0.85)');
+        sg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sg;
+        ctx.fillRect(190, scanY - 12, 420, 24);
+      }
+
+      // 頂部流線珍珠粉紅 3D 拱形光療機外罩
+      const archG = ctx.createLinearGradient(170, 4, 170, 88);
+      if (pro) {
+        archG.addColorStop(0, '#fef9c3'); archG.addColorStop(0.35, '#f5d0fe'); archG.addColorStop(1, '#c084fc');
+      } else {
+        archG.addColorStop(0, '#fff5f8'); archG.addColorStop(0.5, '#fbcfe8'); archG.addColorStop(1, '#e9d5ff');
+      }
+      ctx.fillStyle = archG;
+      ctx.strokeStyle = '#6b5344';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(168, 86);
+      ctx.bezierCurveTo(194, 4, 606, 4, 632, 86);
+      ctx.lineTo(602, 92);
+      ctx.bezierCurveTo(576, 36, 224, 36, 198, 92);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // 拱頂數位愛心倒數面板
+      ctx.fillStyle = active ? '#581c87' : '#ffffff';
+      ctx.strokeStyle = '#6b5344'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.roundRect(318, 10, 164, 34, 17); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = active ? '#fde047' : '#7e22ce';
+      ctx.font = '900 14px "Noto Sans TC"';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(
+        active ? `✨ 光療定型中 ${rt.uvSecLeft}s ✨` : (pro ? '⚡ 鑽石級光療機就緒' : '💡 魔法光療機就緒'),
+        400, 27
+      );
+      ctx.restore();
+    }
+
+    // 即時跟隨指尖的小工具插畫（搓泡泡海綿 / 蓮蓬頭 / 毛巾 / 粉紅磨甲板 / 護甲刷 / 沾色指甲油毛刷！）
+    function drawActiveCursorTool() {
+      if (!rt.isPointerDown || !rt.cursorPt || rt.uvCuring) return;
+      const { x, y } = rt.cursorPt;
+      ctx.save();
+      ctx.translate(x, y);
+      if (rt.step === 1) {
+        if (rt.spaSub === 'soap') {
+          ctx.rotate(-0.35);
+          ctx.fillStyle = '#fbcfe8'; ctx.strokeStyle = '#9d174d'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(-24, -15, 48, 30, 12); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.beginPath(); ctx.arc(-8, -4, 4, 0, Math.PI * 2); ctx.arc(8, 3, 3.5, 0, Math.PI * 2); ctx.fill();
+        } else if (rt.spaSub === 'rinse') {
+          ctx.rotate(-0.5);
+          ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.ellipse(0, -14, 22, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)'; ctx.lineWidth = 2.4; ctx.setLineDash([5, 4]);
+          [-12, -4, 4, 12].forEach(dx => { ctx.beginPath(); ctx.moveTo(dx, -2); ctx.lineTo(dx * 1.4, 28); ctx.stroke(); });
+          ctx.setLineDash([]);
+        } else if (rt.spaSub === 'dry') {
+          ctx.rotate(-0.2);
+          ctx.fillStyle = '#fff5f8'; ctx.strokeStyle = '#db2777'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(-26, -16, 52, 32, 10); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#f9a8d4'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-20, 4); ctx.lineTo(20, 4); ctx.stroke();
+        }
+      } else if (rt.step === 2) {
+        // 粉紅細閃磨甲板
+        ctx.rotate(-0.42);
+        ctx.fillStyle = '#f472b6'; ctx.strokeStyle = '#831843'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.roundRect(-42, -9, 84, 18, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fbcfe8'; ctx.fillRect(-30, -4, 60, 8);
+      } else if (rt.step === 3 || (rt.step === 4 && rt.polishTab !== 'pattern')) {
+        // 沾著當下顏色的指甲油毛刷！
+        const pol = POLISHES.find(p => p.id === rt.selectedPolish) || POLISHES[0];
+        const tipCol = rt.step === 3 ? '#fff1f2' : pol.c1;
+        ctx.rotate(0.42);
+        // 刷毛
+        ctx.fillStyle = '#1f2937';
+        ctx.beginPath(); ctx.moveTo(-6, -18); ctx.lineTo(6, -18); ctx.lineTo(9, 2); ctx.lineTo(-9, 2); ctx.closePath(); ctx.fill();
+        // 刷尖沾附的亮面指甲油滴
+        ctx.fillStyle = tipCol; ctx.strokeStyle = '#6b5344'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(0, 2, 9, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 細刷桿與金粉瓶蓋
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-2.5, -52, 5, 34);
+        const capG = ctx.createLinearGradient(-10, -88, 10, -88);
+        capG.addColorStop(0, '#f472b6'); capG.addColorStop(0.5, '#fbcfe8'); capG.addColorStop(1, '#db2777');
+        ctx.fillStyle = capG; ctx.strokeStyle = '#6b5344'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-10, -88, 20, 38, 6); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawFullHandScene(now) {
+      const p = getPrincess();
+      drawHandBackgroundPillow();
+
+      ctx.save();
+      // 1. 柔和投影在美甲絲絨枕上（讓玉手立體浮現！）
+      ctx.save();
+      ctx.translate(0, 10);
+      ctx.shadowColor = 'rgba(136, 72, 98, 0.26)';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = 'rgba(136, 72, 98, 0.14)';
+      traceUnifiedPrincessHand(ctx);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. 單一連續無接縫迪士尼公主玉手主體填充與柔美繪本打光！
+      traceUnifiedPrincessHand(ctx);
+      const handG = ctx.createLinearGradient(190, 110, 585, 500);
+      handG.addColorStop(0, p.skinLight);
+      handG.addColorStop(0.48, p.skinMid);
+      handG.addColorStop(1, p.skinDark);
+      ctx.fillStyle = handG;
+      ctx.fill();
+
+      // 內部水彩繪本立體光影（逐指 3D 圓柱光澤＋指節淡淡櫻花腮紅＋柔和邊緣暖光！）
+      ctx.save();
+      ctx.clip();
+
+      // 1) 手背柔美寬幅珠光漸層（取消中間生硬白亮點，改為自然斜向繪本光澤！）
+      const palmSheen = ctx.createLinearGradient(290, 265, 505, 455);
+      palmSheen.addColorStop(0, 'rgba(255, 252, 250, 0.34)');
+      palmSheen.addColorStop(0.52, 'rgba(255, 240, 236, 0.06)');
+      palmSheen.addColorStop(1, 'rgba(196, 128, 114, 0.16)');
+      ctx.fillStyle = palmSheen;
+      ctx.fillRect(200, 25, 380, 500);
+
+      // 2) 逐指 3D 圓柱體立體打光（左側珠光高光＋右側柔和蜜桃陰影，讓每根手指立體圓潤！）
+      FINGER_LAYOUT.forEach((f, idx) => {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.ang);
+        const fLen = idx === 0 ? 96 : (idx === 4 ? 136 : 186);
+
+        // 跨指圓柱柔光漸層
+        const cyl = ctx.createLinearGradient(-f.w * 0.56, 0, f.w * 0.56, 0);
+        cyl.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+        cyl.addColorStop(0.32, 'rgba(255, 255, 255, 0.12)');
+        cyl.addColorStop(0.68, 'rgba(255, 255, 255, 0)');
+        cyl.addColorStop(1, 'rgba(186, 118, 102, 0.2)');
+        ctx.fillStyle = cyl;
+        ctx.fillRect(-f.w * 0.6, -34, f.w * 1.2, fLen);
+
+        // 指尖柔嫩水彩櫻花微紅暈
+        const tipGlow = ctx.createRadialGradient(0, 6, 3, 0, 6, f.w * 0.72);
+        tipGlow.addColorStop(0, 'rgba(251, 152, 170, 0.24)');
+        tipGlow.addColorStop(1, 'rgba(251, 152, 170, 0)');
+        ctx.fillStyle = tipGlow;
+        ctx.beginPath(); ctx.arc(0, 6, f.w * 0.72, 0, Math.PI * 2); ctx.fill();
+
+        // 指背極細緻柔光絲帶
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.beginPath(); ctx.ellipse(-f.w * 0.17, idx === 0 ? 34 : 74, f.w * 0.1, idx === 0 ? 22 : 48, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 細膩水彩指關節微紅與微笑摺線
+        const k1 = idx === 0 ? 40 : (idx === 4 ? 50 : 64);
+        const kg = ctx.createRadialGradient(0, k1, 2, 0, k1, f.w * 0.48);
+        kg.addColorStop(0, 'rgba(244, 152, 166, 0.14)');
+        kg.addColorStop(1, 'rgba(244, 152, 166, 0)');
+        ctx.fillStyle = kg;
+        ctx.beginPath(); ctx.arc(0, k1, f.w * 0.48, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = 'rgba(182, 120, 108, 0.18)';
+        ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-f.w * 0.18, k1); ctx.quadraticCurveTo(0, k1 - 2, f.w * 0.18, k1); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-f.w * 0.13, k1 + 4.5); ctx.quadraticCurveTo(0, k1 + 3, f.w * 0.13, k1 + 4.5); ctx.stroke();
+
+        // 甲緣柔粉甘皮微笑影
+        ctx.fillStyle = 'rgba(196, 126, 130, 0.15)';
+        ctx.beginPath();
+        ctx.ellipse(0, f.nailH * 0.36, f.nailW * 0.5, f.nailH * 0.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 3) 手背指根關節的 4 抹迪士尼少女水彩淡櫻花腮紅（超有生命力與溫柔感！）
+      [[342, 266], [396, 262], [450, 268], [496, 282]].forEach(([kx, ky]) => {
+        const kb = ctx.createRadialGradient(kx, ky, 2, kx, ky, 19);
+        kb.addColorStop(0, 'rgba(251, 154, 174, 0.22)');
+        kb.addColorStop(1, 'rgba(251, 154, 174, 0)');
+        ctx.fillStyle = kb;
+        ctx.beginPath(); ctx.arc(kx, ky, 19, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 4) 緊緻指縫處的一絲細膩柔影與微折線
+      [[308, 318], [367, 247], [425, 249], [478, 267]].forEach(([vx, vy], i) => {
+        const vg = ctx.createRadialGradient(vx, vy, 1, vx, vy + 4, 10);
+        vg.addColorStop(0, 'rgba(178, 114, 102, 0.16)');
+        vg.addColorStop(1, 'rgba(178, 114, 102, 0)');
+        ctx.fillStyle = vg;
+        ctx.beginPath(); ctx.arc(vx, vy + 3, 10, 0, Math.PI * 2); ctx.fill();
+        if (i > 0) {
+          ctx.strokeStyle = 'rgba(182, 120, 108, 0.24)';
+          ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(vx, vy + 1); ctx.lineTo(vx, vy + 8); ctx.stroke();
+        }
+      });
+      ctx.restore(); // end unified hand clip
+
+      // 細緻柔暖迪士尼 2D 玫瑰棕繪本線條（更輕盈柔和不生硬！）
+      traceUnifiedPrincessHand(ctx);
+      ctx.strokeStyle = '#b67b72';
+      ctx.lineWidth = 2.0;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // 3. 在 5 根自然纖指尖上繪製美甲！
+      FINGER_LAYOUT.forEach((f, idx) => {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.ang);
+        drawSingleNailContent(ctx, idx, 0, f.nailY, f.nailW, f.nailH, now);
+        if ((rt.step === 4 || rt.step === 5) && rt.activeFinger === idx) {
+          ctx.strokeStyle = 'rgba(236, 72, 153, 0.65)';
+          ctx.lineWidth = 2.1; ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.roundRect(-f.nailW * 0.66, -f.nailH * 0.64, f.nailW * 1.32, f.nailH * 1.28, 14);
+          ctx.stroke(); ctx.setLineDash([]);
+        }
+        ctx.restore();
+      });
+
+      // Step 1 洗手前：剛去皇室花園玩回來沾上的「櫻花瓣＋小草葉＋淡淡灰霧」（搓泡泡就會香香洗掉！）
+      if (!rt.spaEverDone && rt.spaSub === 'soap') {
+        const dustAlpha = Math.max(0, 1 - rt.spaBubbles.length / 26);
+        if (dustAlpha > 0.04) {
+          ctx.save();
+          // 1) 極柔和淡淡灰霧（柔邊雲霧，完全不像黑痣或圓斑！）
+          ctx.globalAlpha = dustAlpha * 0.28;
+          [[352, 336, 36], [442, 356, 40], [398, 286, 28]].forEach(([mx, my, mr]) => {
+            const mg = ctx.createRadialGradient(mx, my, 4, mx, my, mr);
+            mg.addColorStop(0, 'rgba(156, 146, 152, 0.78)');
+            mg.addColorStop(0.58, 'rgba(176, 166, 172, 0.34)');
+            mg.addColorStop(1, 'rgba(176, 166, 172, 0)');
+            ctx.fillStyle = mg;
+            ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // 2) 幾片飄落在手背上的柔嫩花瓣（帶缺口櫻花瓣）
+          ctx.globalAlpha = dustAlpha * 0.92;
+          [
+            { x: 356, y: 332, rot: -0.45, sc: 1.0, c1: '#fff1f5', c2: '#f9a8d4', st: '#db2777' },
+            { x: 446, y: 348, rot:  0.65, sc: 0.92, c1: '#fffbeb', c2: '#fde68a', st: '#d97706' },
+            { x: 392, y: 294, rot:  0.22, sc: 0.82, c1: '#fdf2f8', c2: '#f472b6', st: '#be185d' },
+            { x: 422, y: 404, rot: -0.85, sc: 0.76, c1: '#fff1f5', c2: '#fbcfe8', st: '#ec4899' }
+          ].forEach(pt => {
+            ctx.save();
+            ctx.translate(pt.x, pt.y);
+            ctx.rotate(pt.rot);
+            ctx.scale(pt.sc, pt.sc);
+            const pg = ctx.createLinearGradient(0, -11, 0, 11);
+            pg.addColorStop(0, pt.c1); pg.addColorStop(1, pt.c2);
+            ctx.fillStyle = pg; ctx.strokeStyle = pt.st; ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(0, 10);
+            ctx.bezierCurveTo(-11, 5, -12, -8, -4, -11);
+            ctx.lineTo(0, -7);
+            ctx.lineTo(4, -11);
+            ctx.bezierCurveTo(12, -8, 11, 5, 0, 10);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+          });
+
+          // 3) 兩片小清新嫩綠草葉（帶細葉脈）
+          [
+            { x: 386, y: 376, rot: 0.35, sc: 1.0 },
+            { x: 462, y: 312, rot: -0.65, sc: 0.8 }
+          ].forEach(lf => {
+            ctx.save();
+            ctx.translate(lf.x, lf.y);
+            ctx.rotate(lf.rot);
+            ctx.scale(lf.sc, lf.sc);
+            const lg = ctx.createLinearGradient(-13, 0, 13, 0);
+            lg.addColorStop(0, '#bbf7d0'); lg.addColorStop(1, '#4ade80');
+            ctx.fillStyle = lg; ctx.strokeStyle = '#15803d'; ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(-13, 0);
+            ctx.quadraticCurveTo(0, -9, 14, 0);
+            ctx.quadraticCurveTo(0, 9, -13, 0);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.stroke();
+            ctx.restore();
+          });
+          ctx.restore();
+        }
+      }
+
+      // Step 1 綿密立體彩色泡泡層（可無限重洗！）
+      if (rt.step === 1 && rt.spaBubbles.length > 0) {
+        rt.spaBubbles.forEach(b => {
+          const bg = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 1, b.x, b.y, b.r);
+          bg.addColorStop(0, 'rgba(255,255,255,0.96)');
+          bg.addColorStop(0.68, `hsla(${b.hue}, 90%, 92%, 0.84)`);
+          bg.addColorStop(1, `hsla(${b.hue}, 85%, 78%, 0.56)`);
+          ctx.fillStyle = bg;
+          ctx.strokeStyle = `hsla(${b.hue}, 82%, 75%, 0.78)`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(b.x - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.24, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      // Step 1 沖完水珠層（對齊新纖長玉手！）
+      if (rt.step === 1 && rt.spaSub === 'dry') {
+        const wetA = Math.max(0, 1 - rt.spaDryPct / 100);
+        ctx.save();
+        ctx.globalAlpha = wetA;
+        [[348, 336], [412, 366], [468, 326], [336, 186], [396, 168], [462, 188], [520, 224]].forEach(([wx, wy]) => {
+          ctx.fillStyle = '#bae6fd'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(wx, wy - 9); ctx.quadraticCurveTo(wx + 7, wy + 2, wx, wy + 8);
+          ctx.quadraticCurveTo(wx - 7, wy + 2, wx, wy - 9); ctx.fill(); ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // 公主禮服香緹蕾絲袖口（隨每位公主自動切換專屬色系與徽章！）
+      drawPrincessSleeveCuff();
+
+      // Step 7 精品戒指＋手鍊
+      drawPrincessJewelry();
+
+      // Step 6 內建 3D 魔法光療機
+      drawCanvasUvLamp(now);
+
+      ctx.restore();
+    }
+
+    function drawZoomedFingerScene(now) {
+      const p = getPrincess();
+      const idx = rt.zoomFinger;
+      const g = getZoomedNailGeom();
+
+      ctx.save();
+      const halo = ctx.createRadialGradient(g.cx, g.cy, 40, g.cx, g.cy, 330);
+      halo.addColorStop(0, 'rgba(255,255,255,0.88)');
+      halo.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      // 優雅自然收窄的放大公主纖指（取代直筒圓角矩形！）
+      const fg = ctx.createLinearGradient(g.cx - 140, 0, g.cx + 140, 0);
+      fg.addColorStop(0, p.skinDark);
+      fg.addColorStop(0.28, p.skinLight);
+      fg.addColorStop(0.72, p.skinMid);
+      fg.addColorStop(1, p.skinDark);
+      ctx.fillStyle = fg;
+      ctx.strokeStyle = '#a8745e';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(g.cx - 144, 525);
+      ctx.bezierCurveTo(g.cx - 142, 370, g.cx - 134, 180, g.cx - 108, 108);
+      ctx.bezierCurveTo(g.cx - 82, 46, g.cx + 82, 46, g.cx + 108, 108);
+      ctx.bezierCurveTo(g.cx + 134, 180, g.cx + 142, 370, g.cx + 144, 525);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 指尖櫻花透紅與立體甘皮月牙陰影
+      const tg = ctx.createRadialGradient(g.cx, g.cy + 20, 30, g.cx, g.cy + 20, 165);
+      tg.addColorStop(0, 'rgba(251, 146, 160, 0.24)');
+      tg.addColorStop(1, 'rgba(251, 146, 160, 0)');
+      ctx.fillStyle = tg;
+      ctx.beginPath(); ctx.arc(g.cx, g.cy + 20, 165, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = 'rgba(176, 114, 96, 0.22)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(g.cx - 72, 422); ctx.quadraticCurveTo(g.cx, 412, g.cx + 72, 422); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(g.cx - 56, 438); ctx.quadraticCurveTo(g.cx, 430, g.cx + 56, 438); ctx.stroke();
+
+      // 放大版精美甲面
+      drawSingleNailContent(ctx, idx, g.cx, g.cy, g.nailW, g.nailH, now);
+
+      ctx.fillStyle = 'rgba(107, 83, 68, 0.78)';
+      ctx.font = '900 15px "Noto Sans TC"';
+      ctx.textAlign = 'center';
+      ctx.fillText(`✨ ${FINGER_NAMES[idx]}特寫模式 — 放心塗色，魔法遮罩不會塗出界喔！`, g.cx, 496);
+      ctx.restore();
+    }
+
+    function spawnSparkle(lx, ly, icon = '✨', count = 5) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 45 + Math.random() * 95;
+        rt.particles.push({
+          x: lx, y: ly,
+          vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 45,
+          icon, size: 14 + Math.random() * 12,
+          life: 0.75 + Math.random() * 0.35, maxLife: 1.1
+        });
+      }
+    }
+
+    function drawParticles(dt) {
+      for (let i = rt.particles.length - 1; i >= 0; i--) {
+        const pt = rt.particles[i];
+        pt.life -= dt;
+        if (pt.life <= 0) { rt.particles.splice(i, 1); continue; }
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, pt.life / (pt.maxLife * 0.5)));
+        ctx.font = `${Math.round(pt.size)}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(pt.icon, pt.x, pt.y);
+        ctx.restore();
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 9. 核心觸控互動：SPA / 磨甲 / 底油 / 塗指甲油 / 印章彩繪 / 貼水鑽
+    // --------------------------------------------------------------------------
+    function mapPointToNailTex(lx, ly) {
+      if (rt.zoomFinger !== null) {
+        const g = getZoomedNailGeom();
+        const tx = ((lx - (g.cx - g.nailW / 2)) / g.nailW) * NAIL_TEX_W;
+        const ty = ((ly - (g.cy - g.nailH / 2)) / g.nailH) * NAIL_TEX_H;
+        if (tx >= -18 && tx <= NAIL_TEX_W + 18 && ty >= -18 && ty <= NAIL_TEX_H + 18) {
+          return { fingerIdx: rt.zoomFinger, tx, ty, nx: (tx / NAIL_TEX_W) - 0.5, ny: (ty / NAIL_TEX_H) - 0.5 };
+        }
+        return null;
+      }
+      // 5-finger view hit test (inverse transform each finger)
+      for (let i = 0; i < FINGER_LAYOUT.length; i++) {
+        const f = FINGER_LAYOUT[i];
+        const dx = lx - f.x, dy = ly - f.y;
+        const cos = Math.cos(-f.ang), sin = Math.sin(-f.ang);
+        const rx = dx * cos - dy * sin;
+        const ry = dx * sin + dy * cos;
+        const tx = ((rx + f.nailW / 2) / f.nailW) * NAIL_TEX_W;
+        const ty = ((ry - (f.nailY - f.nailH / 2)) / f.nailH) * NAIL_TEX_H;
+        if (tx >= -22 && tx <= NAIL_TEX_W + 22 && ty >= -22 && ty <= NAIL_TEX_H + 22) {
+          return { fingerIdx: i, tx, ty, nx: (tx / NAIL_TEX_W) - 0.5, ny: (ty / NAIL_TEX_H) - 0.5 };
+        }
+      }
+      return null;
+    }
+
+    function paintPolishStroke(nail, tx, ty, prevTx, prevTy) {
+      const pol = POLISHES.find(p => p.id === rt.selectedPolish) || POLISHES[0];
+      const pCtx = nail.paintCtx;
+      const cCtx = nail.covCtx;
+      const r = rt.brushSize;
+
+      pCtx.save();
+      let fillStyle = pol.c1;
+      if (pol.type === 'ombre') {
+        const og = pCtx.createLinearGradient(0, 0, 0, NAIL_TEX_H);
+        og.addColorStop(0, pol.c1);
+        og.addColorStop(0.55, pol.c2);
+        og.addColorStop(1, pol.c3 || pol.c2);
+        fillStyle = og;
+      } else if (pol.type === 'cateye') {
+        const cg = pCtx.createLinearGradient(0, 0, NAIL_TEX_W, NAIL_TEX_H);
+        cg.addColorStop(0, pol.c1);
+        cg.addColorStop(0.42, pol.c2);
+        cg.addColorStop(0.52, pol.band);
+        cg.addColorStop(0.62, pol.c2);
+        cg.addColorStop(1, pol.c1);
+        fillStyle = cg;
+      } else {
+        const sg = pCtx.createLinearGradient(0, 0, NAIL_TEX_W, NAIL_TEX_H);
+        sg.addColorStop(0, pol.c1);
+        sg.addColorStop(1, pol.c2);
+        fillStyle = sg;
+      }
+
+      pCtx.strokeStyle = fillStyle;
+      pCtx.fillStyle = fillStyle;
+      pCtx.lineWidth = r * 2;
+      pCtx.lineCap = 'round';
+      pCtx.lineJoin = 'round';
+      pCtx.beginPath();
+      if (prevTx !== null) {
+        pCtx.moveTo(prevTx, prevTy);
+        pCtx.lineTo(tx, ty);
+        pCtx.stroke();
+      } else {
+        pCtx.arc(tx, ty, r, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+
+      // 閃粉亮片指甲油：自動灑上多尺寸星光細閃！
+      if (pol.type === 'glitter') {
+        for (let k = 0; k < 6; k++) {
+          const gx = tx + (Math.random() - 0.5) * r * 1.8;
+          const gy = ty + (Math.random() - 0.5) * r * 1.8;
+          const gr = 1.5 + Math.random() * 3.2;
+          pCtx.fillStyle = k % 2 === 0 ? '#ffffff' : (pol.spark || '#fef08a');
+          pCtx.beginPath(); pCtx.arc(gx, gy, gr, 0, Math.PI * 2); pCtx.fill();
+        }
+      }
+      pCtx.restore();
+
+      // 同步紀錄覆蓋率低解析遮罩
+      const sx = (tx / NAIL_TEX_W) * 24, sy = (ty / NAIL_TEX_H) * 32;
+      const sr = (r / NAIL_TEX_W) * 24;
+      cCtx.fillStyle = '#000';
+      cCtx.beginPath(); cCtx.arc(sx, sy, Math.max(2.5, sr), 0, Math.PI * 2); cCtx.fill();
+
+      nail.primaryPolish = pol.id;
+      nail.usedPolishes.add(pol.id);
+    }
+
+    function applyPatternStamp(fingerIdx, patternId) {
+      const nail = rt.nails[fingerIdx];
+      const pCtx = nail.paintCtx;
+      pCtx.save();
+      if (patternId === 'french') {
+        pCtx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        pCtx.beginPath();
+        pCtx.moveTo(0, 0); pCtx.lineTo(NAIL_TEX_W, 0);
+        pCtx.lineTo(NAIL_TEX_W, 56);
+        pCtx.quadraticCurveTo(NAIL_TEX_W / 2, 84, 0, 56);
+        pCtx.closePath(); pCtx.fill();
+      } else if (patternId === 'dots') {
+        pCtx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        for (let row = 0; row < 5; row++) {
+          for (let col = 0; col < 3; col++) {
+            const x = 28 + col * 52 + (row % 2 ? 22 : 0);
+            const y = 30 + row * 40;
+            pCtx.beginPath(); pCtx.arc(x, y, 10, 0, Math.PI * 2); pCtx.fill();
+          }
+        }
+      } else if (patternId === 'hearts') {
+        [[46, 56], [112, 82], [58, 134], [108, 166], [82, 104]].forEach(([hx, hy]) => {
+          drawNailDecor(pCtx, 'heart_gem', hx, hy, 15);
+        });
+      } else if (patternId === 'stripes') {
+        const cols = ['rgba(255,255,255,0.65)', 'rgba(253,224,71,0.65)', 'rgba(125,211,252,0.65)', 'rgba(244,114,182,0.65)'];
+        pCtx.lineWidth = 14;
+        for (let i = -2; i < 6; i++) {
+          pCtx.strokeStyle = cols[((i % 4) + 4) % 4];
+          pCtx.beginPath(); pCtx.moveTo(-20, i * 44); pCtx.lineTo(NAIL_TEX_W + 20, i * 44 + 70); pCtx.stroke();
+        }
+      }
+      pCtx.restore();
+      // 彩繪也計入覆蓋率與華麗度
+      nail.covCtx.fillStyle = '#000';
+      nail.covCtx.fillRect(4, 4, 16, 24);
+      if (!nail.patterns.includes(patternId)) nail.patterns.push(patternId);
+      audio.playGem();
+      renderWishPill();
+    }
+
+    function handleStagePointer(lx, ly, isDownClick) {
+      if (rt.uvCuring) return;
+
+      // === STEP 1: 手部泡泡 SPA（隨時可無限次重洗！）===
+      if (rt.step === 1) {
+        if (lx < 185 || lx > 605 || ly < 35 || ly > 495) return;
+        // 如果已經洗完又在手上滑動，自動回到搓泡泡模式讓妹妹開心地再洗一次！
+        if (rt.spaSub === 'done') {
+          rt.spaSub = 'soap';
+          rt.spaDone = false;
+          renderToolTray();
+        }
+        if (rt.spaSub === 'soap') {
+          const tooClose = rt.spaBubbles.some(b => Math.hypot(b.x - lx, b.y - ly) < 15);
+          if (!tooClose) {
+            rt.spaBubbles.push({ x: lx, y: ly, r: 14 + Math.random() * 14, hue: 315 + Math.random() * 75 });
+            if (rt.spaBubbles.length > 120) rt.spaBubbles.shift();
+            audio.playBubble();
+            spawnSparkle(lx, ly, '🫧', 1);
+            const pct = Math.min(100, Math.round((rt.spaBubbles.length / 26) * 100));
+            updateStepProgress(pct);
+            if (rt.spaBubbles.length === 26) {
+              audio.playMagic();
+              say('哇～滿手都是綿密玫瑰泡泡！可以繼續多搓點泡泡，或按下面「2. 花瓣水沖淨」沖洗喔！🚿');
+            }
+          }
+        } else if (rt.spaSub === 'rinse') {
+          const before = rt.spaBubbles.length;
+          rt.spaBubbles = rt.spaBubbles.filter(b => Math.hypot(b.x - lx, b.y - ly) > 62);
+          if (rt.spaBubbles.length < before) {
+            audio.playShower();
+            spawnSparkle(lx, ly, '🌸', 2);
+            const pct = Math.min(100, Math.round(((26 - Math.min(26, rt.spaBubbles.length)) / 26) * 100));
+            updateStepProgress(pct);
+            if (rt.spaBubbles.length === 0) {
+              rt.spaSub = 'dry';
+              rt.spaDryPct = 0;
+              audio.playMagic();
+              renderToolTray();
+              updateStepProgress(0);
+              say('沖得好乾淨喔！最後用軟綿綿「毛巾」輕輕擦乾水珠吧！🧻');
+            }
+          } else if (rt.spaBubbles.length === 0) {
+            rt.spaSub = 'dry';
+            rt.spaDryPct = 0;
+            renderToolTray();
+          }
+        } else if (rt.spaSub === 'dry') {
+          rt.spaDryPct = Math.min(100, rt.spaDryPct + 5.2);
+          audio.playBrush();
+          if (Math.random() < 0.35) spawnSparkle(lx, ly, '✨', 1);
+          updateStepProgress(Math.round(rt.spaDryPct));
+          if (rt.spaDryPct >= 100) {
+            rt.spaSub = 'done';
+            rt.spaDone = true;
+            rt.spaEverDone = true;
+            audio.playFanfare();
+            spawnSparkle(400, 290, '✨', 12);
+            renderStepBar();
+            renderToolTray();
+            say('哇！小手洗得白白嫩嫩香噴噴的！想再洗一次隨時點泡泡，或按「下一步」修指甲吧！✂️', 'step1_done');
+          }
+        }
+        return;
+      }
+
+      // === STEP 2: 修剪＆打磨甲型 ===
+      if (rt.step === 2) {
+        const hit = mapPointToNailTex(lx, ly);
+        if (hit) {
+          const nail = rt.nails[hit.fingerIdx];
+          if (nail.filed < 100) {
+            nail.filed = Math.min(100, nail.filed + (isDownClick ? 36 : 16));
+            audio.playFile();
+            if (Math.random() < 0.45) spawnSparkle(lx, ly, '✨', 1);
+            const avg = Math.round(rt.nails.reduce((s, n) => s + n.filed, 0) / 5);
+            updateStepProgress(avg);
+            if (avg >= 100) {
+              audio.playMagic();
+              renderStepBar();
+              say('五根指甲都修得好整齊好光滑喔！可以進入下一步上護甲底油囉！🧴', 'step2_done');
+            }
+          }
+        }
+        return;
+      }
+
+      // === STEP 3: 亮澤護甲底油 ===
+      if (rt.step === 3) {
+        const hit = mapPointToNailTex(lx, ly);
+        if (hit) {
+          const nail = rt.nails[hit.fingerIdx];
+          if (!nail.baseCoat) {
+            nail.baseCoat = true;
+            audio.playGem();
+            spawnSparkle(lx, ly, '✨', 4);
+            const cnt = rt.nails.filter(n => n.baseCoat).length;
+            updateStepProgress(Math.round((cnt / 5) * 100));
+            if (cnt === 5) {
+              audio.playMagic();
+              renderStepBar();
+              say('底油刷好囉，指甲變得像果凍一樣亮晶晶！快來塗最愛的指甲油吧！💅', 'step3_done');
+            }
+          }
+        }
+        return;
+      }
+
+      // === STEP 4: 塗抹夢幻指甲油 / 彩繪印章 ===
+      if (rt.step === 4) {
+        const hit = mapPointToNailTex(lx, ly);
+        if (hit) {
+          rt.activeFinger = hit.fingerIdx;
+          updateFingerZoomBar();
+          if (rt.polishTab === 'pattern') {
+            if (isDownClick) {
+              applyPatternStamp(hit.fingerIdx, rt.selectedPattern);
+              spawnSparkle(lx, ly, '✨', 6);
+              renderStepBar();
+            }
+          } else {
+            const prev = rt.lastPt && rt.lastPt.fingerIdx === hit.fingerIdx ? rt.lastPt : null;
+            paintPolishStroke(rt.nails[hit.fingerIdx], hit.tx, hit.ty, prev ? prev.tx : null, prev ? prev.ty : null);
+            rt.lastPt = { fingerIdx: hit.fingerIdx, tx: hit.tx, ty: hit.ty };
+            audio.playBrush();
+            if (Math.random() < 0.25) spawnSparkle(lx, ly, '✨', 1);
+            renderStepBar();
+            renderWishPill();
+          }
+        } else {
+          rt.lastPt = null;
+        }
+        return;
+      }
+
+      // === STEP 5: 立體貼紙與水鑽 ===
+      if (rt.step === 5 && isDownClick) {
+        const hit = mapPointToNailTex(lx, ly);
+        if (hit) {
+          rt.activeFinger = hit.fingerIdx;
+          updateFingerZoomBar();
+          const nail = rt.nails[hit.fingerIdx];
+          const nx = Math.max(-0.36, Math.min(0.36, hit.nx));
+          const ny = Math.max(-0.38, Math.min(0.38, hit.ny));
+          nail.decors.push({ id: rt.selectedDecor, nx, ny, scale: rt.decorSize });
+          if (nail.decors.length > 8) nail.decors.shift();
+          audio.playGem();
+          spawnSparkle(lx, ly, '💎', 5);
+          renderStepBar();
+          renderWishPill();
+        }
+      }
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      audio.unlock();
+      rt.isPointerDown = true;
+      rt.lastPt = null;
+      const pt = clientToLogical(e.clientX, e.clientY);
+      rt.cursorPt = pt;
+      handleStagePointer(pt.x, pt.y, true);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!rt.isPointerDown) return;
+      e.preventDefault();
+      const pt = clientToLogical(e.clientX, e.clientY);
+      rt.cursorPt = pt;
+      handleStagePointer(pt.x, pt.y, false);
+    });
+    window.addEventListener('pointerup', () => {
+      rt.isPointerDown = false;
+      rt.lastPt = null;
+      rt.cursorPt = null;
+    });
+
+    // --------------------------------------------------------------------------
+    // 10. 魔法工具（全指填滿 / 複製五指 / 卸甲 / 光療照燈 / 4 維度評分與口碑推薦解鎖！）
+    // --------------------------------------------------------------------------
+    function fillFingerWithPolish(fingerIdx) {
+      const nail = rt.nails[fingerIdx];
+      const pol = POLISHES.find(p => p.id === rt.selectedPolish) || POLISHES[0];
+      const pCtx = nail.paintCtx;
+      pCtx.save();
+      if (pol.type === 'ombre') {
+        const og = pCtx.createLinearGradient(0, 0, 0, NAIL_TEX_H);
+        og.addColorStop(0, pol.c1); og.addColorStop(0.55, pol.c2); og.addColorStop(1, pol.c3 || pol.c2);
+        pCtx.fillStyle = og;
+      } else if (pol.type === 'cateye') {
+        const cg = pCtx.createLinearGradient(0, 0, NAIL_TEX_W, NAIL_TEX_H);
+        cg.addColorStop(0, pol.c1); cg.addColorStop(0.42, pol.c2); cg.addColorStop(0.52, pol.band);
+        cg.addColorStop(0.62, pol.c2); cg.addColorStop(1, pol.c1);
+        pCtx.fillStyle = cg;
+      } else {
+        const sg = pCtx.createLinearGradient(0, 0, NAIL_TEX_W, NAIL_TEX_H);
+        sg.addColorStop(0, pol.c1); sg.addColorStop(1, pol.c2);
+        pCtx.fillStyle = sg;
+      }
+      pCtx.fillRect(0, 0, NAIL_TEX_W, NAIL_TEX_H);
+      if (pol.type === 'glitter') {
+        for (let k = 0; k < 70; k++) {
+          pCtx.fillStyle = k % 2 === 0 ? '#ffffff' : (pol.spark || '#fef08a');
+          pCtx.beginPath();
+          pCtx.arc(Math.random() * NAIL_TEX_W, Math.random() * NAIL_TEX_H, 1.4 + Math.random() * 3.2, 0, Math.PI * 2);
+          pCtx.fill();
+        }
+      }
+      pCtx.restore();
+      nail.covCtx.fillStyle = '#000';
+      nail.covCtx.fillRect(0, 0, 24, 32);
+      nail.primaryPolish = pol.id;
+      nail.usedPolishes.add(pol.id);
+    }
+
+    function copyActiveFingerToAll() {
+      const srcIdx = rt.zoomFinger !== null ? rt.zoomFinger : rt.activeFinger;
+      const src = rt.nails[srcIdx];
+      const srcCov = getNailCoverage(src);
+      if (srcCov < 0.08 && src.decors.length === 0) {
+        // 如果還沒塗，就用目前選的指甲油一鍵塗滿五指！
+        for (let i = 0; i < 5; i++) fillFingerWithPolish(i);
+      } else {
+        for (let i = 0; i < 5; i++) {
+          if (i === srcIdx) continue;
+          const dst = rt.nails[i];
+          dst.paintCtx.clearRect(0, 0, NAIL_TEX_W, NAIL_TEX_H);
+          dst.paintCtx.drawImage(src.paintCanvas, 0, 0);
+          dst.covCtx.clearRect(0, 0, 24, 32);
+          dst.covCtx.drawImage(src.covCanvas, 0, 0);
+          dst.primaryPolish = src.primaryPolish;
+          dst.usedPolishes = new Set(src.usedPolishes);
+          dst.patterns = [...src.patterns];
+          dst.decors = src.decors.map(d => ({ ...d }));
+        }
+      }
+      audio.playMagic();
+      spawnSparkle(400, 240, '✨', 14);
+      renderStepBar();
+      renderWishPill();
+      say('魔法複製！五根手指頭都變得一樣閃亮漂亮囉！✨💅', 'step4_copy');
+    }
+
+    function getNailCoverage(nail) {
+      const data = nail.covCtx.getImageData(0, 0, 24, 32).data;
+      let filled = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 100) filled++;
+      return filled / (24 * 32);
+    }
+
+    function runUvLampCuring() {
+      if (rt.uvCuring) return;
+      rt.uvCuring = true;
+      rt.uvSecLeft = 3;
+      rt.uvProg = 0;
+      rt.zoomFinger = null;
+      updateFingerZoomBar();
+      renderToolTray();
+
+      audio.playUvTick(3);
+      spawnSparkle(400, 210, '✨', 8);
+
+      const timer = setInterval(() => {
+        rt.uvSecLeft--;
+        rt.uvProg = (3 - rt.uvSecLeft) / 3;
+        if (rt.uvSecLeft > 0) {
+          audio.playUvTick(rt.uvSecLeft);
+          spawnSparkle(400 + (Math.random() - 0.5) * 240, 220, '✨', 7);
+        } else {
+          clearInterval(timer);
+          rt.uvCuring = false;
+          rt.uvCured = true;
+          rt.uvSecLeft = 0;
+          rt.uvProg = 1;
+          audio.playFanfare();
+          spawnSparkle(400, 215, '💎', 18);
+          renderStepBar();
+          renderToolTray();
+          say('叮咚！光療定型完成，指甲像寶石一樣發光耶！點「下一步」戴戒指手鍊評分吧！💍', 'step6_done');
+        }
+      }, 900);
+    }
+
+    function captureCleanHandSnapshot(w = 480, h = 360) {
+      const prevZoom = rt.zoomFinger;
+      const prevDown = rt.isPointerDown;
+      const prevStep = rt.step;
+      rt.zoomFinger = null;
+      rt.isPointerDown = false;
+      if (rt.step === 6) rt.step = 7; // 拍照時移開光療罩，完整展現美甲與珠寶！
+      renderMainCanvas(performance.now());
+      const snap = document.createElement('canvas');
+      snap.width = w; snap.height = h;
+      const sc = snap.getContext('2d');
+      sc.fillStyle = '#fff1f5';
+      sc.fillRect(0, 0, w, h);
+      sc.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, w, h);
+      rt.zoomFinger = prevZoom;
+      rt.isPointerDown = prevDown;
+      rt.step = prevStep;
+      return snap.toDataURL('image/jpeg', 0.86);
+    }
+
+    function computeScoreAndFinish() {
+      const p = getPrincess();
+      // 1. 派對主題契合度（40分，嚴格逐指判定！）
+      const colorHits = rt.nails.filter(n => getNailCoverage(n) >= 0.35 && p.wish.preferredColors.includes(n.primaryPolish)).length;
+      const decorHits = rt.nails.filter(n => n.decors.some(d => p.wish.preferredDecors.includes(d.id))).length;
+      const hitShape = p.wish.preferredShapes.includes(rt.nailShape);
+      const avgCov = rt.nails.reduce((s, n) => s + getNailCoverage(n), 0) / 5;
+
+      let wishScore = 0;
+      if (rt.playMode === 'order') {
+        wishScore = (colorHits * 4) + (Math.min(3, decorHits) * 4) + (hitShape ? 8 : 2);
+      } else {
+        wishScore = avgCov >= 0.35 ? 38 : Math.round((avgCov / 0.35) * 30);
+      }
+
+      // 2. 塗色飽滿度（25分）：五指平均覆蓋率 >= 0.72 拿滿分
+      const paintScore = Math.min(25, Math.round((Math.min(0.72, avgCov) / 0.72) * 25));
+
+      // 3. 完整保養與光療定型（20分）：SPA(6) + 修磨(4) + 底油(4) + 照光療燈(6)
+      const avgFile = rt.nails.reduce((s, n) => s + n.filed, 0) / 5;
+      const baseCnt = rt.nails.filter(n => n.baseCoat).length;
+      const careScore = Math.min(20,
+        (rt.spaEverDone ? 6 : Math.round((Math.min(26, rt.spaBubbles.length) / 26) * 3)) +
+        Math.round((avgFile / 100) * 4) +
+        Math.round((baseCnt / 5) * 4) +
+        (rt.uvCured ? 6 : 0)
+      );
+
+      // 4. 華麗度與珠寶配飾（15分）：特殊質感/彩繪(5) + 飾品豐富(4) + 戒指(3) + 手鍊(3)
+      const totalDecors = rt.nails.reduce((s, n) => s + n.decors.length, 0);
+      const hasSpecialPolish = rt.nails.some(n => {
+        const pl = POLISHES.find(x => x.id === n.primaryPolish);
+        return pl && pl.type !== 'solid';
+      });
+      const hasPatterns = rt.nails.some(n => n.patterns.length > 0);
+      const hasRing = rt.selectedRing !== 'none';
+      const hasBracelet = rt.selectedBracelet !== 'none';
+      const glamScore = Math.min(15,
+        ((hasSpecialPolish || hasPatterns) ? 5 : (avgCov >= 0.35 ? 2 : 0)) +
+        Math.min(4, totalDecors) +
+        (hasRing ? 3 : 0) +
+        (hasBracelet ? 3 : 0)
+      );
+
+      // 取消保底分數！真實呈現 0~100 分，符合派對要求才能拿高分！
+      const total = Math.max(0, Math.min(100, wishScore + paintScore + careScore + glamScore));
+      const rank = total >= 90 ? 'S' : total >= 75 ? 'A' : total >= 55 ? 'B' : 'C';
+      const stars = rank === 'S' ? 5 : rank === 'A' ? 4 : rank === 'B' ? 3 : (total >= 30 ? 2 : 1);
+
+      // 依嚴格等級計算目標金幣（支援「繼續修改這隻手」補發進步差額，公平不重複刷幣！）
+      let baseCoins = rank === 'S' ? Math.round(50 + total * 0.9)
+                    : rank === 'A' ? Math.round(40 + total * 0.75)
+                    : rank === 'B' ? Math.round(25 + total * 0.55)
+                    : Math.max(10, Math.round(10 + total * 0.35));
+      if (rt.playMode === 'order' && rank !== 'C') baseCoins += (rank === 'S' ? 15 : rank === 'A' ? 12 : 5);
+      const sTip = rank === 'S' ? 40 : rank === 'A' ? 15 : 0;
+      const proBonus = hasPack('tool_uv_pro') ? Math.round((baseCoins + sTip) * 0.25) : 0;
+      const targetCoins = baseCoins + sTip + proBonus;
+
+      const isFirstScore = rt.bestHandRep === 0 && rt.bestHandCoins === 0;
+      const deltaCoins = Math.max(0, targetCoins - rt.bestHandCoins);
+      const deltaRep = Math.max(0, total - rt.bestHandRep);
+      if (targetCoins > rt.bestHandCoins) rt.bestHandCoins = targetCoins;
+      if (total > rt.bestHandRep) rt.bestHandRep = total;
+
+      // 更新永久存檔與口碑積分（檢查是否有新的 VIP 推薦公主慕名而來！）
+      const prevRep = save.reputation;
+      save.coins += deltaCoins;
+      save.reputation += deltaRep;
+      if (isFirstScore) save.completedCount += 1;
+
+      const newlyUnlockedVips = PRINCESSES.filter(pr =>
+        pr.unlockRep > 0 && prevRep < pr.unlockRep && save.reputation >= pr.unlockRep && !save.unlockedVIPs.includes(pr.id)
+      );
+      newlyUnlockedVips.forEach(pr => save.unlockedVIPs.push(pr.id));
+      rt.pendingVipQueue.push(...newlyUnlockedVips);
+
+      persistSave();
+      updateTopHUD();
+
+      rt.lastScoreResult = { total, stars, rank, careScore, paintScore, wishScore, glamScore, earnedCoins: deltaCoins, targetCoins, sTip, proBonus, princess: p };
+
+      // 擷取剛完成的美甲特寫照放進公主感謝舞台！
+      const handDataUrl = captureCleanHandSnapshot(420, 315);
+
+      document.getElementById('score-princess-img').src = p.img;
+      document.getElementById('score-hand-preview').src = handDataUrl;
+      document.getElementById('score-princess-mood').textContent =
+        rank === 'S' ? '💖' : rank === 'A' ? '✨' : rank === 'B' ? '🌸' : '💭';
+
+      const banner = document.getElementById('score-stage-banner');
+      banner.className = rank === 'S'
+        ? 'relative rounded-3xl bg-gradient-to-r from-amber-100 via-pink-100 to-purple-100 border-2 border-amber-400 p-3 overflow-hidden'
+        : rank === 'A'
+          ? 'relative rounded-3xl bg-gradient-to-r from-pink-100 via-rose-50 to-purple-100 border-2 border-pink-300 p-3 overflow-hidden'
+          : rank === 'B'
+            ? 'relative rounded-3xl bg-gradient-to-r from-sky-50 via-pink-50 to-amber-50 border-2 border-sky-300 p-3 overflow-hidden'
+            : 'relative rounded-3xl bg-gradient-to-r from-slate-100 via-rose-50 to-amber-50 border-2 border-rose-300 p-3 overflow-hidden';
+
+      document.getElementById('score-rank-badge').textContent =
+        rank === 'S' ? '👑 S 級皇室御用美甲師'
+        : rank === 'A' ? '✨ A 級夢幻派對美甲師'
+        : rank === 'B' ? '🌸 B 級可愛實習美甲師'
+        : '💭 C 級還差一點點喔！';
+      document.getElementById('score-stars').textContent = '⭐'.repeat(stars);
+      document.getElementById('score-total').textContent = String(total);
+      document.getElementById('score-breakdown').innerHTML = `
+        <div class="rounded-xl bg-amber-50 px-2 py-1 border border-amber-200">📜 派對主題：${wishScore}/40</div>
+        <div class="rounded-xl bg-pink-50 px-2 py-1 border border-pink-200">🎨 塗色飽滿：${paintScore}/25</div>
+        <div class="rounded-xl bg-sky-50 px-2 py-1 border border-sky-200">🧼 保養照燈：${careScore}/20</div>
+        <div class="rounded-xl bg-purple-50 px-2 py-1 border border-purple-200">💍 華麗珠寶：${glamScore}/15</div>
+      `;
+
+      document.getElementById('score-coins-earned').textContent = String(deltaCoins);
+      const detailParts = [];
+      if (!isFirstScore && deltaCoins === 0 && deltaRep === 0) {
+        detailParts.push(`本手最高已領 ${rt.bestHandCoins} 金幣，再改得更貼合主題就能補領差額喔！`);
+      } else {
+        if (!isFirstScore) detailParts.push(`修改進步補發！`);
+        else {
+          detailParts.push(`基礎 +${baseCoins}`);
+          if (sTip > 0) detailParts.push(`${rank}級小費 +${sTip}`);
+          if (proBonus > 0) detailParts.push(`鑽石光療機 +${proBonus}`);
+        }
+        detailParts.push(`口碑 +${deltaRep} 分`);
+      }
+      document.getElementById('score-coins-detail').textContent = detailParts.join(' · ');
+
+      // 公主親自登場感謝台詞！
+      document.getElementById('score-princess-thankyou').textContent =
+        rank === 'S'
+          ? `${p.emoji} ${p.name} 開心地抱住妳：「太謝謝妳幫我做這麼夢幻的『${p.wish.title}』美甲！我超級喜歡，明天一定要介紹其他公主來找妳！」💖`
+          : rank === 'A'
+            ? `${p.emoji} ${p.name} 笑咪咪地鞠躬致謝：「謝謝妳！這雙美甲好漂亮好適合我的派對，大家都一定會稱讚我的小手！」✨`
+            : rank === 'B'
+              ? `${p.emoji} ${p.name} 溫柔地說：「謝謝妳幫我打扮～不過好像跟『${p.wish.title}』的願望還差一點點，要不要點『💅 繼續修改這隻手』再幫我調整呢？」🌸`
+              : `${p.emoji} ${p.name} 歪歪頭說：「哎呀！這跟『${p.wish.title}』想要的造型不太一樣耶～快點下面『💅 繼續修改這隻手』照著提示補畫拿高分吧！」💭`;
+
+      // 具體扣分原因與進步小提示（未達 S 級時顯示！）
+      const tips = [];
+      if (rt.playMode === 'order') {
+        if (colorHits < 5) tips.push(`💅 派對色系符合 ${colorHits}/5 指（需要：${p.wish.colorLabel}）`);
+        if (decorHits < 3) tips.push(`💎 主題飾品貼了 ${decorHits}/3 指（需要：${p.wish.decorLabel}）`);
+        if (!hitShape) tips.push(`✂️ 第 2 步修成「${p.wish.shapeLabel}」會更符合派對喔！`);
+      }
+      if (avgCov < 0.65) tips.push(`🎨 指甲再塗滿一點（目前飽滿度 ${Math.round(avgCov * 100)}%）`);
+      if (!rt.spaEverDone) tips.push(`🫧 還沒做第 1 步泡泡 SPA 洗手喔！`);
+      if (!rt.uvCured) tips.push(`💡 記得去第 6 步照光療燈定型，可加 6 分！`);
+      if (!hasRing || !hasBracelet) tips.push(`💍 第 7 步同時戴上戒指＋手鍊，珠寶分數滿分！`);
+
+      const tipsBox = document.getElementById('score-tips-box');
+      if (tips.length > 0 && total < 96) {
+        tipsBox.innerHTML = `<div class="mb-0.5">💡 這樣改分數馬上飆高：</div>` + tips.slice(0, 4).map(t => `<div>• ${t}</div>`).join('');
+        tipsBox.classList.remove('hidden');
+      } else {
+        tipsBox.classList.add('hidden');
+      }
+
+      document.getElementById('save-polaroid-btn').disabled = false;
+      document.getElementById('save-polaroid-btn').textContent = '📸 收藏拍立得';
+      document.getElementById('score-modal').classList.remove('hidden');
+
+      if (rank === 'S' || rank === 'A') {
+        audio.playFanfare();
+        audio.playCoin();
+      } else if (rank === 'B') {
+        audio.playMagic();
+        audio.playCoin();
+      } else {
+        audio.playTap();
+      }
+      audio.speak(rank === 'S' ? 'thank_you' : rank === 'A' ? 'score_a' : rank === 'B' ? 'score_b' : 'score_c');
+    }
+
+    function checkAndShowNextVip() {
+      if (rt.pendingVipQueue.length === 0) return false;
+      const vip = rt.pendingVipQueue.shift();
+      document.getElementById('vip-princess-img').src = vip.img;
+      document.getElementById('vip-princess-name').textContent = `${vip.emoji} ${vip.name}`;
+      document.getElementById('vip-referral-badge').textContent = `💌 是「${vip.referrer}」介紹來的！`;
+      document.getElementById('vip-speech').textContent = vip.vipIntro;
+      document.getElementById('vip-serve-now-btn').dataset.vipId = vip.id;
+      document.getElementById('vip-modal').classList.remove('hidden');
+      audio.playFanfare();
+      audio.speak(vip.vipClip);
+      return true;
+    }
+
+    function capturePolaroidToAlbum() {
+      const dataUrl = captureCleanHandSnapshot(480, 360);
+      const p = getPrincess();
+      const res = rt.lastScoreResult || { total: 90, stars: 5 };
+      const d = new Date();
+      save.album.unshift({
+        id: Date.now(),
+        dataUrl,
+        princessName: p.name,
+        emoji: p.emoji,
+        score: res.total,
+        stars: res.stars,
+        date: `${d.getMonth() + 1}/${d.getDate()}`
+      });
+      if (save.album.length > 12) save.album.pop();
+      persistSave();
+      audio.playGem();
+      audio.speak('album_saved');
+      const btn = document.getElementById('save-polaroid-btn');
+      btn.disabled = true;
+      btn.textContent = '✅ 已收進相簿！';
+    }
+
+    // --------------------------------------------------------------------------
+    // 11. UI 渲染（頂部狀態、7步驟列、許願卡、底部工具托盤、大廳、商店、相簿）
+    // --------------------------------------------------------------------------
+    function say(text, clipId = null) {
+      document.getElementById('speech-text').textContent = text;
+      const pill = document.getElementById('speech-pill');
+      pill.classList.remove('pop-in'); void pill.offsetWidth; pill.classList.add('pop-in');
+      if (clipId) audio.speak(clipId);
+    }
+
+    function applyTableTheme() {
+      const shell = document.getElementById('app-shell');
+      shell.className = `${save.activeTable || 'table-pink'} relative w-screen h-[100dvh] flex flex-col overflow-hidden`;
+    }
+
+    function updateTopHUD() {
+      const p = getPrincess();
+      document.getElementById('hud-princess-img').src = p.img;
+      document.getElementById('hud-princess-name').textContent = `${p.emoji} ${p.name}`;
+      document.getElementById('hud-mode-tag').textContent = rt.playMode === 'order' ? '📜 許願訂單' : '🎨 自由創作';
+      document.getElementById('hud-rep').textContent = String(save.reputation);
+      document.getElementById('hud-coins').textContent = String(save.coins);
+      document.getElementById('lobby-coins').textContent = String(save.coins);
+      document.getElementById('shop-coins').textContent = String(save.coins);
+      document.getElementById('mute-btn').textContent = (save.settings.sfx || save.settings.voice) ? '🔊' : '🔇';
+
+      // 若有負擔得起的新商品，在商店按鈕亮小紅點提示
+      const canBuyAny = SHOP_ITEMS.some(it => !hasPack(it.id) && save.coins >= it.cost);
+      document.getElementById('shop-badge-dot').classList.toggle('hidden', !canBuyAny);
+    }
+
+    function isStepDone(stepId) {
+      if (stepId === 1) return rt.spaEverDone;
+      if (stepId === 2) return rt.nails.every(n => n.filed >= 100);
+      if (stepId === 3) return rt.nails.every(n => n.baseCoat);
+      if (stepId === 4) return rt.nails.every(n => getNailCoverage(n) >= 0.45);
+      if (stepId === 5) return rt.nails.some(n => n.decors.length > 0);
+      if (stepId === 6) return rt.uvCured;
+      if (stepId === 7) return rt.selectedRing !== 'none' || rt.selectedBracelet !== 'none';
+      return false;
+    }
+
+    function renderStepBar() {
+      const bar = document.getElementById('step-bar');
+      bar.innerHTML = STEPS.map(s => {
+        const active = rt.step === s.id;
+        const done = isStepDone(s.id);
+        return `
+          <button data-step="${s.id}" class="step-btn shrink-0 rounded-xl px-2 sm:px-2.5 py-1 text-[10px] sm:text-xs font-black bg-white text-[#4a3728] whitespace-nowrap ${active ? 'step-active' : ''} ${done ? 'step-done' : ''}">
+            ${done && !active ? '✅' : s.icon} ${s.label}
+          </button>`;
+      }).join('');
+      bar.querySelectorAll('[data-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          audio.unlock(); audio.playTap();
+          setStep(Number(btn.dataset.step));
+        });
+      });
+    }
+
+    function renderWishPill() {
+      const box = document.getElementById('wish-pill');
+      const p = getPrincess();
+      if (rt.playMode === 'free') {
+        box.innerHTML = `<span>🎨 自由創作模式：想塗什麼顏色、貼什麼鑽都可以，盡情發揮創意！</span>`;
+        return;
+      }
+      const colorHits = rt.nails.filter(n => getNailCoverage(n) >= 0.35 && p.wish.preferredColors.includes(n.primaryPolish)).length;
+      const decorHits = rt.nails.filter(n => n.decors.some(d => p.wish.preferredDecors.includes(d.id))).length;
+      const okC = colorHits >= 5;
+      const okD = decorHits >= 3;
+      const okS = p.wish.preferredShapes.includes(rt.nailShape);
+      box.innerHTML = `
+        <span class="text-pink-700">📜 ${p.wish.title}：</span>
+        <span class="rounded-full px-2 py-0.5 ${okC ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-white text-pink-700 border-pink-200'} border">${okC ? '✅' : '💅'} ${p.wish.colorLabel} (${colorHits}/5)</span>
+        <span class="rounded-full px-2 py-0.5 ${okS ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-white text-amber-800 border-amber-200'} border">${okS ? '✅' : '✂️'} ${p.wish.shapeLabel}</span>
+        <span class="rounded-full px-2 py-0.5 ${okD ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-white text-purple-700 border-purple-200'} border">${okD ? '✅' : '💎'} ${p.wish.decorLabel} (${Math.min(3, decorHits)}/3)</span>
+      `;
+    }
+
+    function updateStepProgress(pct) {
+      const pill = document.getElementById('step-progress-pill');
+      document.getElementById('step-progress-val').textContent = `${Math.min(100, Math.max(0, pct))}%`;
+      pill.classList.remove('hidden');
+    }
+
+    function updateFingerZoomBar() {
+      const bar = document.getElementById('finger-zoom-bar');
+      const prevBtn = document.getElementById('zoom-prev-btn');
+      const nextBtn = document.getElementById('zoom-next-btn');
+      const show = (rt.step === 4 || rt.step === 5) && !rt.uvCuring;
+      bar.classList.toggle('hidden', !show);
+      const showArrows = show && rt.zoomFinger !== null;
+      prevBtn.classList.toggle('hidden', !showArrows);
+      nextBtn.classList.toggle('hidden', !showArrows);
+      if (!show) return;
+      const zBtn = document.getElementById('zoom-toggle-btn');
+      zBtn.textContent = rt.zoomFinger !== null ? '🖐️ 看全部五指' : '🔍 放大單指塗';
+      const pills = document.getElementById('finger-pills');
+      pills.innerHTML = FINGER_NAMES.map((nm, i) => `
+        <button data-fidx="${i}" class="story-btn rounded-lg px-2 py-0.5 text-[10px] font-black ${(rt.zoomFinger === i || (rt.zoomFinger === null && rt.activeFinger === i)) ? 'active-tool' : 'bg-white'}">
+          ${nm.slice(0, 2)}
+        </button>`).join('');
+      pills.querySelectorAll('[data-fidx]').forEach(b => {
+        b.addEventListener('click', () => {
+          audio.playTap();
+          const idx = Number(b.dataset.fidx);
+          rt.activeFinger = idx;
+          if (rt.zoomFinger !== null) rt.zoomFinger = idx;
+          updateFingerZoomBar();
+        });
+      });
+    }
+
+    function updateStepOverlays() {
+      if (rt.step !== 4 && rt.step !== 5) rt.zoomFinger = null;
+      updateFingerZoomBar();
+      const progPill = document.getElementById('step-progress-pill');
+      progPill.classList.toggle('hidden', ![1, 2, 3].includes(rt.step));
+      if (rt.step === 1) {
+        updateStepProgress(rt.spaDone ? 100 : rt.spaSub === 'soap' ? Math.round((Math.min(26, rt.spaBubbles.length) / 26) * 100) : rt.spaSub === 'dry' ? Math.round(rt.spaDryPct) : 50);
+      } else if (rt.step === 2) {
+        updateStepProgress(Math.round(rt.nails.reduce((s, n) => s + n.filed, 0) / 5));
+      } else if (rt.step === 3) {
+        updateStepProgress(Math.round((rt.nails.filter(n => n.baseCoat).length / 5) * 100));
+      }
+
+      const fab = document.getElementById('next-step-fab');
+      if (rt.step < 7) {
+        fab.textContent = `下一步：${STEPS[rt.step].icon} ▶`;
+        fab.className = 'story-btn absolute bottom-2 right-2 z-20 rounded-2xl bg-gradient-to-r from-amber-200 to-pink-200 px-3.5 py-2 text-xs sm:text-sm font-black text-[#4a3728] whitespace-nowrap';
+      } else {
+        fab.textContent = '✨ 完成評分賺金幣！';
+        fab.className = 'story-btn shimmer-gold absolute bottom-2 right-2 z-20 rounded-2xl bg-gradient-to-r from-amber-300 via-pink-400 to-rose-400 px-4 py-2 text-xs sm:text-sm font-black text-white whitespace-nowrap';
+      }
+    }
+
+    function setStep(stepId) {
+      rt.step = stepId;
+      renderStepBar();
+      renderToolTray();
+      updateStepOverlays();
+
+      const stepVoice = {
+        1: ['第一步：用手指在公主手上搓出香香泡泡、沖水擦乾！洗好後想再多洗幾次泡泡也可以喔！🫧', 'step1_spa'],
+        2: ['第二步：選一個符合派對的指甲形狀，用磨甲板滑過 5 根指尖磨光滑吧！✂️', 'step2_shape'],
+        3: ['第三步：滑過五根指甲刷上透明亮澤護甲底油！🧴', 'step3_base'],
+        4: ['第四步：選喜歡的指甲油上色！點「🔍 放大單指塗」可以一指一指畫，還能一鍵複製五指喔！💅', 'step4_polish'],
+        5: ['第五步：選精緻手繪貼紙或立體水鑽，直接點在指甲上貼起來！💎', 'step5_decor'],
+        6: ['第六步：按下「💡 開啟魔法光療機」照燈 3 秒，讓美甲像寶石一樣閃耀！', 'step6_lamp'],
+        7: ['最後一步：幫公主混搭漂亮的寶石戒指和手鍊，就可以按右下角請公主登場評分囉！💍', 'step7_ring']
+      }[stepId];
+      if (stepVoice) say(stepVoice[0], stepVoice[1]);
+    }
+
+    function renderToolTray() {
+      const tray = document.getElementById('tool-tray');
+      if (rt.step === 1) {
+        const subs = [
+          { id: 'soap', icon: '🧼', label: '1. 搓香香泡泡' },
+          { id: 'rinse', icon: '🚿', label: '2. 花瓣水沖淨' },
+          { id: 'dry', icon: '🧻', label: '3. 毛巾擦乾' }
+        ];
+        tray.innerHTML = `
+          <div class="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+            ${subs.map(s => `
+              <button data-spa="${s.id}" class="story-btn rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-black ${rt.spaSub === s.id ? 'active-tool' : 'bg-white'}">
+                ${s.icon} ${s.label}
+              </button>`).join('')}
+            ${rt.spaDone ? `<button id="spa-rewash-btn" class="story-btn rounded-xl bg-sky-100 px-3 py-1.5 sm:py-2 text-xs font-black text-sky-800">🔄 再洗一次泡泡</button>` : ''}
+            <button id="spa-quick-btn" class="story-btn rounded-xl bg-emerald-100 px-3 py-1.5 sm:py-2 text-xs font-black text-emerald-800">✨ 一鍵泡泡洗好</button>
+          </div>`;
+        tray.querySelectorAll('[data-spa]').forEach(b => b.onclick = () => {
+          audio.playTap();
+          rt.spaSub = b.dataset.spa;
+          if (b.dataset.spa === 'soap') {
+            rt.spaDone = false;
+            rt.spaDryPct = 0;
+          }
+          renderToolTray();
+          updateStepOverlays();
+        });
+        const rewashBtn = document.getElementById('spa-rewash-btn');
+        if (rewashBtn) {
+          rewashBtn.onclick = () => {
+            audio.playBubble();
+            rt.spaSub = 'soap';
+            rt.spaBubbles = [];
+            rt.spaDryPct = 0;
+            rt.spaDone = false;
+            renderToolTray();
+            updateStepOverlays();
+            say('再洗一次香噴噴泡泡浴！用手滑動搓出綿密泡泡吧！🫧');
+          };
+        }
+        document.getElementById('spa-quick-btn').onclick = () => {
+          rt.spaBubbles = []; rt.spaDryPct = 100; rt.spaSub = 'done'; rt.spaDone = true; rt.spaEverDone = true;
+          audio.playFanfare(); spawnSparkle(400, 290, '✨', 12);
+          renderStepBar(); renderToolTray(); updateStepOverlays();
+          say('哇！小手洗得白白嫩嫩香噴噴的！想再洗一次隨時按「🔄 再洗一次泡泡」喔！', 'step1_done');
+        };
+      } else if (rt.step === 2) {
+        tray.innerHTML = `
+          <div class="flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${NAIL_SHAPES.map(sh => {
+              const locked = !hasPack(sh.reqPack);
+              return `
+                <button data-shape="${sh.id}" class="story-btn shrink-0 rounded-xl px-3 py-1.5 text-xs font-black ${rt.nailShape === sh.id ? 'active-tool' : locked ? 'bg-slate-100 text-slate-400' : 'bg-white'}">
+                  ${locked ? '🔒' : sh.icon} ${sh.name}
+                </button>`;
+            }).join('')}
+            <button id="file-all-btn" class="story-btn shrink-0 rounded-xl bg-emerald-100 px-3 py-1.5 text-xs font-black text-emerald-800">✨ 一鍵全磨好</button>
+          </div>`;
+        tray.querySelectorAll('[data-shape]').forEach(b => b.onclick = () => {
+          const sh = NAIL_SHAPES.find(x => x.id === b.dataset.shape);
+          if (!hasPack(sh.reqPack)) { openShop('tools'); return; }
+          audio.playTap(); rt.nailShape = sh.id; renderToolTray(); renderWishPill();
+        });
+        document.getElementById('file-all-btn').onclick = () => {
+          rt.nails.forEach(n => { n.filed = 100; });
+          audio.playMagic(); spawnSparkle(400, 210, '✨', 12);
+          renderStepBar(); updateStepOverlays();
+          say('五根指甲都修得好整齊好光滑喔！', 'step2_done');
+        };
+      } else if (rt.step === 3) {
+        tray.innerHTML = `
+          <div class="flex items-center justify-center gap-2.5 flex-wrap">
+            <span class="text-xs sm:text-sm font-black text-pink-700">🧴 用手指滑過五根指甲，塗上果凍護甲底油！</span>
+            <button id="base-all-btn" class="story-btn rounded-xl bg-pink-200 px-3.5 py-2 text-xs sm:text-sm font-black text-[#4a3728]">✨ 一鍵五指塗好底油</button>
+          </div>`;
+        document.getElementById('base-all-btn').onclick = () => {
+          rt.nails.forEach(n => { n.baseCoat = true; });
+          audio.playMagic(); spawnSparkle(400, 220, '✨', 12);
+          renderStepBar(); updateStepOverlays();
+          say('底油刷好囉，指甲變得好有光澤喔！', 'step3_done');
+        };
+      } else if (rt.step === 4) {
+        const tabs = [
+          { id: 'solid', label: '🍬 純色', req: null },
+          { id: 'glitter', label: '✨ 亮粉', req: 'polish_glitter' },
+          { id: 'ombre', label: '🌈 漸層', req: 'polish_ombre' },
+          { id: 'cateye', label: '🌌 貓眼', req: 'polish_cateye' },
+          { id: 'pattern', label: '🪄 彩繪印章', req: 'tool_patterns' }
+        ];
+        const itemsHtml = rt.polishTab === 'pattern'
+          ? PATTERNS.map(pt => `
+              <button data-pat="${pt.id}" class="story-btn shrink-0 rounded-xl px-3 py-1.5 text-xs font-black ${rt.selectedPattern === pt.id ? 'active-tool' : 'bg-white'}">
+                ${pt.icon} ${pt.name}
+              </button>`).join('')
+          : POLISHES.filter(p => p.type === rt.polishTab).map(pol => {
+              const bg = pol.type === 'ombre'
+                ? `linear-gradient(180deg, ${pol.c1}, ${pol.c2}, ${pol.c3})`
+                : pol.type === 'cateye'
+                  ? `linear-gradient(135deg, ${pol.c1}, ${pol.band}, ${pol.c2})`
+                  : `linear-gradient(135deg, ${pol.c1}, ${pol.c2})`;
+              return `
+                <button data-pol="${pol.id}" class="story-btn shrink-0 flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs font-black ${rt.selectedPolish === pol.id ? 'active-tool' : 'bg-white'}">
+                  <span class="w-5 h-5 rounded-full border-2 border-[#6b5344] inline-block" style="background:${bg}"></span>
+                  <span>${pol.name}</span>
+                </button>`;
+            }).join('');
+
+        tray.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+            <div class="flex items-center gap-1">
+              ${tabs.map(t => {
+                const locked = !hasPack(t.req);
+                return `<button data-ptab="${t.id}" class="story-btn shrink-0 rounded-lg px-2 py-1 text-[11px] font-black ${rt.polishTab === t.id ? 'active-tool' : locked ? 'bg-slate-100 text-slate-400' : 'bg-pink-50'}">${locked ? '🔒' : ''}${t.label}</button>`;
+              }).join('')}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="copy-five-btn" class="story-btn rounded-lg bg-amber-200 px-2.5 py-1 text-[11px] font-black text-[#4a3728]">✨ 複製到 5 指</button>
+              <button id="clear-nail-btn" class="story-btn rounded-lg bg-white px-2 py-1 text-[11px] font-black text-rose-600">🧽 卸甲</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">${itemsHtml}</div>`;
+
+        tray.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => {
+          const tab = tabs.find(t => t.id === b.dataset.ptab);
+          if (!hasPack(tab.req)) { openShop(tab.id === 'pattern' ? 'tools' : 'polish'); return; }
+          audio.playTap(); rt.polishTab = tab.id;
+          if (tab.id !== 'pattern') {
+            const first = POLISHES.find(p => p.type === tab.id);
+            if (first) rt.selectedPolish = first.id;
+          }
+          renderToolTray();
+        });
+        tray.querySelectorAll('[data-pol]').forEach(b => b.onclick = () => {
+          audio.playTap(); rt.selectedPolish = b.dataset.pol; renderToolTray();
+        });
+        tray.querySelectorAll('[data-pat]').forEach(b => b.onclick = () => {
+          audio.playTap(); rt.selectedPattern = b.dataset.pat; renderToolTray();
+        });
+        document.getElementById('copy-five-btn').onclick = copyActiveFingerToAll;
+        document.getElementById('clear-nail-btn').onclick = () => {
+          audio.playTap();
+          const idx = rt.zoomFinger !== null ? rt.zoomFinger : rt.activeFinger;
+          const n = rt.nails[idx];
+          n.paintCtx.clearRect(0, 0, NAIL_TEX_W, NAIL_TEX_H);
+          n.covCtx.clearRect(0, 0, 24, 32);
+          n.primaryPolish = null;
+          n.usedPolishes.clear(); n.patterns = [];
+          renderStepBar(); renderWishPill();
+        };
+      } else if (rt.step === 5) {
+        tray.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1">
+              <span class="text-[11px] font-black text-[#6b5344]">尺寸：</span>
+              ${[['小', 0.78], ['中', 1.0], ['大', 1.3]].map(([lb, sz]) => `
+                <button data-dsz="${sz}" class="story-btn rounded-lg px-2 py-0.5 text-[11px] font-black ${rt.decorSize === sz ? 'active-tool' : 'bg-white'}">${lb}</button>`).join('')}
+            </div>
+            <div class="flex items-center gap-1">
+              <button id="copy-decor-btn" class="story-btn rounded-lg bg-amber-200 px-2.5 py-1 text-[11px] font-black">✨ 複製裝飾到 5 指</button>
+              <button id="undo-decor-btn" class="story-btn rounded-lg bg-white px-2 py-1 text-[11px] font-black text-rose-600">↩️ 撤銷</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${DECORS.map(d => {
+              const locked = !hasPack(d.reqPack);
+              return `
+                <button data-dec="${d.id}" class="story-btn shrink-0 rounded-xl px-2.5 py-1 text-xs font-black ${rt.selectedDecor === d.id ? 'active-tool' : locked ? 'bg-slate-100 text-slate-400' : 'bg-white'}">
+                  ${locked ? '🔒' : d.icon} ${d.name}
+                </button>`;
+            }).join('')}
+          </div>`;
+        tray.querySelectorAll('[data-dsz]').forEach(b => b.onclick = () => { audio.playTap(); rt.decorSize = Number(b.dataset.dsz); renderToolTray(); });
+        tray.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => {
+          const d = DECORS.find(x => x.id === b.dataset.dec);
+          if (!hasPack(d.reqPack)) { openShop('decor'); return; }
+          audio.playTap(); rt.selectedDecor = d.id; renderToolTray();
+        });
+        document.getElementById('undo-decor-btn').onclick = () => {
+          const idx = rt.zoomFinger !== null ? rt.zoomFinger : rt.activeFinger;
+          if (rt.nails[idx].decors.length > 0) { rt.nails[idx].decors.pop(); audio.playTap(); renderWishPill(); }
+        };
+        document.getElementById('copy-decor-btn').onclick = () => {
+          const idx = rt.zoomFinger !== null ? rt.zoomFinger : rt.activeFinger;
+          const src = rt.nails[idx].decors;
+          for (let i = 0; i < 5; i++) {
+            if (i !== idx) rt.nails[i].decors = src.map(d => ({ ...d }));
+          }
+          audio.playMagic(); spawnSparkle(400, 230, '💎', 10); renderWishPill();
+        };
+      } else if (rt.step === 6) {
+        const isPro = hasPack('tool_uv_pro');
+        tray.innerHTML = `
+          <div class="flex items-center justify-center gap-3 flex-wrap py-0.5">
+            <button id="start-uv-btn" ${rt.uvCuring ? 'disabled' : ''} class="story-btn shimmer-gold rounded-2xl bg-gradient-to-r from-purple-300 via-pink-300 to-amber-200 px-6 py-2.5 text-sm font-black text-[#4a3728] ${rt.uvCuring ? 'opacity-70' : ''}">
+              ${rt.uvCuring ? '💜 魔法光療照射定型中…' : rt.uvCured ? '✨ 再照一次魔法光療燈！' : isPro ? '⚡ 開啟鑽石級魔法光療機（金幣 +25%）' : '💡 開啟魔法光療機照燈 3 秒！'}
+            </button>
+          </div>`;
+        document.getElementById('start-uv-btn').onclick = runUvLampCuring;
+      } else if (rt.step === 7) {
+        tray.innerHTML = `
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <span class="shrink-0 text-[11px] font-black text-pink-700 px-1">💍 戒指：</span>
+            ${RING_LIST.map(r => {
+              const locked = !hasPack(r.reqPack);
+              return `
+                <button data-ring="${r.id}" class="story-btn shrink-0 rounded-xl px-2.5 py-1 text-[11px] font-black ${rt.selectedRing === r.id ? 'active-tool' : locked ? 'bg-slate-100 text-slate-400' : 'bg-white'}">
+                  ${locked ? '🔒' : r.icon} ${r.name}
+                </button>`;
+            }).join('')}
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <span class="shrink-0 text-[11px] font-black text-purple-700 px-1">📿 手鍊：</span>
+            ${BRACELET_LIST.map(br => {
+              const locked = !hasPack(br.reqPack);
+              return `
+                <button data-bracelet="${br.id}" class="story-btn shrink-0 rounded-xl px-2.5 py-1 text-[11px] font-black ${rt.selectedBracelet === br.id ? 'active-tool' : locked ? 'bg-slate-100 text-slate-400' : 'bg-white'}">
+                  ${locked ? '🔒' : br.icon} ${br.name}
+                </button>`;
+            }).join('')}
+          </div>`;
+        tray.querySelectorAll('[data-ring]').forEach(b => b.onclick = () => {
+          const r = RING_LIST.find(x => x.id === b.dataset.ring);
+          if (!hasPack(r.reqPack)) { openShop('tools'); return; }
+          audio.playGem(); rt.selectedRing = r.id;
+          spawnSparkle(486, 224, '💍', 7);
+          renderStepBar(); renderToolTray();
+        });
+        tray.querySelectorAll('[data-bracelet]').forEach(b => b.onclick = () => {
+          const br = BRACELET_LIST.find(x => x.id === b.dataset.bracelet);
+          if (!hasPack(br.reqPack)) { openShop('tools'); return; }
+          audio.playGem(); rt.selectedBracelet = br.id;
+          spawnSparkle(406, 462, '✨', 8);
+          renderStepBar(); renderToolTray();
+        });
+      }
+    }
+
+    function renderPrincessLobby() {
+      const nextVip = PRINCESSES.find(p => !isPrincessUnlocked(p));
+      const repBox = document.getElementById('rep-progress-box');
+      if (nextVip) {
+        repBox.textContent = `⭐ 沙龍口碑 ${save.reputation} / ${nextVip.unlockRep} 分 → 解鎖 ${nextVip.emoji} ${nextVip.name}！`;
+      } else {
+        repBox.textContent = `👑 沙龍口碑 ${save.reputation} 分 · 全部 6 位公主都慕名來訪囉！`;
+      }
+
+      document.querySelectorAll('.play-mode-btn').forEach(b => {
+        b.classList.toggle('active-tool', b.dataset.playMode === rt.playMode);
+      });
+
+      const grid = document.getElementById('princess-grid');
+      grid.innerHTML = PRINCESSES.map(p => {
+        const unlocked = isPrincessUnlocked(p);
+        return `
+          <button data-pick-princess="${p.id}" class="story-btn text-left rounded-2xl overflow-hidden bg-gradient-to-b ${p.themeBg} flex flex-col ${unlocked ? 'hover:brightness-105' : 'opacity-85'}">
+            <div class="relative w-full aspect-square overflow-hidden bg-white">
+              <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover ${unlocked ? '' : 'grayscale brightness-75 blur-[1px]'}" />
+              ${p.referrer ? `<span class="absolute top-1.5 left-1.5 rounded-full bg-purple-600/90 px-2 py-0.5 text-[9px] font-black text-amber-200 border border-white/70">🌟 推薦 VIP</span>` : ''}
+              ${!unlocked ? `
+                <div class="absolute inset-0 bg-[#2e1065]/45 flex flex-col items-center justify-center p-2 text-center">
+                  <span class="text-2xl">🔒</span>
+                  <span class="mt-1 rounded-full bg-amber-300 px-2.5 py-0.5 text-[10px] font-black text-[#4a3728] border border-[#6b5344]">口碑 ${p.unlockRep} 分登場</span>
+                  <span class="mt-1 text-[10px] font-black text-white drop-shadow">由 ${p.referrer} 介紹</span>
+                </div>` : ''}
+            </div>
+            <div class="p-2 flex-1 flex flex-col justify-between bg-white/85">
+              <div class="text-xs sm:text-sm font-black text-[#4a3728]">${p.emoji} ${p.name}</div>
+              <div class="mt-0.5 text-[10px] font-bold text-[#6b5344] leading-snug">
+                ${unlocked ? (p.referrer ? `💌 ${p.referrer}介紹 · ${p.wish.colorLabel}` : `💖 喜歡：${p.wish.colorLabel}`) : `努力評分賺口碑，她就會慕名來訪喔！`}
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-pick-princess]').forEach(btn => {
+        btn.onclick = () => {
+          audio.unlock();
+          const p = PRINCESSES.find(x => x.id === btn.dataset.pickPrincess);
+          if (!isPrincessUnlocked(p)) {
+            audio.playTap();
+            alert(`🔒 ${p.name} 還沒來訪喔！\n累積美甲口碑分數達 ${p.unlockRep} 分（目前 ${save.reputation} 分），${p.referrer}就會介紹她來找妳做美甲喔！`);
+            return;
+          }
+          audio.playMagic();
+          document.getElementById('princess-modal').classList.add('hidden');
+          document.getElementById('close-princess-modal-btn').classList.remove('hidden');
+          resetSessionForPrincess(p.id, true);
+        };
+      });
+    }
+
+    function openShop(tab = 'polish') {
+      rt.shopTab = tab;
+      renderShop();
+      document.getElementById('shop-modal').classList.remove('hidden');
+    }
+
+    function renderShop() {
+      updateTopHUD();
+      document.querySelectorAll('.shop-tab-btn').forEach(b => b.classList.toggle('active-tool', b.dataset.shopTab === rt.shopTab));
+      const items = SHOP_ITEMS.filter(x => x.tab === rt.shopTab);
+      const grid = document.getElementById('shop-grid');
+      grid.innerHTML = items.map(it => {
+        const owned = hasPack(it.id);
+        const isActiveTable = it.tableClass && save.activeTable === it.tableClass;
+        const canAfford = save.coins >= it.cost;
+        return `
+          <div class="rounded-2xl bg-pink-50/70 p-3 border-2 border-[#6b5344] flex flex-col justify-between gap-2">
+            <div class="flex items-start gap-2.5">
+              <div class="w-11 h-11 rounded-2xl bg-white border-2 border-[#6b5344] flex items-center justify-center text-2xl shrink-0">${it.icon}</div>
+              <div>
+                <div class="text-sm font-black text-[#4a3728]">${it.name}</div>
+                <div class="text-[11px] font-bold text-[#6b5344] leading-snug mt-0.5">${it.desc}</div>
+              </div>
+            </div>
+            <button data-buy-id="${it.id}" class="story-btn w-full rounded-xl py-1.5 text-xs font-black ${
+              owned
+                ? (it.tableClass ? (isActiveTable ? 'bg-emerald-200 text-emerald-900' : 'bg-sky-200 text-sky-900') : 'bg-emerald-100 text-emerald-800')
+                : canAfford ? 'bg-amber-300 text-[#4a3728]' : 'bg-slate-200 text-slate-500'
+            }">
+              ${owned ? (it.tableClass ? (isActiveTable ? '✅ 使用中桌景' : '✨ 套用這個桌景') : '✅ 已擁有解鎖') : `💰 ${it.cost} 金幣購買解鎖`}
+            </button>
+          </div>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-buy-id]').forEach(btn => {
+        btn.onclick = () => {
+          audio.unlock();
+          const it = SHOP_ITEMS.find(x => x.id === btn.dataset.buyId);
+          if (!it) return;
+          if (hasPack(it.id)) {
+            if (it.tableClass) {
+              save.activeTable = it.tableClass;
+              persistSave(); applyTableTheme(); renderShop(); audio.playGem();
+            }
+            return;
+          }
+          if (save.coins < it.cost) {
+            audio.playTap();
+            audio.speak('shop_poor');
+            alert(`💰 金幣還差 ${it.cost - save.coins} 枚喔！再幫公主做一次美甲就能賺到好多金幣囉！`);
+            return;
+          }
+          save.coins -= it.cost;
+          save.unlockedShop.push(it.id);
+          if (it.tableClass) save.activeTable = it.tableClass;
+          persistSave();
+          applyTableTheme();
+          updateTopHUD();
+          renderShop();
+          renderToolTray();
+          audio.playFanfare();
+          audio.speak('shop_buy');
+        };
+      });
+    }
+
+    function renderAlbum() {
+      const grid = document.getElementById('album-grid');
+      if (save.album.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-10 text-center text-sm font-black text-[#8c6b53]">📸 相簿還空空的喔！完成美甲評分後按「收藏拍立得」就能保存作品囉！</div>`;
+        return;
+      }
+      grid.innerHTML = save.album.map(item => `
+        <div class="rounded-2xl bg-white p-2 border-2 border-[#6b5344] shadow flex flex-col">
+          <img src="${item.dataUrl}" class="w-full aspect-[4/3] object-cover rounded-xl border border-pink-200" />
+          <div class="mt-1.5 flex items-center justify-between text-[11px] font-black text-[#4a3728]">
+            <span>${item.emoji} ${item.princessName.split('・')[0]}</span>
+            <span class="text-pink-600">${item.score}分</span>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-bold text-[#7c5f4c] mt-0.5">
+            <span>${'⭐'.repeat(item.stars)}</span>
+            <button data-del-album="${item.id}" class="text-rose-500 hover:underline">刪除</button>
+          </div>
+        </div>`).join('');
+      grid.querySelectorAll('[data-del-album]').forEach(b => b.onclick = () => {
+        save.album = save.album.filter(x => String(x.id) !== b.dataset.delAlbum);
+        persistSave(); renderAlbum();
+      });
+    }
+
+    // --------------------------------------------------------------------------
+    // 12. 主渲染迴圈與事件綁定
+    // --------------------------------------------------------------------------
+    let lastTs = performance.now();
+
+    function renderMainCanvas(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const w = canvas.width / Math.min(2, window.devicePixelRatio || 1);
+      const h = canvas.height / Math.min(2, window.devicePixelRatio || 1);
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(viewOffX, viewOffY);
+      ctx.scale(viewScale, viewScale);
+
+      if (rt.zoomFinger !== null) drawZoomedFingerScene(now);
+      else drawFullHandScene(now);
+
+      drawParticles(dt);
+      drawActiveCursorTool();
+      ctx.restore();
+    }
+
+    function loop(now) {
+      renderMainCanvas(now);
+      requestAnimationFrame(loop);
+    }
+
+    function bindEvents() {
+      window.addEventListener('resize', resizeCanvas);
+
+      document.getElementById('switch-princess-btn').onclick = () => {
+        audio.unlock(); audio.playTap();
+        renderPrincessLobby();
+        document.getElementById('princess-modal').classList.remove('hidden');
+      };
+      document.getElementById('close-princess-modal-btn').onclick = () => {
+        document.getElementById('princess-modal').classList.add('hidden');
+      };
+      document.querySelectorAll('.play-mode-btn').forEach(b => b.onclick = () => {
+        audio.playTap();
+        rt.playMode = b.dataset.playMode;
+        renderPrincessLobby();
+        updateTopHUD();
+        renderWishPill();
+      });
+
+      document.getElementById('zoom-toggle-btn').onclick = () => {
+        audio.playTap();
+        rt.zoomFinger = rt.zoomFinger === null ? rt.activeFinger : null;
+        updateFingerZoomBar();
+      };
+      document.getElementById('zoom-prev-btn').onclick = () => {
+        audio.playTap();
+        const cur = rt.zoomFinger !== null ? rt.zoomFinger : rt.activeFinger;
+        rt.zoomFinger = (cur + 4) % 5;
+        rt.activeFinger = rt.zoomFinger;
+        updateFingerZoomBar();
+      };
+      document.getElementById('zoom-next-btn').onclick = () => {
+        audio.playTap();
+        const cur = rt.zoomFinger !== null ? rt.zoomFinger : rt.activeFinger;
+        rt.zoomFinger = (cur + 1) % 5;
+        rt.activeFinger = rt.zoomFinger;
+        updateFingerZoomBar();
+      };
+
+      document.getElementById('next-step-fab').onclick = () => {
+        audio.unlock(); audio.playTap();
+        if (rt.step < 7) setStep(rt.step + 1);
+        else computeScoreAndFinish();
+      };
+
+      // Score modal actions
+      document.getElementById('score-edit-again-btn').onclick = () => {
+        audio.playTap();
+        document.getElementById('score-modal').classList.add('hidden');
+        setStep(4);
+        say('好耶！我們再把指甲修改得更符合派對主題，等等再評一次拿更高分喔！💅✨');
+      };
+      document.getElementById('save-polaroid-btn').onclick = capturePolaroidToAlbum;
+      document.getElementById('score-open-shop-btn').onclick = () => {
+        document.getElementById('score-modal').classList.add('hidden');
+        if (!checkAndShowNextVip()) openShop('polish');
+      };
+      document.getElementById('score-next-btn').onclick = () => {
+        document.getElementById('score-modal').classList.add('hidden');
+        if (!checkAndShowNextVip()) {
+          renderPrincessLobby();
+          document.getElementById('princess-modal').classList.remove('hidden');
+        }
+      };
+
+      // VIP Arrival modal actions
+      document.getElementById('vip-serve-now-btn').onclick = () => {
+        const vipId = document.getElementById('vip-serve-now-btn').dataset.vipId;
+        document.getElementById('vip-modal').classList.add('hidden');
+        document.getElementById('princess-modal').classList.add('hidden');
+        document.getElementById('close-princess-modal-btn').classList.remove('hidden');
+        resetSessionForPrincess(vipId, false);
+        audio.playMagic();
+      };
+      document.getElementById('vip-close-btn').onclick = () => {
+        document.getElementById('vip-modal').classList.add('hidden');
+        if (!checkAndShowNextVip()) {
+          renderPrincessLobby();
+          document.getElementById('princess-modal').classList.remove('hidden');
+        }
+      };
+
+      // Shop & Album
+      document.getElementById('open-shop-btn').onclick = () => { audio.unlock(); audio.playTap(); openShop(rt.shopTab); };
+      document.getElementById('close-shop-btn').onclick = () => document.getElementById('shop-modal').classList.add('hidden');
+      document.querySelectorAll('.shop-tab-btn').forEach(b => b.onclick = () => {
+        audio.playTap(); rt.shopTab = b.dataset.shopTab; renderShop();
+      });
+
+      document.getElementById('open-album-btn').onclick = () => {
+        audio.unlock(); audio.playTap(); renderAlbum();
+        document.getElementById('album-modal').classList.remove('hidden');
+      };
+      document.getElementById('close-album-btn').onclick = () => document.getElementById('album-modal').classList.add('hidden');
+
+      // Settings & Mute
+      document.getElementById('mute-btn').onclick = () => {
+        audio.unlock();
+        const on = save.settings.sfx || save.settings.voice;
+        save.settings.sfx = !on; save.settings.voice = !on;
+        if (on) audio.stopVoice();
+        persistSave(); updateTopHUD();
+      };
+      document.getElementById('settings-btn').onclick = () => {
+        audio.playTap();
+        document.getElementById('toggle-voice').checked = save.settings.voice;
+        document.getElementById('toggle-sfx').checked = save.settings.sfx;
+        document.getElementById('settings-modal').classList.remove('hidden');
+      };
+      document.getElementById('close-settings-btn').onclick = () => document.getElementById('settings-modal').classList.add('hidden');
+      document.getElementById('toggle-voice').onchange = e => { save.settings.voice = e.target.checked; if (!e.target.checked) audio.stopVoice(); persistSave(); updateTopHUD(); };
+      document.getElementById('toggle-sfx').onchange = e => { save.settings.sfx = e.target.checked; persistSave(); updateTopHUD(); };
+
+      document.getElementById('parent-bonus-btn').onclick = () => {
+        audio.unlock(); save.coins += 200; persistSave(); updateTopHUD(); audio.playCoin();
+        document.getElementById('settings-modal').classList.add('hidden');
+        say('🎁 收到家長紅包 +200 金幣！快去夢幻商店買新指甲油和寶石吧！');
+      };
+      document.getElementById('parent-rep-btn').onclick = () => {
+        audio.unlock();
+        const prev = save.reputation;
+        save.reputation += 180;
+        const newly = PRINCESSES.filter(pr => pr.unlockRep > 0 && prev < pr.unlockRep && save.reputation >= pr.unlockRep && !save.unlockedVIPs.includes(pr.id));
+        newly.forEach(pr => save.unlockedVIPs.push(pr.id));
+        rt.pendingVipQueue.push(...newly);
+        persistSave(); updateTopHUD(); renderPrincessLobby();
+        document.getElementById('settings-modal').classList.add('hidden');
+        if (!checkAndShowNextVip()) {
+          audio.playFanfare();
+          say('🌟 全部 6 位迪士尼風公主都已經解鎖囉！');
+        }
+      };
+      document.getElementById('reset-save-btn').onclick = () => {
+        if (confirm('確定要清除美甲金幣、已買用品與相簿重新開始嗎？')) {
+          save = createDefaultSave();
+          persistSave(); applyTableTheme(); updateTopHUD(); renderPrincessLobby();
+          document.getElementById('settings-modal').classList.add('hidden');
+          document.getElementById('princess-modal').classList.remove('hidden');
+        }
+      };
+
+      // Safe iOS PWA home navigation
+      document.getElementById('home-link').onclick = e => {
+        e.preventDefault();
+        persistSave(); audio.stopVoice();
+        window.location.href = 'index.html';
+      };
+    }
+
+    function init() {
+      resizeCanvas();
+      applyTableTheme();
+      updateTopHUD();
+      renderStepBar();
+      renderWishPill();
+      renderToolTray();
+      updateStepOverlays();
+      renderPrincessLobby();
+      bindEvents();
+      requestAnimationFrame(loop);
+    }
+
+    init();
+  </script>
+</body>
+</html>
