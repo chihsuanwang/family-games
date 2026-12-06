@@ -209,7 +209,7 @@
 
     <!-- ================= BOTTOM INTERACTIVE TOOL TRAY ================= -->
     <footer class="relative z-20 shrink-0 px-2 pb-2 sm:px-3.5 sm:pb-2.5">
-      <div id="tool-tray" class="w-full max-w-4xl mx-auto rounded-2xl bg-white/95 px-2.5 py-2 story-pill flex flex-col gap-1.5">
+      <div id="tool-tray" class="w-full max-w-4xl mx-auto min-h-[74px] sm:min-h-[80px] rounded-2xl bg-white/95 px-2.5 py-2 story-pill flex flex-col justify-center gap-1.5">
         <!-- Populated dynamically per step -->
       </div>
     </footer>
@@ -1305,21 +1305,35 @@
     const ctx = canvas.getContext('2d');
     const LOGICAL_W = 800;
     const LOGICAL_H = 520;
+    // 智慧聚焦寬度：涵蓋完整公主纖手 (x=222..542) ＋ 兩側安全留白 ＋ 光療機！
+    // 在 iPad 橫向與電腦上表現與原本 100% 相同；在 Android / iPhone 直立窄螢幕上手會放大約 1.8 倍且絕不偏位！
+    const SAFE_W = 450;
+    const FOCUS_CX = 396;
     let viewScale = 1, viewOffX = 0, viewOffY = 0;
+    let lastCanvasCssW = 0, lastCanvasCssH = 0, lastCanvasDpr = 0;
 
-    function resizeCanvas() {
-      const wrap = document.getElementById('canvas-wrap');
-      const rect = wrap.getBoundingClientRect();
+    function resizeCanvas(force = false) {
+      const rect = canvas.getBoundingClientRect();
+      const cssW = Math.round(rect.width);
+      const cssH = Math.round(rect.height);
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      if (cssW < 2 || cssH < 2) return;
+      if (!force && cssW === lastCanvasCssW && cssH === lastCanvasCssH && dpr === lastCanvasDpr) return;
+
+      lastCanvasCssW = cssW;
+      lastCanvasCssH = cssH;
+      lastCanvasDpr = dpr;
+      canvas.width = Math.max(1, Math.floor(cssW * dpr));
+      canvas.height = Math.max(1, Math.floor(cssH * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      viewScale = Math.min(rect.width / LOGICAL_W, rect.height / LOGICAL_H);
-      viewOffX = (rect.width - LOGICAL_W * viewScale) / 2;
-      viewOffY = (rect.height - LOGICAL_H * viewScale) / 2;
+
+      viewScale = Math.min(cssW / SAFE_W, cssH / LOGICAL_H);
+      viewOffX = cssW / 2 - FOCUS_CX * viewScale;
+      viewOffY = (cssH - LOGICAL_H * viewScale) / 2;
     }
 
     function clientToLogical(clientX, clientY) {
+      resizeCanvas(false); // 每次觸控前確保畫布像素與螢幕尺寸 100% 同步，絕不偏移！
       const rect = canvas.getBoundingClientRect();
       return {
         x: (clientX - rect.left - viewOffX) / viewScale,
@@ -1728,8 +1742,8 @@
         ctx.fillRect(190, scanY - 12, 420, 24);
       }
 
-      // 頂部流線珍珠粉紅 3D 拱形光療機外罩
-      const archG = ctx.createLinearGradient(170, 4, 170, 88);
+      // 頂部流線珍珠粉紅 3D 拱形光療機外罩（收束至 SAFE_W 內，手機直立也能完整顯示！）
+      const archG = ctx.createLinearGradient(186, 4, 186, 88);
       if (pro) {
         archG.addColorStop(0, '#fef9c3'); archG.addColorStop(0.35, '#f5d0fe'); archG.addColorStop(1, '#c084fc');
       } else {
@@ -1739,24 +1753,24 @@
       ctx.strokeStyle = '#6b5344';
       ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.moveTo(168, 86);
-      ctx.bezierCurveTo(194, 4, 606, 4, 632, 86);
-      ctx.lineTo(602, 92);
-      ctx.bezierCurveTo(576, 36, 224, 36, 198, 92);
+      ctx.moveTo(188, 86);
+      ctx.bezierCurveTo(212, 4, 580, 4, 604, 86);
+      ctx.lineTo(578, 92);
+      ctx.bezierCurveTo(556, 36, 236, 36, 214, 92);
       ctx.closePath();
       ctx.fill(); ctx.stroke();
 
       // 拱頂數位愛心倒數面板
       ctx.fillStyle = active ? '#581c87' : '#ffffff';
       ctx.strokeStyle = '#6b5344'; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.roundRect(318, 10, 164, 34, 17); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(314, 10, 164, 34, 17); ctx.fill(); ctx.stroke();
 
       ctx.fillStyle = active ? '#fde047' : '#7e22ce';
       ctx.font = '900 14px "Noto Sans TC"';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(
         active ? `✨ 光療定型中 ${rt.uvSecLeft}s ✨` : (pro ? '⚡ 鑽石級光療機就緒' : '💡 魔法光療機就緒'),
-        400, 27
+        396, 27
       );
       ctx.restore();
     }
@@ -2271,14 +2285,13 @@
     function handleStagePointer(lx, ly, isDownClick) {
       if (rt.uvCuring) return;
 
-      // === STEP 1: 手部泡泡 SPA（隨時可無限次重洗！）===
+      // === STEP 1: 手部泡泡 SPA（擦乾完成後保持乾淨發亮；想重洗只需點「🔄 再洗一次泡泡」或「🧼 搓香香泡泡」！）===
       if (rt.step === 1) {
         if (lx < 185 || lx > 605 || ly < 35 || ly > 495) return;
-        // 如果已經洗完又在手上滑動，自動回到搓泡泡模式讓妹妹開心地再洗一次！
         if (rt.spaSub === 'done') {
-          rt.spaSub = 'soap';
-          rt.spaDone = false;
-          renderToolTray();
+          // 擦乾完成後手指繼續滑過只會閃出香香星光，絕不會誤觸變回泡泡！
+          if (Math.random() < 0.28) spawnSparkle(lx, ly, '✨', 1);
+          return;
         }
         if (rt.spaSub === 'soap') {
           const tooClose = rt.spaBubbles.some(b => Math.hypot(b.x - lx, b.y - ly) < 15);
@@ -2443,6 +2456,11 @@
       rt.lastPt = null;
       rt.cursorPt = null;
     });
+    window.addEventListener('pointercancel', () => {
+      rt.isPointerDown = false;
+      rt.lastPt = null;
+      rt.cursorPt = null;
+    });
 
     // --------------------------------------------------------------------------
     // 10. 魔法工具（全指填滿 / 複製五指 / 卸甲 / 光療照燈 / 4 維度評分與口碑推薦解鎖！）
@@ -2563,7 +2581,10 @@
       const sc = snap.getContext('2d');
       sc.fillStyle = '#fff1f5';
       sc.fillRect(0, 0, w, h);
-      sc.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, w, h);
+      const fitScale = Math.min(w / canvas.width, h / canvas.height);
+      const dw = canvas.width * fitScale;
+      const dh = canvas.height * fitScale;
+      sc.drawImage(canvas, 0, 0, canvas.width, canvas.height, (w - dw) / 2, (h - dh) / 2, dw, dh);
       rt.zoomFinger = prevZoom;
       rt.isPointerDown = prevDown;
       rt.step = prevStep;
@@ -2959,6 +2980,9 @@
           if (b.dataset.spa === 'soap') {
             rt.spaDone = false;
             rt.spaDryPct = 0;
+          } else if (b.dataset.spa === 'dry' && rt.spaDryPct >= 100) {
+            rt.spaDryPct = 0;
+            rt.spaDone = false;
           }
           renderToolTray();
           updateStepOverlays();
@@ -3323,10 +3347,12 @@
     let lastTs = performance.now();
 
     function renderMainCanvas(now) {
+      resizeCanvas(false); // 步驟切換、工具列換行、手機網址列伸縮時即時同步比例，讓 7 步驟手型永遠一致不變形！
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
-      const w = canvas.width / Math.min(2, window.devicePixelRatio || 1);
-      const h = canvas.height / Math.min(2, window.devicePixelRatio || 1);
+      const dpr = lastCanvasDpr || Math.min(2, window.devicePixelRatio || 1);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
       ctx.clearRect(0, 0, w, h);
 
       ctx.save();
@@ -3347,7 +3373,11 @@
     }
 
     function bindEvents() {
-      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('resize', () => resizeCanvas(true));
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => resizeCanvas(false));
+        ro.observe(document.getElementById('canvas-wrap'));
+      }
 
       document.getElementById('switch-princess-btn').onclick = () => {
         audio.unlock(); audio.playTap();
