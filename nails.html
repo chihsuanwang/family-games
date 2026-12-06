@@ -163,14 +163,14 @@
 
     <!-- ================= CENTER STAGE (WISH STRIP + INTERACTIVE HAND CANVAS) ================= -->
     <main class="relative flex-1 min-h-0 flex flex-col items-center justify-between px-2 pb-1 overflow-hidden">
-      <!-- Princess Speech & Wish Bar -->
-      <div class="w-full max-w-3xl flex flex-wrap items-center justify-center gap-1.5 z-20 shrink-0">
-        <div id="speech-pill" class="rounded-2xl bg-white/95 px-3 py-1 story-pill text-center max-w-xl">
-          <div id="speech-text" class="text-[11px] sm:text-xs font-black text-[#4a3728] leading-snug">
+      <!-- Princess Speech & Wish Bar (固定高度，避免台詞長短或標籤換行造成畫布跳動！) -->
+      <div class="w-full max-w-4xl flex flex-col items-center gap-1 z-20 shrink-0">
+        <div id="speech-pill" class="w-full max-w-2xl h-[30px] sm:h-[32px] rounded-2xl bg-white/95 px-3 story-pill flex items-center justify-center overflow-hidden">
+          <div id="speech-text" class="text-[11px] sm:text-xs font-black text-[#4a3728] leading-none truncate">
             歡迎來到公主夢幻美甲沙龍！先幫公主的小手做泡泡 SPA 吧！🫧
           </div>
         </div>
-        <div id="wish-pill" class="rounded-2xl bg-pink-50/95 px-2.5 py-1 border-2 border-pink-300 text-[10px] sm:text-xs font-black text-pink-800 flex items-center gap-1.5 flex-wrap justify-center">
+        <div id="wish-pill" class="max-w-full h-[28px] sm:h-[30px] rounded-2xl bg-pink-50/95 px-2.5 border-2 border-pink-300 text-[10px] sm:text-xs font-black text-pink-800 flex items-center gap-1.5 flex-nowrap overflow-x-auto no-scrollbar whitespace-nowrap">
           <!-- Wish tags rendered dynamically -->
         </div>
       </div>
@@ -179,12 +179,12 @@
       <div id="canvas-wrap" class="relative flex-1 min-h-0 w-full max-w-4xl my-1 flex items-center justify-center">
         <canvas id="nail-canvas" class="w-full h-full block rounded-3xl" style="touch-action:none;"></canvas>
 
-        <!-- Zoom / Finger Switch Controls (Visible in Step 4 & Step 5) -->
-        <div id="finger-zoom-bar" class="hidden absolute top-1.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 rounded-2xl bg-white/95 px-2 py-1 story-pill">
-          <button id="zoom-toggle-btn" class="story-btn rounded-xl bg-pink-200 px-2.5 py-1 text-[11px] font-black text-[#4a3728] whitespace-nowrap">
-            🔍 放大單指塗
+        <!-- Zoom / Finger Switch Controls (Docked top-left empty space in Step 4 & 5 — never covers any finger!) -->
+        <div id="finger-zoom-bar" class="hidden absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-20 flex flex-col items-stretch gap-1 rounded-2xl bg-white/95 p-1.5 story-pill">
+          <button id="zoom-toggle-btn" class="story-btn rounded-xl bg-pink-200 px-2 py-1 text-[11px] font-black text-[#4a3728] whitespace-nowrap">
+            🔍 放大單指
           </button>
-          <div id="finger-pills" class="flex items-center gap-1"></div>
+          <div id="finger-pills" class="grid grid-cols-2 gap-1"></div>
         </div>
 
         <!-- Giant Left/Right Finger Switch Arrows (Shown in Zoom Mode for easy 6yo tapping!) -->
@@ -207,9 +207,9 @@
       </div>
     </main>
 
-    <!-- ================= BOTTOM INTERACTIVE TOOL TRAY ================= -->
+    <!-- ================= BOTTOM INTERACTIVE TOOL TRAY (固定高度，7 步驟手部大小 100% 鎖定不跳動！) ================= -->
     <footer class="relative z-20 shrink-0 px-2 pb-2 sm:px-3.5 sm:pb-2.5">
-      <div id="tool-tray" class="w-full max-w-4xl mx-auto min-h-[74px] sm:min-h-[80px] rounded-2xl bg-white/95 px-2.5 py-2 story-pill flex flex-col justify-center gap-1.5">
+      <div id="tool-tray" class="w-full max-w-4xl mx-auto h-[86px] sm:h-[90px] rounded-2xl bg-white/95 px-2.5 py-1.5 story-pill flex flex-col justify-center gap-1.5 overflow-hidden">
         <!-- Populated dynamically per step -->
       </div>
     </footer>
@@ -884,6 +884,8 @@
       spaDryPct: 0,
       spaDone: false,
       spaEverDone: false,
+      spaWaitLift: false,
+      lastDryPt: null,
       // Step 2 Shape
       nailShape: 'oval',
       // Step 4 Polish
@@ -930,6 +932,8 @@
       rt.spaDryPct = 0;
       rt.spaDone = false;
       rt.spaEverDone = false;
+      rt.spaWaitLift = false;
+      rt.lastDryPt = null;
       rt.nailShape = 'oval';
       rt.polishTab = 'solid';
       rt.selectedPolish = 'strawberry';
@@ -2318,30 +2322,41 @@
             if (rt.spaBubbles.length === 0) {
               rt.spaSub = 'dry';
               rt.spaDryPct = 0;
+              rt.spaWaitLift = true; // 等手指離開再開始擦毛巾，避免沖水尾段直接瞬間把毛巾擦完！
+              rt.lastDryPt = null;
               audio.playMagic();
               renderToolTray();
               updateStepProgress(0);
-              say('沖得好乾淨喔！最後用軟綿綿「毛巾」輕輕擦乾水珠吧！🧻');
+              say('沖得好乾淨喔！放開手指後，再用軟綿綿「毛巾」輕輕擦乾水珠吧！🧻');
             }
           } else if (rt.spaBubbles.length === 0) {
             rt.spaSub = 'dry';
             rt.spaDryPct = 0;
+            rt.spaWaitLift = true;
+            rt.lastDryPt = null;
             renderToolTray();
+            updateStepProgress(0);
           }
         } else if (rt.spaSub === 'dry') {
-          rt.spaDryPct = Math.min(100, rt.spaDryPct + 5.2);
+          if (rt.spaWaitLift) return;
+          // 改以「實際擦拭距離」計量（防 iPad 120Hz 觸控瞬間刷爆 100%！）
+          const dist = rt.lastDryPt ? Math.hypot(lx - rt.lastDryPt.x, ly - rt.lastDryPt.y) : 999;
+          if (!isDownClick && dist < 18) return;
+          rt.lastDryPt = { x: lx, y: ly };
+          rt.spaDryPct = Math.min(100, rt.spaDryPct + (isDownClick ? 6 : 4.2));
           audio.playBrush();
-          if (Math.random() < 0.35) spawnSparkle(lx, ly, '✨', 1);
+          if (Math.random() < 0.4) spawnSparkle(lx, ly, '✨', 1);
           updateStepProgress(Math.round(rt.spaDryPct));
           if (rt.spaDryPct >= 100) {
             rt.spaSub = 'done';
             rt.spaDone = true;
             rt.spaEverDone = true;
+            rt.lastDryPt = null;
             audio.playFanfare();
             spawnSparkle(400, 290, '✨', 12);
             renderStepBar();
             renderToolTray();
-            say('哇！小手洗得白白嫩嫩香噴噴的！想再洗一次隨時點泡泡，或按「下一步」修指甲吧！✂️', 'step1_done');
+            say('哇！小手洗得白白嫩嫩香噴噴的！想再洗一次隨時點「🔄 再洗一次泡泡」，或按「下一步」修指甲吧！✂️', 'step1_done');
           }
         }
         return;
@@ -2455,11 +2470,15 @@
       rt.isPointerDown = false;
       rt.lastPt = null;
       rt.cursorPt = null;
+      rt.spaWaitLift = false;
+      rt.lastDryPt = null;
     });
     window.addEventListener('pointercancel', () => {
       rt.isPointerDown = false;
       rt.lastPt = null;
       rt.cursorPt = null;
+      rt.spaWaitLift = false;
+      rt.lastDryPt = null;
     });
 
     // --------------------------------------------------------------------------
@@ -2899,10 +2918,10 @@
       nextBtn.classList.toggle('hidden', !showArrows);
       if (!show) return;
       const zBtn = document.getElementById('zoom-toggle-btn');
-      zBtn.textContent = rt.zoomFinger !== null ? '🖐️ 看全部五指' : '🔍 放大單指塗';
+      zBtn.textContent = rt.zoomFinger !== null ? '🖐️ 看五指' : '🔍 放大單指';
       const pills = document.getElementById('finger-pills');
       pills.innerHTML = FINGER_NAMES.map((nm, i) => `
-        <button data-fidx="${i}" class="story-btn rounded-lg px-2 py-0.5 text-[10px] font-black ${(rt.zoomFinger === i || (rt.zoomFinger === null && rt.activeFinger === i)) ? 'active-tool' : 'bg-white'}">
+        <button data-fidx="${i}" class="story-btn rounded-lg px-1.5 py-0.5 text-[10px] font-black ${i === 4 ? 'col-span-2' : ''} ${(rt.zoomFinger === i || (rt.zoomFinger === null && rt.activeFinger === i)) ? 'active-tool' : 'bg-white'}">
           ${nm.slice(0, 2)}
         </button>`).join('');
       pills.querySelectorAll('[data-fidx]').forEach(b => {
@@ -2966,23 +2985,27 @@
           { id: 'dry', icon: '🧻', label: '3. 毛巾擦乾' }
         ];
         tray.innerHTML = `
-          <div class="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+          <div class="flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 flex-nowrap overflow-x-auto no-scrollbar pb-0.5">
             ${subs.map(s => `
-              <button data-spa="${s.id}" class="story-btn rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-black ${rt.spaSub === s.id ? 'active-tool' : 'bg-white'}">
+              <button data-spa="${s.id}" class="story-btn shrink-0 rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-black whitespace-nowrap ${rt.spaSub === s.id ? 'active-tool' : 'bg-white'}">
                 ${s.icon} ${s.label}
               </button>`).join('')}
-            ${rt.spaDone ? `<button id="spa-rewash-btn" class="story-btn rounded-xl bg-sky-100 px-3 py-1.5 sm:py-2 text-xs font-black text-sky-800">🔄 再洗一次泡泡</button>` : ''}
-            <button id="spa-quick-btn" class="story-btn rounded-xl bg-emerald-100 px-3 py-1.5 sm:py-2 text-xs font-black text-emerald-800">✨ 一鍵泡泡洗好</button>
+            ${rt.spaDone ? `<button id="spa-rewash-btn" class="story-btn shrink-0 rounded-xl bg-sky-100 px-3 py-1.5 sm:py-2 text-xs font-black text-sky-800 whitespace-nowrap">🔄 再洗一次</button>` : ''}
+            <button id="spa-quick-btn" class="story-btn shrink-0 rounded-xl bg-emerald-100 px-3 py-1.5 sm:py-2 text-xs font-black text-emerald-800 whitespace-nowrap">✨ 一鍵洗好</button>
           </div>`;
         tray.querySelectorAll('[data-spa]').forEach(b => b.onclick = () => {
           audio.playTap();
           rt.spaSub = b.dataset.spa;
+          rt.spaWaitLift = false;
+          rt.lastDryPt = null;
           if (b.dataset.spa === 'soap') {
             rt.spaDone = false;
             rt.spaDryPct = 0;
-          } else if (b.dataset.spa === 'dry' && rt.spaDryPct >= 100) {
+          } else if (b.dataset.spa === 'dry') {
+            rt.spaBubbles = [];
             rt.spaDryPct = 0;
             rt.spaDone = false;
+            say('用軟綿綿毛巾在公主手上來回擦乾水珠吧！🧻✨');
           }
           renderToolTray();
           updateStepOverlays();
