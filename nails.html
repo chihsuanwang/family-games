@@ -841,13 +841,13 @@
     // 5. 遊戲即時狀態 & 5 根手指模型（每指獨立 HiDPI 畫布防塗出界！）
     // --------------------------------------------------------------------------
     const FINGER_NAMES = ['大拇指', '食指', '中指', '無名指', '小指'];
-    // 5 根纖長迪士尼 2D 公主玉指的精準指尖與指甲座標（緊緻自然指縫＋流線貼合甲面！）
+    // 5 根纖長迪士尼 2D 公主玉指的精準指尖與指甲座標（逐指 3 倍放大校準，左右對稱置中！）
     const FINGER_LAYOUT = [
-      { idx: 0, x: 248, y: 263, w: 36, ang: -0.30, nailW: 28, nailH: 43, nailY: 0 },
-      { idx: 1, x: 333, y:  93, w: 37, ang: -0.06, nailW: 29, nailH: 50, nailY: 0 },
-      { idx: 2, x: 396, y:  67, w: 39, ang:  0.00, nailW: 31, nailH: 54, nailY: 0 },
-      { idx: 3, x: 463, y:  93, w: 37, ang:  0.06, nailW: 29, nailH: 50, nailY: 0 },
-      { idx: 4, x: 523, y: 154, w: 31, ang:  0.14, nailW: 24, nailH: 42, nailY: 0 }
+      { idx: 0, x: 249, y: 264, w: 36, ang: -0.34, nailW: 26, nailH: 40, nailY: 0 },
+      { idx: 1, x: 334, y:  94, w: 37, ang: -0.06, nailW: 27, nailH: 48, nailY: 0 },
+      { idx: 2, x: 396, y:  68, w: 39, ang:  0.00, nailW: 29, nailH: 52, nailY: 0 },
+      { idx: 3, x: 463, y:  95, w: 37, ang:  0.06, nailW: 27, nailH: 48, nailY: 0 },
+      { idx: 4, x: 523, y: 152, w: 31, ang:  0.17, nailW: 21, nailH: 40, nailY: 0 }
     ];
 
     const NAIL_TEX_W = 160;
@@ -1543,9 +1543,9 @@
       // 無名指與小指緊緻柔美 V 字指縫
       c.bezierCurveTo(474, 238, 474, 265, 478, 267);
       c.bezierCurveTo(483, 269, 490, 242, 498, 210);
-      // 小指（秀氣纖細微向內弧）
-      c.bezierCurveTo(508, 170, 514, 126, 528, 130);
-      c.bezierCurveTo(542, 134, 538, 182, 524, 240);
+      // 小指（秀氣纖細微向內弧，指尖圓潤對稱包覆甲面！）
+      c.bezierCurveTo(506, 170, 512, 129, 526, 130);
+      c.bezierCurveTo(540, 132, 538, 182, 524, 240);
       // 柔和微圓右掌側優雅收進纖細手腕
       c.bezierCurveTo(514, 290, 512, 348, 492, 402);
       c.bezierCurveTo(476, 444, 465, 478, 463, 524);
