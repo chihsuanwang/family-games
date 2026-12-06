@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" width="200" height="220">
+  <defs>
+    <radialGradient id="skinG" cx="46%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#fff4ea"/>
+      <stop offset="68%" stop-color="#ffe0c6"/>
+      <stop offset="100%" stop-color="#f7c49f"/>
+    </radialGradient>
+    <radialGradient id="blushG" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff6b8b" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#ff6b8b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shoeWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    
+    <linearGradient id="iris_0f766e" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="55%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#fff7ed"/>
+    </linearGradient>
+      <linearGradient id="skaterJkt" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#14b8a6"/>
+        <stop offset="100%" stop-color="#0f766e"/>
+      </linearGradient>
+      <linearGradient id="boardG" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#facc15"/>
+        <stop offset="50%" stop-color="#fb923c"/>
+        <stop offset="100%" stop-color="#f43f5e"/>
+      </linearGradient>
+    
+  </defs>
+  <!-- 柔和腳底接地陰影 -->
+  <ellipse cx="100" cy="204" rx="44" ry="9" fill="rgba(74,37,17,0.18)"/>
+  
+      <!-- 右手邊夾著超酷炫彩滑板 -->
+      <g transform="translate(154,142) rotate(14)">
+        <rect x="-13" y="-44" width="26" height="88" rx="13" fill="url(#boardG)" stroke="#4a2511" stroke-width="3"/>
+        <line x1="0" y1="-34" x2="0" y2="34" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="6 5" opacity="0.85"/>
+        <circle cx="-13" cy="-22" r="5" fill="#1e293b" stroke="#4a2511" stroke-width="2"/>
+        <circle cx="-13" cy="22" r="5" fill="#1e293b" stroke="#4a2511" stroke-width="2"/>
+      </g>
+      <!-- 工裝褲與高筒潮鞋 -->
+      <path d="M72,154 L128,154 L132,186 L106,186 L100,168 L94,186 L68,186 Z" fill="#334155" stroke="#4a2511" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M64,185 C62,197 67,203 82,203 L96,203 C98,195 95,186 90,185 Z" fill="#0ea5e9" stroke="#4a2511" stroke-width="3"/>
+      <path d="M110,185 C105,186 102,195 104,203 L118,203 C133,203 138,197 136,185 Z" fill="#0ea5e9" stroke="#4a2511" stroke-width="3"/>
+      <path d="M65,197 L95,197 L95,202 L67,202 Z" fill="#ffffff"/>
+      <path d="M105,197 L135,197 L133,202 L105,202 Z" fill="#ffffff"/>
+      <!-- 雙手（左插口袋、右抱滑板） -->
+      <path d="M68,124 C51,132 49,149 60,157 C65,160 72,155 74,146" fill="#ffffff" stroke="#4a2511" stroke-width="3"/>
+      <circle cx="60" cy="155" r="7.5" fill="url(#skinG)" stroke="#4a2511" stroke-width="2.6"/>
+      <path d="M132,124 C149,130 154,143 147,153 C142,158 134,154 130,145" fill="#ffffff" stroke="#4a2511" stroke-width="3"/>
+      <circle cx="144" cy="151" r="7.5" fill="url(#skinG)" stroke="#4a2511" stroke-width="2.6"/>
+      <!-- 潮流棒球外套＋內搭白T -->
+      <path d="M67,121 C64,138 66,158 72,162 L128,162 C134,158 136,138 133,121 C124,115 76,115 67,121 Z" fill="url(#skaterJkt)" stroke="#4a2511" stroke-width="3.2"/>
+      <rect x="89" y="119" width="22" height="41" fill="#ffffff"/>
+      <path d="M95,134 L105,134 L99,143 L106,143 L94,155 L98,145 L92,145 Z" fill="#facc15" stroke="#4a2511" stroke-width="1.4"/>
+      <!-- 脖子上掛著潮流耳機 -->
+      <path d="M77,118 Q100,136 123,118" fill="none" stroke="#1e293b" stroke-width="4.2"/>
+      <rect x="73" y="114" width="11" height="16" rx="5" fill="#ef4444" stroke="#4a2511" stroke-width="2.4"/>
+      <rect x="116" y="114" width="11" height="16" rx="5" fill="#ef4444" stroke="#4a2511" stroke-width="2.4"/>
+      <!-- 頭與刺刺酷髮 -->
+      
+      <path d="M90,107 L90,122 Q100,127 110,122 L110,107 Z" fill="#f5be96" stroke="#4a2511" stroke-width="2.8"/>
+      <!-- 左右小耳朵 -->
+      <path d="M51,74 C40,75 40,92 53,91" fill="url(#skinG)" stroke="#4a2511" stroke-width="3" stroke-linecap="round"/>
+      <path d="M48,81 Q45,84 49,86" fill="none" stroke="#d9916b" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M149,74 C160,75 160,92 147,91" fill="url(#skinG)" stroke="#4a2511" stroke-width="3" stroke-linecap="round"/>
+      <path d="M152,81 Q155,84 151,86" fill="none" stroke="#d9916b" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- 可愛 Q 版豐潤臉型 -->
+      <path d="M51,72 C49,98 67,114 100,114 C133,114 151,98 149,72 C148,40 128,26 100,26 C72,26 52,40 51,72 Z" fill="url(#skinG)" stroke="#4a2511" stroke-width="3.4"/>
+    
+      <path d="M48,68 L42,58 L54,53 C57,36 74,25 100,25 C126,25 144,36 147,54 L158,58 L150,69 C143,53 132,46 121,49 L126,64 L107,48 L100,66 L90,48 L75,64 L78,48 C65,48 56,55 48,68 Z" fill="#1e293b" stroke="#4a2511" stroke-width="3" stroke-linejoin="round"/>
+      <!-- 反戴紅色潮帽（帽簷朝左後！） -->
+      <path d="M51,50 C52,20 75,11 100,11 C126,11 148,20 149,50 Z" fill="#ef4444" stroke="#4a2511" stroke-width="3.2"/>
+      <path d="M30,52 C38,44 58,43 80,47 C74,55 46,59 30,52 Z" fill="#b91c1c" stroke="#4a2511" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M72,26 Q104,17 134,27" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="4.5" stroke-linecap="round"/>
+      <rect x="88" y="34" width="24" height="11" rx="4" fill="#ffffff" stroke="#4a2511" stroke-width="2"/>
+      
+      <ellipse cx="70" cy="91" rx="12" ry="7" fill="url(#blushG)"/>
+      <ellipse cx="130" cy="91" rx="12" ry="7" fill="url(#blushG)"/>
+      
+        <g>
+          <ellipse cx="79" cy="79" rx="10.5" ry="12" fill="#ffffff"/>
+          <ellipse cx="79" cy="79.8" rx="8.6" ry="10.4" fill="url(#iris_0f766e)"/>
+          <ellipse cx="79" cy="80.2" rx="4.5" ry="5.6" fill="#1e1b4b"/>
+          <path d="M73.5,85.2 Q79,89.2 84.5,85.2" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="75.6" cy="75.2" r="3.4" fill="#ffffff"/>
+          <circle cx="82.2" cy="82.2" r="1.7" fill="#ffffff"/>
+          <path d="M67.5,75.5 C70.5,65.8 87.5,65.8 90.5,75.5" fill="none" stroke="#4a2511" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M69.5,73.5 L65.8,70.8" stroke="#4a2511" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+      
+        <g>
+          <ellipse cx="121" cy="79" rx="10.5" ry="12" fill="#ffffff"/>
+          <ellipse cx="121" cy="79.8" rx="8.6" ry="10.4" fill="url(#iris_0f766e)"/>
+          <ellipse cx="121" cy="80.2" rx="4.5" ry="5.6" fill="#1e1b4b"/>
+          <path d="M115.5,85.2 Q121,89.2 126.5,85.2" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="117.6" cy="75.2" r="3.4" fill="#ffffff"/>
+          <circle cx="124.2" cy="82.2" r="1.7" fill="#ffffff"/>
+          <path d="M109.5,75.5 C112.5,65.8 129.5,65.8 132.5,75.5" fill="none" stroke="#4a2511" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M130.5,73.5 L134.2,70.8" stroke="#4a2511" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+      <path d="M98.5,87 Q100,89.5 101.5,87" fill="none" stroke="#d9916b" stroke-width="1.8" stroke-linecap="round"/>
+      
+        <path d="M89,96 Q100,107 112,94 Q100,98 89,96 Z" fill="#ffffff" stroke="#4a2511" stroke-width="2.2" stroke-linejoin="round"/>
+        
+    
+    
+</svg>

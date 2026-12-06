@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" width="200" height="220">
+  <defs>
+    <radialGradient id="skinG" cx="46%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#fff4ea"/>
+      <stop offset="68%" stop-color="#ffe0c6"/>
+      <stop offset="100%" stop-color="#f7c49f"/>
+    </radialGradient>
+    <radialGradient id="blushG" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff6b8b" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#ff6b8b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shoeWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    
+      <linearGradient id="bossRobe" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1e3a8a"/>
+        <stop offset="100%" stop-color="#172554"/>
+      </linearGradient>
+      <linearGradient id="bossGold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fef08a"/>
+        <stop offset="100%" stop-color="#eab308"/>
+      </linearGradient>
+    
+  </defs>
+  <!-- 柔和腳底接地陰影 -->
+  <ellipse cx="100" cy="204" rx="44" ry="9" fill="rgba(74,37,17,0.18)"/>
+  
+      <!-- 威風金邊校長披風袍 -->
+      <path d="M66,120 C44,138 38,176 48,194 L152,194 C162,176 156,138 134,120 Z" fill="url(#bossRobe)" stroke="#4a2511" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M88,120 L112,120 L116,194 L84,194 Z" fill="#fef3c7" stroke="#4a2511" stroke-width="2.4"/>
+      <path d="M68,121 L88,121 L84,194 L72,194 Z" fill="url(#bossGold)" stroke="#4a2511" stroke-width="2.4"/>
+      <path d="M112,121 L132,121 L128,194 L116,194 Z" fill="url(#bossGold)" stroke="#4a2511" stroke-width="2.4"/>
+      <!-- 小皮鞋 -->
+      <ellipse cx="82" cy="199" rx="14" ry="7" fill="#1e293b" stroke="#4a2511" stroke-width="2.8"/>
+      <ellipse cx="118" cy="199" rx="14" ry="7" fill="#1e293b" stroke="#4a2511" stroke-width="2.8"/>
+      <!-- 左手插腰、右手揮舞金色終極大考卷軸！ -->
+      <path d="M66,128 C48,136 46,152 58,159 C65,163 72,157 74,148" fill="url(#bossRobe)" stroke="#4a2511" stroke-width="3"/>
+      <circle cx="58" cy="156" r="7.5" fill="url(#skinG)" stroke="#4a2511" stroke-width="2.5"/>
+      <path d="M134,128 C150,124 160,113 157,99 C155,92 145,95 142,104 C139,112 134,117 128,120" fill="url(#bossRobe)" stroke="#4a2511" stroke-width="3"/>
+      <!-- 終極考卷卷軸 -->
+      <g transform="translate(157,92) rotate(24)">
+        <rect x="-7" y="-26" width="14" height="44" rx="5" fill="#fef9c3" stroke="#4a2511" stroke-width="2.6"/>
+        <rect x="-8" y="-7" width="16" height="8" rx="2" fill="#ef4444" stroke="#4a2511" stroke-width="2"/>
+        <ellipse cx="0" cy="-25" rx="7" ry="3.5" fill="#facc15" stroke="#4a2511" stroke-width="2"/>
+      </g>
+      <circle cx="151" cy="100" r="7.5" fill="url(#skinG)" stroke="#4a2511" stroke-width="2.5"/>
+      <!-- 大紅領結 -->
+      <polygon points="100,124 85,117 85,131" fill="#ef4444" stroke="#4a2511" stroke-width="2.4" stroke-linejoin="round"/>
+      <polygon points="100,124 115,117 115,131" fill="#ef4444" stroke="#4a2511" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle cx="100" cy="124" r="4.8" fill="#fde047" stroke="#4a2511" stroke-width="2"/>
+      <!-- 兩側捲捲銀白學究髮 -->
+      <circle cx="51" cy="68" r="13" fill="#cbd5e1" stroke="#4a2511" stroke-width="3"/>
+      <circle cx="149" cy="68" r="13" fill="#cbd5e1" stroke="#4a2511" stroke-width="3"/>
+      
+      <path d="M90,107 L90,122 Q100,127 110,122 L110,107 Z" fill="#f5be96" stroke="#4a2511" stroke-width="2.8"/>
+      <!-- 左右小耳朵 -->
+      <path d="M51,74 C40,75 40,92 53,91" fill="url(#skinG)" stroke="#4a2511" stroke-width="3" stroke-linecap="round"/>
+      <path d="M48,81 Q45,84 49,86" fill="none" stroke="#d9916b" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M149,74 C160,75 160,92 147,91" fill="url(#skinG)" stroke="#4a2511" stroke-width="3" stroke-linecap="round"/>
+      <path d="M152,81 Q155,84 151,86" fill="none" stroke="#d9916b" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- 可愛 Q 版豐潤臉型 -->
+      <path d="M51,72 C49,98 67,114 100,114 C133,114 151,98 149,72 C148,40 128,26 100,26 C72,26 52,40 51,72 Z" fill="url(#skinG)" stroke="#4a2511" stroke-width="3.4"/>
+    
+      <!-- 戲劇化濃眉＋狡黠笑臉＋可愛八字鬍 -->
+      <ellipse cx="69" cy="92" rx="10" ry="6" fill="url(#blushG)"/>
+      <ellipse cx="131" cy="92" rx="10" ry="6" fill="url(#blushG)"/>
+      <path d="M68,78 Q79,70 90,78" fill="none" stroke="#1e293b" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M110,78 Q121,70 132,78" fill="none" stroke="#1e293b" stroke-width="3.6" stroke-linecap="round"/>
+      <!-- 濃密戲劇眉 -->
+      <path d="M63,63 L92,69 L89,61 L65,56 Z" fill="#475569" stroke="#4a2511" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M137,63 L108,69 L111,61 L135,56 Z" fill="#475569" stroke="#4a2511" stroke-width="2" stroke-linejoin="round"/>
+      <!-- 金框反光大眼鏡 -->
+      <g stroke="#d97706" stroke-width="3" fill="rgba(254,249,195,0.34)">
+        <circle cx="79" cy="79" r="14"/>
+        <circle cx="121" cy="79" r="14"/>
+        <line x1="93" y1="79" x2="107" y2="79"/>
+      </g>
+      <path d="M71,72 L79,68 M113,72 L121,68" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- 可愛校長八字鬍＋得意大笑 -->
+      <path d="M100,92 C92,89 83,93 81,98 C89,99 95,97 100,95 C105,97 111,99 119,98 C117,93 108,89 100,92 Z" fill="#94a3b8" stroke="#4a2511" stroke-width="2.2"/>
+      <path d="M89,101 Q100,110 111,101 Z" fill="#f43f5e" stroke="#4a2511" stroke-width="2.2"/>
+      <!-- 威風黃金學士魔王帽＋流蘇 -->
+      <path d="M56,47 L56,34 L144,34 L144,47 Q100,56 56,47 Z" fill="#1e293b" stroke="#4a2511" stroke-width="3"/>
+      <polygon points="100,12 162,29 100,45 38,29" fill="#1e3a8a" stroke="#4a2511" stroke-width="3.2" stroke-linejoin="round"/>
+      <polygon points="100,16 150,29 100,41 50,29" fill="none" stroke="#facc15" stroke-width="2.2"/>
+      <line x1="154" y1="30" x2="159" y2="56" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="159" cy="59" r="5" fill="#facc15" stroke="#4a2511" stroke-width="2"/>
+      <circle cx="100" cy="28" r="5" fill="#facc15" stroke="#4a2511" stroke-width="2"/>
+    
+</svg>

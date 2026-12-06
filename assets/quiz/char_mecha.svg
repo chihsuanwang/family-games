@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" width="200" height="220">
+  <defs>
+    <radialGradient id="skinG" cx="46%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#fff4ea"/>
+      <stop offset="68%" stop-color="#ffe0c6"/>
+      <stop offset="100%" stop-color="#f7c49f"/>
+    </radialGradient>
+    <radialGradient id="blushG" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff6b8b" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#ff6b8b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shoeWhite" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    
+      <linearGradient id="mBlue" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#60a5fa"/>
+        <stop offset="55%" stop-color="#2563eb"/>
+        <stop offset="100%" stop-color="#1d4ed8"/>
+      </linearGradient>
+      <linearGradient id="mPearl" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#cbd5e1"/>
+      </linearGradient>
+      <linearGradient id="mVisor" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0f172a"/>
+        <stop offset="100%" stop-color="#1e3a8a"/>
+      </linearGradient>
+    
+  </defs>
+  <!-- 柔和腳底接地陰影 -->
+  <ellipse cx="100" cy="204" rx="44" ry="9" fill="rgba(74,37,17,0.18)"/>
+  
+      <!-- 背後超帥小噴射機翼 -->
+      <path d="M68,125 L26,102 L34,132 L64,148 Z" fill="#38bdf8" stroke="#4a2511" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M132,125 L174,102 L166,132 L136,148 Z" fill="#38bdf8" stroke="#4a2511" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M36,112 L60,127" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+      <path d="M164,112 L140,127" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+      <!-- 機甲裝甲腿與推進靴 -->
+      <rect x="74" y="158" width="21" height="26" rx="6" fill="url(#mPearl)" stroke="#4a2511" stroke-width="3"/>
+      <rect x="105" y="158" width="21" height="26" rx="6" fill="url(#mPearl)" stroke="#4a2511" stroke-width="3"/>
+      <path d="M66,181 L97,181 L98,202 L64,202 C63,193 64,185 66,181 Z" fill="url(#mBlue)" stroke="#4a2511" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M103,181 L134,181 C136,185 137,193 136,202 L102,202 Z" fill="url(#mBlue)" stroke="#4a2511" stroke-width="3" stroke-linejoin="round"/>
+      <rect x="66" y="195" width="31" height="6" fill="#facc15"/>
+      <rect x="103" y="195" width="31" height="6" fill="#facc15"/>
+      <!-- 圓潤肩甲＋機甲雙手（右手比讚！） -->
+      <path d="M67,125 C50,130 45,147 55,157 C62,163 72,155 74,144" fill="url(#mPearl)" stroke="#4a2511" stroke-width="3"/>
+      <circle cx="57" cy="154" r="9" fill="url(#mBlue)" stroke="#4a2511" stroke-width="2.8"/>
+      <path d="M133,125 C148,121 159,111 157,96 C155,89 145,91 142,100 C138,109 133,115 127,118" fill="url(#mPearl)" stroke="#4a2511" stroke-width="3"/>
+      <!-- 比讚手 -->
+      <circle cx="151" cy="95" r="9" fill="url(#mBlue)" stroke="#4a2511" stroke-width="2.8"/>
+      <rect x="147" y="79" width="7" height="13" rx="3.5" fill="#facc15" stroke="#4a2511" stroke-width="2.2"/>
+      <!-- 胸甲與發光能源核心 -->
+      <path d="M66,119 L134,119 L129,161 L71,161 Z" fill="url(#mBlue)" stroke="#4a2511" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M75,119 L125,119 L120,147 L80,147 Z" fill="url(#mPearl)" stroke="#4a2511" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle cx="100" cy="133" r="10.5" fill="#38bdf8" stroke="#4a2511" stroke-width="2.5"/>
+      <circle cx="100" cy="133" r="6" fill="#fef08a"/>
+      <circle cx="97" cy="130" r="2.2" fill="#ffffff"/>
+      <circle cx="65" cy="126" r="11" fill="url(#mBlue)" stroke="#4a2511" stroke-width="3"/>
+      <circle cx="135" cy="126" r="11" fill="url(#mBlue)" stroke="#4a2511" stroke-width="3"/>
+      <!-- SD 英雄機甲頭盔 -->
+      <rect x="44" y="64" width="12" height="24" rx="5" fill="#facc15" stroke="#4a2511" stroke-width="2.8"/>
+      <rect x="144" y="64" width="12" height="24" rx="5" fill="#facc15" stroke="#4a2511" stroke-width="2.8"/>
+      <path d="M51,74 C50,36 70,22 100,22 C130,22 150,36 149,74 C148,101 130,115 100,115 C70,115 52,101 51,74 Z" fill="url(#mPearl)" stroke="#4a2511" stroke-width="3.4"/>
+      <path d="M51,62 C52,32 72,22 100,22 C128,22 148,32 149,62 L134,54 L100,60 L66,54 Z" fill="url(#mBlue)" stroke="#4a2511" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M68,34 Q100,25 132,34" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- 科技護目鏡＋超可愛發光微笑金眼！ -->
+      <rect x="61" y="63" width="78" height="34" rx="15" fill="url(#mVisor)" stroke="#4a2511" stroke-width="3"/>
+      <path d="M71,82 Q80,71 89,82" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M111,82 Q120,71 129,82" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+      <ellipse cx="72" cy="89" rx="5.5" ry="2.8" fill="#fb7185" opacity="0.85"/>
+      <ellipse cx="128" cy="89" rx="5.5" ry="2.8" fill="#fb7185" opacity="0.85"/>
+      <path d="M95,88 Q100,93 105,88" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- 帥氣金色 V 字英雄天線 -->
+      <polygon points="100,45 55,14 64,29 100,52 136,29 145,14" fill="#facc15" stroke="#4a2511" stroke-width="2.8" stroke-linejoin="round"/>
+      <polygon points="100,32 107,44 100,53 93,44" fill="#ef4444" stroke="#4a2511" stroke-width="2.2"/>
+    
+</svg>
