@@ -70,6 +70,9 @@
 
     <!-- Right Controls -->
     <div class="flex items-center gap-1 shrink-0">
+      <button id="open-rank-btn" class="joy-btn rounded-xl bg-gradient-to-b from-yellow-300 to-amber-400 px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-black text-[#451a03] whitespace-nowrap" title="即時排行榜與頒獎台">
+        🏆<span class="hidden sm:inline ml-0.5">排行</span>
+      </button>
       <button id="open-badges-btn" class="joy-btn rounded-xl bg-amber-100 px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-black text-[#7c2d12] whitespace-nowrap" title="成就勳章牆">
         🏅<span id="badge-count-txt" class="ml-0.5 text-[10px]">0/8</span>
       </button>
@@ -100,10 +103,26 @@
       <div id="lifeline-mini-bar" class="pointer-events-auto rounded-2xl bg-[#fffdf5] border-2 border-[#78350f] shadow px-2.5 py-1 flex items-center gap-2 flex-wrap text-[10px] sm:text-[11px] font-black text-[#451a03] w-fit"></div>
     </div>
 
-    <!-- Top-Right Camera Toggle & Deck Counter -->
-    <div class="absolute top-2 right-2 z-10 flex flex-col items-end gap-1.5">
-      <button id="cam-toggle-btn" class="joy-btn rounded-2xl bg-white px-3 py-1.5 text-xs font-black text-[#451a03] whitespace-nowrap">🗺️ 全圖鳥瞰</button>
-      <div id="deck-counter-pill" class="rounded-full bg-amber-100 border-2 border-[#78350f] shadow px-2.5 py-0.5 text-[10px] font-black text-[#78350f]">📚 已挑戰 0/500 題</div>
+    <!-- Top-Right Camera Toggle, Deck Counter & Always-On Live Leaderboard -->
+    <div class="absolute top-2 right-2 z-10 flex flex-col items-end gap-1.5 max-w-[185px] sm:max-w-[235px]">
+      <div class="flex items-center gap-1.5">
+        <div id="deck-counter-pill" class="hidden sm:block rounded-full bg-amber-100 border-2 border-[#78350f] shadow px-2.5 py-1 text-[10px] font-black text-[#78350f] whitespace-nowrap">📚 0/500 題</div>
+        <button id="cam-toggle-btn" class="joy-btn rounded-2xl bg-white px-2.5 sm:px-3 py-1.5 text-xs font-black text-[#451a03] whitespace-nowrap">🗺️ 全圖鳥瞰</button>
+      </div>
+      <!-- Always-On Live Leaderboard Widget (auto-refreshes every 15s) -->
+      <div id="live-lb-card" class="w-full rounded-2xl bg-[#fffdf5]/95 border-[2.5px] border-[#78350f] shadow-lg overflow-hidden">
+        <div id="live-lb-header" class="flex items-center justify-between gap-1 px-2.5 py-1 bg-gradient-to-r from-amber-300 to-yellow-200 border-b-2 border-[#78350f] cursor-pointer">
+          <div class="flex items-center gap-1 min-w-0">
+            <span class="text-xs">🏆</span>
+            <span class="text-[11px] font-black text-[#451a03] truncate">即時戰況</span>
+            <span id="live-lb-dot" class="rounded-full bg-emerald-500 px-1.5 py-0.2 text-[9px] font-black text-white">LIVE</span>
+          </div>
+          <button id="live-lb-collapse-btn" class="text-[11px] font-black text-[#78350f] px-1" title="收合／展開">▾</button>
+        </div>
+        <div id="live-lb-body" class="p-1.5 flex flex-col gap-1 cursor-pointer" title="點擊展開完整頒獎台">
+          <div class="text-[10px] font-bold text-slate-500 text-center py-1">載入最新戰況中…</div>
+        </div>
+      </div>
     </div>
 
     <!-- Bottom Center Floating Dice + Remote Dice Dock -->
@@ -148,11 +167,22 @@
 
       <div class="mt-3 rounded-2xl bg-white/90 border-2 border-[#78350f] p-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs sm:text-sm font-black text-[#7c2d12]">🧑‍🎨 選擇人數與 Q 版全身主角</span>
+          <span class="text-xs sm:text-sm font-black text-[#7c2d12]">🧑‍🎨 參賽選手名字＆Q 版主角</span>
           <div class="flex gap-1.5">
-            <button data-pcount="1" class="pcount-btn joy-btn rounded-xl bg-amber-300 px-3 py-1 text-xs font-black text-[#451a03]">1P 單人冒險</button>
+            <button data-pcount="1" class="pcount-btn joy-btn rounded-xl bg-amber-300 px-3 py-1 text-xs font-black text-[#451a03]">1P 單人競賽</button>
             <button data-pcount="2" class="pcount-btn joy-btn rounded-xl bg-white px-3 py-1 text-xs font-black text-slate-700">2P 同機對戰</button>
           </div>
+        </div>
+        <!-- Player Name Inputs for Live Leaderboard -->
+        <div id="player-name-area" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="flex items-center gap-1.5 rounded-xl bg-sky-50 border-2 border-sky-300 px-2.5 py-1.5">
+            <span class="text-xs font-black text-sky-800 shrink-0">🏷️ 1P 名字</span>
+            <input id="p1-name-input" type="text" maxlength="10" placeholder="輸入名字上排行榜！" class="w-full bg-transparent text-xs sm:text-sm font-black text-slate-900 outline-none placeholder:text-slate-400" style="user-select:text;-webkit-user-select:text;" />
+          </label>
+          <label id="p2-name-wrap" class="hidden flex items-center gap-1.5 rounded-xl bg-rose-50 border-2 border-rose-300 px-2.5 py-1.5">
+            <span class="text-xs font-black text-rose-800 shrink-0">🏷️ 2P 名字</span>
+            <input id="p2-name-input" type="text" maxlength="10" placeholder="輸入 2P 名字！" class="w-full bg-transparent text-xs sm:text-sm font-black text-slate-900 outline-none placeholder:text-slate-400" style="user-select:text;-webkit-user-select:text;" />
+          </label>
         </div>
         <div id="char-picker-area" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </div>
@@ -207,19 +237,17 @@
     </div>
   </div>
 
-  <!-- ================= 🎯 遙控骰子 1~6 自選步數 MODAL ================= -->
+  <!-- ================= 🎯 遙控骰子 1~4 自選步數 MODAL ================= -->
   <div id="remote-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/65 p-3 backdrop-blur-sm">
     <div class="pop-in w-full max-w-sm rounded-[28px] bg-gradient-to-b from-sky-50 to-cyan-100 p-5 text-center joy-panel">
       <div class="text-4xl">🎯</div>
       <h2 class="mt-1 text-lg font-black text-sky-900">啟動「遙控骰子」！</h2>
-      <p class="mt-1 text-xs font-bold text-sky-800">想要精準走幾步？（將消耗 1 顆遙控骰子）</p>
-      <div id="remote-nums" class="mt-3 grid grid-cols-3 gap-2">
+      <p class="mt-1 text-xs font-bold text-sky-800">想要精準走 1～4 步？（將消耗 1 顆遙控骰子）</p>
+      <div id="remote-nums" class="mt-3 grid grid-cols-2 gap-2.5">
         <button data-rstep="1" class="joy-btn rounded-2xl bg-white py-2.5 flex flex-col items-center gap-1 text-xs font-black text-[#451a03]"></button>
         <button data-rstep="2" class="joy-btn rounded-2xl bg-white py-2.5 flex flex-col items-center gap-1 text-xs font-black text-[#451a03]"></button>
         <button data-rstep="3" class="joy-btn rounded-2xl bg-white py-2.5 flex flex-col items-center gap-1 text-xs font-black text-[#451a03]"></button>
         <button data-rstep="4" class="joy-btn rounded-2xl bg-white py-2.5 flex flex-col items-center gap-1 text-xs font-black text-[#451a03]"></button>
-        <button data-rstep="5" class="joy-btn rounded-2xl bg-white py-2.5 flex flex-col items-center gap-1 text-xs font-black text-[#451a03]"></button>
-        <button data-rstep="6" class="joy-btn rounded-2xl bg-white py-2.5 flex flex-col items-center gap-1 text-xs font-black text-[#451a03]"></button>
       </div>
       <button id="remote-cancel-btn" class="joy-btn mt-3 w-full rounded-xl bg-slate-200 py-2 text-xs font-black text-slate-800">✕ 取消</button>
     </div>
@@ -341,6 +369,26 @@
     </div>
   </div>
 
+  <!-- ================= 🏆 即時排行榜與頒獎台 MODAL ================= -->
+  <div id="rank-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/75 p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-[28px] bg-gradient-to-b from-[#fffef7] via-[#fef9c3] to-[#ffedd5] p-4 sm:p-5 joy-panel">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-amber-300 shrink-0 gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-[#7c2d12]">🏆 內湖知識王・即時總排行榜</h2>
+          <div id="rank-sync-subtitle" class="text-[11px] font-bold text-[#9a3412]">每 15 秒自動更新 · 依最高分取代表作不洗版！</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="rank-refresh-btn" class="joy-btn rounded-xl bg-amber-200 px-2.5 py-1 text-xs font-black text-[#451a03]">🔄 更新</button>
+          <button id="close-rank-btn" class="joy-btn rounded-xl bg-white px-3 py-1 text-xs font-black text-slate-900">✕ 關閉</button>
+        </div>
+      </div>
+      <!-- 4 Major Prize Leaders -->
+      <div id="rank-awards-row" class="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0"></div>
+      <!-- Full Ranked Table -->
+      <div id="rank-list-body" class="flex-1 min-h-0 overflow-y-auto mt-2.5 flex flex-col gap-1.5 pr-1"></div>
+    </div>
+  </div>
+
   <!-- ================= 🏅 成就勳章牆 MODAL ================= -->
   <div id="badges-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/70 p-3 backdrop-blur-sm">
     <div class="pop-in w-full max-w-xl max-h-[90dvh] flex flex-col rounded-[28px] bg-[#fffef8] p-4 sm:p-5 joy-panel">
@@ -397,9 +445,12 @@
 
   <script>
     // ============================================================================
-    // 🏆 內湖知識王：Raffy 大冒險（42格超大島 × 均衡福利社 × 500 題五大科）
+    // 🏆 內湖知識王：Raffy 大冒險（42格超大島 × 1~4骰子 × 留級制 × 雲端即時排行）
     // ============================================================================
     const SAVE_KEY = 'fg_quiz_2026_v1';
+    const MAX_DICE = 4; // 限制 1～4 點，每學段走得更紮實，不會連骰 6 跳過題目！
+    // 🌐 Google Apps Script Web App 即時排行榜網址
+    const LEADERBOARD_API_URL = 'https://script.google.com/macros/s/AKfycbwu2EYmOEKWQgheXJSXJoWsBUkYEwkJQc6Dt-izXy_5w102iVj5aITqZJXL3rSrgVtW6Q/exec';
     const WORLD_W = 1680;
     const WORLD_H = 1040;
 
@@ -467,7 +518,7 @@
       { id:'call',       icon:'📞', name:'好友電話卡 +1', price:180, desc:'呼叫專長好友接聽電話指點迷津', p2Only:false },
       { id:'shield',     icon:'🛡️', name:'防錯護盾 +1',   price:220, desc:'下次答錯或超時自動擋下扣愛心！', p2Only:false },
       { id:'milk',       icon:'❤️', name:'營養鮮奶補血',  price:240, desc:'立刻回復 1 顆愛心（滿血不可買）', p2Only:false },
-      { id:'remoteDice', icon:'🎯', name:'遙控骰子 +1',   price:280, desc:'神道具！下回合可自選要走 1～6 步！', p2Only:false },
+      { id:'remoteDice', icon:'🎯', name:'遙控骰子 +1',   price:280, desc:'神道具！下回合可自選要走 1～4 步！', p2Only:false },
       { id:'trapExam',   icon:'📝', name:'突襲加難考卷',  price:200, desc:'【2P互整】讓對手下一格變魔王難度！', p2Only:true },
       { id:'trapBanana', icon:'🍌', name:'倒退香蕉皮',    price:220, desc:'【2P互整】立刻害對手滑倒後退 2 格！', p2Only:true }
     ];
@@ -611,7 +662,7 @@
     });
 
     function createDefaultSave() {
-      return { bestDegreeIdx:-1, bestDegreeLabel:'尚未入學', bestScore:0, worldWins:0, gamesPlayed:0, seenIds:[], wrongIds:[], badges:[], muted:false };
+      return { bestDegreeIdx:-1, bestDegreeLabel:'尚未入學', bestScore:0, worldWins:0, gamesPlayed:0, seenIds:[], wrongIds:[], badges:[], muted:false, lastP1Name:'', lastP2Name:'', localBoard:[] };
     }
     let save = (() => {
       try { const r = localStorage.getItem(SAVE_KEY); if (r) return { ...createDefaultSave(), ...JSON.parse(r) }; } catch (_) {}
@@ -759,10 +810,11 @@
       const startNode = curMap()[0];
       return {
         idx, name, charId, color: idx === 0 ? '#0ea5e9' : '#f43f5e',
+        sessionId: `run_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
         nodeId: 0, vx: startNode.x, vy: startNode.y, hopT: 0,
         pendingForkNext: null, // 徹底根治岔路口重複彈窗 Bug！
         trappedHard: false,    // 2P 互整：被對手丟「加難考卷」
-        stageIdx: 0, hearts: 4, maxHearts: 4,
+        stageIdx: 0, hearts: 4, maxHearts: 4, demotions: 0,
         cash: 120,             // 💰 均衡起始零用錢（足以買 1 道具，需靠答題累積！）
         score: 0, combo: 0, maxCombo: 0, branches: 0,
         correctCnt: 0, totalCnt: 0,
@@ -1235,12 +1287,12 @@
       }
 
       box.classList.add('dice-bounce');
-      toast.textContent = '骰子飛起來啦…會擲出幾步呢？';
+      toast.textContent = `骰子飛起來啦…（1～${MAX_DICE} 點）`;
       let ticks = 0;
-      const steps = 1 + Math.floor(Math.random() * 6);
+      const steps = 1 + Math.floor(Math.random() * MAX_DICE);
       const anim = setInterval(() => {
         ticks++; sfx.playDice();
-        setDiceVisual(1 + Math.floor(Math.random() * 6));
+        setDiceVisual(1 + Math.floor(Math.random() * MAX_DICE));
         if (ticks >= 10) {
           clearInterval(anim);
           box.classList.remove('dice-bounce');
@@ -2025,11 +2077,283 @@
     }
 
     // --------------------------------------------------------------------------
-    // 8. 回合切換、續關、勳章牆、畢業證書與錯題本
+    // 8. 雲端即時排行榜引擎（每 15 秒自動同步 ＋ 4 大頒獎台 ＋ 防偽戰績碼）
+    // --------------------------------------------------------------------------
+    const lbState = {
+      rows: [],
+      awards: null,
+      lastSyncAt: 0,
+      collapsed: false,
+      fetching: false,
+      cloudConnected: false
+    };
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+    }
+
+    function computeVerifyCode(rec) {
+      const raw = `NH2026|${rec.name}|${rec.score}|${rec.accPct}|${rec.maxCombo}|${rec.demotions}|${rec.degreeLabel}`;
+      let h = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'NH-' + (h >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
+    }
+
+    function buildPlayerRecord(p, status = 'playing') {
+      const accPct = p.totalCnt ? Math.round((p.correctCnt / p.totalCnt) * 100) : 0;
+      const stageObj = SCHOOL_STAGES[Math.min(SCHOOL_STAGES.length - 1, p.stageIdx)] || SCHOOL_STAGES[0];
+      const degreeLabel = rt.mode === 'world'
+        ? (status === 'finished' ? `世界大亨(${p.branches}店)` : `環球(${p.branches}店)`)
+        : (status === 'finished'
+          ? (accPct >= 90 ? '榮譽博士畢業' : '國立大學畢業')
+          : stageObj.name);
+      const rec = {
+        sessionId: p.sessionId,
+        name: p.name,
+        charId: p.charId,
+        mode: rt.mode,
+        status, // 'playing' | 'finished'
+        stageIdx: p.stageIdx,
+        degreeLabel,
+        score: p.score,
+        cash: p.cash,
+        accPct,
+        correctCnt: p.correctCnt,
+        totalCnt: p.totalCnt,
+        maxCombo: p.maxCombo,
+        demotions: p.demotions || 0,
+        badgesCount: save.badges.length,
+        branches: p.branches || 0,
+        updatedAt: Date.now()
+      };
+      rec.verifyCode = computeVerifyCode(rec);
+      return rec;
+    }
+
+    function upsertLocalBoard(rec) {
+      if (!Array.isArray(save.localBoard)) save.localBoard = [];
+      const idx = save.localBoard.findIndex(r => r.sessionId === rec.sessionId);
+      if (idx >= 0) save.localBoard[idx] = rec;
+      else save.localBoard.unshift(rec);
+      if (save.localBoard.length > 40) save.localBoard = save.localBoard.slice(0, 40);
+      persistSave();
+    }
+
+    function aggregateBestByPlayer(allRows) {
+      const byName = new Map();
+      const now = Date.now();
+      for (const r of allRows) {
+        if (!r || !r.name) continue;
+        const key = String(r.name).trim();
+        const prev = byName.get(key);
+        const isLiveNow = r.status === 'playing' && (now - Number(r.updatedAt || 0) < 120000);
+        if (!prev) {
+          byName.set(key, { ...r, isLiveNow });
+        } else {
+          const better = (Number(r.score || 0) > Number(prev.score || 0)) ||
+            (Number(r.score || 0) === Number(prev.score || 0) && Number(r.accPct || 0) > Number(prev.accPct || 0));
+          const merged = better ? { ...r } : { ...prev };
+          // 保留「正在線挑戰中」狀態提示，讓大家看到對手正在刷分！
+          merged.isLiveNow = prev.isLiveNow || isLiveNow;
+          if (isLiveNow && !better) merged.liveStage = r.degreeLabel;
+          byName.set(key, merged);
+        }
+      }
+      const ranked = [...byName.values()].sort((a, b) =>
+        (Number(b.score || 0) - Number(a.score || 0)) ||
+        (Number(b.accPct || 0) - Number(a.accPct || 0)) ||
+        (Number(a.demotions || 0) - Number(b.demotions || 0))
+      );
+      const champ = ranked[0] || null;
+      const comboKing = [...ranked].sort((a, b) => Number(b.maxCombo || 0) - Number(a.maxCombo || 0))[0] || null;
+      const accPool = ranked.filter(r => Number(r.totalCnt || 0) >= 8);
+      const accKing = [...(accPool.length ? accPool : ranked)].sort((a, b) => Number(b.accPct || 0) - Number(a.accPct || 0) || Number(b.totalCnt || 0) - Number(a.totalCnt || 0))[0] || null;
+      const badgeKing = [...ranked].sort((a, b) => Number(b.badgesCount || 0) - Number(a.badgesCount || 0) || Number(b.score || 0) - Number(a.score || 0))[0] || null;
+      return { ranked, awards: { champ, comboKing, accKing, badgeKing } };
+    }
+
+    async function syncPlayerToLeaderboard(p, status = 'playing') {
+      if (!p) return;
+      const rec = buildPlayerRecord(p, status);
+      upsertLocalBoard(rec);
+      if (!LEADERBOARD_API_URL) {
+        const agg = aggregateBestByPlayer(save.localBoard);
+        lbState.rows = agg.ranked;
+        lbState.awards = agg.awards;
+        lbState.lastSyncAt = Date.now();
+        renderLiveLeaderboard();
+        return;
+      }
+      try {
+        // 使用 text/plain 避開 Google Apps Script CORS preflight，100% 穩定寫入！
+        const resp = await fetch(LEADERBOARD_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(rec)
+        });
+        if (resp.ok) {
+          const data = await resp.json().catch(() => null);
+          if (data && Array.isArray(data.rows)) {
+            const agg = aggregateBestByPlayer(data.rows);
+            lbState.rows = agg.ranked;
+            lbState.awards = agg.awards;
+            lbState.cloudConnected = true;
+            lbState.lastSyncAt = Date.now();
+            renderLiveLeaderboard();
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Cloud leaderboard sync warning:', err);
+      }
+      fetchLiveLeaderboard();
+    }
+
+    async function fetchLiveLeaderboard() {
+      if (lbState.fetching) return;
+      if (!LEADERBOARD_API_URL) {
+        const agg = aggregateBestByPlayer(save.localBoard || []);
+        lbState.rows = agg.ranked;
+        lbState.awards = agg.awards;
+        lbState.cloudConnected = false;
+        lbState.lastSyncAt = Date.now();
+        renderLiveLeaderboard();
+        return;
+      }
+      lbState.fetching = true;
+      try {
+        const resp = await fetch(`${LEADERBOARD_API_URL}?t=${Date.now()}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && Array.isArray(data.rows)) {
+            const agg = aggregateBestByPlayer(data.rows);
+            lbState.rows = agg.ranked;
+            lbState.awards = agg.awards;
+            lbState.cloudConnected = true;
+            lbState.lastSyncAt = Date.now();
+            renderLiveLeaderboard();
+          }
+        }
+      } catch (err) {
+        console.warn('Fetch live leaderboard warning:', err);
+      } finally {
+        lbState.fetching = false;
+      }
+    }
+
+    function renderLiveLeaderboard() {
+      const dot = document.getElementById('live-lb-dot');
+      const body = document.getElementById('live-lb-body');
+      const collapseBtn = document.getElementById('live-lb-collapse-btn');
+      if (!body) return;
+
+      dot.textContent = LEADERBOARD_API_URL ? (lbState.cloudConnected ? 'LIVE' : '連線中') : '本機榜';
+      dot.className = `rounded-full px-1.5 py-0.2 text-[9px] font-black text-white ${LEADERBOARD_API_URL ? (lbState.cloudConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500') : 'bg-sky-500'}`;
+      collapseBtn.textContent = lbState.collapsed ? '▸' : '▾';
+      body.classList.toggle('hidden', lbState.collapsed);
+
+      const curNames = new Set(rt.players.map(pl => pl.name));
+      const medals = ['🥇', '🥈', '🥉', '4️⃣'];
+      const top4 = lbState.rows.slice(0, 4);
+
+      if (!top4.length) {
+        body.innerHTML = `<div class="text-[10px] font-bold text-slate-500 text-center py-1">尚無參賽紀錄，快輸入名字搶頭香！</div>`;
+      } else {
+        body.innerHTML = top4.map((r, i) => {
+          const isMe = curNames.has(r.name);
+          const statusTag = r.isLiveNow
+            ? `<span class="text-rose-600 font-black">●戰中</span>`
+            : `<span class="text-emerald-700">${escapeHtml(r.degreeLabel || '')}</span>`;
+          return `<div class="rounded-xl px-2 py-1 border flex items-center justify-between gap-1 text-[10px] sm:text-[11px] ${isMe ? 'bg-amber-100 border-amber-500 ring-1 ring-amber-400' : 'bg-white/90 border-amber-200'}">
+            <div class="min-w-0 flex items-center gap-1">
+              <span class="shrink-0">${medals[i] || (i + 1)}</span>
+              <div class="min-w-0">
+                <div class="font-black text-slate-900 truncate leading-tight">${escapeHtml(r.name)}</div>
+                <div class="text-[9px] font-bold truncate leading-tight">${statusTag}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-black text-[#7c2d12] tabular-nums leading-tight">${Number(r.score || 0)}</div>
+              <div class="text-[9px] font-bold text-slate-500 leading-tight">${Number(r.accPct || 0)}%</div>
+            </div>
+          </div>`;
+        }).join('') + `<div class="text-[9px] font-bold text-center text-[#9a3412] pt-0.5">點看全部 ${lbState.rows.length} 人＆4大頒獎台 ▸</div>`;
+      }
+
+      if (!document.getElementById('rank-modal').classList.contains('hidden')) {
+        renderFullRankModal();
+      }
+    }
+
+    function renderFullRankModal() {
+      const sub = document.getElementById('rank-sync-subtitle');
+      const awardsRow = document.getElementById('rank-awards-row');
+      const listBody = document.getElementById('rank-list-body');
+      const tStr = lbState.lastSyncAt ? new Date(lbState.lastSyncAt).toLocaleTimeString('zh-TW', { hour12:false }) : '--:--:--';
+      sub.textContent = LEADERBOARD_API_URL
+        ? `🟢 雲端即時同步中（每 15 秒更新 · 上次 ${tStr}）· 同名取最高分不洗版`
+        : `📱 目前為本機排行榜（貼上 Google 試算表網址即可開啟全體即時同步！）`;
+
+      const aw = lbState.awards || {};
+      const mkAward = (icon, title, rec, valTxt, bg) => `
+        <div class="rounded-2xl ${bg} border-2 border-[#78350f] p-2 text-center shadow-sm">
+          <div class="text-xl leading-none">${icon}</div>
+          <div class="text-[10px] font-black text-[#451a03] mt-0.5">${title}</div>
+          <div class="text-xs sm:text-sm font-black text-slate-900 truncate mt-0.5">${rec ? escapeHtml(rec.name) : '虛位以待'}</div>
+          <div class="text-[10px] font-bold text-slate-700">${rec ? valTxt : '快來挑戰！'}</div>
+        </div>`;
+      awardsRow.innerHTML =
+        mkAward('🏆', '總冠軍(大獎)', aw.champ, `${aw.champ ? aw.champ.score : 0} 分`, 'bg-gradient-to-b from-amber-200 to-yellow-300') +
+        mkAward('⚡', '閃電連擊王', aw.comboKing, `${aw.comboKing ? aw.comboKing.maxCombo : 0} 連擊`, 'bg-gradient-to-b from-rose-100 to-orange-200') +
+        mkAward('🎯', '神準學霸王', aw.accKing, `答對率 ${aw.accKing ? aw.accKing.accPct : 0}%`, 'bg-gradient-to-b from-emerald-100 to-teal-200') +
+        mkAward('🏅', '勳章收藏王', aw.badgeKing, `${aw.badgeKing ? aw.badgeKing.badgesCount : 0}/8 勳章`, 'bg-gradient-to-b from-sky-100 to-indigo-200');
+
+      const medals = ['🥇', '🥈', '🥉'];
+      if (!lbState.rows.length) {
+        listBody.innerHTML = `<div class="py-10 text-center text-sm font-black text-slate-500">還沒有選手上榜！快開一局成為第一位內湖知識王！</div>`;
+      } else {
+        listBody.innerHTML = lbState.rows.map((r, i) => `
+          <div class="rounded-2xl bg-white border-2 ${i === 0 ? 'border-amber-500 ring-2 ring-amber-300' : 'border-amber-200'} px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl ${i === 0 ? 'bg-amber-300' : i === 1 ? 'bg-slate-200' : i === 2 ? 'bg-orange-200' : 'bg-amber-50'} border-2 border-[#78350f] flex items-center justify-center text-sm font-black shrink-0">${medals[i] || (i + 1)}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-black text-slate-900 truncate">${escapeHtml(r.name)}</span>
+                  <span class="rounded-full bg-amber-100 border border-amber-400 px-2 py-0.5 text-[10px] font-black text-[#7c2d12]">${escapeHtml(r.degreeLabel || '')}</span>
+                  ${r.isLiveNow ? '<span class="rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] font-black text-white animate-pulse">🔴 挑戰中</span>' : ''}
+                  ${Number(r.demotions || 0) === 0 && r.status === 'finished' ? '<span class="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[9px] font-black text-white">✨ 零留級</span>' : ''}
+                </div>
+                <div class="text-[11px] font-bold text-slate-600 mt-0.5">
+                  答對率 ${Number(r.accPct || 0)}% (${Number(r.correctCnt || 0)}/${Number(r.totalCnt || 0)}) · 連擊 ${Number(r.maxCombo || 0)} · 留級 ${Number(r.demotions || 0)} 次
+                </div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-base sm:text-lg font-black text-[#7c2d12] tabular-nums">${Number(r.score || 0)} 分</div>
+              <div class="text-[10px] font-bold text-emerald-700">💰 $${Number(r.cash || 0)}</div>
+            </div>
+          </div>`).join('');
+      }
+    }
+
+    function openRankModal() {
+      renderFullRankModal();
+      document.getElementById('rank-modal').classList.remove('hidden');
+      fetchLiveLeaderboard();
+    }
+
+    // --------------------------------------------------------------------------
+    // 9. 回合切換、留級回校門口、勳章牆、畢業證書與錯題本
     // --------------------------------------------------------------------------
     function endTurn() {
       const p = curPlayer();
       if (p.hearts <= 0) { handlePlayerOutOfHearts(); return; }
+      // 每回合結束即時回報進度到即時排行榜！
+      syncPlayerToLeaderboard(p, 'playing');
+
       if (rt.pCount === 2) { rt.turn = (rt.turn + 1) % 2; if (rt.turn === 0) rt.round++; }
       else rt.round++;
       if (rt.mode === 'world' && rt.round > 25) {
@@ -2044,14 +2368,40 @@
 
     function handlePlayerOutOfHearts() {
       const p = curPlayer();
-      if (rt.pCount === 2) {
-        p.hearts = 2; const fee = Math.min(p.cash, 150); p.cash -= fee;
-        showEventPopup('🏥', `${p.name} 體力透支休息！`, `付醫藥費 $${fee} 補回 2 顆愛心，下回合滿血再戰！`, '加油！', () => {
-          rt.turn = (rt.turn + 1) % 2; if (rt.turn === 0) rt.round++; rt.rolling = false; updateHUD();
-        });
-      } else {
-        finishGame(false, `${p.name} 愛心用完囉！可以選擇「🪙 投幣續關」繼續拚畢業，或先領取目前證書！`);
-      }
+      const map = curMap();
+      const startNode = map[0];
+      p.demotions = (p.demotions || 0) + 1;
+      const scorePen = Math.min(p.score, 300);
+      p.score -= scorePen;
+      const cashFee = Math.floor(p.cash / 2);
+      p.cash -= cashFee;
+      p.hearts = p.maxHearts;
+      p.combo = 0;
+      p.nodeId = 0;
+      p.vx = startNode.x;
+      p.vy = startNode.y;
+      p.pendingForkNext = null;
+      // 保留 rt.sessionAsked 與 save.seenIds，確保留級重走時題目盡量不重複！
+      sfx.playWrong();
+      updateHUD();
+      syncPlayerToLeaderboard(p, 'playing');
+
+      const placeName = rt.mode === 'school'
+        ? `【${SCHOOL_STAGES[p.stageIdx].name}】校門口`
+        : '【台北】出發點';
+      showEventPopup(
+        '📚',
+        `${p.name} 愛心歸零・留級重修！`,
+        `學分不足退回 ${placeName} 重新挑戰（已累積留級 ${p.demotions} 次）！扣除留級懲罰 -${scorePen} 分、補考費 -$${cashFee}，愛心補滿 4 顆且接下來題目不重複，加油雪恥！`,
+        '💪 回校門口重拚！',
+        () => {
+          if (rt.pCount === 2) { rt.turn = (rt.turn + 1) % 2; if (rt.turn === 0) rt.round++; }
+          else rt.round++;
+          rt.rolling = false;
+          document.getElementById('board-toast').textContent = `${curPlayer().name} 從起點重新出發！`;
+          updateHUD();
+        }
+      );
     }
 
     function finishGame(isVictory, subtitleText) {
@@ -2059,6 +2409,18 @@
       rt.rolling = false;
       save.gamesPlayed++;
       if (isVictory && rt.mode === 'world') save.worldWins++;
+
+      // 結算競賽加成（零留級完美通關 +1000 分 ＋ 答對率實力加成！）
+      rt.players.forEach(pl => {
+        const plAcc = pl.totalCnt ? Math.round((pl.correctCnt / pl.totalCnt) * 100) : 0;
+        let bonus = 0;
+        if (isVictory && (pl.demotions || 0) === 0) bonus += 1000;
+        if (isVictory && pl.totalCnt >= 10) bonus += Math.round(plAcc * 5);
+        pl.score += bonus;
+        pl.finishBonus = bonus;
+        if (pl.score > save.bestScore) save.bestScore = pl.score;
+        syncPlayerToLeaderboard(pl, 'finished');
+      });
       persistSave();
 
       const winner = [...rt.players].sort((a, b) => b.score - a.score)[0];
@@ -2069,18 +2431,23 @@
         unlockBadge('phd_legend');
       }
 
+      const finalRec = buildPlayerRecord(winner, 'finished');
       const certTitle = rt.mode === 'world'
         ? (isVictory ? '🏆 世界小小企業家冠軍獎盃！' : '🌍 世界拓點商戰成績單')
         : isVictory ? (accPct >= 90 ? '🎓 傳說榮譽博士畢業證書！' : '🎓 國立大學榮譽畢業證書！')
         : `📜 ${winner.stageIdx > 0 ? SCHOOL_STAGES[winner.stageIdx - 1].degree : '國小五年級挑戰生'} 成績單`;
 
+      const bonusNote = winner.finishBonus > 0
+        ? `（含${(winner.demotions || 0) === 0 ? '✨零留級+1000 與 ' : ''}答對率實力加成 +${winner.finishBonus} 分！）`
+        : '';
+
       document.getElementById('res-seal').textContent = isVictory ? (rt.mode === 'school' ? '🎓' : '🏆') : '📜';
-      document.getElementById('res-title').textContent = certTitle;
-      document.getElementById('res-subtitle').textContent = subtitleText;
+      document.getElementById('res-title').textContent = `${winner.name}・${certTitle}`;
+      document.getElementById('res-subtitle').textContent = `${subtitleText} ${bonusNote}`.trim();
       document.getElementById('res-score-row').innerHTML = `
-        <div class="rounded-xl bg-amber-100 border-2 border-amber-400 p-2"><div class="text-[10px] font-bold text-amber-800">最終積分 / 零用錢</div><div class="text-base font-black">${winner.score} / $${winner.cash}</div></div>
-        <div class="rounded-xl bg-emerald-100 border-2 border-emerald-400 p-2"><div class="text-[10px] font-bold text-emerald-800">總答對率</div><div class="text-lg font-black text-emerald-800">${accPct}%</div></div>
-        <div class="rounded-xl bg-rose-100 border-2 border-rose-400 p-2"><div class="text-[10px] font-bold text-rose-800">最高連擊</div><div class="text-lg font-black text-rose-700">${winner.maxCombo} 連</div></div>`;
+        <div class="rounded-xl bg-amber-100 border-2 border-amber-400 p-2"><div class="text-[10px] font-bold text-amber-800">最終競賽總分</div><div class="text-base font-black">${winner.score} 分</div><div class="text-[9px] font-bold text-amber-700">留級 ${winner.demotions || 0} 次</div></div>
+        <div class="rounded-xl bg-emerald-100 border-2 border-emerald-400 p-2"><div class="text-[10px] font-bold text-emerald-800">總答對率</div><div class="text-lg font-black text-emerald-800">${accPct}%</div><div class="text-[9px] font-bold text-emerald-700">${winner.correctCnt}/${winner.totalCnt} 題</div></div>
+        <div class="rounded-xl bg-rose-100 border-2 border-rose-400 p-2"><div class="text-[10px] font-bold text-rose-800">最高連擊</div><div class="text-lg font-black text-rose-700">${winner.maxCombo} 連</div><div class="text-[9px] font-bold text-rose-700">碼 ${finalRec.verifyCode}</div></div>`;
       document.getElementById('res-subject-bars').innerHTML = `
         <div class="text-xs font-black text-slate-700 mb-0.5">📊 五大學科戰力分析：</div>
         ${Object.values(SUBJECTS).map(s => {
@@ -2089,19 +2456,23 @@
           return `<div class="flex items-center gap-2 text-xs font-bold"><span class="w-16 shrink-0">${s.icon} ${s.short}</span><div class="flex-1 h-3 rounded-full bg-slate-200 overflow-hidden"><div class="h-full" style="width:${tot ? pct : 0}%;background:${s.hex}"></div></div><span class="w-16 text-right text-[11px] text-slate-600">${tot ? `${ok}/${tot} (${pct}%)` : '未遇題'}</span></div>`;
         }).join('')}`;
 
-      document.getElementById('res-actions').innerHTML = (!isVictory && rt.pCount === 1)
-        ? `<button id="res-coin-btn" class="joy-btn rounded-2xl bg-emerald-400 py-2.5 text-sm font-black text-slate-950">🪙 投幣續關（滿血繼續！）</button><button id="res-menu-btn" class="joy-btn rounded-2xl bg-amber-300 py-2.5 text-sm font-black text-[#451a03]">🔄 返回選單開新局</button>`
-        : `<button id="res-menu-btn" class="joy-btn rounded-2xl bg-amber-300 py-2.5 text-sm font-black text-[#451a03]">🎮 再玩一局！</button><button id="res-nb-btn" class="joy-btn rounded-2xl bg-rose-500 py-2.5 text-sm font-black text-white">📕 查看錯題本 (${save.wrongIds.length})</button>`;
+      document.getElementById('res-actions').innerHTML = `
+        <button id="res-rank-btn" class="joy-btn rounded-2xl bg-gradient-to-r from-amber-300 to-yellow-400 py-2.5 text-sm font-black text-[#451a03]">🏆 查看即時排行榜</button>
+        <button id="res-copy-btn" class="joy-btn rounded-2xl bg-emerald-400 py-2.5 text-sm font-black text-slate-950">📋 複製防偽成績單</button>
+        <button id="res-menu-btn" class="joy-btn rounded-2xl bg-sky-300 py-2.5 text-sm font-black text-slate-950">🎮 再挑戰一局！</button>
+        <button id="res-nb-btn" class="joy-btn rounded-2xl bg-rose-500 py-2.5 text-sm font-black text-white">📕 錯題本 (${save.wrongIds.length})</button>`;
 
       document.getElementById('result-modal').classList.remove('hidden');
-      const coinBtn = document.getElementById('res-coin-btn');
-      if (coinBtn) coinBtn.onclick = () => {
-        sfx.playCoin(); const p = curPlayer(); p.hearts = p.maxHearts; p.cash += 80;
-        rt.active = true; rt.rolling = false; document.getElementById('result-modal').classList.add('hidden'); updateHUD();
+      document.getElementById('res-rank-btn').onclick = () => { document.getElementById('result-modal').classList.add('hidden'); openRankModal(); };
+      document.getElementById('res-copy-btn').onclick = () => {
+        const summary = `🏆【內湖知識王戰績回報】\n選手：${winner.name}\n學歷：${finalRec.degreeLabel}\n總分：${winner.score} 分｜答對率：${accPct}%｜最高連擊：${winner.maxCombo} 連｜留級：${winner.demotions || 0} 次\n防偽驗證碼：${finalRec.verifyCode}`;
+        const btn = document.getElementById('res-copy-btn');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summary).then(() => { btn.textContent = '✅ 已複製！可貼 LINE'; }).catch(() => { btn.textContent = `碼：${finalRec.verifyCode}`; });
+        } else { btn.textContent = `碼：${finalRec.verifyCode}`; }
       };
       document.getElementById('res-menu-btn').onclick = () => { document.getElementById('result-modal').classList.add('hidden'); openStartMenu(); };
-      const nbBtn = document.getElementById('res-nb-btn');
-      if (nbBtn) nbBtn.onclick = () => { document.getElementById('result-modal').classList.add('hidden'); openNotebookModal(); };
+      document.getElementById('res-nb-btn').onclick = () => { document.getElementById('result-modal').classList.add('hidden'); openNotebookModal(); };
     }
 
     function openBadgesModal() {
@@ -2140,20 +2511,26 @@
         const active = Number(b.dataset.pcount) === setup.pCount;
         b.className = `pcount-btn joy-btn rounded-xl px-3 py-1 text-xs font-black ${active ? 'bg-amber-300 text-[#451a03]' : 'bg-white text-slate-700'}`;
       });
+      const p1In = document.getElementById('p1-name-input');
+      const p2In = document.getElementById('p2-name-input');
+      if (p1In && !p1In.value && save.lastP1Name) p1In.value = save.lastP1Name;
+      if (p2In && !p2In.value && save.lastP2Name) p2In.value = save.lastP2Name;
+      document.getElementById('p2-name-wrap').classList.toggle('hidden', setup.pCount !== 2);
+
       const area = document.getElementById('char-picker-area');
       const rows = setup.pCount === 1
         ? [{ pid:1, title:'1P 主角選擇', cur:setup.p1Char }]
         : [{ pid:1, title:'1P 主角（藍隊）', cur:setup.p1Char }, { pid:2, title:'2P 主角（紅隊）', cur:setup.p2Char }];
       const soloGuideCard = setup.pCount === 1 ? `
         <div class="rounded-2xl bg-gradient-to-br from-sky-50 via-amber-50 to-emerald-50 border border-amber-300 p-2.5 flex flex-col justify-between text-[11px] font-bold text-[#7c2d12]">
-          <div class="text-xs font-black text-[#7c2d12] flex items-center gap-1">📜 冒險小攻略（1P 單人模式）</div>
+          <div class="text-xs font-black text-[#7c2d12] flex items-center gap-1">🏆 錦標賽規則＆小攻略</div>
           <ul class="mt-1.5 space-y-1 text-[11px] leading-snug text-slate-700">
-            <li>🔥 <b>連戰加碼</b>：每格連答 2～3 題，全對送 PERFECT +$40！</li>
-            <li>🏪 <b>福利社神物</b>：存零用錢買<b>🎯遙控骰子</b>精準挑落點！</li>
-            <li>⚡ <b>命運高難題</b>：岔路口翻命運卡挑戰魔王難度拚大獎！</li>
-            <li>👆 <b>滑動地圖＆熱鍵</b>：可拖曳偷看前路；鍵盤 <kbd class="px-1 rounded bg-white border border-amber-400">空白</kbd> 擲骰、<kbd class="px-1 rounded bg-white border border-amber-400">1-4</kbd> 搶答！</li>
+            <li>🎲 <b>1～4 點紮實步數</b>：每學段穩紮穩打，靠實力拚高分！</li>
+            <li>📚 <b>愛心歸零＝留級</b>：退回校門口重修（-300分），題目不重複！</li>
+            <li>✨ <b>零留級畢業加成</b>：不留級打通大學額外狂送 <b>+1000 分</b>！</li>
+            <li>🏆 <b>常駐即時排行榜</b>：邊玩邊看大家即時分數與四大特別獎！</li>
           </ul>
-          <div class="mt-1.5 rounded-xl bg-amber-100/90 px-2 py-1 text-[10px] font-black text-amber-900">💡 建議先存錢買防錯護盾或遙控骰子，打大考 BOSS 超穩！</div>
+          <div class="mt-1.5 rounded-xl bg-amber-100/90 px-2 py-1 text-[10px] font-black text-amber-900">💡 記得先輸入你的名字，破關分數才會記在你名下喔！</div>
         </div>` : '';
       area.innerHTML = rows.map(r => `
         <div class="rounded-2xl bg-amber-50/90 border border-amber-300 p-2">
@@ -2171,18 +2548,27 @@
 
     function startNewGame() {
       sfx.unlock(); sfx.playCoin(); sfx.speak('intro');
+      const raw1 = (document.getElementById('p1-name-input').value || '').trim();
+      const raw2 = (document.getElementById('p2-name-input').value || '').trim();
+      const c1 = CHAR_LIST.find(c => c.id === setup.p1Char) || CHAR_LIST[0];
+      const c2 = CHAR_LIST.find(c => c.id === setup.p2Char) || CHAR_LIST[1];
+      const name1 = raw1 || c1.name;
+      const name2 = raw2 || c2.name;
+      if (raw1) save.lastP1Name = raw1;
+      if (raw2) save.lastP2Name = raw2;
+      persistSave();
+
       rt.active = true; rt.mode = setup.mode; rt.pCount = setup.pCount;
       rt.turn = 0; rt.round = 1; rt.rolling = false;
       rt.worldOwners = {}; rt.sessionAsked.clear(); rt.camOverview = false; rt.camFree = false; rt.heroMood = 'happy';
-      const c1 = CHAR_LIST.find(c => c.id === setup.p1Char) || CHAR_LIST[0];
-      const c2 = CHAR_LIST.find(c => c.id === setup.p2Char) || CHAR_LIST[1];
-      rt.players = [createPlayer(0, `1P ${c1.name}`, c1.id)];
-      if (setup.pCount === 2) rt.players.push(createPlayer(1, `2P ${c2.name}`, c2.id));
+      rt.players = [createPlayer(0, name1, c1.id)];
+      if (setup.pCount === 2) rt.players.push(createPlayer(1, name2, c2.id));
       rt.camX = rt.players[0].vx; rt.camY = rt.players[0].vy;
       setTimeout(() => { rt.heroMood = 'idle'; }, 900);
       document.getElementById('start-modal').classList.add('hidden');
-      document.getElementById('board-toast').textContent = `出發！42 格大冒險開始！`;
+      document.getElementById('board-toast').textContent = `${name1} 出發！1～4 點大冒險 GO!`;
       updateHUD();
+      rt.players.forEach(pl => syncPlayerToLeaderboard(pl, 'playing'));
     }
 
     function bindEvents() {
@@ -2191,6 +2577,17 @@
       document.getElementById('start-game-btn').onclick = startNewGame;
       document.getElementById('resume-game-btn').onclick = () => document.getElementById('start-modal').classList.add('hidden');
       document.getElementById('open-menu-btn').onclick = openStartMenu;
+      document.getElementById('open-rank-btn').onclick = openRankModal;
+      document.getElementById('close-rank-btn').onclick = () => document.getElementById('rank-modal').classList.add('hidden');
+      document.getElementById('rank-refresh-btn').onclick = () => fetchLiveLeaderboard();
+      document.getElementById('live-lb-collapse-btn').onclick = (e) => {
+        e.stopPropagation();
+        lbState.collapsed = !lbState.collapsed;
+        renderLiveLeaderboard();
+      };
+      document.getElementById('live-lb-header').onclick = openRankModal;
+      document.getElementById('live-lb-body').onclick = openRankModal;
+
       document.getElementById('roll-dice-btn').onclick = () => rollDice(null);
       document.getElementById('dice-box').onclick = () => rollDice(null);
       document.getElementById('use-remote-btn').onclick = () => {
@@ -2278,7 +2675,7 @@
           }
           return;
         }
-        const anyModalOpen = ['start-modal','shop-modal','chest-modal','remote-modal','fork-modal','call-modal','event-modal','result-modal','badges-modal','notebook-modal']
+        const anyModalOpen = ['start-modal','shop-modal','chest-modal','remote-modal','fork-modal','call-modal','event-modal','result-modal','badges-modal','notebook-modal','rank-modal']
           .some(id => !document.getElementById(id).classList.contains('hidden'));
         if (!anyModalOpen && (e.key === ' ' || e.key === 'Enter') && rt.active && !rt.rolling) {
           e.preventDefault(); rollDice(null);
@@ -2287,13 +2684,15 @@
     }
 
     // Boot
-    rt.players = [createPlayer(0, '1P 活力小六生', 'boy')];
+    rt.players = [createPlayer(0, save.lastP1Name || '活力小六生', 'boy')];
     rt.camX = WORLD_W / 2; rt.camY = WORLD_H / 2; rt.camOverview = true;
-    setDiceVisual(6);
+    setDiceVisual(4);
     initRemoteDiceButtons();
     updateHUD();
     renderStartSetup();
     bindEvents();
+    fetchLiveLeaderboard();
+    setInterval(fetchLiveLeaderboard, 15000);
     requestAnimationFrame(renderMapScene);
   </script>
 </body>
