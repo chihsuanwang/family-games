@@ -173,17 +173,18 @@
             <button data-pcount="2" class="pcount-btn joy-btn rounded-xl bg-white px-3 py-1 text-xs font-black text-slate-700">2P 同機對戰</button>
           </div>
         </div>
-        <!-- Player Name Inputs for Live Leaderboard -->
+        <!-- Player Name Inputs for Live Leaderboard (Required + Cross-Device Duplicate Lock) -->
         <div id="player-name-area" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
           <label class="flex items-center gap-1.5 rounded-xl bg-sky-50 border-2 border-sky-300 px-2.5 py-1.5">
-            <span class="text-xs font-black text-sky-800 shrink-0">🏷️ 1P 名字</span>
-            <input id="p1-name-input" type="text" maxlength="10" placeholder="輸入名字上排行榜！" class="w-full bg-transparent text-xs sm:text-sm font-black text-slate-900 outline-none placeholder:text-slate-400" style="user-select:text;-webkit-user-select:text;" />
+            <span class="text-xs font-black text-sky-800 shrink-0">🏷️ 1P 名字*</span>
+            <input id="p1-name-input" type="text" maxlength="10" placeholder="必填！輸入專屬名字" class="w-full bg-transparent text-xs sm:text-sm font-black text-slate-900 outline-none placeholder:text-slate-400" style="user-select:text;-webkit-user-select:text;" />
           </label>
           <label id="p2-name-wrap" class="hidden flex items-center gap-1.5 rounded-xl bg-rose-50 border-2 border-rose-300 px-2.5 py-1.5">
-            <span class="text-xs font-black text-rose-800 shrink-0">🏷️ 2P 名字</span>
-            <input id="p2-name-input" type="text" maxlength="10" placeholder="輸入 2P 名字！" class="w-full bg-transparent text-xs sm:text-sm font-black text-slate-900 outline-none placeholder:text-slate-400" style="user-select:text;-webkit-user-select:text;" />
+            <span class="text-xs font-black text-rose-800 shrink-0">🏷️ 2P 名字*</span>
+            <input id="p2-name-input" type="text" maxlength="10" placeholder="必填！輸入 2P 名字" class="w-full bg-transparent text-xs sm:text-sm font-black text-slate-900 outline-none placeholder:text-slate-400" style="user-select:text;-webkit-user-select:text;" />
           </label>
         </div>
+        <div id="name-error-msg" class="hidden mt-1.5 rounded-xl bg-rose-100 border-2 border-rose-400 px-3 py-1.5 text-xs font-black text-rose-800 pop-in"></div>
         <div id="char-picker-area" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </div>
 
@@ -662,17 +663,21 @@
     });
 
     function createDefaultSave() {
-      return { bestDegreeIdx:-1, bestDegreeLabel:'尚未入學', bestScore:0, worldWins:0, gamesPlayed:0, seenIds:[], wrongIds:[], badges:[], muted:false, lastP1Name:'', lastP2Name:'', localBoard:[] };
+      return { bestDegreeIdx:-1, bestDegreeLabel:'尚未入學', bestScore:0, worldWins:0, gamesPlayed:0, seenIds:[], wrongIds:[], badges:[], muted:false, lastP1Name:'', lastP2Name:'', deviceId:'', localBoard:[] };
     }
     let save = (() => {
       try { const r = localStorage.getItem(SAVE_KEY); if (r) return { ...createDefaultSave(), ...JSON.parse(r) }; } catch (_) {}
       return createDefaultSave();
     })();
+    if (!save.deviceId) {
+      save.deviceId = 'dev_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    }
     // 清除舊版已移除的題號紀錄，保持乾淨！
     save.seenIds = (save.seenIds || []).filter(id => !String(id).startsWith('roblox_'));
     save.wrongIds = (save.wrongIds || []).filter(id => !String(id).startsWith('roblox_'));
     save.badges = save.badges || [];
     function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {} }
+    persistSave();
 
     function unlockBadge(badgeId) {
       if (save.badges.includes(badgeId)) return;
@@ -2081,12 +2086,39 @@
     // --------------------------------------------------------------------------
     const lbState = {
       rows: [],
+      rawRows: [],
       awards: null,
       lastSyncAt: 0,
       collapsed: false,
       fetching: false,
       cloudConnected: false
     };
+
+    function extractDeviceId(row) {
+      const parts = String((row && row.charId) || '').split('|');
+      return parts.length > 1 ? parts[1] : '';
+    }
+
+    function checkNameTakenByOtherDevice(candidateName) {
+      const target = String(candidateName || '').trim().toLowerCase();
+      if (!target) return false;
+      const pool = lbState.rawRows.length ? lbState.rawRows : lbState.rows;
+      let matched = false;
+      let ownedByMe = false;
+      for (const r of pool) {
+        if (!r || !r.name) continue;
+        if (String(r.name).trim().toLowerCase() !== target) continue;
+        matched = true;
+        const devId = extractDeviceId(r);
+        if (devId && devId === save.deviceId) { ownedByMe = true; break; }
+        // 若是升級前的舊紀錄（沒有 devId），僅放行本機記憶過的名字
+        if (!devId && (
+          String(save.lastP1Name || '').trim().toLowerCase() === target ||
+          String(save.lastP2Name || '').trim().toLowerCase() === target
+        )) { ownedByMe = true; break; }
+      }
+      return matched && !ownedByMe;
+    }
 
     function escapeHtml(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
@@ -2113,7 +2145,8 @@
       const rec = {
         sessionId: p.sessionId,
         name: p.name,
-        charId: p.charId,
+        // 附帶本機裝置識別碼，免改 Google Apps Script 即可防跨裝置撞名冒名！
+        charId: `${p.charId}|${save.deviceId}`,
         mode: rt.mode,
         status, // 'playing' | 'finished'
         stageIdx: p.stageIdx,
@@ -2180,6 +2213,7 @@
       const rec = buildPlayerRecord(p, status);
       upsertLocalBoard(rec);
       if (!LEADERBOARD_API_URL) {
+        lbState.rawRows = save.localBoard;
         const agg = aggregateBestByPlayer(save.localBoard);
         lbState.rows = agg.ranked;
         lbState.awards = agg.awards;
@@ -2197,6 +2231,7 @@
         if (resp.ok) {
           const data = await resp.json().catch(() => null);
           if (data && Array.isArray(data.rows)) {
+            lbState.rawRows = data.rows;
             const agg = aggregateBestByPlayer(data.rows);
             lbState.rows = agg.ranked;
             lbState.awards = agg.awards;
@@ -2215,7 +2250,8 @@
     async function fetchLiveLeaderboard() {
       if (lbState.fetching) return;
       if (!LEADERBOARD_API_URL) {
-        const agg = aggregateBestByPlayer(save.localBoard || []);
+        lbState.rawRows = save.localBoard || [];
+        const agg = aggregateBestByPlayer(lbState.rawRows);
         lbState.rows = agg.ranked;
         lbState.awards = agg.awards;
         lbState.cloudConnected = false;
@@ -2229,6 +2265,7 @@
         if (resp.ok) {
           const data = await resp.json();
           if (data && Array.isArray(data.rows)) {
+            lbState.rawRows = data.rows;
             const agg = aggregateBestByPlayer(data.rows);
             lbState.rows = agg.ranked;
             lbState.awards = agg.awards;
@@ -2546,27 +2583,90 @@
 
     function openStartMenu() { renderStartSetup(); document.getElementById('start-modal').classList.remove('hidden'); }
 
-    function startNewGame() {
-      sfx.unlock(); sfx.playCoin(); sfx.speak('intro');
+    function showNameError(msg, focusId) {
+      const el = document.getElementById('name-error-msg');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'pop-in');
+      void el.offsetWidth;
+      el.classList.add('pop-in');
+      sfx.playWrong();
+      const inp = focusId ? document.getElementById(focusId) : null;
+      if (inp) inp.focus();
+    }
+
+    let isStartingGame = false;
+    async function startNewGame() {
+      if (isStartingGame) return;
+      sfx.unlock();
+      const errEl = document.getElementById('name-error-msg');
+      errEl.classList.add('hidden');
+
       const raw1 = (document.getElementById('p1-name-input').value || '').trim();
       const raw2 = (document.getElementById('p2-name-input').value || '').trim();
+
+      // 1. 必填參賽名字檢查（避免空白都撞角色預設名）
+      if (!raw1) {
+        showNameError('✏️ 請先輸入「1P 參賽名字」再出發喔！（這樣排行榜才認得你！）', 'p1-name-input');
+        return;
+      }
+      if (setup.pCount === 2) {
+        if (!raw2) {
+          showNameError('✏️ 2P 對戰模式請記得也輸入「2P 參賽名字」喔！', 'p2-name-input');
+          return;
+        }
+        if (raw1.toLowerCase() === raw2.toLowerCase()) {
+          showNameError('⚠️ 1P 和 2P 的名字不能一模一樣喔！請幫其中一位加個綽號或數字！', 'p2-name-input');
+          return;
+        }
+      }
+
+      // 2. 跨裝置防撞名鎖：開局前快速同步最新雲端名單（最多等 2.5 秒不卡住）
+      const startBtn = document.getElementById('start-game-btn');
+      const origBtnTxt = startBtn.textContent;
+      isStartingGame = true;
+      startBtn.disabled = true;
+      startBtn.textContent = '🔍 確認選手名字中…';
+      try {
+        if (LEADERBOARD_API_URL && Date.now() - lbState.lastSyncAt > 4000) {
+          await Promise.race([
+            fetchLiveLeaderboard(),
+            new Promise(resolve => setTimeout(resolve, 2500))
+          ]);
+        }
+      } finally {
+        startBtn.disabled = false;
+        startBtn.textContent = origBtnTxt;
+        isStartingGame = false;
+      }
+
+      if (checkNameTakenByOtherDevice(raw1)) {
+        showNameError(`⚠️「${raw1}」已被別台裝置的選手使用囉！請換個專屬暱稱（例如：${raw1}2號）避免撞名！`, 'p1-name-input');
+        return;
+      }
+      if (setup.pCount === 2 && checkNameTakenByOtherDevice(raw2)) {
+        showNameError(`⚠️「${raw2}」已被別台裝置的選手使用囉！請換個專屬暱稱（例如：${raw2}2號）避免撞名！`, 'p2-name-input');
+        return;
+      }
+
+      const isReturning = lbState.rows.some(r => String(r.name || '').trim().toLowerCase() === raw1.toLowerCase());
+      sfx.playCoin(); sfx.speak('intro');
       const c1 = CHAR_LIST.find(c => c.id === setup.p1Char) || CHAR_LIST[0];
       const c2 = CHAR_LIST.find(c => c.id === setup.p2Char) || CHAR_LIST[1];
-      const name1 = raw1 || c1.name;
-      const name2 = raw2 || c2.name;
-      if (raw1) save.lastP1Name = raw1;
-      if (raw2) save.lastP2Name = raw2;
+      save.lastP1Name = raw1;
+      if (setup.pCount === 2) save.lastP2Name = raw2;
       persistSave();
 
       rt.active = true; rt.mode = setup.mode; rt.pCount = setup.pCount;
       rt.turn = 0; rt.round = 1; rt.rolling = false;
       rt.worldOwners = {}; rt.sessionAsked.clear(); rt.camOverview = false; rt.camFree = false; rt.heroMood = 'happy';
-      rt.players = [createPlayer(0, name1, c1.id)];
-      if (setup.pCount === 2) rt.players.push(createPlayer(1, name2, c2.id));
+      rt.players = [createPlayer(0, raw1, c1.id)];
+      if (setup.pCount === 2) rt.players.push(createPlayer(1, raw2, c2.id));
       rt.camX = rt.players[0].vx; rt.camY = rt.players[0].vy;
       setTimeout(() => { rt.heroMood = 'idle'; }, 900);
       document.getElementById('start-modal').classList.add('hidden');
-      document.getElementById('board-toast').textContent = `${name1} 出發！1～4 點大冒險 GO!`;
+      document.getElementById('board-toast').textContent = isReturning
+        ? `👋 歡迎回來 ${raw1}！準備刷新最高紀錄！`
+        : `${raw1} 出發！1～4 點大冒險 GO!`;
       updateHUD();
       rt.players.forEach(pl => syncPlayerToLeaderboard(pl, 'playing'));
     }
@@ -2575,6 +2675,10 @@
       document.querySelectorAll('.mode-pick-btn').forEach(b => b.onclick = () => { setup.mode = b.dataset.mode; renderStartSetup(); });
       document.querySelectorAll('.pcount-btn').forEach(b => b.onclick = () => { setup.pCount = Number(b.dataset.pcount); renderStartSetup(); });
       document.getElementById('start-game-btn').onclick = startNewGame;
+      ['p1-name-input', 'p2-name-input'].forEach(id => {
+        const inp = document.getElementById(id);
+        if (inp) inp.addEventListener('input', () => document.getElementById('name-error-msg').classList.add('hidden'));
+      });
       document.getElementById('resume-game-btn').onclick = () => document.getElementById('start-modal').classList.add('hidden');
       document.getElementById('open-menu-btn').onclick = openStartMenu;
       document.getElementById('open-rank-btn').onclick = openRankModal;
