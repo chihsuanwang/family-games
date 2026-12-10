@@ -1,0 +1,2836 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🧱 方塊亂鬥特攻隊｜BLOCK BRAWL</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%2322c55e'/><rect y='36' width='100' height='64' fill='%2378350f'/><text x='50' y='66' font-size='54' text-anchor='middle'>🔫</text></svg>" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+      background: #0f172a; color: #f8fafc;
+      font-family: 'Noto Sans TC', system-ui, sans-serif;
+      touch-action: none;
+    }
+    .font-tech { font-family: 'Chakra Petch', 'Noto Sans TC', monospace; }
+    .mc-panel {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 3px solid #475569;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.12), 0 6px 0 #020617, 0 14px 32px rgba(0,0,0,0.55);
+    }
+    .mc-btn {
+      border: 2.5px solid #0f172a;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), inset 0 -3px 0 rgba(0,0,0,0.28), 0 4px 0 #020617;
+      transition: transform .07s ease, filter .12s ease;
+    }
+    .mc-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), 0 1px 0 #020617; }
+    .mc-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .rar-R   { border-color: #22c55e !important; box-shadow: 0 0 12px rgba(34,197,94,0.28); }
+    .rar-SR  { border-color: #38bdf8 !important; box-shadow: 0 0 14px rgba(56,189,248,0.36); }
+    .rar-SSR { border-color: #c084fc !important; box-shadow: 0 0 16px rgba(192,132,252,0.45); }
+    .rar-UR  {
+      border-color: #facc15 !important;
+      box-shadow: 0 0 20px rgba(250,204,21,0.65), inset 0 0 12px rgba(244,114,182,0.3);
+    }
+    @keyframes popIn { 0% { opacity:0; transform:scale(0.86) translateY(8px); } 100% { opacity:1; transform:scale(1) translateY(0); } }
+    @keyframes crateShake {
+      0%,100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-10deg) scale(1.08); }
+      40% { transform: rotate(10deg) scale(1.12); }
+      60% { transform: rotate(-12deg) scale(1.16); }
+      80% { transform: rotate(12deg) scale(1.22); }
+    }
+    @keyframes superPulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(250,204,21,0.85), 0 5px 0 #78350f; transform: scale(1); }
+      50% { box-shadow: 0 0 26px 8px rgba(250,204,21,0.65), 0 5px 0 #78350f; transform: scale(1.06); }
+    }
+    @keyframes killPop { 0% { opacity:0; transform:scale(0.6) translateY(-10px); } 18% { opacity:1; transform:scale(1.08) translateY(0); } 82% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:scale(0.92) translateY(-10px); } }
+    .pop-in { animation: popIn .2s cubic-bezier(.22,1,.36,1) both; }
+    .crate-shake { animation: crateShake .55s ease-in-out infinite; }
+    .super-ready-glow { animation: superPulse .9s ease-in-out infinite; }
+    .kill-banner-anim { animation: killPop 2.2s ease forwards; }
+  </style>
+</head>
+<body class="relative w-screen h-[100dvh] overflow-hidden bg-slate-950">
+
+  <!-- ==================== FULLSCREEN GAME CANVAS ==================== -->
+  <canvas id="game-canvas" class="fixed inset-0 w-full h-full block"></canvas>
+
+  <!-- ==================== IN-GAME BATTLE HUD ==================== -->
+  <div id="battle-hud" class="hidden fixed inset-0 pointer-events-none z-20">
+    <!-- Top Left: Hero Status, HP, Ammo, Power Cubes -->
+    <div class="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1.5 max-w-[235px] sm:max-w-[290px]">
+      <div class="pointer-events-auto rounded-2xl bg-slate-900/90 border-2 border-slate-600 px-2.5 py-1.5 shadow-lg">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="hud-hero-icon" class="text-base">🧱</span>
+            <span id="hud-hero-name" class="text-xs font-black text-amber-300 truncate">方塊特種兵</span>
+            <span id="hud-cubes-badge" class="hidden rounded-md bg-emerald-500/90 px-1.5 py-0.5 text-[10px] font-black text-slate-950">💚×0</span>
+          </div>
+          <span id="hud-hp-txt" class="font-tech text-xs font-bold text-emerald-300 tabular-nums">1200/1200</span>
+        </div>
+        <div class="mt-1 h-2.5 w-full rounded bg-slate-800 border border-slate-700 overflow-hidden">
+          <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-lime-400 transition-all duration-100" style="width:100%"></div>
+        </div>
+        <div class="mt-1 flex items-center justify-between gap-2">
+          <div id="hud-ammo-wrap" class="flex-1 h-2 rounded bg-slate-800 border border-slate-700 overflow-hidden">
+            <div id="hud-ammo-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all duration-75" style="width:100%"></div>
+          </div>
+          <span id="hud-ammo-txt" class="font-tech text-[10px] font-bold text-amber-200 tabular-nums shrink-0">12/12</span>
+        </div>
+      </div>
+      <!-- Weapon Pill -->
+      <div class="flex items-center gap-1.5">
+        <div id="hud-weapon-pill" class="rounded-xl bg-slate-900/85 border border-slate-600 px-2 py-0.5 text-[10px] sm:text-xs font-black text-sky-200 truncate">🔫 像素戰術手槍</div>
+        <div id="hud-stealth-pill" class="hidden rounded-xl bg-emerald-600/90 border border-emerald-300 px-2 py-0.5 text-[10px] font-black text-white">🌿 草叢隱身</div>
+      </div>
+    </div>
+
+    <!-- Top Center: Wave / Showdown Alive Counter + Boss HP -->
+    <div class="absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 w-[200px] sm:w-[320px]">
+      <div class="rounded-2xl bg-slate-900/90 border-2 border-amber-400/80 px-3 py-1 shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-black">
+        <span id="hud-mode-stat" class="text-amber-300 whitespace-nowrap">🌊 WAVE 1/3</span>
+        <span class="text-slate-600">|</span>
+        <span id="hud-kills-stat" class="text-rose-400 whitespace-nowrap">💀 0</span>
+        <span class="hidden sm:inline text-slate-600">|</span>
+        <span id="hud-loot-stat" class="hidden sm:inline text-yellow-300 whitespace-nowrap">🪙 0</span>
+      </div>
+      <!-- Giant Boss HP Bar -->
+      <div id="boss-hud" class="hidden w-full rounded-2xl bg-rose-950/92 border-2 border-rose-400 px-3 py-1.5 shadow-xl">
+        <div class="flex items-center justify-between text-[11px] font-black text-amber-200">
+          <span id="boss-hud-name">👑 巨型鐵魔像王</span>
+          <span id="boss-hud-hp" class="font-tech tabular-nums">5000</span>
+        </div>
+        <div class="mt-1 h-3 w-full rounded bg-slate-900 border border-rose-500 overflow-hidden">
+          <div id="boss-hud-bar" class="h-full bg-gradient-to-r from-rose-500 via-orange-400 to-amber-300 transition-all duration-100" style="width:100%"></div>
+        </div>
+      </div>
+      <!-- Announcer Kill Streak Banner -->
+      <div id="kill-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 border-2 border-yellow-200 px-4 py-1 text-sm sm:text-base font-black text-white shadow-2xl whitespace-nowrap">
+        🔥 DOUBLE KILL!
+      </div>
+    </div>
+
+    <!-- Top Right: Minimap + Pause/Mute -->
+    <div class="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col items-end gap-1.5">
+      <div class="pointer-events-auto flex items-center gap-1.5">
+        <button id="battle-mute-btn" class="mc-btn rounded-xl bg-slate-800 px-2.5 py-1.5 text-xs font-black text-white">🔊</button>
+        <button id="battle-pause-btn" class="mc-btn rounded-xl bg-amber-400 px-2.5 py-1.5 text-xs font-black text-slate-950">⏸ 暫停</button>
+      </div>
+      <canvas id="minimap-cv" width="128" height="92" class="rounded-xl border-2 border-slate-500 bg-slate-900/80 shadow-lg w-[104px] h-[75px] sm:w-[136px] sm:h-[98px]"></canvas>
+      <!-- Kill Feed -->
+      <div id="kill-feed" class="flex flex-col items-end gap-1 max-w-[180px] sm:max-w-[220px]"></div>
+    </div>
+
+    <!-- Bottom Controls: Virtual Joysticks + Super + Dash (Mobile/iPad + clickable on PC) -->
+    <!-- Left Move Stick Zone -->
+    <div id="joy-left-zone" class="pointer-events-auto fixed bottom-3 left-3 sm:bottom-5 sm:left-5 w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center">
+      <div id="joy-left-base" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-900/45 border-[3px] border-sky-400/70 shadow-inner flex items-center justify-center">
+        <span class="text-[10px] font-black text-sky-200/70 pointer-events-none">MOVE</span>
+        <div id="joy-left-knob" class="absolute w-12 h-12 rounded-full bg-gradient-to-b from-sky-300 to-blue-500 border-[3px] border-white shadow-lg pointer-events-none"></div>
+      </div>
+    </div>
+
+    <!-- Right Action Cluster: Fire Stick + Super + Dash + Reload -->
+    <div class="pointer-events-auto fixed bottom-3 right-3 sm:bottom-5 sm:right-5 flex items-end gap-2.5 sm:gap-3">
+      <!-- Dash & Reload Column -->
+      <div class="flex flex-col items-center gap-2 mb-1">
+        <button id="btn-reload" class="mc-btn w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-slate-700 text-xs font-black text-amber-200 flex flex-col items-center justify-center leading-none">
+          <span>🔄</span><span class="text-[9px] mt-0.5">換彈</span>
+        </button>
+        <button id="btn-dash" class="mc-btn relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-b from-cyan-300 to-sky-500 text-slate-950 font-black flex flex-col items-center justify-center leading-none">
+          <span class="text-lg">💨</span>
+          <span id="dash-cd-txt" class="text-[10px] font-tech">閃避</span>
+        </button>
+      </div>
+
+      <!-- Super + Fire Stick Column -->
+      <div class="flex flex-col items-center gap-2">
+        <button id="btn-super" class="mc-btn relative w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-slate-800 border-amber-400 text-amber-200 font-black flex flex-col items-center justify-center leading-none">
+          <span class="text-xl">⚡</span>
+          <span id="super-pct-txt" class="font-tech text-[10px] mt-0.5">0%</span>
+        </button>
+
+        <!-- Right Fire Stick (Quick Tap = Auto-Aim, Drag = Manual Aim!) -->
+        <div id="joy-right-zone" class="w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center">
+          <div id="joy-right-base" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-rose-950/50 border-[3px] border-rose-400/85 shadow-inner flex items-center justify-center">
+            <span class="text-[10px] font-black text-rose-200/80 text-center leading-tight pointer-events-none">點=自瞄<br>拖=手瞄</span>
+            <div id="joy-right-knob" class="absolute w-12 h-12 rounded-full bg-gradient-to-b from-rose-400 to-red-600 border-[3px] border-yellow-200 shadow-lg pointer-events-none flex items-center justify-center text-base">🎯</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Controls Hint -->
+    <div class="hidden lg:flex fixed bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-slate-900/75 border border-slate-600 px-3.5 py-1 text-[11px] font-bold text-slate-300 gap-3">
+      <span><b class="text-sky-300">WASD</b> 移動</span>
+      <span><b class="text-rose-300">滑鼠左鍵</b> 射擊</span>
+      <span><b class="text-amber-300">空白/右鍵</b> 大絕</span>
+      <span><b class="text-cyan-300">Shift</b> 閃避</span>
+      <span><b class="text-emerald-300">R</b> 換彈</span>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN LOBBY / ARMORY / GACHA / TROPHY UI ==================== -->
+  <div id="lobby-screen" class="fixed inset-0 z-30 flex flex-col bg-gradient-to-b from-[#0b132b]/92 via-[#111c38]/92 to-[#090d1c]/96 backdrop-blur-sm">
+    <!-- Top Currency & Nav Bar -->
+    <header class="shrink-0 px-2.5 sm:px-4 py-2 bg-slate-900/95 border-b-[3px] border-slate-700 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="index.html" class="mc-btn rounded-xl bg-slate-700 px-2.5 py-1.5 text-xs font-black text-white no-underline shrink-0">🏠<span class="hidden sm:inline ml-1">大廳</span></a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-tech text-sm sm:text-lg font-bold tracking-wide text-emerald-400 truncate">🧱 BLOCK BRAWL</span>
+            <span id="lobby-rank-badge" class="hidden md:inline-block rounded-md bg-amber-400/20 border border-amber-400 px-1.5 py-0.5 text-[10px] font-black text-amber-300">木牌新兵</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Currencies: Trophies, Gold, Diamonds, Mute -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="open-trophy-btn" class="mc-btn relative rounded-xl bg-amber-500/25 border-amber-400 px-2 sm:px-2.5 py-1 text-xs font-black text-amber-300 flex items-center gap-1">
+          <span>🏆</span><span id="cur-trophies" class="font-tech tabular-nums">0</span>
+          <span id="trophy-dot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500 border border-white animate-ping"></span>
+        </button>
+        <div class="rounded-xl bg-yellow-500/20 border-2 border-yellow-500/60 px-2 sm:px-2.5 py-1 text-xs font-black text-yellow-300 flex items-center gap-1">
+          <span>🪙</span><span id="cur-gold" class="font-tech tabular-nums">0</span>
+        </div>
+        <div class="rounded-xl bg-cyan-500/20 border-2 border-cyan-400/60 px-2 sm:px-2.5 py-1 text-xs font-black text-cyan-300 flex items-center gap-1">
+          <span>💎</span><span id="cur-gems" class="font-tech tabular-nums">0</span>
+        </div>
+        <button id="lobby-mute-btn" class="mc-btn rounded-xl bg-slate-700 px-2 py-1 text-xs font-black text-white">🔊</button>
+      </div>
+    </header>
+
+    <!-- Tab Bar -->
+    <nav class="shrink-0 px-2.5 sm:px-4 pt-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+      <button data-tab="play" class="tab-btn mc-btn rounded-xl px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-black whitespace-nowrap bg-emerald-500 text-slate-950">⚔️ 出擊戰場</button>
+      <button data-tab="armory" class="tab-btn mc-btn rounded-xl px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-black whitespace-nowrap bg-slate-800 text-slate-200">🔫 軍火庫＆配裝</button>
+      <button data-tab="gacha" class="tab-btn mc-btn rounded-xl px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-black whitespace-nowrap bg-slate-800 text-slate-200">🎁 轉蛋抽箱</button>
+      <button data-tab="bounty" class="tab-btn mc-btn relative rounded-xl px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-black whitespace-nowrap bg-slate-800 text-slate-200">
+        📜 懸賞＆獎盃
+        <span id="bounty-dot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500 border border-white"></span>
+      </button>
+    </nav>
+
+    <!-- Main Tab Content Container -->
+    <main class="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-4">
+      <!-- ===== TAB 1: PLAY ===== -->
+      <section id="tab-play" class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+        <!-- Left: Live 3D-ish Voxel Hero Preview + Equipped Loadout -->
+        <div class="lg:col-span-5 mc-panel rounded-3xl p-3.5 sm:p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-black text-emerald-400">出戰方塊特工</div>
+              <div id="preview-hero-name" class="text-lg sm:text-xl font-black text-white">方塊特種兵 Lv.1</div>
+            </div>
+            <span id="preview-power-pill" class="rounded-xl bg-amber-500/20 border-2 border-amber-400 px-2.5 py-1 font-tech text-xs font-bold text-amber-300">⚡ 戰力 100</span>
+          </div>
+
+          <!-- Animated Voxel Showcase Canvas -->
+          <div class="my-2.5 relative rounded-2xl bg-gradient-to-b from-sky-900/60 via-slate-900/80 to-emerald-950/70 border-2 border-slate-600 flex items-center justify-center overflow-hidden h-[175px] sm:h-[210px]">
+            <canvas id="hero-preview-cv" width="280" height="210" class="w-full h-full object-contain"></canvas>
+            <div id="preview-super-tag" class="absolute bottom-2 left-2 right-2 rounded-xl bg-slate-950/80 border border-amber-400/50 px-2.5 py-1 text-[11px] font-bold text-amber-200 truncate">
+              ⚡ 大絕：空襲導彈雨
+            </div>
+          </div>
+
+          <!-- Equipped Summary -->
+          <div id="preview-loadout" class="grid grid-cols-2 gap-1.5 text-[11px] font-bold"></div>
+          <div id="preview-stats" class="mt-2 grid grid-cols-4 gap-1.5 text-center text-[10px] font-black"></div>
+        </div>
+
+        <!-- Right: Mode, Map, Difficulty Selector + BIG START BUTTON -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          <!-- Mode Picker -->
+          <div class="mc-panel rounded-3xl p-3.5 sm:p-4">
+            <div class="text-xs font-black text-slate-300 mb-2">1. 選擇戰鬥模式</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button data-mode="campaign" class="mode-btn mc-btn text-left rounded-2xl p-3 bg-gradient-to-br from-emerald-500 to-teal-700 text-white ring-4 ring-amber-300">
+                <div class="text-sm sm:text-base font-black">👑 關卡打王＆無盡防禦</div>
+                <div class="text-[11px] font-bold text-emerald-100 mt-0.5 leading-snug">分級敵人波次＋巨型方塊 BOSS！4 階難度任選，打王狂掉鑽石！</div>
+              </button>
+              <button data-mode="showdown" class="mode-btn mc-btn text-left rounded-2xl p-3 bg-gradient-to-br from-purple-600 to-indigo-800 text-white opacity-80">
+                <div class="text-sm sm:text-base font-black">☠️ 荒野毒圈吃雞 (10人混戰)</div>
+                <div class="text-[11px] font-bold text-purple-100 mt-0.5 leading-snug">搶能量箱疊攻擊、草叢陰人、躲毒圈活到最後吃雞拿大獎盃！</div>
+              </button>
+            </div>
+
+            <!-- Difficulty Picker (for Campaign) -->
+            <div id="diff-picker-wrap" class="mt-3">
+              <div class="text-xs font-black text-slate-300 mb-1.5">2. 選擇敵人分級難度</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button data-diff="normal" class="diff-btn mc-btn rounded-xl p-2 text-center bg-emerald-600 text-white ring-2 ring-amber-300">
+                  <div class="text-xs font-black">🟢 普通</div>
+                  <div class="text-[10px] text-emerald-100">3波·鐵魔像王</div>
+                </button>
+                <button data-diff="hard" class="diff-btn mc-btn rounded-xl p-2 text-center bg-sky-700 text-white opacity-80">
+                  <div class="text-xs font-black">🔵 困難 ×1.6</div>
+                  <div class="text-[10px] text-sky-100">4波·凋零砲台</div>
+                </button>
+                <button data-diff="nightmare" class="diff-btn mc-btn rounded-xl p-2 text-center bg-purple-700 text-white opacity-80">
+                  <div class="text-xs font-black">🟣 噩夢 ×2.4</div>
+                  <div class="text-[10px] text-purple-100">5波·終界龍王</div>
+                </button>
+                <button data-diff="hell" class="diff-btn mc-btn rounded-xl p-2 text-center bg-rose-700 text-white opacity-80">
+                  <div class="text-xs font-black">🔴 地獄無盡</div>
+                  <div class="text-[10px] text-rose-100">無限波·狂刷鑽</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Map Theme Picker -->
+            <div class="mt-3">
+              <div class="text-xs font-black text-slate-300 mb-1.5">3. 選擇 Minecraft 方塊戰場</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button data-map="plains" class="map-btn mc-btn rounded-xl py-2 px-2 text-xs font-black bg-lime-600 text-slate-950 ring-2 ring-amber-300">🌿 翠綠草原村</button>
+                <button data-map="nether" class="map-btn mc-btn rounded-xl py-2 px-2 text-xs font-black bg-orange-700 text-white opacity-80">🔥 熔岩地獄堡</button>
+                <button data-map="end" class="map-btn mc-btn rounded-xl py-2 px-2 text-xs font-black bg-violet-800 text-white opacity-80">🌌 終界神殿</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Big Play Button + Tip -->
+          <div class="mc-panel rounded-3xl p-3.5 sm:p-4 flex flex-col gap-2">
+            <button id="start-battle-btn" class="mc-btn w-full rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-500 py-3.5 text-lg sm:text-xl font-black text-slate-950 tracking-wide">
+              🔥 立刻進入方塊戰場！FIGHT!
+            </button>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold text-slate-300">
+              <span>🌿 躲草叢可隱身伏擊 · 🧨 射爆 TNT 連鎖炸牆</span>
+              <span id="lobby-best-stat" class="text-amber-300">吃雞 0 次 · 無盡最高 0 波</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 2: ARMORY (WEAPONS / HEROES / GEAR) ===== -->
+      <section id="tab-armory" class="hidden max-w-5xl mx-auto flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <button data-arm="weapons" class="arm-sub-btn mc-btn rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-black bg-amber-400 text-slate-950">🔫 武器 (12)</button>
+          <button data-arm="heroes" class="arm-sub-btn mc-btn rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-black bg-slate-800 text-slate-200">🧱 英雄 (8)</button>
+          <button data-arm="gears" class="arm-sub-btn mc-btn rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-black bg-slate-800 text-slate-200">🛡️ 裝備 (12)</button>
+        </div>
+        <div id="armory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </section>
+
+      <!-- ===== TAB 3: GACHA CRATES ===== -->
+      <section id="tab-gacha" class="hidden max-w-5xl mx-auto flex flex-col gap-3">
+        <div class="mc-panel rounded-3xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-amber-300">🎁 Roblox 風格方塊戰備轉蛋屋</h2>
+              <p class="text-xs font-bold text-slate-300">所有武器、英雄、外觀裝備都在箱子裡！抽到重複自動變升星碎片，絕不浪費！</p>
+            </div>
+            <div id="gacha-pity-pill" class="rounded-xl bg-purple-900/80 border-2 border-purple-400 px-3 py-1 text-xs font-black text-purple-200">
+              ✨ 保底進度：0/15 必出 SSR+
+            </div>
+          </div>
+
+          <div class="mt-3.5 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Wood Crate -->
+            <div class="rounded-2xl bg-gradient-to-b from-amber-900/70 to-slate-900 border-[3px] border-amber-500 p-3.5 flex flex-col justify-between gap-3">
+              <div class="text-center">
+                <div class="text-5xl">📦</div>
+                <div class="mt-1 text-base font-black text-amber-300">木頭補給箱</div>
+                <div class="text-[11px] font-bold text-slate-300 mt-0.5">R 62% · SR 30% · SSR 7.5% · UR 0.5%</div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <button data-crate="wood" data-cnt="1" class="gacha-pull-btn mc-btn rounded-xl bg-amber-400 py-2 text-xs font-black text-slate-950">單抽 🪙 200 金幣</button>
+                <button data-crate="wood" data-cnt="5" class="gacha-pull-btn mc-btn rounded-xl bg-yellow-300 py-2 text-xs font-black text-slate-950">五連抽 🪙 900 金幣</button>
+              </div>
+            </div>
+
+            <!-- Diamond Crate -->
+            <div class="rounded-2xl bg-gradient-to-b from-sky-900/75 to-slate-900 border-[3px] border-cyan-400 p-3.5 flex flex-col justify-between gap-3">
+              <div class="text-center">
+                <div class="text-5xl">💎</div>
+                <div class="mt-1 text-base font-black text-cyan-300">鑽石戰備箱</div>
+                <div class="text-[11px] font-bold text-slate-300 mt-0.5">SR 64% · SSR 32% · UR 4%（5連保底SSR！）</div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <button data-crate="diamond" data-cnt="1" class="gacha-pull-btn mc-btn rounded-xl bg-cyan-400 py-2 text-xs font-black text-slate-950">單抽 💎 120 鑽石</button>
+                <button data-crate="diamond" data-cnt="5" class="gacha-pull-btn mc-btn rounded-xl bg-gradient-to-r from-cyan-300 to-sky-400 py-2 text-xs font-black text-slate-950">五連保底SSR 💎 540 鑽石</button>
+              </div>
+            </div>
+
+            <!-- Ender Legendary Crate -->
+            <div class="rounded-2xl bg-gradient-to-b from-purple-900/80 to-slate-900 border-[3px] border-yellow-400 p-3.5 flex flex-col justify-between gap-3 rar-UR">
+              <div class="text-center">
+                <div class="text-5xl">🌌</div>
+                <div class="mt-1 text-base font-black text-yellow-300">終界傳說寶箱</div>
+                <div class="text-[11px] font-bold text-purple-200 mt-0.5">SR 30% · SSR 56% · <b class="text-yellow-300">UR 傳說 14%！</b></div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <button data-crate="ender" data-cnt="1" class="gacha-pull-btn mc-btn rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 py-2 text-xs font-black text-slate-950">單抽 💎 260 鑽石</button>
+                <button data-crate="ender" data-cnt="3" class="gacha-pull-btn mc-btn rounded-xl bg-gradient-to-r from-fuchsia-400 via-amber-300 to-yellow-400 py-2 text-xs font-black text-slate-950">三連神抽 💎 720 鑽石</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 4: BOUNTIES & TROPHY ROAD ===== -->
+      <section id="tab-bounty" class="hidden max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        <div class="mc-panel rounded-3xl p-4">
+          <h2 class="text-base font-black text-amber-300 mb-2">📜 懸賞任務（無限循環賺鑽石！）</h2>
+          <div id="bounty-list" class="flex flex-col gap-2"></div>
+        </div>
+        <div class="mc-panel rounded-3xl p-4">
+          <h2 class="text-base font-black text-cyan-300 mb-2">🏆 荒野獎盃之路（領免費神箱！）</h2>
+          <div id="trophy-road-list" class="flex flex-col gap-2 max-h-[56dvh] overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== GACHA OPENING ANIMATION MODAL ==================== -->
+  <div id="gacha-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/88 p-3 backdrop-blur-md">
+    <div class="pop-in w-full max-w-xl mc-panel rounded-3xl p-5 text-center">
+      <div id="gacha-anim-box" class="py-8">
+        <div id="gacha-crate-icon" class="text-7xl crate-shake inline-block">🎁</div>
+        <div class="mt-3 text-lg font-black text-amber-300">正在開啟戰備箱…能量聚集！</div>
+      </div>
+      <div id="gacha-results-box" class="hidden">
+        <div id="gacha-res-title" class="text-xl font-black text-amber-300">✨ 開箱戰利品！</div>
+        <div id="gacha-res-grid" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[58dvh] overflow-y-auto pr-1"></div>
+        <button id="gacha-close-btn" class="mc-btn mt-4 w-full rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 py-2.5 text-base font-black text-slate-950">✅ 收進軍火庫！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAUSE MODAL ==================== -->
+  <div id="pause-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-xs mc-panel rounded-3xl p-5 text-center">
+      <div class="text-4xl">⏸️</div>
+      <h2 class="mt-1 text-xl font-black text-white">戰鬥暫停</h2>
+      <div class="mt-4 flex flex-col gap-2.5">
+        <button id="resume-battle-btn" class="mc-btn rounded-2xl bg-emerald-400 py-2.5 text-sm font-black text-slate-950">▶️ 繼續戰鬥</button>
+        <button id="quit-battle-btn" class="mc-btn rounded-2xl bg-rose-500 py-2.5 text-sm font-black text-white">🚪 撤退回大廳（領取已賺金幣）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BATTLE RESULT MODAL ==================== -->
+  <div id="result-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-md mc-panel rounded-3xl p-5 text-center">
+      <div id="res-icon" class="text-5xl">🏆</div>
+      <h2 id="res-title" class="mt-1 text-2xl font-black text-amber-300">VICTORY! 大獲全勝！</h2>
+      <div id="res-sub" class="mt-1 text-xs sm:text-sm font-bold text-slate-300"></div>
+      <div id="res-stats" class="mt-3.5 grid grid-cols-3 gap-2"></div>
+      <div id="res-rewards" class="mt-3 rounded-2xl bg-slate-900/90 border-2 border-amber-400/60 p-3 flex items-center justify-center gap-4 text-sm font-black"></div>
+      <div class="mt-4 grid grid-cols-2 gap-2.5">
+        <button id="res-again-btn" class="mc-btn rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 py-3 text-sm font-black text-slate-950">🔥 再戰一場</button>
+        <button id="res-lobby-btn" class="mc-btn rounded-2xl bg-sky-400 py-3 text-sm font-black text-slate-950">🎁 回大廳抽箱</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================================================
+    // 🧱 方塊亂鬥特攻隊｜BLOCK BRAWL
+    // Minecraft 2.5D Voxel × Brawl Stars Twin-Stick & Super × Roblox Gacha RPG
+    // ==========================================================================
+    const SAVE_KEY = 'fg_block_brawl_v1';
+    const TILE = 52;
+    const MAP_COLS = 30;
+    const MAP_ROWS = 22;
+    const WORLD_W = MAP_COLS * TILE;
+    const WORLD_H = MAP_ROWS * TILE;
+
+    const RARITY = {
+      R:   { name:'普通 R',   color:'#22c55e', bg:'bg-emerald-500/20', text:'text-emerald-300', mult:1.0 },
+      SR:  { name:'稀有 SR',  color:'#38bdf8', bg:'bg-sky-500/20',     text:'text-sky-300',     mult:1.18 },
+      SSR: { name:'史詩 SSR', color:'#c084fc', bg:'bg-purple-500/20',  text:'text-purple-300',  mult:1.38 },
+      UR:  { name:'傳說 UR',  color:'#facc15', bg:'bg-amber-400/25',   text:'text-yellow-300',  mult:1.62 }
+    };
+
+    // -------------------- 12 DISTINCT WEAPONS --------------------
+    const WEAPONS = [
+      { id:'pistol',      name:'像素戰術手槍', rar:'R',   icon:'🔫', dmg:125, cd:0.28, mag:12, reload:1.1, spd:760, range:470, count:1, spread:0.04, pierce:1, splash:0,  slow:0,   chain:0, breaksWall:false, col:'#fde047', gunCol:'#94a3b8', sfx:'pistol', desc:'平衡順手，換彈超快的新手神槍' },
+      { id:'smg',         name:'方塊衝鋒槍',   rar:'R',   icon:'⚡', dmg:76,  cd:0.11, mag:28, reload:1.3, spd:790, range:420, count:1, spread:0.12, pierce:1, splash:0,  slow:0,   chain:0, breaksWall:false, col:'#38bdf8', gunCol:'#475569', sfx:'smg',    desc:'極速連射壓制，手感超爽快' },
+      { id:'shotgun',     name:'雙管散彈槍',   rar:'R',   icon:'💥', dmg:95,  cd:0.62, mag:6,  reload:1.35,spd:720, range:310, count:5, spread:0.34, pierce:1, splash:0,  slow:0,   chain:0, breaksWall:false, col:'#fb923c', gunCol:'#78350f', sfx:'shotgun',desc:'5發扇形爆擊！躲草叢貼臉一發秒殺' },
+      { id:'burst_rifle', name:'三連脈衝步槍', rar:'SR',  icon:'🎯', dmg:108, cd:0.38, mag:18, reload:1.25,spd:860, range:520, count:3, spread:0.08, pierce:1, splash:0,  slow:0,   chain:0, breaksWall:false, col:'#34d399', gunCol:'#0f766e', sfx:'smg',    desc:'精準三發齊射，中遠程壓制主力' },
+      { id:'sniper',      name:'重型穿透狙擊', rar:'SR',  icon:'🔭', dmg:360, cd:0.78, mag:5,  reload:1.45,spd:1180,range:720, count:1, spread:0.01, pierce:3, splash:0,  slow:0,   chain:0, breaksWall:false, col:'#f87171', gunCol:'#334155', sfx:'sniper', desc:'超高速穿透 3 名敵人，高爆傷遠程一擊' },
+      { id:'frost_gun',   name:'極地冰霜凍槍', rar:'SR',  icon:'❄️', dmg:142, cd:0.26, mag:14, reload:1.2, spd:740, range:480, count:1, spread:0.05, pierce:1, splash:0,  slow:2.2, chain:0, breaksWall:false, col:'#67e8f9', gunCol:'#0284c7', sfx:'laser',  desc:'冰彈緩速敵人 45%，拉打苦力怕神裝' },
+      { id:'flame',       name:'熔岩噴火器',   rar:'SR',  icon:'🔥', dmg:86,  cd:0.12, mag:24, reload:1.4, spd:540, range:270, count:2, spread:0.28, pierce:3, splash:0,  slow:0,   chain:0, breaksWall:false, col:'#f97316', gunCol:'#b91c1c', sfx:'flame',  desc:'近距離穿透烈焰波，清整群殭屍超快' },
+      { id:'bazooka',     name:'方塊火箭筒',   rar:'SSR', icon:'🚀', dmg:340, cd:0.86, mag:4,  reload:1.55,spd:640, range:560, count:1, spread:0.03, pierce:1, splash:95, slow:0,   chain:0, breaksWall:true,  col:'#fb923c', gunCol:'#15803d', sfx:'rocket', desc:'範圍高爆＋直接轟碎石牆掩體！' },
+      { id:'tesla',       name:'電漿連鎖閃電', rar:'SSR', icon:'⚡', dmg:185, cd:0.32, mag:12, reload:1.25,spd:840, range:500, count:1, spread:0.04, pierce:1, splash:0,  slow:0.5, chain:3, breaksWall:false, col:'#a855f7', gunCol:'#6d28d9', sfx:'laser',  desc:'命中後自動彈跳連鎖電擊 3 名敵人！' },
+      { id:'minigun',     name:'黃金六管加特林',rar:'SSR',icon:'🌟', dmg:98,  cd:0.085,mag:45, reload:1.75,spd:850, range:510, count:1, spread:0.14, pierce:1, splash:0,  slow:0,   chain:0, breaksWall:false, col:'#facc15', gunCol:'#ca8a04', sfx:'smg',    desc:'瘋狂子彈風暴，融化巨型魔王血條！' },
+      { id:'shuriken_x',  name:'終界迴旋苦無', rar:'SSR', icon:'💠', dmg:155, cd:0.34, mag:12, reload:1.1, spd:880, range:500, count:3, spread:0.22, pierce:2, splash:0,  slow:0,   chain:0, breaksWall:false, col:'#f472b6', gunCol:'#7e22ce', sfx:'laser',  desc:'三枚穿透霓虹手裡劍，高暴擊連割！' },
+      { id:'ender_rail',  name:'終界軌道雷射砲',rar:'UR', icon:'🌌', dmg:460, cd:0.58, mag:8,  reload:1.35,spd:1260,range:740, count:1, spread:0.01, pierce:5, splash:76, slow:1.2, chain:2, breaksWall:true,  col:'#facc15', gunCol:'#a855f7', sfx:'rail',   desc:'【傳說】貫穿5敵＋爆炸拆牆＋連鎖電擊！' }
+    ];
+
+    // -------------------- 8 BLOCKY HEROES WITH UNIQUE SUPERS --------------------
+    const HEROES = [
+      { id:'commando',   name:'方塊特種兵', rar:'R',   icon:'🪖', hp:1200, spd:235, skin:'#fcd5b4', shirt:'#15803d', pants:'#1e293b', hair:'#451a03', superName:'🚀 空襲導彈雨',   superDesc:'朝目標方向轟下 5 枚高爆導彈並炸爛掩體', passive:'換彈速度 +15%' },
+      { id:'ninja',      name:'暗影忍者',   rar:'SR',  icon:'🥷', hp:1080, spd:270, skin:'#fde68a', shirt:'#0f172a', pants:'#1e1b4b', hair:'#020617', superName:'🌀 影分身飛鏢風暴', superDesc:'閃現突進＋360° 射出 16 枚穿透手裡劍',   passive:'移動速度 +14%' },
+      { id:'engineer',   name:'紅石工程師', rar:'SR',  icon:'🔧', hp:1260, spd:235, skin:'#fed7aa', shirt:'#0284c7', pants:'#334155', hair:'#78350f', superName:'🤖 紅石機槍砲塔', superDesc:'架設自動索敵連射方塊砲塔協戰 18 秒',   passive:'大絕充能 +20%' },
+      { id:'demoman',    name:'TNT 爆破狂', rar:'SR',  icon:'🧨', hp:1300, spd:232, skin:'#fcd5b4', shirt:'#b91c1c', pants:'#292524', hair:'#ea580c', superName:'🧨 巨型 TNT 三連丟',superDesc:'向前丟出 3 顆巨型 TNT 轟飛敵軍與牆壁', passive:'爆炸傷害 +25%' },
+      { id:'paladin',    name:'鑽石聖騎士', rar:'SSR', icon:'🛡️', hp:1680, spd:228, skin:'#fde68a', shirt:'#06b6d4', pants:'#1d4ed8', hair:'#facc15', superName:'🛡️ 聖光無敵震地', superDesc:'補 38% 血＋3 秒無敵金盾＋大範圍震退',  passive:'最大血量超厚' },
+      { id:'frost_mage', name:'冰霜魔導士', rar:'SSR', icon:'❄️', hp:1240, spd:248, skin:'#e0f2fe', shirt:'#2563eb', pants:'#1e3a8a', hair:'#bae6fd', superName:'❄️ 極地冰爆領域', superDesc:'全範圍爆傷並冰凍周圍所有敵人 2.8 秒',  passive:'暴擊率 +15%' },
+      { id:'reaper',     name:'霓虹死神',   rar:'SSR', icon:'💀', hp:1280, spd:262, skin:'#cbd5e1', shirt:'#581c87', pants:'#0f172a', hair:'#c084fc', superName:'💀 死亡彈幕蓮華', superDesc:'高速狂掃 30 發穿透紫彈＋移速暴增',     passive:'擊殺回復 14% 血' },
+      { id:'ender_lord', name:'終界霸主',   rar:'UR',  icon:'👑', hp:1620, spd:268, skin:'#1e1b4b', shirt:'#4c1d95', pants:'#09090b', hair:'#e879f9', superName:'🌌 終界黑洞風暴', superDesc:'召喚黑洞狂吸敵人持續撕裂＋終極紫爆！', passive:'全能傷害 +18%' }
+    ];
+
+    // -------------------- 12 VISUAL EQUIPPABLE GEARS (3 SLOTS) --------------------
+    const GEARS = [
+      // Helmets
+      { id:'h_iron',    slot:'helmet', name:'鐵製方塊盔', rar:'R',   icon:'⛑️', hp:140, dmgPct:0,  spd:0,  crit:3,  col:'#94a3b8', accent:'#e2e8f0', desc:'血量 +140 · 暴擊 +3%' },
+      { id:'h_diamond', slot:'helmet', name:'鑽石附魔盔', rar:'SR',  icon:'💎', hp:260, dmgPct:6,  spd:0,  crit:6,  col:'#22d3ee', accent:'#a5f3fc', desc:'血量 +260 · 傷害 +6% · 暴擊 +6%' },
+      { id:'h_gold',    slot:'helmet', name:'黃金王冠盔', rar:'SSR', icon:'👑', hp:360, dmgPct:12, spd:6,  crit:10, col:'#facc15', accent:'#fef08a', desc:'血量 +360 · 傷害 +12% · 暴擊 +10%' },
+      { id:'h_ender',   slot:'helmet', name:'終界龍角盔', rar:'UR',  icon:'🐉', hp:520, dmgPct:20, spd:12, crit:16, col:'#a855f7', accent:'#facc15', desc:'【傳說】血+520 · 傷+20% · 暴+16%' },
+      // Armors
+      { id:'a_leather', slot:'armor',  name:'獵人皮背心', rar:'R',   icon:'🦺', hp:160, dmgPct:4,  spd:4,  crit:0,  col:'#92400e', accent:'#d97706', desc:'血量 +160 · 傷害 +4%' },
+      { id:'a_iron',    slot:'armor',  name:'重裝鐵胸甲', rar:'SR',  icon:'🛡️', hp:320, dmgPct:6,  spd:0,  crit:3,  col:'#64748b', accent:'#cbd5e1', desc:'血量 +320 · 傷害 +6%' },
+      { id:'a_diamond', slot:'armor',  name:'鑽石附魔甲', rar:'SSR', icon:'💠', hp:460, dmgPct:14, spd:6,  crit:6,  col:'#06b6d4', accent:'#67e8f9', desc:'血量 +460 · 傷害 +14% · 暴擊 +6%' },
+      { id:'a_ender',   slot:'armor',  name:'終界炎翼甲', rar:'UR',  icon:'🔥', hp:640, dmgPct:22, spd:14, crit:10, col:'#7e22ce', accent:'#fb923c', desc:'【傳說】血+640 · 傷+22% · 帥氣披風' },
+      // Boots
+      { id:'b_swift',   slot:'boots',  name:'疾風草地靴', rar:'R',   icon:'👟', hp:60,  dmgPct:0,  spd:18, crit:2,  col:'#22c55e', accent:'#bbf7d0', desc:'移速 +18 · 血量 +60' },
+      { id:'b_redstone',slot:'boots',  name:'紅石加速靴', rar:'SR',  icon:'⚡', hp:120, dmgPct:6,  spd:28, crit:5,  col:'#ef4444', accent:'#fca5a5', desc:'移速 +28 · 傷害 +6% · 暴擊 +5%' },
+      { id:'b_frost',   slot:'boots',  name:'冰霜輕盈靴', rar:'SSR', icon:'⛸️', hp:180, dmgPct:10, spd:36, crit:9,  col:'#38bdf8', accent:'#e0f2fe', desc:'移速 +36 · 傷害 +10% · 暴擊 +9%' },
+      { id:'b_jet',     slot:'boots',  name:'噴射推進靴', rar:'UR',  icon:'🚀', hp:260, dmgPct:16, spd:48, crit:14, col:'#f59e0b', accent:'#fef08a', desc:'【傳說】移速 +48 · 黃金噴射尾焰！' }
+    ];
+
+    // -------------------- TROPHY ROAD MILESTONES --------------------
+    const TROPHY_ROAD = [
+      { id:'tr_1',  req:20,   label:'木牌新兵禮',  reward:{ gold:350, gems:80  }, desc:'🪙350 + 💎80' },
+      { id:'tr_2',  req:50,   label:'石磚特攻兵',  reward:{ gold:500, gems:120 }, desc:'🪙500 + 💎120（可抽鑽石箱！）' },
+      { id:'tr_3',  req:100,  label:'鐵牌突擊手',  reward:{ gold:650, gems:180 }, desc:'🪙650 + 💎180' },
+      { id:'tr_4',  req:160,  label:'紅石神射手',  reward:{ gold:800, gems:260 }, desc:'🪙800 + 💎260（終界傳說箱！）' },
+      { id:'tr_5',  req:240,  label:'黃金亂鬥王',  reward:{ gold:1000,gems:320 }, desc:'🪙1000 + 💎320' },
+      { id:'tr_6',  req:350,  label:'鑽石戰神',    reward:{ gold:1400,gems:420 }, desc:'🪙1400 + 💎420' },
+      { id:'tr_7',  req:500,  label:'終界征服者',  reward:{ gold:1800,gems:540 }, desc:'🪙1800 + 💎540（鑽石五連抽！）' },
+      { id:'tr_8',  req:750,  label:'方塊傳說王',  reward:{ gold:2500,gems:720 }, desc:'🪙2500 + 💎720（終界三連抽！）' }
+    ];
+
+    const BOUNTY_DEFS = [
+      { id:'kills',    icon:'💀', title:'方塊獵人',   desc:'累計擊敗 15 名敵人',   step:15, reward:{ gold:260, gems:70 } },
+      { id:'crates',   icon:'📦', title:'拆箱專家',   desc:'打爆 10 個方塊木箱',   step:10, reward:{ gold:220, gems:55 } },
+      { id:'bosses',   icon:'👑', title:'魔王剋星',   desc:'擊倒 1 隻巨型方塊王',  step:1,  reward:{ gold:350, gems:120 } },
+      { id:'showdown', icon:'☠️', title:'荒野吃雞王', desc:'吃雞模式獲得前 3 名',  step:1,  reward:{ gold:300, gems:110 } },
+      { id:'pulls',    icon:'🎁', title:'轉蛋收藏家', desc:'開啟 5 次戰備寶箱',    step:5,  reward:{ gold:250, gems:90 } }
+    ];
+
+    const MAP_THEMES = {
+      plains: { name:'翠綠草原村', floorA:'#4d8b31', floorB:'#447e2a', floorC:'#579a38', wallTop:'#94a3b8', wallSide:'#475569', rockTop:'#334155', rockSide:'#1e293b', bushA:'#15803d', bushB:'#22c55e', liquidA:'#0284c7', liquidB:'#38bdf8' },
+      nether: { name:'熔岩地獄堡', floorA:'#5c2020', floorB:'#511b1b', floorC:'#692626', wallTop:'#7f1d1d', wallSide:'#450a0a', rockTop:'#27272a', rockSide:'#09090b', bushA:'#0f766e', bushB:'#2dd4bf', liquidA:'#ea580c', liquidB:'#facc15' },
+      end:    { name:'終界神殿',   floorA:'#312e59', floorB:'#2a274d', floorC:'#3b376b', wallTop:'#a855f7', wallSide:'#581c87', rockTop:'#1e1b4b', rockSide:'#09090b', bushA:'#701a75', bushB:'#d946ef', liquidA:'#09090b', liquidB:'#4c1d95' }
+    };
+
+    const DIFF_CFG = {
+      normal:    { name:'普通',     waves:3, hpM:1.0, dmgM:0.95, spdM:0.96, rewM:1.0, bossType:'golem',  trophies:18 },
+      hard:      { name:'困難',     waves:4, hpM:1.45,dmgM:1.25, spdM:1.06, rewM:1.6, bossType:'wither', trophies:28 },
+      nightmare: { name:'噩夢',     waves:5, hpM:1.95,dmgM:1.55, spdM:1.14, rewM:2.4, bossType:'dragon', trophies:42 },
+      hell:      { name:'地獄無盡', waves:99,hpM:1.55,dmgM:1.35, spdM:1.10, rewM:2.0, bossType:'random', trophies:35 }
+    };
+
+    // -------------------- TRIPLE-LAYER PERSISTENT SAVE --------------------
+    function defaultSave() {
+      return {
+        gold: 600, gems: 360, trophies: 0, pity: 0, muted: false,
+        ownedWeapons: { pistol: { lv:1, shards:0 } },
+        ownedHeroes:  { commando: { lv:1, shards:0 } },
+        ownedGears:   { h_iron: { lv:1, shards:0 } },
+        eqWeapon: 'pistol', eqHero: 'commando',
+        eqHelmet: 'h_iron', eqArmor: null, eqBoots: null,
+        claimedRoad: [],
+        stats: { kills:0, crates:0, bosses:0, showdown:0, pulls:0, wins:0, maxWave:0 },
+        bountyClaimed: { kills:0, crates:0, bosses:0, showdown:0, pulls:0 }
+      };
+    }
+
+    let save = (() => {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = defaultSave();
+          return {
+            ...def, ...parsed,
+            ownedWeapons: { ...def.ownedWeapons, ...(parsed.ownedWeapons || {}) },
+            ownedHeroes:  { ...def.ownedHeroes,  ...(parsed.ownedHeroes || {}) },
+            ownedGears:   { ...def.ownedGears,   ...(parsed.ownedGears || {}) },
+            stats:        { ...def.stats,        ...(parsed.stats || {}) },
+            bountyClaimed:{ ...def.bountyClaimed,...(parsed.bountyClaimed || {}) }
+          };
+        }
+      } catch (_) {}
+      return defaultSave();
+    })();
+
+    function persistSave() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+      try {
+        const req = indexedDB.open('fg_brawl_idb', 1);
+        req.onupgradeneeded = e => { e.target.result.createObjectStore('kv'); };
+        req.onsuccess = e => {
+          const db = e.target.result;
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(JSON.stringify(save), SAVE_KEY);
+        };
+      } catch (_) {}
+    }
+    // Restore from IndexedDB if localStorage was wiped on iOS
+    (function tryRestoreIDB() {
+      if (localStorage.getItem(SAVE_KEY)) return;
+      try {
+        const req = indexedDB.open('fg_brawl_idb', 1);
+        req.onupgradeneeded = e => { e.target.result.createObjectStore('kv'); };
+        req.onsuccess = e => {
+          const db = e.target.result;
+          const tx = db.transaction('kv', 'readonly');
+          const get = tx.objectStore('kv').get(SAVE_KEY);
+          get.onsuccess = () => {
+            if (get.result) {
+              try {
+                const parsed = JSON.parse(get.result);
+                save = { ...defaultSave(), ...parsed };
+                localStorage.setItem(SAVE_KEY, get.result);
+                refreshLobbyUI();
+              } catch (_) {}
+            }
+          };
+        };
+      } catch (_) {}
+    })();
+
+    // -------------------- SYNTH GUNFIRE + ESPORTS ANNOUNCER AUDIO --------------------
+    class BrawlAudio {
+      constructor() { this.ctx = null; this.voice = new Audio(); this.lastVoiceAt = 0; }
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      speak(clip, priority = false) {
+        if (save.muted || !clip) return;
+        const now = performance.now();
+        if (!priority && now - this.lastVoiceAt < 1400) return;
+        this.lastVoiceAt = now;
+        try {
+          this.voice.pause();
+          this.voice.src = `audio/brawl/${clip}.mp3?v=1`;
+          this.voice.currentTime = 0;
+          this.voice.volume = 1.0;
+          const p = this.voice.play();
+          if (p && p.catch) p.catch(() => {});
+        } catch (_) {}
+      }
+      noise(dur = 0.08, vol = 0.14, freq = 1200) {
+        if (save.muted || !this.ctx) return;
+        const n = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const flt = this.ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq;
+        const g = this.ctx.createGain();
+        const t = this.ctx.currentTime;
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.002, t + dur);
+        src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+        src.start(t);
+      }
+      tone(f1, f2, dur, type = 'triangle', vol = 0.14, delay = 0) {
+        if (save.muted || !this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(f1, t);
+        if (f2) osc.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.002, t + dur);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      }
+      playGun(kind) {
+        if (kind === 'shotgun') { this.noise(0.14, 0.22, 650); this.tone(180, 55, 0.13, 'sawtooth', 0.16); }
+        else if (kind === 'sniper') { this.noise(0.11, 0.2, 1800); this.tone(820, 140, 0.15, 'triangle', 0.18); }
+        else if (kind === 'rocket') { this.noise(0.16, 0.18, 500); this.tone(240, 75, 0.18, 'sawtooth', 0.15); }
+        else if (kind === 'laser') { this.tone(920, 320, 0.11, 'sine', 0.14); this.tone(1320, 480, 0.09, 'triangle', 0.09); }
+        else if (kind === 'rail') { this.noise(0.16, 0.22, 1600); this.tone(1100, 140, 0.22, 'sawtooth', 0.18); }
+        else if (kind === 'flame') { this.noise(0.09, 0.12, 700); }
+        else if (kind === 'smg') { this.noise(0.045, 0.11, 1400); this.tone(360, 130, 0.05, 'square', 0.07); }
+        else { this.noise(0.06, 0.13, 1300); this.tone(420, 150, 0.07, 'triangle', 0.11); }
+      }
+      playBoom() { this.noise(0.32, 0.28, 320); this.tone(130, 35, 0.34, 'sawtooth', 0.22); }
+      playHit() { this.tone(540, 260, 0.04, 'triangle', 0.08); }
+      playCrate() { this.noise(0.11, 0.15, 900); this.tone(290, 120, 0.1, 'square', 0.09); }
+      playCoin() { this.tone(988, 1319, 0.12, 'sine', 0.12); }
+      playSuper() { [440, 659, 880, 1175].forEach((f, i) => this.tone(f, f * 1.15, 0.18, 'triangle', 0.14, i * 0.05)); }
+      playDash() { this.noise(0.1, 0.12, 1800); this.tone(520, 880, 0.1, 'sine', 0.09); }
+      playGacha(rar) {
+        const notes = rar === 'UR' ? [523,659,784,1046,1318,1568] : rar === 'SSR' ? [440,554,659,880,1108] : [392,523,659];
+        notes.forEach((f, i) => this.tone(f, f * 1.04, 0.22, 'triangle', 0.14, i * 0.065));
+      }
+    }
+    const audio = new BrawlAudio();
+
+    // -------------------- STAT COMPUTATION & LOADOUT HELPERS --------------------
+    function getWeapon(id) { return WEAPONS.find(w => w.id === id) || WEAPONS[0]; }
+    function getHero(id) { return HEROES.find(h => h.id === id) || HEROES[0]; }
+    function getGear(id) { return GEARS.find(g => g.id === id) || null; }
+
+    function lvMult(lv) { return 1 + (Math.max(1, lv) - 1) * 0.16; }
+
+    function computePlayerBuild() {
+      const hero = getHero(save.eqHero);
+      const hLv = (save.ownedHeroes[hero.id] && save.ownedHeroes[hero.id].lv) || 1;
+      const wpn = getWeapon(save.eqWeapon);
+      const wLv = (save.ownedWeapons[wpn.id] && save.ownedWeapons[wpn.id].lv) || 1;
+
+      const gears = [save.eqHelmet, save.eqArmor, save.eqBoots].map(id => {
+        const g = getGear(id);
+        if (!g || !save.ownedGears[g.id]) return null;
+        return { ...g, lv: save.ownedGears[g.id].lv || 1 };
+      }).filter(Boolean);
+
+      let maxHp = Math.round(hero.hp * lvMult(hLv));
+      let dmgMult = lvMult(wLv) * (hero.id === 'ender_lord' ? 1.18 : 1.0);
+      let spd = hero.spd;
+      let crit = 8 + (hero.id === 'frost_mage' ? 15 : 0);
+
+      for (const g of gears) {
+        const gm = lvMult(g.lv);
+        maxHp += Math.round(g.hp * gm);
+        dmgMult += (g.dmgPct * gm) / 100;
+        spd += Math.round(g.spd * gm);
+        crit += Math.round(g.crit * gm);
+      }
+
+      const power = Math.round(maxHp * 0.14 + wpn.dmg * dmgMult * (1 / Math.max(0.12, wpn.cd)) * 0.35 + spd * 0.4 + crit * 3);
+      return { hero, hLv, wpn, wLv, gears, maxHp, dmgMult, spd, crit: Math.min(65, crit), power };
+    }
+
+    function getRankName(tr) {
+      if (tr >= 750) return '🌌 方塊傳說王';
+      if (tr >= 500) return '👑 終界征服者';
+      if (tr >= 350) return '💎 鑽石戰神';
+      if (tr >= 240) return '🌟 黃金亂鬥王';
+      if (tr >= 160) return '⚡ 紅石神射手';
+      if (tr >= 100) return '🛡️ 鐵牌突擊手';
+      if (tr >= 50)  return '🧱 石磚特攻兵';
+      return '🪵 木牌新兵';
+    }
+
+    // -------------------- VOXEL CHARACTER RENDERER (REUSED IN LOBBY + GAME!) --------------------
+    function drawVoxelChar(c, x, y, opts) {
+      const {
+        skin, shirt, pants, hair, aimAng = 0, scale = 1, walkPhase = 0,
+        helmet = null, armor = null, boots = null, wpn = null,
+        alpha = 1, flashWhite = false, shieldOn = false, isEnemy = false,
+        enemyKind = '', bossScale = 1, label = '', hp = 1, maxHp = 1, cubes = 0,
+        frozen = false, superGlow = false
+      } = opts;
+
+      const s = scale * bossScale;
+      c.save();
+      c.translate(x, y);
+      c.globalAlpha = alpha;
+
+      // Ground shadow
+      c.fillStyle = 'rgba(0,0,0,0.34)';
+      c.beginPath(); c.ellipse(0, 18 * s, 16 * s, 7 * s, 0, 0, Math.PI * 2); c.fill();
+
+      // Super ready golden ring under feet
+      if (superGlow) {
+        c.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+        c.lineWidth = 3;
+        c.beginPath(); c.ellipse(0, 16 * s, 21 * s, 10 * s, 0, 0, Math.PI * 2); c.stroke();
+      }
+
+      const legSwing = Math.sin(walkPhase) * 4 * s;
+
+      // Cape if UR armor
+      if (armor && armor.id === 'a_ender') {
+        c.fillStyle = '#ea580c';
+        c.fillRect(-10 * s, -4 * s, 20 * s, 20 * s);
+        c.fillStyle = '#facc15';
+        c.fillRect(-7 * s, 2 * s, 14 * s, 10 * s);
+      }
+
+      // Legs + Boots (Minecraft boxy legs)
+      const bootCol = boots ? boots.col : '#1e293b';
+      c.fillStyle = flashWhite ? '#ffffff' : pants;
+      c.fillRect(-9 * s, 6 * s + legSwing * 0.5, 7 * s, 11 * s);
+      c.fillRect(2 * s, 6 * s - legSwing * 0.5, 7 * s, 11 * s);
+      c.fillStyle = flashWhite ? '#ffffff' : bootCol;
+      c.fillRect(-9.5 * s, 13 * s + legSwing * 0.5, 8 * s, 5 * s);
+      c.fillRect(1.5 * s, 13 * s - legSwing * 0.5, 8 * s, 5 * s);
+
+      // Torso + Armor
+      c.fillStyle = flashWhite ? '#ffffff' : (armor ? armor.col : shirt);
+      c.fillRect(-11 * s, -9 * s, 22 * s, 17 * s);
+      c.strokeStyle = '#0f172a'; c.lineWidth = Math.max(1.5, 1.8 * s);
+      c.strokeRect(-11 * s, -9 * s, 22 * s, 17 * s);
+      if (!flashWhite && armor) {
+        c.fillStyle = armor.accent;
+        c.fillRect(-7 * s, -6 * s, 14 * s, 5 * s);
+        c.fillRect(-3 * s, -1 * s, 6 * s, 7 * s);
+      }
+      if (enemyKind === 'shield' && !flashWhite) {
+        // Big front riot shield
+        c.save(); c.rotate(aimAng);
+        c.fillStyle = '#38bdf8'; c.strokeStyle = '#0f172a'; c.lineWidth = 2;
+        c.fillRect(11 * s, -14 * s, 6 * s, 28 * s);
+        c.strokeRect(11 * s, -14 * s, 6 * s, 28 * s);
+        c.restore();
+      }
+
+      // Square Minecraft Head
+      c.fillStyle = flashWhite ? '#ffffff' : skin;
+      c.fillRect(-11 * s, -29 * s, 22 * s, 20 * s);
+      c.strokeRect(-11 * s, -29 * s, 22 * s, 20 * s);
+
+      // Hair / Helmet
+      if (!flashWhite) {
+        if (helmet) {
+          c.fillStyle = helmet.col;
+          c.fillRect(-12.5 * s, -32 * s, 25 * s, 9 * s);
+          c.fillRect(-12.5 * s, -26 * s, 4 * s, 10 * s);
+          c.fillRect(8.5 * s, -26 * s, 4 * s, 10 * s);
+          c.strokeRect(-12.5 * s, -32 * s, 25 * s, 9 * s);
+          c.fillStyle = helmet.accent;
+          c.fillRect(-4 * s, -30 * s, 8 * s, 4 * s);
+          if (helmet.id === 'h_ender') {
+            // Dragon horns!
+            c.fillStyle = '#facc15';
+            c.fillRect(-13 * s, -38 * s, 4 * s, 7 * s);
+            c.fillRect(9 * s, -38 * s, 4 * s, 7 * s);
+          }
+        } else {
+          c.fillStyle = hair;
+          c.fillRect(-11 * s, -29 * s, 22 * s, 6 * s);
+        }
+
+        // Expressive Pixel Eyes (shift slightly toward aim!)
+        const ex = Math.cos(aimAng) * 2.2 * s;
+        const ey = Math.sin(aimAng) * 1.2 * s;
+        if (enemyKind === 'creeper') {
+          c.fillStyle = '#09090b';
+          c.fillRect(-7 * s, -22 * s, 4 * s, 4 * s);
+          c.fillRect(3 * s, -22 * s, 4 * s, 4 * s);
+          c.fillRect(-3 * s, -18 * s, 6 * s, 5 * s);
+          c.fillRect(-5 * s, -15 * s, 2.5 * s, 4 * s);
+          c.fillRect(2.5 * s, -15 * s, 2.5 * s, 4 * s);
+        } else {
+          const eyeCol = enemyKind === 'ender' || enemyKind === 'dragon' ? '#e879f9'
+            : enemyKind === 'mage' || enemyKind === 'wither' ? '#fb923c'
+            : isEnemy ? '#ef4444' : '#0f172a';
+          c.fillStyle = '#ffffff';
+          c.fillRect(-7 * s + ex, -21 * s + ey, 5 * s, 4 * s);
+          c.fillRect(2 * s + ex, -21 * s + ey, 5 * s, 4 * s);
+          c.fillStyle = eyeCol;
+          c.fillRect(-5.5 * s + ex, -20.5 * s + ey, 3 * s, 3.5 * s);
+          c.fillRect(3.5 * s + ex, -20.5 * s + ey, 3 * s, 3.5 * s);
+        }
+      }
+
+      // Pixel Weapon in Hand (rotates smoothly with aim!)
+      if (wpn) {
+        c.save();
+        c.translate(0, -1 * s);
+        c.rotate(aimAng);
+        const isFlip = Math.abs(aimAng) > Math.PI / 2;
+        if (isFlip) c.scale(1, -1);
+        const len = wpn.id === 'sniper' || wpn.id === 'ender_rail' ? 28 : wpn.id === 'bazooka' || wpn.id === 'minigun' ? 25 : 19;
+        const thk = wpn.id === 'bazooka' || wpn.id === 'minigun' ? 8 : 6;
+        c.fillStyle = '#0f172a';
+        c.fillRect(6 * s, -thk * 0.5 * s - 1, (len + 2) * s, (thk + 2) * s);
+        c.fillStyle = wpn.gunCol || '#64748b';
+        c.fillRect(7 * s, -thk * 0.5 * s, len * s, thk * s);
+        c.fillStyle = wpn.col || '#fde047';
+        c.fillRect((7 + len * 0.55) * s, -thk * 0.25 * s, len * 0.42 * s, thk * 0.5 * s);
+        c.restore();
+      }
+
+      // Invincible Golden Shield Bubble
+      if (shieldOn) {
+        c.strokeStyle = '#facc15'; c.fillStyle = 'rgba(250,204,21,0.22)'; c.lineWidth = 3;
+        c.beginPath(); c.arc(0, -6 * s, 27 * s, 0, Math.PI * 2); c.fill(); c.stroke();
+      }
+
+      // Frozen Ice Block Overlay
+      if (frozen) {
+        c.fillStyle = 'rgba(103,232,249,0.42)'; c.strokeStyle = '#bae6fd'; c.lineWidth = 2;
+        c.fillRect(-15 * s, -32 * s, 30 * s, 50 * s);
+        c.strokeRect(-15 * s, -32 * s, 30 * s, 50 * s);
+      }
+
+      // Floating HP Bar + Name + Cubes (in battle)
+      if (maxHp > 0 && label !== null) {
+        const bw = Math.max(36, 40 * s);
+        const by = -39 * s;
+        if (label) {
+          c.font = `900 ${Math.round(10 * Math.min(1.2, s))}px "Noto Sans TC"`;
+          c.textAlign = 'center';
+          c.fillStyle = 'rgba(15,23,42,0.75)';
+          c.fillText(label, 0, by - 5);
+          c.fillStyle = isEnemy ? '#fca5a5' : '#fef08a';
+          c.fillText(label, 0, by - 6);
+        }
+        c.fillStyle = '#0f172a';
+        c.fillRect(-bw / 2 - 1, by - 1, bw + 2, 7);
+        const pct = Math.max(0, Math.min(1, hp / maxHp));
+        c.fillStyle = isEnemy ? '#ef4444' : '#22c55e';
+        c.fillRect(-bw / 2, by, bw * pct, 5);
+        if (cubes > 0) {
+          c.fillStyle = '#4ade80';
+          c.font = '900 10px "Chakra Petch"';
+          c.textAlign = 'left';
+          c.fillText(`+${cubes}`, bw / 2 + 4, by + 5);
+        }
+      }
+
+      c.restore();
+    }
+
+    // -------------------- GAME STATE & MAP GENERATOR --------------------
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const miniCv = document.getElementById('minimap-cv');
+    const miniCtx = miniCv.getContext('2d');
+
+    const lobbySel = { mode:'campaign', diff:'normal', map:'plains', tab:'play', armSub:'weapons' };
+
+    const game = {
+      active: false, paused: false, over: false,
+      mode: 'campaign', diff: 'normal', mapTheme: 'plains',
+      grid: [], // 0=floor, 1=destructible wall, 2=indestructible rock, 3=bush, 4=water/lava, 5=crate, 6=tnt
+      crateHp: {}, // key "c,r" -> hp
+      tntFuses: [], // { c, r, t }
+      player: null,
+      enemies: [], // in showdown, 9 AI brawlers live here too (with isBot:true)
+      bullets: [],
+      turrets: [],
+      hazards: [], // lava patches, black holes, missile telegraphs
+      drops: [],   // { x, y, type:'cube'|'coin'|'heal'|'gem', val, life }
+      particles: [],
+      floats: [],
+      wave: 1, maxWaves: 3, waveSpawnLeft: 0, waveSpawnTimer: 0, bossSpawned: false, bossRef: null,
+      poisonRadius: 1200, poisonTarget: 1200, poisonWarned: false,
+      camX: WORLD_W / 2, camY: WORLD_H / 2, shake: 0,
+      kills: 0, streak: 0, streakTimer: 0, lootGold: 0, lootGems: 0, startTime: 0,
+      keys: {}, mouse: { x: 0, y: 0, down: false, active: false },
+      joyL: { id: null, dx: 0, dy: 0 },
+      joyR: { id: null, dx: 0, dy: 0, moved: false, startX: 0, startY: 0, active: false },
+      manualAim: false
+    };
+
+    function tileAt(c, r) {
+      if (c < 0 || r < 0 || c >= MAP_COLS || r >= MAP_ROWS) return 2;
+      return game.grid[r][c];
+    }
+    function isSolidTile(t) { return t === 1 || t === 2 || t === 4 || t === 5 || t === 6; }
+    function isBulletBlocked(t) { return t === 1 || t === 2 || t === 5 || t === 6; }
+
+    function generateArenaMap(mode) {
+      game.grid = Array.from({ length: MAP_ROWS }, () => Array(MAP_COLS).fill(0));
+      game.crateHp = {};
+      game.tntFuses = [];
+
+      // Border rocks
+      for (let c = 0; c < MAP_COLS; c++) { game.grid[0][c] = 2; game.grid[MAP_ROWS - 1][c] = 2; }
+      for (let r = 0; r < MAP_ROWS; r++) { game.grid[r][0] = 2; game.grid[r][MAP_COLS - 1] = 2; }
+
+      // Symmetrical tactical Minecraft structures (walls, bushes, ponds, crates, TNT!)
+      const midC = Math.floor(MAP_COLS / 2), midR = Math.floor(MAP_ROWS / 2);
+      const setSym = (c, r, val) => {
+        const pts = [[c, r], [MAP_COLS - 1 - c, r], [c, MAP_ROWS - 1 - r], [MAP_COLS - 1 - c, MAP_ROWS - 1 - r]];
+        pts.forEach(([cc, rr]) => {
+          if (cc > 1 && cc < MAP_COLS - 2 && rr > 1 && rr < MAP_ROWS - 2) {
+            if (Math.hypot(cc - midC, rr - midR) < 2.6) return; // keep center open
+            game.grid[rr][cc] = val;
+            if (val === 5) game.crateHp[`${cc},${rr}`] = 320;
+            if (val === 1) game.crateHp[`${cc},${rr}`] = 450;
+          }
+        });
+      };
+
+      // Indestructible pillars & destructible brick covers
+      [[5,4],[6,4],[5,5],[10,3],[11,3],[8,8],[9,8]].forEach(([c,r]) => setSym(c, r, 1));
+      [[4,9],[11,7]].forEach(([c,r]) => setSym(c, r, 2));
+      // Water/Lava tactical ponds
+      [[7,5],[7,6]].forEach(([c,r]) => setSym(c, r, 4));
+      // Lush Brawl-Stars stealth bushes!
+      [[3,3],[4,3],[3,4],[9,5],[10,5],[10,6],[6,9],[7,9],[12,4],[13,4]].forEach(([c,r]) => setSym(c, r, 3));
+      // Explosive TNT barrels in strategic choke points!
+      [[8,4],[5,7],[12,8]].forEach(([c,r]) => setSym(c, r, 6));
+      // Lootable Power-Cube / Coin Crates!
+      const crateCoords = mode === 'showdown'
+        ? [[3,7],[6,3],[9,3],[13,6],[13,9],[4,6],[11,9]]
+        : [[4,6],[9,4],[12,6],[6,8]];
+      crateCoords.forEach(([c,r]) => setSym(c, r, 5));
+      // Center treasure crates in Showdown!
+      if (mode === 'showdown') {
+        [[midC - 1, midR], [midC + 1, midR], [midC, midR - 1], [midC, midR + 1]].forEach(([cc, rr]) => {
+          game.grid[rr][cc] = 5;
+          game.crateHp[`${cc},${rr}`] = 360;
+        });
+      }
+    }
+
+    function findSafeSpawn(minDistFromPlayer = 0) {
+      for (let tries = 0; tries < 90; tries++) {
+        const c = 2 + Math.floor(Math.random() * (MAP_COLS - 4));
+        const r = 2 + Math.floor(Math.random() * (MAP_ROWS - 4));
+        const t = tileAt(c, r);
+        if (t === 0 || t === 3) {
+          const x = (c + 0.5) * TILE, y = (r + 0.5) * TILE;
+          if (!game.player || Math.hypot(x - game.player.x, y - game.player.y) >= minDistFromPlayer) {
+            return { x, y };
+          }
+        }
+      }
+      return { x: WORLD_W / 2, y: WORLD_H / 2 };
+    }
+
+    function moveWithCollide(ent, dx, dy) {
+      const r = ent.rad || 16;
+      const tryMove = (nx, ny) => {
+        const c1 = Math.floor((nx - r) / TILE), c2 = Math.floor((nx + r) / TILE);
+        const r1 = Math.floor((ny - r) / TILE), r2 = Math.floor((ny + r) / TILE);
+        for (let rr = r1; rr <= r2; rr++) {
+          for (let cc = c1; cc <= c2; cc++) {
+            if (isSolidTile(tileAt(cc, rr))) return false;
+          }
+        }
+        return true;
+      };
+      if (tryMove(ent.x + dx, ent.y)) ent.x += dx;
+      if (tryMove(ent.x, ent.y + dy)) ent.y += dy;
+      ent.x = Math.max(TILE + r, Math.min(WORLD_W - TILE - r, ent.x));
+      ent.y = Math.max(TILE + r, Math.min(WORLD_H - TILE - r, ent.y));
+    }
+
+    // -------------------- COMBAT VFX & DAMAGE HELPERS --------------------
+    function spawnVoxels(x, y, col, count = 10, spd = 180) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = (0.35 + Math.random() * 0.85) * spd;
+        game.particles.push({
+          x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 45,
+          size: 4 + Math.random() * 5, col, life: 0.35 + Math.random() * 0.35, maxLife: 0.7
+        });
+      }
+      if (game.particles.length > 260) game.particles.splice(0, game.particles.length - 260);
+    }
+
+    function spawnFloat(x, y, txt, col = '#ffffff', big = false) {
+      game.floats.push({ x, y, vy: -52, txt, col, big, life: 0.85 });
+      if (game.floats.length > 60) game.floats.shift();
+    }
+
+    function addKillFeed(text, col = '#fde047') {
+      const feed = document.getElementById('kill-feed');
+      const div = document.createElement('div');
+      div.className = 'rounded-lg bg-slate-950/80 border border-slate-600 px-2 py-0.5 text-[10px] font-black pop-in truncate max-w-full';
+      div.style.color = col;
+      div.textContent = text;
+      feed.prepend(div);
+      while (feed.children.length > 4) feed.lastChild.remove();
+      setTimeout(() => div.remove(), 4200);
+    }
+
+    function showKillBanner(text, voiceClip) {
+      const el = document.getElementById('kill-banner');
+      el.textContent = text;
+      el.classList.remove('hidden', 'kill-banner-anim');
+      void el.offsetWidth;
+      el.classList.add('kill-banner-anim');
+      if (voiceClip) audio.speak(voiceClip, true);
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function explodeAt(x, y, rad, dmg, owner, breakWalls = true) {
+      audio.playBoom();
+      game.shake = Math.max(game.shake, rad > 110 ? 14 : 9);
+      spawnVoxels(x, y, '#fb923c', 18, 260);
+      spawnVoxels(x, y, '#facc15', 12, 200);
+      game.hazards.push({ type:'blast_ring', x, y, r: rad, life: 0.28, maxLife: 0.28, col:'#fb923c' });
+
+      // Destroy walls, crates & chain-detonate TNT!
+      const c1 = Math.max(1, Math.floor((x - rad) / TILE));
+      const c2 = Math.min(MAP_COLS - 2, Math.floor((x + rad) / TILE));
+      const r1 = Math.max(1, Math.floor((y - rad) / TILE));
+      const r2 = Math.min(MAP_ROWS - 2, Math.floor((y + rad) / TILE));
+      for (let rr = r1; rr <= r2; rr++) {
+        for (let cc = c1; cc <= c2; cc++) {
+          const tx = (cc + 0.5) * TILE, ty = (rr + 0.5) * TILE;
+          if (Math.hypot(tx - x, ty - y) > rad + 18) continue;
+          const t = tileAt(cc, rr);
+          if (t === 6) {
+            triggerTNT(cc, rr, owner);
+          } else if (t === 5) {
+            damageTile(cc, rr, dmg * 1.4, owner);
+          } else if (breakWalls && (t === 1 || t === 3)) {
+            game.grid[rr][cc] = 0;
+            spawnVoxels(tx, ty, t === 3 ? '#22c55e' : '#94a3b8', 7, 150);
+          }
+        }
+      }
+
+      // Damage entities in blast radius
+      const allTargets = [game.player, ...game.enemies].filter(Boolean);
+      for (const ent of allTargets) {
+        if (ent.dead) continue;
+        if (owner === 'player' && ent === game.player) continue;
+        if (owner === 'enemy' && ent !== game.player && !ent.isBot) continue;
+        const dist = Math.hypot(ent.x - x, ent.y - y);
+        if (dist <= rad + (ent.rad || 16)) {
+          const falloff = 1 - (dist / (rad + 40)) * 0.45;
+          damageEntity(ent, Math.round(dmg * falloff), owner, false, x, y);
+        }
+      }
+    }
+
+    function triggerTNT(c, r, owner) {
+      if (tileAt(c, r) !== 6) return;
+      if (game.tntFuses.some(f => f.c === c && f.r === r)) return;
+      game.tntFuses.push({ c, r, t: 0.42, owner });
+      audio.tone(720, 960, 0.12, 'square', 0.1);
+    }
+
+    function damageTile(c, r, dmg, owner) {
+      const t = tileAt(c, r);
+      const tx = (c + 0.5) * TILE, ty = (r + 0.5) * TILE;
+      if (t === 6) { triggerTNT(c, r, owner); return; }
+      if (t !== 5 && t !== 1) return;
+      const key = `${c},${r}`;
+      game.crateHp[key] = (game.crateHp[key] || 300) - dmg;
+      spawnVoxels(tx, ty, t === 5 ? '#d97706' : '#94a3b8', 4, 110);
+      if (game.crateHp[key] <= 0) {
+        game.grid[r][c] = 0;
+        delete game.crateHp[key];
+        audio.playCrate();
+        spawnVoxels(tx, ty, t === 5 ? '#f59e0b' : '#cbd5e1', 12, 180);
+        if (t === 5) {
+          if (owner === 'player') { save.stats.crates++; persistSave(); }
+          // Drop Power Cube + Coins / Heal!
+          game.drops.push({ x: tx - 8, y: ty, type:'cube', val:1, life: 25 });
+          game.drops.push({ x: tx + 10, y: ty, type: Math.random() < 0.35 ? 'heal' : 'coin', val: 25, life: 25 });
+        }
+      }
+    }
+
+    function damageEntity(ent, rawDmg, attacker, isCrit = false, srcX = 0, srcY = 0) {
+      if (!ent || ent.dead) return;
+      if (ent.invuln > 0 || ent.shieldT > 0) {
+        spawnFloat(ent.x, ent.y - 26, '🛡️ 格擋', '#facc15');
+        return;
+      }
+      let dmg = rawDmg;
+      // Heavy Shield Enemy frontal block
+      if (ent.kind === 'shield' && srcX) {
+        const hitAng = Math.atan2(srcY - ent.y, srcX - ent.x);
+        const diff = Math.abs(Math.atan2(Math.sin(hitAng - ent.aimAng), Math.cos(hitAng - ent.aimAng)));
+        if (diff < 0.85) { dmg = Math.round(dmg * 0.35); spawnFloat(ent.x, ent.y - 28, '🛡️ 減傷', '#38bdf8'); }
+      }
+      ent.hp -= dmg;
+      ent.flashT = 0.11;
+      if (ent === game.player) game.shake = Math.max(game.shake, 5);
+      spawnFloat(ent.x + (Math.random() - 0.5) * 14, ent.y - 24, isCrit ? `💥${dmg}!` : `-${dmg}`, isCrit ? '#facc15' : ent === game.player ? '#fb7185' : '#ffffff', isCrit);
+      spawnVoxels(ent.x, ent.y - 8, ent === game.player ? '#fb7185' : '#fde047', isCrit ? 8 : 4, 130);
+
+      // Charge player Super on hitting enemies!
+      if (attacker === 'player' && ent !== game.player) {
+        const p = game.player;
+        const wasReady = p.superCharge >= 100;
+        const chargeGain = (dmg / 32) * (p.hero.id === 'engineer' ? 1.25 : 1.0);
+        p.superCharge = Math.min(100, p.superCharge + chargeGain);
+        if (!wasReady && p.superCharge >= 100) audio.speak('super_ready');
+      }
+
+      if (ent.hp <= 0) {
+        ent.hp = 0; ent.dead = true;
+        handleEntityDeath(ent, attacker);
+      }
+    }
+
+    function handleEntityDeath(ent, killer) {
+      spawnVoxels(ent.x, ent.y, ent.isBoss ? '#facc15' : '#ef4444', ent.isBoss ? 36 : 16, ent.isBoss ? 320 : 210);
+      audio.playBoom();
+
+      if (ent === game.player) {
+        endBattle(false);
+        return;
+      }
+
+      // Drop loot!
+      const coinVal = ent.isBoss ? 140 : ent.isBot ? 45 : 22;
+      game.drops.push({ x: ent.x, y: ent.y, type:'coin', val: coinVal, life: 28 });
+      if (ent.isBot || ent.isBoss || Math.random() < 0.25) {
+        game.drops.push({ x: ent.x + 14, y: ent.y - 6, type:'cube', val: ent.isBoss ? 2 : 1, life: 28 });
+      }
+      if (ent.isBoss || Math.random() < 0.14) {
+        game.drops.push({ x: ent.x - 14, y: ent.y + 6, type:'gem', val: ent.isBoss ? 35 : 8, life: 28 });
+      }
+      if (Math.random() < 0.22) {
+        game.drops.push({ x: ent.x, y: ent.y + 12, type:'heal', val: 1, life: 22 });
+      }
+
+      if (killer === 'player') {
+        game.kills++;
+        save.stats.kills++;
+        game.streak++;
+        game.streakTimer = 5.0;
+
+        // Reaper passive: lifesteal on kill!
+        if (game.player.hero.id === 'reaper') {
+          const heal = Math.round(game.player.maxHp * 0.14);
+          game.player.hp = Math.min(game.player.maxHp, game.player.hp + heal);
+          spawnFloat(game.player.x, game.player.y - 32, `+${heal} ❤️`, '#4ade80');
+        }
+
+        addKillFeed(`🔫 你 淘汰了 ${ent.name}`, '#4ade80');
+        if (ent.isBoss) {
+          save.stats.bosses++;
+          showKillBanner(`👑 擊破 ${ent.name}！`, 'boss_down');
+        } else if (game.kills === 1) {
+          showKillBanner('🩸 FIRST BLOOD! 首殺！', 'first_blood');
+        } else if (game.streak === 2) {
+          showKillBanner('🔥 DOUBLE KILL! 雙殺！', 'double_kill');
+        } else if (game.streak === 3) {
+          showKillBanner('⚡ TRIPLE KILL! 三連殺！', 'triple_kill');
+        } else if (game.streak >= 5 && game.streak % 2 === 1) {
+          showKillBanner(`🌌 UNSTOPPABLE! ${game.streak} 連殺超神！`, 'rampage');
+        }
+        persistSave();
+      } else if (ent.isBot) {
+        addKillFeed(`☠️ ${ent.name} 已被淘汰！`, '#f87171');
+      }
+
+      // Check Showdown Victory!
+      if (game.mode === 'showdown') {
+        const aliveBots = game.enemies.filter(e => !e.dead).length;
+        if (aliveBots === 0) {
+          setTimeout(() => { if (game.active && !game.over) endBattle(true); }, 650);
+        }
+      }
+    }
+
+    // -------------------- WEAPON FIRING & HERO SUPERS --------------------
+    function fireWeapon(shooter, ang, isPlayer) {
+      const w = shooter.wpn;
+      if (isPlayer) {
+        if (shooter.reloading > 0 || shooter.ammo <= 0) return;
+        shooter.ammo--;
+        if (shooter.ammo <= 0) startReload(shooter);
+      }
+      shooter.fireCd = w.cd;
+      if (isPlayer) audio.playGun(w.sfx);
+
+      const cubeMult = 1 + (shooter.cubes || 0) * 0.10;
+      const baseDmg = w.dmg * (shooter.dmgMult || 1) * cubeMult * (isPlayer ? 1 : 0.42);
+      const demoMult = (shooter.hero && shooter.hero.id === 'demoman' && w.splash > 0) ? 1.25 : 1.0;
+
+      for (let i = 0; i < w.count; i++) {
+        const a = ang + (Math.random() - 0.5) * w.spread + (w.count > 1 ? ((i / (w.count - 1)) - 0.5) * w.spread * 0.7 : 0);
+        const crit = isPlayer && (Math.random() * 100 < (shooter.crit || 8));
+        const finalDmg = Math.round(baseDmg * demoMult * (crit ? 1.65 : 1));
+        game.bullets.push({
+          x: shooter.x + Math.cos(a) * 18,
+          y: shooter.y - 4 + Math.sin(a) * 18,
+          vx: Math.cos(a) * w.spd,
+          vy: Math.sin(a) * w.spd,
+          dmg: finalDmg,
+          crit,
+          owner: isPlayer ? 'player' : (shooter.isBot ? shooter.botId : 'enemy'),
+          col: w.col,
+          rad: w.splash > 0 ? 7 : w.id === 'ender_rail' ? 7 : 5,
+          life: w.range / w.spd,
+          pierce: w.pierce || 1,
+          hitSet: new Set(),
+          splash: w.splash || 0,
+          slow: w.slow || 0,
+          chain: w.chain || 0,
+          breaksWall: Boolean(w.breaksWall)
+        });
+      }
+      // Muzzle flash particle
+      spawnVoxels(shooter.x + Math.cos(ang) * 22, shooter.y - 4 + Math.sin(ang) * 22, w.col, 3, 90);
+    }
+
+    function startReload(p) {
+      if (p.reloading > 0 || p.ammo >= p.wpn.mag) return;
+      const spdBonus = p.hero.id === 'commando' ? 0.85 : 1.0;
+      p.reloading = p.wpn.reload * spdBonus;
+      p.reloadMax = p.reloading;
+      audio.tone(320, 520, 0.12, 'triangle', 0.08);
+    }
+
+    function triggerDash() {
+      const p = game.player;
+      if (!p || p.dead || p.dashCd > 0) return;
+      p.dashCd = 3.2;
+      p.dashT = 0.22;
+      p.invuln = 0.28;
+      const a = Math.hypot(p.mvX, p.mvY) > 0.1 ? Math.atan2(p.mvY, p.mvX) : p.aimAng;
+      p.dashVx = Math.cos(a) * 680;
+      p.dashVy = Math.sin(a) * 680;
+      audio.playDash();
+      spawnVoxels(p.x, p.y, '#38bdf8', 10, 140);
+    }
+
+    function triggerSuper() {
+      const p = game.player;
+      if (!p || p.dead || p.superCharge < 100) return;
+      p.superCharge = 0;
+      audio.playSuper();
+      game.shake = 10;
+      const hid = p.hero.id;
+      const aim = findAutoAimAngle(p, 560) ?? p.aimAng;
+      const sDmg = Math.round(320 * p.dmgMult * (1 + p.cubes * 0.1));
+      spawnFloat(p.x, p.y - 42, p.hero.superName, '#facc15', true);
+
+      if (hid === 'commando') {
+        // 5 airstrike missiles ahead!
+        for (let i = 0; i < 5; i++) {
+          const dist = 120 + i * 52;
+          const tx = p.x + Math.cos(aim) * dist + (Math.random() - 0.5) * 70;
+          const ty = p.y + Math.sin(aim) * dist + (Math.random() - 0.5) * 70;
+          game.hazards.push({ type:'airstrike', x: tx, y: ty, r: 95, t: 0.35 + i * 0.12, dmg: sDmg * 1.15, owner:'player' });
+        }
+      } else if (hid === 'ninja') {
+        // Blink forward + 16-way piercing shurikens!
+        moveWithCollide(p, Math.cos(aim) * 130, Math.sin(aim) * 130);
+        p.invuln = 0.8;
+        for (let i = 0; i < 16; i++) {
+          const a = (i * Math.PI * 2) / 16;
+          game.bullets.push({ x:p.x, y:p.y, vx:Math.cos(a)*820, vy:Math.sin(a)*820, dmg:Math.round(sDmg*0.75), crit:true, owner:'player', col:'#38bdf8', rad:6, life:0.55, pierce:3, hitSet:new Set(), splash:0, slow:0, chain:0, breaksWall:false });
+        }
+      } else if (hid === 'engineer') {
+        // Spawn Redstone Auto-Turret!
+        game.turrets.push({ x: p.x + Math.cos(aim) * 34, y: p.y + Math.sin(aim) * 34, hp: 700, maxHp: 700, life: 18, cd: 0, dmg: Math.round(sDmg * 0.38) });
+        if (game.turrets.length > 2) game.turrets.shift();
+      } else if (hid === 'demoman') {
+        // Lob 3 mega TNT bombs!
+        [-0.35, 0, 0.35].forEach((off, idx) => {
+          const a = aim + off;
+          const tx = p.x + Math.cos(a) * 175, ty = p.y + Math.sin(a) * 175;
+          game.hazards.push({ type:'airstrike', x: tx, y: ty, r: 125, t: 0.45 + idx * 0.1, dmg: Math.round(sDmg * 1.45), owner:'player' });
+        });
+      } else if (hid === 'paladin') {
+        // Heal 38% + 3s Golden Shield + Shockwave!
+        const heal = Math.round(p.maxHp * 0.38);
+        p.hp = Math.min(p.maxHp, p.hp + heal);
+        p.shieldT = 3.0;
+        spawnFloat(p.x, p.y - 26, `+${heal} ❤️`, '#4ade80', true);
+        explodeAt(p.x, p.y, 165, Math.round(sDmg * 1.05), 'player', false);
+      } else if (hid === 'frost_mage') {
+        // Deep Freeze AoE!
+        game.hazards.push({ type:'blast_ring', x: p.x, y: p.y, r: 230, life: 0.45, maxLife: 0.45, col:'#67e8f9' });
+        game.enemies.forEach(e => {
+          if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) <= 230) {
+            e.frozenT = 2.8;
+            damageEntity(e, Math.round(sDmg * 1.1), 'player', true, p.x, p.y);
+          }
+        });
+      } else if (hid === 'reaper') {
+        // 2.6s Death Blossom spin!
+        p.blossomT = 2.6; p.blossomTick = 0; p.invuln = 0.5;
+      } else if (hid === 'ender_lord') {
+        // Summon Ender Black Hole!
+        const tx = p.x + Math.cos(aim) * 210, ty = p.y + Math.sin(aim) * 210;
+        game.hazards.push({ type:'blackhole', x: tx, y: ty, r: 175, t: 2.6, tick: 0, dmg: Math.round(sDmg * 0.42), finalDmg: Math.round(sDmg * 1.5), owner:'player' });
+      }
+    }
+
+    // -------------------- ENEMY & BOSS & SHOWDOWN BOT SPAWNING --------------------
+    const ENEMY_TEMPLATES = {
+      zombie:  { name:'方塊殭屍',   hp:340,  dmg:95,  spd:128, rad:16, skin:'#4ade80', shirt:'#0284c7', pants:'#312e81', hair:'#15803d', range:34,  cd:0.85 },
+      skeleton:{ name:'骷髏狙擊手', hp:260,  dmg:120, spd:105, rad:15, skin:'#e2e8f0', shirt:'#64748b', pants:'#475569', hair:'#cbd5e1', range:340, cd:1.65 },
+      creeper: { name:'苦力怕爆破', hp:300,  dmg:290, spd:156, rad:16, skin:'#22c55e', shirt:'#16a34a', pants:'#15803d', hair:'#22c55e', range:65,  cd:1.0  },
+      shield:  { name:'重盾鐵衛',   hp:620,  dmg:130, spd:92,  rad:18, skin:'#cbd5e1', shirt:'#334155', pants:'#1e293b', hair:'#94a3b8', range:42,  cd:1.0  },
+      ender:   { name:'終界瞬移客', hp:420,  dmg:150, spd:145, rad:16, skin:'#18181b', shirt:'#3b0764', pants:'#09090b', hair:'#18181b', range:46,  cd:0.85 },
+      mage:    { name:'熔岩法師',   hp:360,  dmg:140, spd:100, rad:16, skin:'#fed7aa', shirt:'#b91c1c', pants:'#7c2d12', hair:'#fb923c', range:310, cd:2.0  }
+    };
+
+    const BOSS_TEMPLATES = {
+      golem:  { name:'巨型鐵魔像王', hp:3600, dmg:195, spd:96,  rad:34, bossScale:2.0, skin:'#cbd5e1', shirt:'#94a3b8', pants:'#475569', hair:'#22c55e', cd:2.1 },
+      wither: { name:'凋零砲台王',   hp:5200, dmg:220, spd:108, rad:34, bossScale:2.1, skin:'#1e293b', shirt:'#0f172a', pants:'#020617', hair:'#38bdf8', cd:1.6 },
+      dragon: { name:'終界方塊龍王', hp:6800, dmg:250, spd:122, rad:36, bossScale:2.2, skin:'#2e1065', shirt:'#4c1d95', pants:'#09090b', hair:'#e879f9', cd:1.45 }
+    };
+
+    function spawnCampaignEnemy(kind, scaleM = 1) {
+      const tpl = ENEMY_TEMPLATES[kind] || ENEMY_TEMPLATES.zombie;
+      const d = DIFF_CFG[game.diff];
+      const pos = findSafeSpawn(340);
+      const hp = Math.round(tpl.hp * d.hpM * scaleM);
+      game.enemies.push({
+        id: 'e_' + Math.random().toString(36).slice(2, 8),
+        kind, name: tpl.name, isBoss: false, isBot: false,
+        x: pos.x, y: pos.y, rad: tpl.rad,
+        hp, maxHp: hp, dmg: Math.round(tpl.dmg * d.dmgM * scaleM),
+        spd: tpl.spd * d.spdM,
+        skin: tpl.skin, shirt: tpl.shirt, pants: tpl.pants, hair: tpl.hair,
+        range: tpl.range, cd: tpl.cd, atkCd: 0.6 + Math.random() * 0.6,
+        aimAng: 0, walkPhase: 0, flashT: 0, slowT: 0, frozenT: 0,
+        fuseT: 0, tpCd: 3.5, dead: false
+      });
+    }
+
+    function spawnBoss(bossKind, waveBoost = 1) {
+      const keys = ['golem', 'wither', 'dragon'];
+      const bk = bossKind === 'random' ? keys[Math.floor(Math.random() * keys.length)] : bossKind;
+      const tpl = BOSS_TEMPLATES[bk];
+      const d = DIFF_CFG[game.diff];
+      const pos = findSafeSpawn(380);
+      const hp = Math.round(tpl.hp * d.hpM * waveBoost);
+      const boss = {
+        id: 'boss_' + Date.now(), kind: bk, name: tpl.name, isBoss: true, isBot: false,
+        x: pos.x, y: pos.y, rad: tpl.rad, bossScale: tpl.bossScale,
+        hp, maxHp: hp, dmg: Math.round(tpl.dmg * d.dmgM * waveBoost),
+        spd: tpl.spd * d.spdM,
+        skin: tpl.skin, shirt: tpl.shirt, pants: tpl.pants, hair: tpl.hair,
+        cd: tpl.cd, atkCd: 1.2, specialCd: 3.5,
+        aimAng: 0, walkPhase: 0, flashT: 0, slowT: 0, frozenT: 0, dead: false
+      };
+      game.enemies.push(boss);
+      game.bossRef = boss;
+      showKillBanner(`👑 警告！${boss.name} 來襲！`, 'boss_warning');
+    }
+
+    function spawnShowdownBots() {
+      const botNames = ['Steve_TW', 'CreeperPro', 'EnderKing', 'BrawlLeo', 'VoxelMax', 'TNT_Boy', 'NinjaKai', 'DiamondRex', 'MegaBot'];
+      const botWeapons = WEAPONS.filter(w => w.rar !== 'UR');
+      botNames.forEach((bn, idx) => {
+        const hero = HEROES[idx % HEROES.length];
+        const wpn = botWeapons[idx % botWeapons.length];
+        const pos = findSafeSpawn(260);
+        const hp = Math.round(hero.hp * 0.92);
+        game.enemies.push({
+          id: 'bot_' + idx, botId: 'bot_' + idx, kind: 'bot', name: bn, isBoss: false, isBot: true,
+          x: pos.x, y: pos.y, rad: 16,
+          hp, maxHp: hp, dmg: 100, dmgMult: 0.95, spd: hero.spd * 0.82,
+          skin: hero.skin, shirt: hero.shirt, pants: hero.pants, hair: hero.hair,
+          wpn, cubes: 0, fireCd: 0.5 + Math.random() * 0.5,
+          aimAng: Math.random() * Math.PI * 2, wanderAng: Math.random() * Math.PI * 2, wanderT: 1.5,
+          walkPhase: 0, flashT: 0, slowT: 0, frozenT: 0, dead: false
+        });
+      });
+    }
+
+    function startWave(wNum) {
+      game.wave = wNum;
+      game.bossSpawned = false;
+      game.bossRef = null;
+      const d = DIFF_CFG[game.diff];
+      const isBossWave = (game.diff === 'hell') ? (wNum % 3 === 0) : (wNum === d.waves);
+      game.waveSpawnLeft = 6 + wNum * 3 + (game.diff === 'normal' ? 0 : 2);
+      game.waveSpawnTimer = 0.4;
+      if (isBossWave) {
+        game.bossSpawned = true;
+        spawnBoss(d.bossType, 1 + (wNum - 1) * 0.14);
+      } else if (wNum > 1) {
+        showKillBanner(`🌊 WAVE ${wNum} 敵軍強化進攻！`);
+      }
+    }
+
+    // -------------------- AUTO-AIM HELPER (BRAWL STARS TAP!) --------------------
+    function findAutoAimAngle(p, maxDist = 560) {
+      let best = null, bestD = maxDist;
+      for (const e of game.enemies) {
+        if (e.dead) continue;
+        // Skip enemies hidden in bush unless close!
+        const inBush = tileAt(Math.floor(e.x / TILE), Math.floor(e.y / TILE)) === 3;
+        const d = Math.hypot(e.x - p.x, e.y - p.y);
+        if (inBush && d > 155) continue;
+        if (d < bestD) { bestD = d; best = e; }
+      }
+      if (best) return Math.atan2(best.y - p.y, best.x - p.x);
+      // Fallback: auto-aim nearest loot crate or TNT!
+      let bestTile = null, bestTD = 360;
+      for (let r = 1; r < MAP_ROWS - 1; r++) {
+        for (let c = 1; c < MAP_COLS - 1; c++) {
+          const t = game.grid[r][c];
+          if (t === 5 || t === 6) {
+            const tx = (c + 0.5) * TILE, ty = (r + 0.5) * TILE;
+            const d = Math.hypot(tx - p.x, ty - p.y);
+            if (d < bestTD) { bestTD = d; bestTile = { x: tx, y: ty }; }
+          }
+        }
+      }
+      if (bestTile) return Math.atan2(bestTile.y - p.y, bestTile.x - p.x);
+      return null;
+    }
+
+    // -------------------- START / END BATTLE --------------------
+    function startBattle() {
+      audio.unlock();
+      game.mode = lobbySel.mode;
+      game.diff = lobbySel.diff;
+      game.mapTheme = lobbySel.map;
+      generateArenaMap(game.mode);
+
+      const build = computePlayerBuild();
+      const startPos = game.mode === 'showdown' ? findSafeSpawn(0) : { x: WORLD_W / 2, y: WORLD_H / 2 };
+      game.player = {
+        x: startPos.x, y: startPos.y, rad: 16,
+        hp: build.maxHp, maxHp: build.maxHp,
+        spd: build.spd, dmgMult: build.dmgMult, crit: build.crit,
+        hero: build.hero, wpn: build.wpn,
+        helmet: getGear(save.eqHelmet), armor: getGear(save.eqArmor), boots: getGear(save.eqBoots),
+        ammo: build.wpn.mag, reloading: 0, reloadMax: build.wpn.reload, fireCd: 0,
+        aimAng: 0, mvX: 0, mvY: 0, walkPhase: 0,
+        dashCd: 0, dashT: 0, dashVx: 0, dashVy: 0, invuln: 0.6, shieldT: 0,
+        superCharge: 0, cubes: 0, flashT: 0, slowT: 0, frozenT: 0,
+        blossomT: 0, blossomTick: 0, dead: false
+      };
+
+      game.enemies = []; game.bullets = []; game.turrets = []; game.hazards = [];
+      game.drops = []; game.particles = []; game.floats = [];
+      game.kills = 0; game.streak = 0; game.streakTimer = 0;
+      game.lootGold = 0; game.lootGems = 0; game.startTime = performance.now();
+      game.camX = game.player.x; game.camY = game.player.y; game.shake = 0;
+      game.poisonRadius = 1120; game.poisonTarget = 1120; game.poisonWarned = false;
+      game.active = true; game.paused = false; game.over = false;
+      document.getElementById('kill-feed').innerHTML = '';
+
+      if (game.mode === 'showdown') {
+        spawnShowdownBots();
+        audio.speak('showdown_start', true);
+      } else {
+        game.maxWaves = DIFF_CFG[game.diff].waves;
+        startWave(1);
+        audio.speak('battle_start', true);
+      }
+
+      document.getElementById('lobby-screen').classList.add('hidden');
+      document.getElementById('result-modal').classList.add('hidden');
+      document.getElementById('pause-modal').classList.add('hidden');
+      document.getElementById('battle-hud').classList.remove('hidden');
+      updateBattleHUD();
+    }
+
+    function endBattle(won, aborted = false) {
+      if (game.over) return;
+      game.over = true;
+      game.active = false;
+      document.getElementById('pause-modal').classList.add('hidden');
+
+      let rank = 1, trophiesGain = 0, goldGain = game.lootGold, gemGain = game.lootGems;
+      const d = DIFF_CFG[game.diff];
+
+      if (game.mode === 'showdown') {
+        const aliveOthers = game.enemies.filter(e => !e.dead).length;
+        rank = won ? 1 : (aliveOthers + 1);
+        if (rank === 1) { trophiesGain = 32; goldGain += 260; gemGain += 75; save.stats.wins++; save.stats.showdown++; }
+        else if (rank <= 3) { trophiesGain = 18; goldGain += 160; gemGain += 42; save.stats.showdown++; }
+        else if (rank <= 5) { trophiesGain = 8; goldGain += 90; gemGain += 20; }
+        else { trophiesGain = 2; goldGain += 45; gemGain += 8; }
+      } else {
+        const waveReached = game.wave;
+        if (game.diff === 'hell' && waveReached > save.stats.maxWave) save.stats.maxWave = waveReached;
+        if (won) {
+          trophiesGain = d.trophies;
+          goldGain += Math.round(240 * d.rewM);
+          gemGain += Math.round(70 * d.rewM);
+          save.stats.wins++;
+        } else {
+          trophiesGain = Math.max(2, Math.round(waveReached * 4));
+          goldGain += Math.round(waveReached * 48 * d.rewM);
+          gemGain += Math.round(waveReached * 14 * d.rewM);
+        }
+      }
+
+      const prevRoad = TROPHY_ROAD.filter(m => save.trophies >= m.req).length;
+      save.gold += goldGain;
+      save.gems += gemGain;
+      save.trophies += trophiesGain;
+      const nextRoad = TROPHY_ROAD.filter(m => save.trophies >= m.req).length;
+      persistSave();
+
+      if (won) audio.speak('victory', true);
+      else if (nextRoad > prevRoad) audio.speak('rank_up', true);
+      else if (!aborted) audio.speak('defeat', true);
+
+      document.getElementById('res-icon').textContent = won ? '🏆' : (game.mode === 'showdown' && rank <= 3 ? '🥈' : '💥');
+      document.getElementById('res-title').textContent = game.mode === 'showdown'
+        ? (rank === 1 ? '🍗 大吉大利！第 1 名吃雞！' : `☠️ 荒野亂鬥 第 #${rank} 名`)
+        : (won ? '🏆 VICTORY! 關卡制霸！' : (game.diff === 'hell' ? `🔥 地獄無盡：突破第 ${game.wave} 波！` : '💥 撤退整補！升級再戰！'));
+      document.getElementById('res-sub').textContent = nextRoad > prevRoad
+        ? '🎉 獎盃晉級！回大廳「🏆 獎盃之路」有免費鑽石寶箱等你領！'
+        : `使用 ${game.player.hero.name} ＋ ${game.player.wpn.name}`;
+
+      document.getElementById('res-stats').innerHTML = `
+        <div class="rounded-xl bg-slate-900 border border-slate-700 p-2"><div class="text-[10px] text-slate-400">擊殺敵人</div><div class="font-tech text-lg font-bold text-rose-400">${game.kills}</div></div>
+        <div class="rounded-xl bg-slate-900 border border-slate-700 p-2"><div class="text-[10px] text-slate-400">${game.mode === 'showdown' ? '本場名次' : '抵達波次'}</div><div class="font-tech text-lg font-bold text-amber-300">${game.mode === 'showdown' ? '#' + rank : 'W' + game.wave}</div></div>
+        <div class="rounded-xl bg-slate-900 border border-slate-700 p-2"><div class="text-[10px] text-slate-400">能量疊層</div><div class="font-tech text-lg font-bold text-emerald-400">💚×${game.player.cubes}</div></div>`;
+
+      document.getElementById('res-rewards').innerHTML = `
+        <span class="text-amber-300">🏆 +${trophiesGain}</span>
+        <span class="text-yellow-300">🪙 +${goldGain}</span>
+        <span class="text-cyan-300">💎 +${gemGain}</span>`;
+
+      document.getElementById('result-modal').classList.remove('hidden');
+    }
+
+    // -------------------- MAIN SIMULATION TICK --------------------
+    function stepGame(dt) {
+      if (!game.active || game.paused || game.over) return;
+      const p = game.player;
+      if (game.shake > 0.2) game.shake *= Math.pow(0.75, dt * 60); else game.shake = 0;
+      if (game.streakTimer > 0) { game.streakTimer -= dt; if (game.streakTimer <= 0) game.streak = 0; }
+
+      // 1. Player Movement & Dash
+      if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+      if (p.shieldT > 0) p.shieldT = Math.max(0, p.shieldT - dt);
+      if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
+      if (p.flashT > 0) p.flashT = Math.max(0, p.flashT - dt);
+      if (p.slowT > 0) p.slowT = Math.max(0, p.slowT - dt);
+      if (p.fireCd > 0) p.fireCd = Math.max(0, p.fireCd - dt);
+      if (p.reloading > 0) {
+        p.reloading -= dt;
+        if (p.reloading <= 0) { p.reloading = 0; p.ammo = p.wpn.mag; }
+      }
+
+      // Passive super trickle + movement vector
+      p.superCharge = Math.min(100, p.superCharge + dt * 1.4);
+      let mx = game.joyL.dx, my = game.joyL.dy;
+      if (game.keys['KeyW'] || game.keys['ArrowUp']) my -= 1;
+      if (game.keys['KeyS'] || game.keys['ArrowDown']) my += 1;
+      if (game.keys['KeyA'] || game.keys['ArrowLeft']) mx -= 1;
+      if (game.keys['KeyD'] || game.keys['ArrowRight']) mx += 1;
+      const mLen = Math.hypot(mx, my);
+      if (mLen > 1) { mx /= mLen; my /= mLen; }
+      p.mvX = mx; p.mvY = my;
+
+      if (p.dashT > 0) {
+        p.dashT -= dt;
+        moveWithCollide(p, p.dashVx * dt, p.dashVy * dt);
+        spawnVoxels(p.x, p.y, '#38bdf8', 1, 50);
+      } else if (mLen > 0.05) {
+        const effSpd = p.spd * (p.slowT > 0 ? 0.6 : 1) * (p.blossomT > 0 ? 1.25 : 1);
+        moveWithCollide(p, mx * effSpd * dt, my * effSpd * dt);
+        p.walkPhase += dt * 14;
+        if (p.boots && p.boots.id === 'b_jet' && Math.random() < 0.45) {
+          spawnVoxels(p.x, p.y + 14, '#facc15', 1, 40);
+        }
+      }
+
+      // Reaper Death Blossom active!
+      if (p.blossomT > 0) {
+        p.blossomT -= dt;
+        p.blossomTick -= dt;
+        p.aimAng += dt * 14;
+        if (p.blossomTick <= 0) {
+          p.blossomTick = 0.085;
+          for (let k = 0; k < 2; k++) {
+            const a = p.aimAng + k * Math.PI;
+            game.bullets.push({ x:p.x, y:p.y, vx:Math.cos(a)*840, vy:Math.sin(a)*840, dmg:Math.round(130*p.dmgMult), crit:false, owner:'player', col:'#c084fc', rad:5, life:0.48, pierce:2, hitSet:new Set(), splash:0, slow:0, chain:0, breaksWall:false });
+          }
+          audio.playGun('smg');
+        }
+      }
+
+      // Player Aiming & Firing (Mouse OR Right Stick: Tap/Hold = Auto-Aim, Drag = Manual Aim!)
+      if (game.joyR.active && game.joyR.moved) {
+        p.aimAng = Math.atan2(game.joyR.dy, game.joyR.dx);
+        if (p.fireCd <= 0) fireWeapon(p, p.aimAng, true);
+      } else if (game.joyR.active && !game.joyR.moved) {
+        const auto = findAutoAimAngle(p, 620);
+        if (auto !== null) p.aimAng = auto;
+        if (p.fireCd <= 0) fireWeapon(p, p.aimAng, true);
+      } else if (game.mouse.active) {
+        const wx = game.camX - canvas.clientWidth / 2 + game.mouse.x;
+        const wy = game.camY - canvas.clientHeight / 2 + game.mouse.y;
+        p.aimAng = Math.atan2(wy - p.y, wx - p.x);
+        if (game.mouse.down && p.fireCd <= 0) fireWeapon(p, p.aimAng, true);
+      } else if (mLen > 0.1) {
+        const auto = findAutoAimAngle(p, 480);
+        p.aimAng = auto !== null ? auto : Math.atan2(my, mx);
+      }
+
+      // 2. TNT Fuses
+      for (let i = game.tntFuses.length - 1; i >= 0; i--) {
+        const f = game.tntFuses[i];
+        f.t -= dt;
+        if (f.t <= 0) {
+          game.tntFuses.splice(i, 1);
+          if (tileAt(f.c, f.r) === 6) {
+            game.grid[f.r][f.c] = 0;
+            explodeAt((f.c + 0.5) * TILE, (f.r + 0.5) * TILE, 148, 420, f.owner || 'player', true);
+          }
+        }
+      }
+
+      // 3. Campaign Wave Spawner OR Showdown Toxic Storm
+      if (game.mode === 'campaign') {
+        if (game.waveSpawnLeft > 0) {
+          game.waveSpawnTimer -= dt;
+          if (game.waveSpawnTimer <= 0 && game.enemies.filter(e => !e.dead).length < 14) {
+            game.waveSpawnLeft--;
+            game.waveSpawnTimer = Math.max(0.55, 1.35 - game.wave * 0.1);
+            const pool = game.wave === 1 ? ['zombie', 'zombie', 'skeleton', 'creeper']
+              : game.wave === 2 ? ['zombie', 'skeleton', 'creeper', 'shield']
+              : ['zombie', 'skeleton', 'creeper', 'shield', 'ender', 'mage'];
+            spawnCampaignEnemy(pool[Math.floor(Math.random() * pool.length)], 1 + (game.wave - 1) * 0.15);
+          }
+        } else if (game.enemies.every(e => e.dead)) {
+          if (game.diff !== 'hell' && game.wave >= game.maxWaves) {
+            endBattle(true);
+            return;
+          } else {
+            // Heal 25% between waves and start next!
+            p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.25));
+            spawnFloat(p.x, p.y - 34, '💚 波次清場回血！', '#4ade80');
+            startWave(game.wave + 1);
+          }
+        }
+      } else {
+        // Showdown shrinking green poison ring!
+        const elapsed = (performance.now() - game.startTime) / 1000;
+        game.poisonRadius = Math.max(150, 1080 - elapsed * 13);
+        if (!game.poisonWarned && elapsed > 12) {
+          game.poisonWarned = true;
+          audio.speak('poison_close');
+        }
+        const cx = WORLD_W / 2, cy = WORLD_H / 2;
+        [p, ...game.enemies].forEach(ent => {
+          if (ent.dead) return;
+          if (Math.hypot(ent.x - cx, ent.y - cy) > game.poisonRadius) {
+            ent.poisonTick = (ent.poisonTick || 0) - dt;
+            if (ent.poisonTick <= 0) {
+              ent.poisonTick = 0.6;
+              damageEntity(ent, Math.round(ent.maxHp * 0.08), 'poison', false, cx, cy);
+            }
+          }
+        });
+      }
+
+      // 4. Update Turrets (Redstone Engineer Super!)
+      for (let i = game.turrets.length - 1; i >= 0; i--) {
+        const tu = game.turrets[i];
+        tu.life -= dt; tu.cd -= dt;
+        if (tu.life <= 0 || tu.hp <= 0) { spawnVoxels(tu.x, tu.y, '#94a3b8', 10, 150); game.turrets.splice(i, 1); continue; }
+        if (tu.cd <= 0) {
+          let best = null, bestD = 380;
+          for (const e of game.enemies) {
+            if (e.dead) continue;
+            const d = Math.hypot(e.x - tu.x, e.y - tu.y);
+            if (d < bestD) { bestD = d; best = e; }
+          }
+          if (best) {
+            tu.cd = 0.26;
+            const a = Math.atan2(best.y - tu.y, best.x - tu.x);
+            tu.ang = a;
+            game.bullets.push({ x:tu.x, y:tu.y - 6, vx:Math.cos(a)*760, vy:Math.sin(a)*760, dmg:tu.dmg, crit:false, owner:'player', col:'#38bdf8', rad:4, life:0.55, pierce:1, hitSet:new Set(), splash:0, slow:0, chain:0, breaksWall:false });
+          }
+        }
+      }
+
+      // 5. Update Enemies & Showdown AI Bots
+      const pInBush = tileAt(Math.floor(p.x / TILE), Math.floor(p.y / TILE)) === 3;
+      for (const e of game.enemies) {
+        if (e.dead) continue;
+        if (e.flashT > 0) e.flashT = Math.max(0, e.flashT - dt);
+        if (e.slowT > 0) e.slowT = Math.max(0, e.slowT - dt);
+        if (e.frozenT > 0) { e.frozenT = Math.max(0, e.frozenT - dt); continue; }
+
+        const effSpd = e.spd * (e.slowT > 0 ? 0.55 : 1);
+
+        if (e.isBot) {
+          // Smart Showdown Bot AI: stay inside safe zone, chase nearest target or crate, shoot!
+          e.fireCd -= dt; e.wanderT -= dt;
+          const cx = WORLD_W / 2, cy = WORLD_H / 2;
+          const distCenter = Math.hypot(e.x - cx, e.y - cy);
+          let target = null, bestD = 430;
+          const candidates = [p, ...game.enemies.filter(o => o !== e && !o.dead)];
+          for (const cnd of candidates) {
+            if (cnd.dead) continue;
+            const cBush = tileAt(Math.floor(cnd.x / TILE), Math.floor(cnd.y / TILE)) === 3;
+            const d = Math.hypot(cnd.x - e.x, cnd.y - e.y);
+            if (cBush && d > 150) continue;
+            if (d < bestD) { bestD = d; target = cnd; }
+          }
+
+          if (distCenter > game.poisonRadius - 90) {
+            const angIn = Math.atan2(cy - e.y, cx - e.x);
+            moveWithCollide(e, Math.cos(angIn) * effSpd * dt, Math.sin(angIn) * effSpd * dt);
+            e.walkPhase += dt * 11;
+          } else if (target) {
+            const a = Math.atan2(target.y - e.y, target.x - e.x);
+            e.aimAng = a;
+            const idealD = Math.min(240, e.wpn.range * 0.58);
+            const moveA = bestD > idealD ? a : bestD < idealD * 0.6 ? a + Math.PI : a + Math.PI / 2;
+            moveWithCollide(e, Math.cos(moveA) * effSpd * dt, Math.sin(moveA) * effSpd * dt);
+            e.walkPhase += dt * 11;
+            if (e.fireCd <= 0 && bestD < e.wpn.range * 0.9) {
+              fireWeapon(e, a + (Math.random() - 0.5) * 0.14, false);
+              e.fireCd = Math.max(0.42, e.wpn.cd * 1.6);
+            }
+          } else {
+            if (e.wanderT <= 0) { e.wanderAng = Math.random() * Math.PI * 2; e.wanderT = 1.4 + Math.random() * 1.4; }
+            moveWithCollide(e, Math.cos(e.wanderAng) * effSpd * 0.7 * dt, Math.sin(e.wanderAng) * effSpd * 0.7 * dt);
+            e.walkPhase += dt * 9;
+          }
+          continue;
+        }
+
+        // Campaign Enemy & Boss AI
+        const dx = p.x - e.x, dy = p.y - e.y;
+        const dist = Math.hypot(dx, dy);
+        const canSee = !pInBush || dist < 165 || e.isBoss;
+        const ang = Math.atan2(dy, dx);
+        if (canSee) e.aimAng = ang;
+
+        if (e.isBoss) {
+          const rage = e.hp < e.maxHp * 0.5 ? 1.25 : 1.0;
+          if (dist > 155) {
+            moveWithCollide(e, Math.cos(ang) * effSpd * rage * dt, Math.sin(ang) * effSpd * rage * dt);
+            e.walkPhase += dt * 8;
+          }
+          e.atkCd -= dt; e.specialCd -= dt;
+          if (e.atkCd <= 0) {
+            e.atkCd = e.cd / rage;
+            const spreadN = e.kind === 'dragon' ? 5 : e.kind === 'wither' ? 3 : 4;
+            for (let k = 0; k < spreadN; k++) {
+              const ba = ang + ((k / (spreadN - 1)) - 0.5) * 0.72;
+              game.bullets.push({ x:e.x, y:e.y, vx:Math.cos(ba)*410, vy:Math.sin(ba)*410, dmg:e.dmg, crit:false, owner:'enemy', col: e.kind === 'dragon' ? '#e879f9' : '#f97316', rad:9, life:1.7, pierce:1, hitSet:new Set(), splash:0, slow:0, chain:0, breaksWall:false });
+            }
+            audio.playGun('rocket');
+          }
+          if (e.specialCd <= 0) {
+            e.specialCd = 4.6 / rage;
+            // Telegraphed red danger zone slam/meteor!
+            for (let m = 0; m < (rage > 1 ? 3 : 2); m++) {
+              const tx = p.x + (Math.random() - 0.5) * 140;
+              const ty = p.y + (Math.random() - 0.5) * 140;
+              game.hazards.push({ type:'boss_zone', x: tx, y: ty, r: 85, t: 1.05, dmg: Math.round(e.dmg * 1.35), owner:'enemy' });
+            }
+            if (game.enemies.filter(x => !x.dead).length < 7) spawnCampaignEnemy(e.kind === 'wither' ? 'creeper' : 'zombie', 0.85);
+          }
+        } else if (e.kind === 'creeper') {
+          if (e.fuseT > 0) {
+            e.fuseT -= dt;
+            e.flashT = (Math.floor(e.fuseT * 18) % 2 === 0) ? 0.1 : 0;
+            if (e.fuseT <= 0) {
+              e.dead = true;
+              explodeAt(e.x, e.y, 120, e.dmg, 'enemy', true);
+            }
+          } else if (canSee) {
+            moveWithCollide(e, Math.cos(ang) * effSpd * dt, Math.sin(ang) * effSpd * dt);
+            e.walkPhase += dt * 13;
+            if (dist < e.range) { e.fuseT = 0.62; audio.tone(600, 980, 0.25, 'sawtooth', 0.1); }
+          }
+        } else if (e.kind === 'skeleton' || e.kind === 'mage') {
+          e.atkCd -= dt;
+          if (canSee) {
+            if (dist > e.range * 0.78) { moveWithCollide(e, Math.cos(ang) * effSpd * dt, Math.sin(ang) * effSpd * dt); e.walkPhase += dt * 10; }
+            else if (dist < 140) { moveWithCollide(e, -Math.cos(ang) * effSpd * 0.7 * dt, -Math.sin(ang) * effSpd * 0.7 * dt); e.walkPhase += dt * 10; }
+            if (e.atkCd <= 0 && dist < e.range + 60) {
+              e.atkCd = e.cd;
+              if (e.kind === 'mage') {
+                game.hazards.push({ type:'boss_zone', x: p.x, y: p.y, r: 66, t: 0.95, dmg: e.dmg, owner:'enemy' });
+              } else {
+                game.bullets.push({ x:e.x, y:e.y, vx:Math.cos(ang)*460, vy:Math.sin(ang)*460, dmg:e.dmg, crit:false, owner:'enemy', col:'#f87171', rad:6, life:1.4, pierce:1, hitSet:new Set(), splash:0, slow:0, chain:0, breaksWall:false });
+              }
+            }
+          }
+        } else {
+          // Zombie / Shield / Enderman
+          if (e.kind === 'ender' && canSee) {
+            e.tpCd -= dt;
+            if (e.tpCd <= 0 && dist > 160 && dist < 440) {
+              e.tpCd = 4.2;
+              spawnVoxels(e.x, e.y, '#c084fc', 10, 140);
+              const tx = p.x - Math.cos(ang) * 75, ty = p.y - Math.sin(ang) * 75;
+              const tc = Math.floor(tx / TILE), tr = Math.floor(ty / TILE);
+              if (!isSolidTile(tileAt(tc, tr))) { e.x = tx; e.y = ty; }
+              spawnVoxels(e.x, e.y, '#c084fc', 10, 140);
+            }
+          }
+          e.atkCd -= dt;
+          if (canSee && dist > e.range - 4) {
+            moveWithCollide(e, Math.cos(ang) * effSpd * dt, Math.sin(ang) * effSpd * dt);
+            e.walkPhase += dt * 12;
+          }
+          if (dist <= e.range + 6 && e.atkCd <= 0) {
+            e.atkCd = e.cd;
+            damageEntity(p, e.dmg, 'enemy', false, e.x, e.y);
+          }
+        }
+      }
+
+      // 6. Update Bullets
+      for (let i = game.bullets.length - 1; i >= 0; i--) {
+        const b = game.bullets[i];
+        b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+        if (b.life <= 0) { game.bullets.splice(i, 1); continue; }
+
+        const tc = Math.floor(b.x / TILE), tr = Math.floor(b.y / TILE);
+        const tt = tileAt(tc, tr);
+        if (isBulletBlocked(tt)) {
+          if (b.splash > 0) explodeAt(b.x, b.y, b.splash, b.dmg, b.owner, b.breaksWall);
+          else damageTile(tc, tr, b.dmg, b.owner);
+          game.bullets.splice(i, 1);
+          continue;
+        }
+
+        // Entity collisions
+        const targets = b.owner === 'player' ? game.enemies
+          : b.owner === 'enemy' ? [p]
+          : [p, ...game.enemies.filter(e => e.botId !== b.owner)];
+        let consumed = false;
+        for (const ent of targets) {
+          if (!ent || ent.dead || b.hitSet.has(ent.id || 'p')) continue;
+          if (Math.hypot(ent.x - b.x, ent.y - b.y) <= (ent.rad || 16) + b.rad) {
+            b.hitSet.add(ent.id || 'p');
+            if (b.splash > 0) {
+              explodeAt(b.x, b.y, b.splash, b.dmg, b.owner, b.breaksWall);
+              consumed = true; break;
+            } else {
+              damageEntity(ent, b.dmg, b.owner, b.crit, b.x - b.vx, b.y - b.vy);
+              if (b.owner === 'player') audio.playHit();
+              if (b.slow > 0) ent.slowT = Math.max(ent.slowT || 0, b.slow);
+              // Chain lightning!
+              if (b.chain > 0 && b.owner === 'player') {
+                let prev = ent, left = b.chain;
+                const shocked = new Set([ent.id]);
+                while (left > 0) {
+                  let nxt = null, nd = 190;
+                  for (const o of game.enemies) {
+                    if (o.dead || shocked.has(o.id)) continue;
+                    const d = Math.hypot(o.x - prev.x, o.y - prev.y);
+                    if (d < nd) { nd = d; nxt = o; }
+                  }
+                  if (!nxt) break;
+                  shocked.add(nxt.id);
+                  game.hazards.push({ type:'lightning', x1:prev.x, y1:prev.y, x2:nxt.x, y2:nxt.y, life:0.18, maxLife:0.18 });
+                  damageEntity(nxt, Math.round(b.dmg * 0.65), 'player', false, prev.x, prev.y);
+                  prev = nxt; left--;
+                }
+              }
+              b.pierce--;
+              if (b.pierce <= 0) { consumed = true; break; }
+            }
+          }
+        }
+        if (consumed) game.bullets.splice(i, 1);
+      }
+
+      // 7. Update Hazards (Airstrikes, Boss Zones, Black Holes, VFX rings)
+      for (let i = game.hazards.length - 1; i >= 0; i--) {
+        const h = game.hazards[i];
+        if (h.type === 'blast_ring' || h.type === 'lightning') {
+          h.life -= dt; if (h.life <= 0) game.hazards.splice(i, 1);
+        } else if (h.type === 'airstrike' || h.type === 'boss_zone') {
+          h.t -= dt;
+          if (h.t <= 0) {
+            explodeAt(h.x, h.y, h.r, h.dmg, h.owner, h.type === 'airstrike');
+            game.hazards.splice(i, 1);
+          }
+        } else if (h.type === 'blackhole') {
+          h.t -= dt; h.tick -= dt;
+          for (const e of game.enemies) {
+            if (e.dead) continue;
+            const d = Math.hypot(h.x - e.x, h.y - e.y);
+            if (d < h.r && d > 12) {
+              const a = Math.atan2(h.y - e.y, h.x - e.x);
+              moveWithCollide(e, Math.cos(a) * 190 * dt, Math.sin(a) * 190 * dt);
+            }
+          }
+          if (h.tick <= 0) {
+            h.tick = 0.35;
+            for (const e of game.enemies) {
+              if (!e.dead && Math.hypot(h.x - e.x, h.y - e.y) < h.r) damageEntity(e, h.dmg, 'player', false, h.x, h.y);
+            }
+          }
+          if (h.t <= 0) {
+            explodeAt(h.x, h.y, h.r, h.finalDmg, 'player', true);
+            game.hazards.splice(i, 1);
+          }
+        }
+      }
+
+      // 8. Pick up Drops (Player + Showdown Bots pick up Power Cubes!)
+      for (let i = game.drops.length - 1; i >= 0; i--) {
+        const dr = game.drops[i];
+        dr.life -= dt;
+        if (dr.life <= 0) { game.drops.splice(i, 1); continue; }
+        const dp = Math.hypot(dr.x - p.x, dr.y - p.y);
+        if (dp < 64) { dr.x += (p.x - dr.x) * Math.min(1, dt * 10); dr.y += (p.y - dr.y) * Math.min(1, dt * 10); }
+        if (dp < 26) {
+          audio.playCoin();
+          if (dr.type === 'cube') {
+            p.cubes += dr.val; p.maxHp += 120 * dr.val; p.hp += 120 * dr.val;
+            spawnFloat(p.x, p.y - 30, `💚 能量 +${dr.val}!`, '#4ade80', true);
+          } else if (dr.type === 'coin') {
+            game.lootGold += dr.val; spawnFloat(p.x, p.y - 26, `🪙 +${dr.val}`, '#fde047');
+          } else if (dr.type === 'gem') {
+            game.lootGems += dr.val; spawnFloat(p.x, p.y - 26, `💎 +${dr.val}`, '#67e8f9', true);
+          } else if (dr.type === 'heal') {
+            const h = Math.round(p.maxHp * 0.32); p.hp = Math.min(p.maxHp, p.hp + h);
+            spawnFloat(p.x, p.y - 26, `🍎 +${h} HP`, '#4ade80');
+          }
+          game.drops.splice(i, 1);
+          continue;
+        }
+        // Showdown bots can also grab power cubes
+        if (game.mode === 'showdown' && dr.type === 'cube') {
+          for (const e of game.enemies) {
+            if (!e.dead && e.isBot && Math.hypot(dr.x - e.x, dr.y - e.y) < 26) {
+              e.cubes = (e.cubes || 0) + 1; e.maxHp += 120; e.hp += 120;
+              game.drops.splice(i, 1); break;
+            }
+          }
+        }
+      }
+
+      // 9. Particles & Floating Damage Text
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const pt = game.particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 280 * dt; pt.life -= dt;
+        if (pt.life <= 0) game.particles.splice(i, 1);
+      }
+      for (let i = game.floats.length - 1; i >= 0; i--) {
+        const fl = game.floats[i];
+        fl.y += fl.vy * dt; fl.life -= dt;
+        if (fl.life <= 0) game.floats.splice(i, 1);
+      }
+
+      // 10. Smooth Camera Tracking
+      const cw = canvas.clientWidth, ch = canvas.clientHeight;
+      game.camX += (p.x - game.camX) * Math.min(1, dt * 8);
+      game.camY += (p.y - game.camY) * Math.min(1, dt * 8);
+      game.camX = Math.max(cw / 2, Math.min(WORLD_W - cw / 2, game.camX));
+      game.camY = Math.max(ch / 2, Math.min(WORLD_H - ch / 2, game.camY));
+      if (cw >= WORLD_W) game.camX = WORLD_W / 2;
+      if (ch >= WORLD_H) game.camY = WORLD_H / 2;
+
+      updateBattleHUD();
+    }
+
+    // -------------------- RENDERING 2.5D MINECRAFT ARENA --------------------
+    function renderGame(now) {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cw = window.innerWidth, ch = window.innerHeight;
+      if (canvas.width !== Math.floor(cw * dpr) || canvas.height !== Math.floor(ch * dpr)) {
+        canvas.width = Math.floor(cw * dpr); canvas.height = Math.floor(ch * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#090d1c';
+      ctx.fillRect(0, 0, cw, ch);
+
+      if (!game.player) return;
+
+      const theme = MAP_THEMES[game.mapTheme] || MAP_THEMES.plains;
+      const sx = game.shake ? (Math.random() - 0.5) * game.shake : 0;
+      const sy = game.shake ? (Math.random() - 0.5) * game.shake : 0;
+      const ox = cw / 2 - game.camX + sx;
+      const oy = ch / 2 - game.camY + sy;
+
+      ctx.save();
+      ctx.translate(ox, oy);
+
+      const cMin = Math.max(0, Math.floor((game.camX - cw / 2) / TILE) - 1);
+      const cMax = Math.min(MAP_COLS - 1, Math.ceil((game.camX + cw / 2) / TILE) + 1);
+      const rMin = Math.max(0, Math.floor((game.camY - ch / 2) / TILE) - 1);
+      const rMax = Math.min(MAP_ROWS - 1, Math.ceil((game.camY + ch / 2) / TILE) + 1);
+
+      // 1. Floor & Water/Lava Pass
+      for (let r = rMin; r <= rMax; r++) {
+        for (let c = cMin; c <= cMax; c++) {
+          const x = c * TILE, y = r * TILE;
+          const t = game.grid[r][c];
+          if (t === 4) {
+            ctx.fillStyle = theme.liquidA; ctx.fillRect(x, y, TILE, TILE);
+            const wave = Math.sin(now * 0.004 + c + r) * 4;
+            ctx.fillStyle = theme.liquidB;
+            ctx.fillRect(x + 8 + wave, y + 14, 18, 5);
+            ctx.fillRect(x + 22 - wave, y + 32, 16, 5);
+          } else {
+            ctx.fillStyle = ((c + r) % 2 === 0) ? theme.floorA : theme.floorB;
+            ctx.fillRect(x, y, TILE, TILE);
+            if ((c * 7 + r * 13) % 5 === 0) {
+              ctx.fillStyle = theme.floorC;
+              ctx.fillRect(x + 10, y + 12, 8, 8);
+              ctx.fillRect(x + 30, y + 28, 10, 6);
+            }
+          }
+        }
+      }
+
+      // 2. Manual Aim Laser Preview (when dragging right stick!)
+      const p = game.player;
+      if (game.joyR.active && game.joyR.moved && !p.dead) {
+        const w = p.wpn;
+        ctx.save();
+        ctx.translate(p.x, p.y - 4);
+        ctx.rotate(p.aimAng);
+        if (w.count > 2) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, Math.min(340, w.range), -w.spread * 0.85, w.spread * 0.85); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        } else {
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+          ctx.lineWidth = w.splash > 0 ? 5 : 3;
+          ctx.setLineDash([10, 6]);
+          ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(Math.min(460, w.range), 0); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.restore();
+      }
+
+      // 3. Hazards Ground Telegraphs (Airstrikes, Boss Zones, Black Holes)
+      for (const h of game.hazards) {
+        if (h.type === 'airstrike' || h.type === 'boss_zone') {
+          const isPlayer = h.owner === 'player';
+          ctx.save();
+          ctx.fillStyle = isPlayer ? 'rgba(250,204,21,0.22)' : 'rgba(239,68,68,0.26)';
+          ctx.strokeStyle = isPlayer ? '#facc15' : '#ef4444';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(h.x, h.y, h.r * Math.max(0.08, 1 - h.t), 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        } else if (h.type === 'blackhole') {
+          ctx.save();
+          ctx.translate(h.x, h.y); ctx.rotate(now * 0.008);
+          ctx.fillStyle = 'rgba(88,28,135,0.45)';
+          ctx.beginPath(); ctx.arc(0, 0, h.r * 0.85, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 4;
+          ctx.setLineDash([16, 12]);
+          ctx.beginPath(); ctx.arc(0, 0, h.r * 0.65, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 4. Drops (Power Cubes, Coins, Gems, Golden Apples)
+      for (const dr of game.drops) {
+        const bob = Math.sin(now * 0.007 + dr.x) * 3;
+        ctx.save(); ctx.translate(dr.x, dr.y + bob);
+        if (dr.type === 'cube') {
+          ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.2;
+          ctx.fillRect(-10, -10, 20, 20); ctx.strokeRect(-10, -10, 20, 20);
+          ctx.fillStyle = '#fff'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚡', 0, 4);
+        } else {
+          ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(dr.type === 'gem' ? '💎' : dr.type === 'heal' ? '🍎' : '🪙', 0, 6);
+        }
+        ctx.restore();
+      }
+
+      // 5. 2.5D Blocks (Walls, Rocks, Crates, TNT)
+      for (let r = rMin; r <= rMax; r++) {
+        for (let c = cMin; c <= cMax; c++) {
+          const t = game.grid[r][c];
+          if (t !== 1 && t !== 2 && t !== 5 && t !== 6) continue;
+          const x = c * TILE, y = r * TILE;
+          const h3d = 12;
+          // Shadow
+          ctx.fillStyle = 'rgba(0,0,0,0.28)';
+          ctx.fillRect(x + 4, y + 6, TILE, TILE);
+          if (t === 1 || t === 2) {
+            ctx.fillStyle = t === 2 ? theme.rockSide : theme.wallSide;
+            ctx.fillRect(x, y + TILE - h3d, TILE, h3d);
+            ctx.fillStyle = t === 2 ? theme.rockTop : theme.wallTop;
+            ctx.fillRect(x, y - h3d, TILE, TILE);
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2;
+            ctx.strokeRect(x, y - h3d, TILE, TILE);
+            // Brick lines
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.fillRect(x + 4, y - h3d + 4, TILE - 8, 5);
+          } else if (t === 5) {
+            // Minecraft Loot Crate!
+            ctx.fillStyle = '#78350f'; ctx.fillRect(x + 2, y + TILE - h3d, TILE - 4, h3d);
+            ctx.fillStyle = '#d97706'; ctx.fillRect(x + 2, y - h3d + 2, TILE - 4, TILE - 4);
+            ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3; ctx.strokeRect(x + 2, y - h3d + 2, TILE - 4, TILE - 4);
+            ctx.fillStyle = '#fde047'; ctx.font = '900 16px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('⚡', x + TILE / 2, y + TILE / 2 - 4);
+            const curHp = game.crateHp[`${c},${r}`];
+            if (curHp && curHp < 320) {
+              ctx.fillStyle = '#0f172a'; ctx.fillRect(x + 6, y - h3d - 6, TILE - 12, 5);
+              ctx.fillStyle = '#facc15'; ctx.fillRect(x + 7, y - h3d - 5, (TILE - 14) * Math.max(0, curHp / 320), 3);
+            }
+          } else if (t === 6) {
+            // Classic Red Minecraft TNT Block!
+            const lit = game.tntFuses.some(f => f.c === c && f.r === r) && (Math.floor(now / 60) % 2 === 0);
+            ctx.fillStyle = lit ? '#ffffff' : '#991b1b'; ctx.fillRect(x + 3, y + TILE - h3d, TILE - 6, h3d);
+            ctx.fillStyle = lit ? '#ffffff' : '#dc2626'; ctx.fillRect(x + 3, y - h3d + 2, TILE - 6, TILE - 4);
+            if (!lit) {
+              ctx.fillStyle = '#f8fafc'; ctx.fillRect(x + 3, y + 6, TILE - 6, 15);
+              ctx.fillStyle = '#0f172a'; ctx.font = '900 11px "Chakra Petch"'; ctx.textAlign = 'center';
+              ctx.fillText('TNT', x + TILE / 2, y + 18);
+            }
+            ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2.5; ctx.strokeRect(x + 3, y - h3d + 2, TILE - 6, TILE - 4);
+          }
+        }
+      }
+
+      // 6. Turrets
+      for (const tu of game.turrets) {
+        ctx.save(); ctx.translate(tu.x, tu.y);
+        ctx.fillStyle = '#475569'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+        ctx.fillRect(-14, -14, 28, 28); ctx.strokeRect(-14, -14, 28, 28);
+        ctx.rotate(tu.ang || 0);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(0, -5, 22, 10); ctx.strokeRect(0, -5, 22, 10);
+        ctx.restore();
+      }
+
+      // 7. Sort & Draw All Voxel Characters (Y-sorted!)
+      const pBush = tileAt(Math.floor(p.x / TILE), Math.floor(p.y / TILE)) === 3;
+      const drawList = [];
+      if (!p.dead) drawList.push({ y: p.y, fn: () => drawVoxelChar(ctx, p.x, p.y, {
+        skin: p.hero.skin, shirt: p.hero.shirt, pants: p.hero.pants, hair: p.hero.hair,
+        aimAng: p.aimAng, walkPhase: p.walkPhase,
+        helmet: p.helmet, armor: p.armor, boots: p.boots, wpn: p.wpn,
+        alpha: pBush ? 0.52 : 1, flashWhite: p.flashT > 0, shieldOn: p.shieldT > 0,
+        label: '', hp: p.hp, maxHp: p.maxHp, cubes: p.cubes, superGlow: p.superCharge >= 100
+      })});
+
+      for (const e of game.enemies) {
+        if (e.dead) continue;
+        const eBush = tileAt(Math.floor(e.x / TILE), Math.floor(e.y / TILE)) === 3;
+        if (eBush && Math.hypot(e.x - p.x, e.y - p.y) > 160) continue; // Hidden in bush!
+        drawList.push({ y: e.y, fn: () => drawVoxelChar(ctx, e.x, e.y, {
+          skin: e.skin, shirt: e.shirt, pants: e.pants, hair: e.hair,
+          aimAng: e.aimAng, walkPhase: e.walkPhase,
+          wpn: e.wpn || null, alpha: eBush ? 0.55 : 1,
+          flashWhite: e.flashT > 0, isEnemy: true, enemyKind: e.kind,
+          bossScale: e.bossScale || 1, label: e.isBot ? e.name : (e.isBoss ? '' : e.name),
+          hp: e.hp, maxHp: e.maxHp, cubes: e.cubes || 0, frozen: e.frozenT > 0
+        })});
+      }
+      drawList.sort((a, b) => a.y - b.y).forEach(d => d.fn());
+
+      // 8. Stealth Bushes Overlay (Semi-transparent when player is close so you see yourself!)
+      for (let r = rMin; r <= rMax; r++) {
+        for (let c = cMin; c <= cMax; c++) {
+          if (game.grid[r][c] !== 3) continue;
+          const x = c * TILE, y = r * TILE;
+          const nearP = Math.hypot(x + TILE / 2 - p.x, y + TILE / 2 - p.y) < 88;
+          ctx.save();
+          ctx.globalAlpha = nearP ? 0.48 : 0.92;
+          ctx.fillStyle = theme.bushA; ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+          ctx.fillStyle = theme.bushB;
+          ctx.fillRect(x + 6, y + 4, 14, 16);
+          ctx.fillRect(x + 26, y + 8, 16, 18);
+          ctx.fillRect(x + 12, y + 26, 22, 16);
+          ctx.restore();
+        }
+      }
+
+      // 9. Bullets & Lightning & Blast Rings
+      for (const b of game.bullets) {
+        ctx.save();
+        ctx.fillStyle = b.col;
+        ctx.shadowColor = b.col; ctx.shadowBlur = 8;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.rad, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      for (const h of game.hazards) {
+        if (h.type === 'blast_ring') {
+          const frac = 1 - h.life / h.maxLife;
+          ctx.save(); ctx.globalAlpha = 1 - frac;
+          ctx.strokeStyle = h.col; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(h.x, h.y, h.r * (0.3 + frac * 0.7), 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        } else if (h.type === 'lightning') {
+          ctx.save(); ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(h.x1, h.y1);
+          ctx.lineTo((h.x1 + h.x2) / 2 + (Math.random() - 0.5) * 18, (h.y1 + h.y2) / 2 + (Math.random() - 0.5) * 18);
+          ctx.lineTo(h.x2, h.y2); ctx.stroke(); ctx.restore();
+        }
+      }
+
+      // 10. Showdown Toxic Green Poison Storm Ring
+      if (game.mode === 'showdown') {
+        const cx = WORLD_W / 2, cy = WORLD_H / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, WORLD_W, WORLD_H);
+        ctx.arc(cx, cy, game.poisonRadius, 0, Math.PI * 2, true);
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.34)';
+        ctx.fill();
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(cx, cy, game.poisonRadius, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 11. Voxel Debris Particles & Damage Numbers
+      for (const pt of game.particles) {
+        ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.col;
+        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+        ctx.restore();
+      }
+      for (const fl of game.floats) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, fl.life * 1.6);
+        ctx.font = `900 ${fl.big ? 18 : 13}px "Chakra Petch", "Noto Sans TC"`;
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#09090b'; ctx.lineWidth = 3.5;
+        ctx.strokeText(fl.txt, fl.x, fl.y);
+        ctx.fillStyle = fl.col; ctx.fillText(fl.txt, fl.x, fl.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // 12. Minimap
+      renderMinimap();
+    }
+
+    function renderMinimap() {
+      const mw = miniCv.width, mh = miniCv.height;
+      miniCtx.clearRect(0, 0, mw, mh);
+      miniCtx.fillStyle = '#0f172a'; miniCtx.fillRect(0, 0, mw, mh);
+      const sx = mw / WORLD_W, sy = mh / WORLD_H;
+
+      // Walls & crates
+      for (let r = 1; r < MAP_ROWS - 1; r++) {
+        for (let c = 1; c < MAP_COLS - 1; c++) {
+          const t = game.grid[r][c];
+          if (t === 1 || t === 2) { miniCtx.fillStyle = '#475569'; miniCtx.fillRect(c * TILE * sx, r * TILE * sy, TILE * sx + 0.5, TILE * sy + 0.5); }
+          else if (t === 5) { miniCtx.fillStyle = '#f59e0b'; miniCtx.fillRect(c * TILE * sx, r * TILE * sy, 3, 3); }
+        }
+      }
+      if (game.mode === 'showdown') {
+        miniCtx.strokeStyle = '#4ade80'; miniCtx.lineWidth = 1.5;
+        miniCtx.beginPath(); miniCtx.arc(mw / 2, mh / 2, game.poisonRadius * sx, 0, Math.PI * 2); miniCtx.stroke();
+      }
+      for (const e of game.enemies) {
+        if (e.dead) continue;
+        miniCtx.fillStyle = e.isBoss ? '#facc15' : '#ef4444';
+        miniCtx.beginPath(); miniCtx.arc(e.x * sx, e.y * sy, e.isBoss ? 4 : 2.3, 0, Math.PI * 2); miniCtx.fill();
+      }
+      if (game.player && !game.player.dead) {
+        miniCtx.fillStyle = '#38bdf8';
+        miniCtx.beginPath(); miniCtx.arc(game.player.x * sx, game.player.y * sy, 3.5, 0, Math.PI * 2); miniCtx.fill();
+      }
+    }
+
+    function updateBattleHUD() {
+      const p = game.player;
+      if (!p) return;
+      document.getElementById('hud-hero-icon').textContent = p.hero.icon;
+      document.getElementById('hud-hero-name').textContent = p.hero.name;
+      document.getElementById('hud-hp-txt').textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
+      document.getElementById('hud-hp-bar').style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`;
+
+      const cb = document.getElementById('hud-cubes-badge');
+      cb.classList.toggle('hidden', p.cubes <= 0);
+      cb.textContent = `💚×${p.cubes}`;
+
+      const ammoPct = p.reloading > 0 ? ((1 - p.reloading / p.reloadMax) * 100) : ((p.ammo / p.wpn.mag) * 100);
+      document.getElementById('hud-ammo-bar').style.width = `${ammoPct}%`;
+      document.getElementById('hud-ammo-txt').textContent = p.reloading > 0 ? '換彈中' : `${p.ammo}/${p.wpn.mag}`;
+      document.getElementById('hud-weapon-pill').textContent = `${p.wpn.icon} ${p.wpn.name}`;
+      const pBush = tileAt(Math.floor(p.x / TILE), Math.floor(p.y / TILE)) === 3;
+      document.getElementById('hud-stealth-pill').classList.toggle('hidden', !pBush);
+
+      if (game.mode === 'showdown') {
+        const alive = 1 + game.enemies.filter(e => !e.dead).length;
+        document.getElementById('hud-mode-stat').textContent = `☠️ 存活 ${alive}/10`;
+      } else {
+        document.getElementById('hud-mode-stat').textContent = game.diff === 'hell' ? `🔥 WAVE ${game.wave}` : `🌊 WAVE ${game.wave}/${game.maxWaves}`;
+      }
+      document.getElementById('hud-kills-stat').textContent = `💀 ${game.kills}`;
+      document.getElementById('hud-loot-stat').textContent = `🪙 ${game.lootGold}`;
+
+      // Boss HUD
+      const bh = document.getElementById('boss-hud');
+      if (game.bossRef && !game.bossRef.dead) {
+        bh.classList.remove('hidden');
+        document.getElementById('boss-hud-name').textContent = `👑 ${game.bossRef.name}`;
+        document.getElementById('boss-hud-hp').textContent = `${Math.ceil(game.bossRef.hp)}/${game.bossRef.maxHp}`;
+        document.getElementById('boss-hud-bar').style.width = `${Math.max(0, (game.bossRef.hp / game.bossRef.maxHp) * 100)}%`;
+      } else bh.classList.add('hidden');
+
+      // Super & Dash buttons
+      const sBtn = document.getElementById('btn-super');
+      const sPct = Math.floor(p.superCharge);
+      document.getElementById('super-pct-txt').textContent = sPct >= 100 ? '大絕!' : `${sPct}%`;
+      if (sPct >= 100) {
+        sBtn.className = 'mc-btn super-ready-glow relative w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-gradient-to-b from-yellow-300 to-amber-500 border-white text-slate-950 font-black flex flex-col items-center justify-center leading-none';
+      } else {
+        sBtn.className = 'mc-btn relative w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-slate-800 border-amber-400/60 text-amber-200 font-black flex flex-col items-center justify-center leading-none';
+      }
+      document.getElementById('dash-cd-txt').textContent = p.dashCd > 0 ? `${p.dashCd.toFixed(1)}s` : '閃避';
+      document.getElementById('btn-dash').disabled = p.dashCd > 0;
+    }
+
+    // -------------------- LOBBY, ARMORY, GACHA & BOUNTY UI --------------------
+    function refreshLobbyUI() {
+      document.getElementById('cur-trophies').textContent = String(save.trophies);
+      document.getElementById('cur-gold').textContent = String(save.gold);
+      document.getElementById('cur-gems').textContent = String(save.gems);
+      document.getElementById('lobby-rank-badge').textContent = getRankName(save.trophies);
+      document.getElementById('lobby-mute-btn').textContent = save.muted ? '🔇' : '🔊';
+      document.getElementById('battle-mute-btn').textContent = save.muted ? '🔇' : '🔊';
+      document.getElementById('gacha-pity-pill').textContent = `✨ 保底進度：${save.pity}/15 必出 SSR+`;
+      document.getElementById('lobby-best-stat').textContent = `勝利 ${save.stats.wins} 場 · 無盡最高 ${save.stats.maxWave} 波`;
+
+      // Unclaimed Trophy / Bounty red dots
+      const hasRoadClaim = TROPHY_ROAD.some(m => save.trophies >= m.req && !save.claimedRoad.includes(m.id));
+      const hasBountyClaim = BOUNTY_DEFS.some(b => Math.floor((save.stats[b.id] || 0) / b.step) > (save.bountyClaimed[b.id] || 0));
+      document.getElementById('trophy-dot').classList.toggle('hidden', !hasRoadClaim);
+      document.getElementById('bounty-dot').classList.toggle('hidden', !(hasRoadClaim || hasBountyClaim));
+
+      // Hero Showcase Info
+      const b = computePlayerBuild();
+      document.getElementById('preview-hero-name').textContent = `${b.hero.icon} ${b.hero.name} ★Lv.${b.hLv}`;
+      document.getElementById('preview-power-pill').textContent = `⚡ 戰力 ${b.power}`;
+      document.getElementById('preview-super-tag').textContent = `${b.hero.superName}：${b.hero.superDesc}`;
+
+      const hGear = getGear(save.eqHelmet), aGear = getGear(save.eqArmor), bGear = getGear(save.eqBoots);
+      document.getElementById('preview-loadout').innerHTML = `
+        <div class="rounded-xl bg-slate-900/90 border border-slate-600 px-2.5 py-1.5 truncate"><span class="text-slate-400">武器</span> <span class="${RARITY[b.wpn.rar].text}">${b.wpn.icon} ${b.wpn.name}</span></div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-600 px-2.5 py-1.5 truncate"><span class="text-slate-400">頭盔</span> <span class="${hGear ? RARITY[hGear.rar].text : 'text-slate-500'}">${hGear ? hGear.icon + ' ' + hGear.name : '未裝備'}</span></div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-600 px-2.5 py-1.5 truncate"><span class="text-slate-400">護甲</span> <span class="${aGear ? RARITY[aGear.rar].text : 'text-slate-500'}">${aGear ? aGear.icon + ' ' + aGear.name : '未裝備'}</span></div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-600 px-2.5 py-1.5 truncate"><span class="text-slate-400">戰靴</span> <span class="${bGear ? RARITY[bGear.rar].text : 'text-slate-500'}">${bGear ? bGear.icon + ' ' + bGear.name : '未裝備'}</span></div>`;
+      document.getElementById('preview-stats').innerHTML = `
+        <div class="rounded-lg bg-emerald-950/70 border border-emerald-500/40 py-1"><div class="text-emerald-400">生命</div><div class="font-tech text-xs text-white">${b.maxHp}</div></div>
+        <div class="rounded-lg bg-rose-950/70 border border-rose-500/40 py-1"><div class="text-rose-400">單發傷</div><div class="font-tech text-xs text-white">${Math.round(b.wpn.dmg * b.dmgMult)}</div></div>
+        <div class="rounded-lg bg-sky-950/70 border border-sky-500/40 py-1"><div class="text-sky-400">移速</div><div class="font-tech text-xs text-white">${b.spd}</div></div>
+        <div class="rounded-lg bg-amber-950/70 border border-amber-500/40 py-1"><div class="text-amber-400">暴擊</div><div class="font-tech text-xs text-white">${b.crit}%</div></div>`;
+
+      // Mode / Diff / Map active rings
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const on = btn.dataset.mode === lobbySel.mode;
+        btn.classList.toggle('ring-4', on); btn.classList.toggle('ring-amber-300', on); btn.classList.toggle('opacity-75', !on);
+      });
+      document.getElementById('diff-picker-wrap').classList.toggle('hidden', lobbySel.mode !== 'campaign');
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        const on = btn.dataset.diff === lobbySel.diff;
+        btn.classList.toggle('ring-2', on); btn.classList.toggle('ring-amber-300', on); btn.classList.toggle('opacity-75', !on);
+      });
+      document.querySelectorAll('.map-btn').forEach(btn => {
+        const on = btn.dataset.map === lobbySel.map;
+        btn.classList.toggle('ring-2', on); btn.classList.toggle('ring-amber-300', on); btn.classList.toggle('opacity-75', !on);
+      });
+
+      if (lobbySel.tab === 'armory') renderArmory();
+      if (lobbySel.tab === 'bounty') renderBountyAndRoad();
+    }
+
+    function renderArmory() {
+      const grid = document.getElementById('armory-grid');
+      const sub = lobbySel.armSub;
+      document.querySelectorAll('.arm-sub-btn').forEach(b => {
+        const on = b.dataset.arm === sub;
+        b.className = `arm-sub-btn mc-btn rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-black ${on ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`;
+      });
+
+      const list = sub === 'weapons' ? WEAPONS : sub === 'heroes' ? HEROES : GEARS;
+      const ownedMap = sub === 'weapons' ? save.ownedWeapons : sub === 'heroes' ? save.ownedHeroes : save.ownedGears;
+
+      grid.innerHTML = list.map(item => {
+        const own = ownedMap[item.id];
+        const r = RARITY[item.rar];
+        const isEq = sub === 'weapons' ? save.eqWeapon === item.id
+          : sub === 'heroes' ? save.eqHero === item.id
+          : (save.eqHelmet === item.id || save.eqArmor === item.id || save.eqBoots === item.id);
+        const needShards = own ? own.lv : 1;
+        const upCost = own ? own.lv * 180 : 0;
+        const canUp = own && own.lv < 5 && (own.shards >= needShards || save.gold >= upCost);
+
+        let statLine = '';
+        if (sub === 'weapons') statLine = `傷害 ${Math.round(item.dmg * lvMult(own ? own.lv : 1))} · 彈匣 ${item.mag} · 射程 ${item.range}`;
+        else if (sub === 'heroes') statLine = `血量 ${Math.round(item.hp * lvMult(own ? own.lv : 1))} · ${item.superName}`;
+        else statLine = `${item.slot === 'helmet' ? '頭盔' : item.slot === 'armor' ? '護甲' : '戰靴'} · ${item.desc}`;
+
+        return `<div class="rounded-2xl bg-slate-900/95 border-2 ${own ? 'rar-' + item.rar : 'border-slate-700 opacity-60'} p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-11 h-11 rounded-xl ${r.bg} border border-slate-600 flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-black text-white truncate">${item.name}</span>
+                  <span class="rounded px-1.5 py-0.2 text-[9px] font-black ${r.bg} ${r.text}">${item.rar}</span>
+                </div>
+                <div class="text-[10px] font-bold text-slate-300 mt-0.5">${statLine}</div>
+              </div>
+            </div>
+            ${own ? `<span class="font-tech text-xs font-bold text-amber-300 shrink-0">Lv.${own.lv}</span>` : `<span class="text-[10px] font-black text-slate-500 shrink-0">🔒 抽箱解鎖</span>`}
+          </div>
+          <div class="text-[11px] font-bold text-slate-400 leading-snug">${item.desc || item.passive}</div>
+          ${own ? `<div class="flex gap-1.5 mt-1">
+            <button data-eq-sub="${sub}" data-eq-id="${item.id}" class="mc-btn flex-1 rounded-xl py-1.5 text-xs font-black ${isEq ? 'bg-emerald-500 text-slate-950' : 'bg-sky-400 text-slate-950'}">${isEq ? '✅ 出戰中' : '⚡ 裝備'}</button>
+            ${own.lv < 5 ? `<button data-up-sub="${sub}" data-up-id="${item.id}" ${canUp ? '' : 'disabled'} class="mc-btn rounded-xl px-2.5 py-1.5 text-[11px] font-black bg-amber-400 text-slate-950">${own.shards >= needShards ? `⭐ 碎片升星(${own.shards}/${needShards})` : `🪙 ${upCost} 升級`}</button>` : '<span class="rounded-xl bg-yellow-500/20 border border-yellow-400 px-2.5 py-1.5 text-[11px] font-black text-yellow-300">MAX ★5</span>'}
+          </div>` : ''}
+        </div>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-eq-id]').forEach(btn => btn.onclick = () => {
+        audio.unlock(); audio.playCoin();
+        const s = btn.dataset.eqSub, id = btn.dataset.eqId;
+        if (s === 'weapons') save.eqWeapon = id;
+        else if (s === 'heroes') save.eqHero = id;
+        else {
+          const g = getGear(id);
+          if (g.slot === 'helmet') save.eqHelmet = id;
+          else if (g.slot === 'armor') save.eqArmor = id;
+          else save.eqBoots = id;
+        }
+        persistSave(); refreshLobbyUI();
+      });
+
+      grid.querySelectorAll('[data-up-id]').forEach(btn => btn.onclick = () => {
+        audio.unlock();
+        const s = btn.dataset.upSub, id = btn.dataset.upId;
+        const map = s === 'weapons' ? save.ownedWeapons : s === 'heroes' ? save.ownedHeroes : save.ownedGears;
+        const own = map[id];
+        if (!own || own.lv >= 5) return;
+        const needS = own.lv, costG = own.lv * 180;
+        if (own.shards >= needS) { own.shards -= needS; own.lv++; }
+        else if (save.gold >= costG) { save.gold -= costG; own.lv++; }
+        else return;
+        audio.playSuper(); persistSave(); refreshLobbyUI();
+      });
+    }
+
+    function renderBountyAndRoad() {
+      document.getElementById('bounty-list').innerHTML = BOUNTY_DEFS.map(b => {
+        const cur = save.stats[b.id] || 0;
+        const claimed = save.bountyClaimed[b.id] || 0;
+        const goal = (claimed + 1) * b.step;
+        const ready = cur >= goal;
+        const pct = Math.min(100, Math.round(((cur - claimed * b.step) / b.step) * 100));
+        return `<div class="rounded-2xl bg-slate-900 border-2 ${ready ? 'border-amber-400' : 'border-slate-700'} p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs sm:text-sm font-black text-white">${b.icon} ${b.title} <span class="text-[10px] text-amber-300">(${Math.min(cur - claimed * b.step, b.step)}/${b.step})</span></div>
+            <div class="text-[11px] font-bold text-slate-400">${b.desc} · 獎勵 🪙${b.reward.gold} + 💎${b.reward.gems}</div>
+            <div class="mt-1 h-2 w-full rounded bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-400" style="width:${Math.max(0, pct)}%"></div></div>
+          </div>
+          <button data-claim-bounty="${b.id}" ${ready ? '' : 'disabled'} class="mc-btn shrink-0 rounded-xl px-3 py-2 text-xs font-black ${ready ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-400'}">${ready ? '🎁 領取' : '進行中'}</button>
+        </div>`;
+      }).join('');
+
+      document.querySelectorAll('[data-claim-bounty]').forEach(btn => btn.onclick = () => {
+        const b = BOUNTY_DEFS.find(x => x.id === btn.dataset.claimBounty);
+        if (!b) return;
+        const claimed = save.bountyClaimed[b.id] || 0;
+        if ((save.stats[b.id] || 0) < (claimed + 1) * b.step) return;
+        save.bountyClaimed[b.id] = claimed + 1;
+        save.gold += b.reward.gold; save.gems += b.reward.gems;
+        audio.unlock(); audio.playCoin(); persistSave(); refreshLobbyUI();
+      });
+
+      document.getElementById('trophy-road-list').innerHTML = TROPHY_ROAD.map(m => {
+        const claimed = save.claimedRoad.includes(m.id);
+        const unlocked = save.trophies >= m.req;
+        return `<div class="rounded-2xl bg-slate-900 border-2 ${unlocked && !claimed ? 'border-cyan-400' : 'border-slate-700'} p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs sm:text-sm font-black text-white">🏆 ${m.req} 獎盃 · ${m.label}</div>
+            <div class="text-[11px] font-bold text-cyan-300">${m.desc}</div>
+          </div>
+          <button data-claim-road="${m.id}" ${unlocked && !claimed ? '' : 'disabled'} class="mc-btn shrink-0 rounded-xl px-3 py-1.5 text-xs font-black ${claimed ? 'bg-slate-800 text-emerald-400' : unlocked ? 'bg-cyan-400 text-slate-950' : 'bg-slate-700 text-slate-400'}">${claimed ? '✅ 已領' : unlocked ? '🎁 領獎' : `差 ${m.req - save.trophies}`}</button>
+        </div>`;
+      }).join('');
+
+      document.querySelectorAll('[data-claim-road]').forEach(btn => btn.onclick = () => {
+        const m = TROPHY_ROAD.find(x => x.id === btn.dataset.claimRoad);
+        if (!m || save.trophies < m.req || save.claimedRoad.includes(m.id)) return;
+        save.claimedRoad.push(m.id);
+        save.gold += m.reward.gold; save.gems += m.reward.gems;
+        audio.unlock(); audio.playSuper(); audio.speak('rank_up', true);
+        persistSave(); refreshLobbyUI();
+      });
+    }
+
+    // -------------------- ROBLOX-STYLE GACHA CRATE SYSTEM --------------------
+    function pullGacha(crateType, count) {
+      audio.unlock();
+      const costs = {
+        wood:    { cur:'gold', 1:200, 5:900, icon:'📦' },
+        diamond: { cur:'gems', 1:120, 5:540, icon:'💎' },
+        ender:   { cur:'gems', 1:260, 3:720, icon:'🌌' }
+      }[crateType];
+      const cost = costs[count];
+      if (save[costs.cur] < cost) {
+        audio.tone(220, 140, 0.16, 'sawtooth', 0.12);
+        const pill = document.getElementById('gacha-pity-pill');
+        pill.textContent = costs.cur === 'gold'
+          ? `⚠️ 金幣還差 ${cost - save.gold}，打一場馬上賺滿！`
+          : `⚠️ 鑽石還差 ${cost - save.gems}，解懸賞或打王就能領！`;
+        pill.className = 'rounded-xl bg-rose-900/90 border-2 border-rose-400 px-3 py-1 text-xs font-black text-rose-100 pop-in';
+        setTimeout(() => {
+          pill.className = 'rounded-xl bg-purple-900/80 border-2 border-purple-400 px-3 py-1 text-xs font-black text-purple-200';
+          refreshLobbyUI();
+        }, 2600);
+        return;
+      }
+      save[costs.cur] -= cost;
+      save.stats.pulls += count;
+
+      const allPool = [
+        ...WEAPONS.map(x => ({ ...x, kind:'weapon', kindLbl:'🔫 武器' })),
+        ...HEROES.map(x => ({ ...x, kind:'hero', kindLbl:'🧱 英雄' })),
+        ...GEARS.map(x => ({ ...x, kind:'gear', kindLbl:'🛡️ 裝備' }))
+      ];
+
+      const results = [];
+      let bestRar = 'R';
+      const rarOrder = { R:0, SR:1, SSR:2, UR:3 };
+
+      for (let i = 0; i < count; i++) {
+        save.pity++;
+        let rar = 'R';
+        const r = Math.random();
+        const forceSSR = save.pity >= 15 || (crateType === 'diamond' && count === 5 && i === count - 1 && rarOrder[bestRar] < 2);
+        if (forceSSR) {
+          rar = Math.random() < (crateType === 'ender' ? 0.28 : 0.12) ? 'UR' : 'SSR';
+        } else if (crateType === 'wood') {
+          rar = r < 0.005 ? 'UR' : r < 0.08 ? 'SSR' : r < 0.38 ? 'SR' : 'R';
+        } else if (crateType === 'diamond') {
+          rar = r < 0.04 ? 'UR' : r < 0.36 ? 'SSR' : 'SR';
+        } else {
+          rar = r < 0.14 ? 'UR' : r < 0.70 ? 'SSR' : 'SR';
+        }
+        if (rar === 'SSR' || rar === 'UR') save.pity = 0;
+        if (rarOrder[rar] > rarOrder[bestRar]) bestRar = rar;
+
+        const cands = allPool.filter(x => x.rar === rar);
+        const pick = cands[Math.floor(Math.random() * cands.length)];
+        const ownMap = pick.kind === 'weapon' ? save.ownedWeapons : pick.kind === 'hero' ? save.ownedHeroes : save.ownedGears;
+        let isNew = false;
+        if (!ownMap[pick.id]) {
+          ownMap[pick.id] = { lv:1, shards:0 };
+          isNew = true;
+        } else {
+          ownMap[pick.id].shards += (rar === 'UR' ? 3 : rar === 'SSR' ? 2 : 1);
+        }
+        results.push({ pick, isNew });
+      }
+      persistSave();
+      refreshLobbyUI();
+
+      // Dramatic Crate Shake Modal!
+      const modal = document.getElementById('gacha-modal');
+      const animBox = document.getElementById('gacha-anim-box');
+      const resBox = document.getElementById('gacha-results-box');
+      document.getElementById('gacha-crate-icon').textContent = costs.icon;
+      animBox.classList.remove('hidden');
+      resBox.classList.add('hidden');
+      modal.classList.remove('hidden');
+      audio.tone(280, 760, 0.55, 'triangle', 0.14);
+
+      setTimeout(() => {
+        animBox.classList.add('hidden');
+        resBox.classList.remove('hidden');
+        audio.playGacha(bestRar);
+        if (bestRar === 'UR') audio.speak('gacha_ur', true);
+        else if (bestRar === 'SSR') audio.speak('gacha_ssr', true);
+        else if (bestRar === 'SR') audio.speak('gacha_sr', false);
+
+        document.getElementById('gacha-res-title').textContent =
+          bestRar === 'UR' ? '🌈 傳說降臨！UR 終極神光！' :
+          bestRar === 'SSR' ? '✨ 史詩紫光爆發！超猛入手！' : '🎁 戰備箱開啟成功！';
+
+        document.getElementById('gacha-res-grid').innerHTML = results.map(({ pick, isNew }) => {
+          const rm = RARITY[pick.rar];
+          return `<div class="rounded-2xl bg-slate-900 border-2 rar-${pick.rar} p-3 flex items-center gap-2.5 text-left pop-in">
+            <div class="w-12 h-12 rounded-xl ${rm.bg} flex items-center justify-center text-3xl shrink-0">${pick.icon}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="rounded px-1.5 py-0.5 text-[9px] font-black ${rm.bg} ${rm.text}">${rm.name}</span>
+                <span class="text-[10px] font-black ${isNew ? 'text-emerald-400' : 'text-amber-300'}">${isNew ? '✨ NEW!' : '⭐ 碎片+1'}</span>
+              </div>
+              <div class="text-sm font-black text-white truncate mt-0.5">${pick.name}</div>
+              <div class="text-[10px] font-bold text-slate-400 truncate">${pick.kindLbl} · ${pick.desc || pick.passive}</div>
+            </div>
+          </div>`;
+        }).join('');
+      }, 720);
+    }
+
+    // -------------------- LOBBY VOXEL SHOWCASE ANIMATION --------------------
+    const prevCv = document.getElementById('hero-preview-cv');
+    const prevCtx = prevCv.getContext('2d');
+    function renderLobbyShowcase(now) {
+      if (document.getElementById('lobby-screen').classList.contains('hidden')) return;
+      const w = prevCv.width, h = prevCv.height;
+      prevCtx.clearRect(0, 0, w, h);
+      // Floating Minecraft Grass Pedestal
+      const px = w / 2, py = h * 0.74;
+      prevCtx.fillStyle = '#78350f'; prevCtx.fillRect(px - 58, py, 116, 26);
+      prevCtx.fillStyle = '#22c55e'; prevCtx.fillRect(px - 58, py - 10, 116, 14);
+      prevCtx.strokeStyle = '#0f172a'; prevCtx.lineWidth = 3; prevCtx.strokeRect(px - 58, py - 10, 116, 36);
+
+      const b = computePlayerBuild();
+      drawVoxelChar(prevCtx, px, py - 30 + Math.sin(now * 0.004) * 4, {
+        skin: b.hero.skin, shirt: b.hero.shirt, pants: b.hero.pants, hair: b.hero.hair,
+        aimAng: Math.sin(now * 0.0025) * 0.32, scale: 1.9, walkPhase: now * 0.005,
+        helmet: getGear(save.eqHelmet), armor: getGear(save.eqArmor), boots: getGear(save.eqBoots),
+        wpn: b.wpn, label: null, maxHp: 0
+      });
+    }
+
+    // -------------------- INPUT BINDING (TWIN-STICK + DESKTOP KB/MOUSE) --------------------
+    function bindControls() {
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.onclick = () => {
+        audio.unlock();
+        lobbySel.tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const on = b.dataset.tab === lobbySel.tab;
+          b.className = `tab-btn mc-btn relative rounded-xl px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-black whitespace-nowrap ${on ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200'}`;
+        });
+        ['play', 'armory', 'gacha', 'bounty'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== lobbySel.tab);
+        });
+        refreshLobbyUI();
+      });
+
+      document.getElementById('open-trophy-btn').onclick = () => {
+        document.querySelector('[data-tab="bounty"]').click();
+      };
+
+      document.querySelectorAll('.arm-sub-btn').forEach(btn => btn.onclick = () => {
+        lobbySel.armSub = btn.dataset.arm; renderArmory();
+      });
+      document.querySelectorAll('.mode-btn').forEach(btn => btn.onclick = () => { lobbySel.mode = btn.dataset.mode; refreshLobbyUI(); });
+      document.querySelectorAll('.diff-btn').forEach(btn => btn.onclick = () => { lobbySel.diff = btn.dataset.diff; refreshLobbyUI(); });
+      document.querySelectorAll('.map-btn').forEach(btn => btn.onclick = () => { lobbySel.map = btn.dataset.map; refreshLobbyUI(); });
+      document.querySelectorAll('.gacha-pull-btn').forEach(btn => btn.onclick = () => pullGacha(btn.dataset.crate, Number(btn.dataset.cnt)));
+
+      document.getElementById('gacha-close-btn').onclick = () => document.getElementById('gacha-modal').classList.add('hidden');
+      document.getElementById('start-battle-btn').onclick = startBattle;
+      document.getElementById('res-again-btn').onclick = startBattle;
+      document.getElementById('res-lobby-btn').onclick = () => {
+        document.getElementById('result-modal').classList.add('hidden');
+        document.getElementById('battle-hud').classList.add('hidden');
+        document.getElementById('lobby-screen').classList.remove('hidden');
+        refreshLobbyUI();
+      };
+
+      const toggleMute = () => { audio.unlock(); save.muted = !save.muted; persistSave(); refreshLobbyUI(); };
+      document.getElementById('lobby-mute-btn').onclick = toggleMute;
+      document.getElementById('battle-mute-btn').onclick = toggleMute;
+
+      document.getElementById('battle-pause-btn').onclick = () => { game.paused = true; document.getElementById('pause-modal').classList.remove('hidden'); };
+      document.getElementById('resume-battle-btn').onclick = () => { game.paused = false; document.getElementById('pause-modal').classList.add('hidden'); };
+      document.getElementById('quit-battle-btn').onclick = () => endBattle(false, true);
+
+      document.getElementById('btn-super').addEventListener('pointerdown', e => { e.stopPropagation(); triggerSuper(); });
+      document.getElementById('btn-dash').addEventListener('pointerdown', e => { e.stopPropagation(); triggerDash(); });
+      document.getElementById('btn-reload').addEventListener('pointerdown', e => { e.stopPropagation(); if (game.player) startReload(game.player); });
+
+      // Left Virtual Move Joystick
+      const jlZone = document.getElementById('joy-left-zone');
+      const jlBase = document.getElementById('joy-left-base');
+      const jlKnob = document.getElementById('joy-left-knob');
+      const updateJL = (clientX, clientY) => {
+        const rect = jlBase.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.42;
+        let dx = clientX - cx, dy = clientY - cy;
+        const d = Math.hypot(dx, dy);
+        if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+        jlKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        game.joyL.dx = dx / maxR; game.joyL.dy = dy / maxR;
+      };
+      jlZone.addEventListener('pointerdown', e => {
+        e.preventDefault(); audio.unlock();
+        game.joyL.id = e.pointerId;
+        if (jlZone.setPointerCapture) jlZone.setPointerCapture(e.pointerId);
+        updateJL(e.clientX, e.clientY);
+      });
+      jlZone.addEventListener('pointermove', e => { if (e.pointerId === game.joyL.id) updateJL(e.clientX, e.clientY); });
+      const endJL = e => {
+        if (e.pointerId !== game.joyL.id) return;
+        game.joyL.id = null; game.joyL.dx = 0; game.joyL.dy = 0;
+        jlKnob.style.transform = 'translate(0px, 0px)';
+      };
+      jlZone.addEventListener('pointerup', endJL);
+      jlZone.addEventListener('pointercancel', endJL);
+
+      // Right Virtual Fire Joystick (Tap = Instant Auto-Aim Fire! Drag = Manual Aim Fire!)
+      const jrZone = document.getElementById('joy-right-zone');
+      const jrBase = document.getElementById('joy-right-base');
+      const jrKnob = document.getElementById('joy-right-knob');
+      const updateJR = (clientX, clientY) => {
+        const rect = jrBase.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.42;
+        let dx = clientX - cx, dy = clientY - cy;
+        const d = Math.hypot(dx, dy);
+        if (d > 14) game.joyR.moved = true;
+        if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+        jrKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        game.joyR.dx = dx / maxR; game.joyR.dy = dy / maxR;
+      };
+      jrZone.addEventListener('pointerdown', e => {
+        e.preventDefault(); audio.unlock();
+        game.mouse.active = false;
+        game.joyR.id = e.pointerId; game.joyR.active = true; game.joyR.moved = false;
+        game.joyR.startX = e.clientX; game.joyR.startY = e.clientY;
+        if (jrZone.setPointerCapture) jrZone.setPointerCapture(e.pointerId);
+        updateJR(e.clientX, e.clientY);
+      });
+      jrZone.addEventListener('pointermove', e => { if (e.pointerId === game.joyR.id) updateJR(e.clientX, e.clientY); });
+      const endJR = e => {
+        if (e.pointerId !== game.joyR.id) return;
+        // Quick Tap -> Instant Auto-Aim shot (Brawl Stars style!)
+        if (!game.joyR.moved && game.player && !game.player.dead && game.active && !game.paused) {
+          const autoA = findAutoAimAngle(game.player, 620);
+          const ang = autoA !== null ? autoA : game.player.aimAng;
+          game.player.aimAng = ang;
+          if (game.player.fireCd <= 0) fireWeapon(game.player, ang, true);
+        }
+        game.joyR.id = null; game.joyR.active = false; game.joyR.moved = false; game.joyR.dx = 0; game.joyR.dy = 0;
+        jrKnob.style.transform = 'translate(0px, 0px)';
+      };
+      jrZone.addEventListener('pointerup', endJR);
+      jrZone.addEventListener('pointercancel', endJR);
+
+      // Desktop Keyboard + Mouse
+      window.addEventListener('keydown', e => {
+        game.keys[e.code] = true;
+        if (!game.active || game.paused) return;
+        if (e.code === 'Space') { e.preventDefault(); triggerSuper(); }
+        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { e.preventDefault(); triggerDash(); }
+        if (e.code === 'KeyR' && game.player) startReload(game.player);
+      });
+      window.addEventListener('keyup', e => { game.keys[e.code] = false; });
+
+      canvas.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        game.mouse.active = true; game.mouse.x = e.clientX; game.mouse.y = e.clientY;
+      });
+      canvas.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse') return;
+        audio.unlock();
+        if (e.button === 2) { triggerSuper(); return; }
+        game.mouse.active = true; game.mouse.down = true; game.mouse.x = e.clientX; game.mouse.y = e.clientY;
+      });
+      window.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') game.mouse.down = false; });
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+      window.addEventListener('pagehide', persistSave);
+    }
+
+    // -------------------- MAIN ANIMATION LOOP --------------------
+    let lastT = performance.now();
+    function mainLoop(now) {
+      requestAnimationFrame(mainLoop);
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      if (game.active) {
+        stepGame(dt);
+        renderGame(now);
+      } else {
+        renderLobbyShowcase(now);
+      }
+    }
+
+    bindControls();
+    refreshLobbyUI();
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>
