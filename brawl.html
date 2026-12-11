@@ -1992,64 +1992,111 @@
       c.restore();
     }
 
-    // -------------------- 🐾 MINECRAFT VOXEL PET RENDERER (WOLF / SNOW GOLEM / DRONE / MINI DRAGON!) --------------------
+    // -------------------- 🐾 2.5D MINECRAFT VOXEL PET RENDERER (WOLF / SNOW GOLEM / DRONE / MINI DRAGON!) --------------------
     function drawVoxelPet(c, x, y, petId, opts = {}) {
       const { scale = 1, now = performance.now(), walkPhase = 0, aimAng = 0, isEnemy = false } = opts;
       const s = scale;
       const bob = Math.sin(now * 0.008 + x * 0.03) * 3 * s;
       c.save(); c.translate(x, y);
-      c.fillStyle = 'rgba(0,0,0,0.28)';
-      c.beginPath(); c.ellipse(0, 12 * s, 11 * s, 5 * s, 0, 0, Math.PI * 2); c.fill();
+      // Soft ground shadow
+      c.fillStyle = 'rgba(0,0,0,0.30)';
+      c.beginPath(); c.ellipse(0, 12.5 * s, 12 * s, 5 * s, 0, 0, Math.PI * 2); c.fill();
       if (isEnemy) {
-        c.strokeStyle = 'rgba(239,68,68,0.8)'; c.lineWidth = 2;
-        c.beginPath(); c.ellipse(0, 11 * s, 13 * s, 6 * s, 0, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = 'rgba(239,68,68,0.85)'; c.lineWidth = 2;
+        c.beginPath(); c.ellipse(0, 11 * s, 14 * s, 6 * s, 0, 0, Math.PI * 2); c.stroke();
       }
       c.strokeStyle = '#09090b'; c.lineWidth = Math.max(1.2, 1.5 * s);
       if (petId === 'wolf') {
-        const wag = Math.sin(now * 0.018) * 4 * s;
+        const wag = Math.sin(now * 0.02) * 4.5 * s;
         const hop = Math.abs(Math.sin(walkPhase)) * 3 * s;
-        // Wagging tail
-        c.fillStyle = '#cbd5e1'; c.fillRect(-13 * s, -4 * s - hop + wag * 0.4, 6 * s, 4 * s); c.strokeRect(-13 * s, -4 * s - hop + wag * 0.4, 6 * s, 4 * s);
-        // Body + Red Tamed Collar!
-        c.fillStyle = '#e2e8f0'; c.fillRect(-8 * s, -5 * s - hop, 15 * s, 11 * s); c.strokeRect(-8 * s, -5 * s - hop, 15 * s, 11 * s);
-        c.fillStyle = '#ef4444'; c.fillRect(4 * s, -5 * s - hop, 3.5 * s, 11 * s);
-        // Wolf Head + Ears + Snout
-        c.fillStyle = '#f1f5f9'; c.fillRect(5 * s, -12 * s - hop, 11 * s, 11 * s); c.strokeRect(5 * s, -12 * s - hop, 11 * s, 11 * s);
-        c.fillStyle = '#94a3b8'; c.fillRect(6 * s, -16 * s - hop, 3.5 * s, 4 * s); c.fillRect(11.5 * s, -16 * s - hop, 3.5 * s, 4 * s);
-        c.fillStyle = '#0f172a'; c.fillRect(11 * s, -8 * s - hop, 2.5 * s, 2.5 * s); c.fillRect(15 * s, -5 * s - hop, 3 * s, 3 * s);
+        const leg = Math.sin(walkPhase) * 2.5 * s;
+        // 4 Voxel Paws
+        c.fillStyle = '#cbd5e1';
+        c.fillRect(-7 * s, 4 * s + leg - hop * 0.4, 4 * s, 7 * s); c.strokeRect(-7 * s, 4 * s + leg - hop * 0.4, 4 * s, 7 * s);
+        c.fillRect(3 * s,  4 * s - leg - hop * 0.4, 4 * s, 7 * s); c.strokeRect(3 * s,  4 * s - leg - hop * 0.4, 4 * s, 7 * s);
+        // Wagging fluffy tail
+        c.fillStyle = '#e2e8f0'; c.fillRect(-14 * s, -4 * s - hop + wag * 0.45, 7 * s, 4.2 * s); c.strokeRect(-14 * s, -4 * s - hop + wag * 0.45, 7 * s, 4.2 * s);
+        // 2.5D Shaded Body + Classic Red Tamed Collar + Gold Tag!
+        c.fillStyle = '#e2e8f0'; c.fillRect(-8.5 * s, -6 * s - hop, 15.5 * s, 11.5 * s);
+        c.fillStyle = 'rgba(255,255,255,0.32)'; c.fillRect(-8 * s, -5.5 * s - hop, 14.5 * s, 3 * s);
+        c.fillStyle = 'rgba(0,0,0,0.14)'; c.fillRect(-8 * s, 2.5 * s - hop, 14.5 * s, 2.5 * s);
+        c.strokeRect(-8.5 * s, -6 * s - hop, 15.5 * s, 11.5 * s);
+        c.fillStyle = '#ef4444'; c.fillRect(4 * s, -6 * s - hop, 3.8 * s, 11.5 * s);
+        c.fillStyle = '#facc15'; c.fillRect(5 * s, 2 * s - hop, 2.4 * s, 2.4 * s);
+        // Crisp Minecraft Wolf Head + Ears + Snout + Sparkle Eye
+        c.fillStyle = '#f8fafc'; c.fillRect(5 * s, -13 * s - hop, 11.5 * s, 11.5 * s);
+        c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(5.5 * s, -12.5 * s - hop, 10.5 * s, 3 * s);
+        c.strokeRect(5 * s, -13 * s - hop, 11.5 * s, 11.5 * s);
+        c.fillStyle = '#94a3b8'; c.fillRect(6 * s, -17 * s - hop, 3.6 * s, 4.2 * s); c.strokeRect(6 * s, -17 * s - hop, 3.6 * s, 4.2 * s);
+        c.fillRect(11.8 * s, -17 * s - hop, 3.6 * s, 4.2 * s); c.strokeRect(11.8 * s, -17 * s - hop, 3.6 * s, 4.2 * s);
+        c.fillStyle = '#e2e8f0'; c.fillRect(15.5 * s, -7 * s - hop, 4.5 * s, 5 * s); c.strokeRect(15.5 * s, -7 * s - hop, 4.5 * s, 5 * s);
+        c.fillStyle = '#0f172a'; c.fillRect(18 * s, -6.8 * s - hop, 2.2 * s, 2.2 * s);
+        c.fillRect(11 * s, -9.5 * s - hop, 2.8 * s, 2.8 * s);
+        c.fillStyle = '#ffffff'; c.fillRect(11.3 * s, -9.2 * s - hop, 1.1 * s, 1.1 * s);
       } else if (petId === 'snow_golem') {
-        const hop = Math.abs(Math.sin(walkPhase * 0.8)) * 3 * s;
-        c.fillStyle = '#f8fafc';
-        c.fillRect(-9 * s, -1 * s - hop, 18 * s, 11 * s); c.strokeRect(-9 * s, -1 * s - hop, 18 * s, 11 * s);
-        c.fillRect(-7 * s, -10 * s - hop, 14 * s, 9 * s); c.strokeRect(-7 * s, -10 * s - hop, 14 * s, 9 * s);
-        // Glowing Pumpkin Head!
-        c.fillStyle = '#f97316'; c.fillRect(-7.5 * s, -22 * s - hop, 15 * s, 12 * s); c.strokeRect(-7.5 * s, -22 * s - hop, 15 * s, 12 * s);
+        const hop = Math.abs(Math.sin(walkPhase * 0.85)) * 3.5 * s;
+        // Wooden stick arms!
+        c.strokeStyle = '#78350f'; c.lineWidth = Math.max(2, 2.4 * s);
+        c.beginPath(); c.moveTo(-7 * s, -5 * s - hop); c.lineTo(-14 * s, -9 * s - hop);
+        c.moveTo(7 * s, -5 * s - hop); c.lineTo(14 * s, -9 * s - hop); c.stroke();
+        c.strokeStyle = '#09090b'; c.lineWidth = Math.max(1.2, 1.5 * s);
+        // Stacked 2.5D Snow Blocks + Coal Buttons
+        c.fillStyle = '#f8fafc'; c.fillRect(-9.5 * s, -1 * s - hop, 19 * s, 11.5 * s);
+        c.fillStyle = '#bae6fd'; c.fillRect(4 * s, -0.5 * s - hop, 5 * s, 10.5 * s);
+        c.strokeRect(-9.5 * s, -1 * s - hop, 19 * s, 11.5 * s);
+        c.fillStyle = '#f8fafc'; c.fillRect(-7.5 * s, -10.5 * s - hop, 15 * s, 9.5 * s);
+        c.fillStyle = '#bae6fd'; c.fillRect(3 * s, -10 * s - hop, 4 * s, 8.5 * s);
+        c.strokeRect(-7.5 * s, -10.5 * s - hop, 15 * s, 9.5 * s);
+        c.fillStyle = '#0f172a'; c.fillRect(-1.2 * s, -7 * s - hop, 2.4 * s, 2.4 * s); c.fillRect(-1.2 * s, -3 * s - hop, 2.4 * s, 2.4 * s);
+        // Carved Jack-o'-Lantern Pumpkin Head + Green Stem!
+        c.fillStyle = '#15803d'; c.fillRect(-2 * s, -26 * s - hop, 4 * s, 3.8 * s); c.strokeRect(-2 * s, -26 * s - hop, 4 * s, 3.8 * s);
+        c.fillStyle = '#f97316'; c.fillRect(-8 * s, -22.5 * s - hop, 16 * s, 12.5 * s);
+        c.fillStyle = '#fb923c'; c.fillRect(-7.5 * s, -22 * s - hop, 15 * s, 3.5 * s);
+        c.fillStyle = '#c2410c'; c.fillRect(3.5 * s, -22 * s - hop, 4 * s, 11.5 * s);
+        c.strokeRect(-8 * s, -22.5 * s - hop, 16 * s, 12.5 * s);
         c.fillStyle = '#fef08a';
-        c.fillRect(-4.5 * s, -18 * s - hop, 3 * s, 3 * s); c.fillRect(1.5 * s, -18 * s - hop, 3 * s, 3 * s);
-        c.fillRect(-4 * s, -13.5 * s - hop, 8 * s, 2.2 * s);
+        c.fillRect(-5 * s, -18.5 * s - hop, 3.2 * s, 3.2 * s); c.fillRect(1.8 * s, -18.5 * s - hop, 3.2 * s, 3.2 * s);
+        c.fillRect(-4.5 * s, -13.5 * s - hop, 9 * s, 2.4 * s);
       } else if (petId === 'drone') {
-        const hv = -12 * s + bob;
-        // Spinning cyan rotor blades
-        const spin = Math.sin(now * 0.04) * 5 * s;
+        const hv = -13 * s + bob;
+        const spin = Math.sin(now * 0.045) * 6 * s;
+        // Hover thruster plasma glow under drone
+        c.fillStyle = 'rgba(56,189,248,0.45)';
+        c.beginPath(); c.moveTo(-4 * s, hv + 7 * s); c.lineTo(0, hv + (15 + Math.random() * 4) * s); c.lineTo(4 * s, hv + 7 * s); c.closePath(); c.fill();
+        // Rotor struts + spinning cyan energy blades
+        c.fillStyle = '#475569'; c.fillRect(-13 * s, hv - 6 * s, 26 * s, 3 * s);
         c.fillStyle = '#67e8f9';
-        c.fillRect((-14 - spin * 0.3) * s, hv - 8 * s, 10 * s, 2.5 * s);
-        c.fillRect((4 + spin * 0.3) * s,  hv - 8 * s, 10 * s, 2.5 * s);
-        // Sleek Iron+Redstone Chassis
-        c.fillStyle = '#334155'; c.fillRect(-10 * s, hv - 5 * s, 20 * s, 12 * s); c.strokeRect(-10 * s, hv - 5 * s, 20 * s, 12 * s);
-        c.fillStyle = '#ef4444'; c.beginPath(); c.arc(0, hv + 1 * s, 3.8 * s, 0, Math.PI * 2); c.fill();
-        c.fillStyle = '#fef08a'; c.beginPath(); c.arc(0, hv + 1 * s, 1.5 * s, 0, Math.PI * 2); c.fill();
+        c.fillRect((-15 - spin * 0.25) * s, hv - 9 * s, 11 * s, 2.8 * s);
+        c.fillRect((4 + spin * 0.25) * s,  hv - 9 * s, 11 * s, 2.8 * s);
+        // 2.5D Metallic Chassis + Glowing Redstone Sensor Core!
+        c.fillStyle = '#334155'; c.fillRect(-10.5 * s, hv - 5.5 * s, 21 * s, 13 * s);
+        c.fillStyle = '#64748b'; c.fillRect(-10 * s, hv - 5 * s, 20 * s, 3.5 * s);
+        c.fillStyle = '#1e293b'; c.fillRect(5 * s, hv - 5 * s, 5 * s, 12 * s);
+        c.strokeRect(-10.5 * s, hv - 5.5 * s, 21 * s, 13 * s);
+        c.fillStyle = '#ef4444'; c.beginPath(); c.arc(0, hv + 1 * s, 4.4 * s, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#fef08a'; c.beginPath(); c.arc(-1 * s, hv, 1.8 * s, 0, Math.PI * 2); c.fill();
       } else if (petId === 'mini_dragon') {
         const hv = -14 * s + bob;
-        const flap = Math.sin(now * 0.018) * 8 * s;
-        // Flapping Ender Wings!
-        c.fillStyle = '#4c1d95'; c.strokeStyle = '#e879f9'; c.lineWidth = 1.4;
-        c.beginPath(); c.moveTo(-4 * s, hv); c.lineTo(-19 * s, hv - 9 * s + flap); c.lineTo(-14 * s, hv + 5 * s); c.closePath(); c.fill(); c.stroke();
-        c.beginPath(); c.moveTo(4 * s, hv);  c.lineTo(19 * s, hv - 9 * s + flap);  c.lineTo(14 * s, hv + 5 * s);  c.closePath(); c.fill(); c.stroke();
-        // Dragon Head & Glowing Purple Eyes
+        const flap = Math.sin(now * 0.018) * 9 * s;
+        // Subtle Ender Dragon Purple Aura!
+        c.fillStyle = 'rgba(192,132,252,0.22)'; c.beginPath(); c.arc(0, hv, 19 * s, 0, Math.PI * 2); c.fill();
+        // Articulated Dragon Tail
+        c.fillStyle = '#1e1b4b';
+        c.fillRect(-13 * s, hv + 3 * s + Math.sin(now * 0.014) * 2 * s, 6 * s, 4 * s);
+        c.strokeRect(-13 * s, hv + 3 * s + Math.sin(now * 0.014) * 2 * s, 6 * s, 4 * s);
+        // Flapping Ender Wings with glowing bone veins!
+        c.fillStyle = '#3b0764'; c.strokeStyle = '#e879f9'; c.lineWidth = 1.6;
+        c.beginPath(); c.moveTo(-4 * s, hv); c.lineTo(-21 * s, hv - 10 * s + flap); c.lineTo(-15 * s, hv + 6 * s); c.closePath(); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(4 * s, hv);  c.lineTo(21 * s, hv - 10 * s + flap);  c.lineTo(15 * s, hv + 6 * s);  c.closePath(); c.fill(); c.stroke();
+        // 2.5D Obsidian Dragon Head + Horns + Glowing Magenta Eyes
         c.strokeStyle = '#09090b';
-        c.fillStyle = '#18181b'; c.fillRect(-7 * s, hv - 6 * s, 14 * s, 12 * s); c.strokeRect(-7 * s, hv - 6 * s, 14 * s, 12 * s);
-        c.fillStyle = '#e879f9'; c.fillRect(-4.5 * s, hv - 2 * s, 3 * s, 2.5 * s); c.fillRect(1.5 * s, hv - 2 * s, 3 * s, 2.5 * s);
-        c.fillStyle = '#c084fc'; c.fillRect(-6 * s, hv - 10 * s, 2.5 * s, 4 * s); c.fillRect(3.5 * s, hv - 10 * s, 2.5 * s, 4 * s);
+        c.fillStyle = '#18181b'; c.fillRect(-8 * s, hv - 6.5 * s, 16 * s, 13 * s);
+        c.fillStyle = '#312e81'; c.fillRect(-7.5 * s, hv - 6 * s, 15 * s, 3.2 * s);
+        c.strokeRect(-8 * s, hv - 6.5 * s, 16 * s, 13 * s);
+        c.fillStyle = '#e879f9'; c.fillRect(-5 * s, hv - 2 * s, 3.5 * s, 2.8 * s); c.fillRect(1.5 * s, hv - 2 * s, 3.5 * s, 2.8 * s);
+        c.fillStyle = '#ffffff'; c.fillRect(-4 * s, hv - 1.5 * s, 1.4 * s, 1.4 * s); c.fillRect(2.5 * s, hv - 1.5 * s, 1.4 * s, 1.4 * s);
+        c.fillStyle = '#c084fc'; c.fillRect(-6.5 * s, hv - 11.5 * s, 3 * s, 5 * s); c.strokeRect(-6.5 * s, hv - 11.5 * s, 3 * s, 5 * s);
+        c.fillRect(3.5 * s, hv - 11.5 * s, 3 * s, 5 * s); c.strokeRect(3.5 * s, hv - 11.5 * s, 3 * s, 5 * s);
       }
       c.restore();
     }
@@ -2084,6 +2131,33 @@
 
     function getLocalPlayer() {
       return (mp.role === 'guest' && game.remotePlayer) ? game.remotePlayer : game.player;
+    }
+    function isPvp2P() {
+      return game.mode === 'pvp1v1' || (game.mode === 'brawlball' && Boolean(game.remotePlayer));
+    }
+    function damageAirDropsInArea(x, y, rad, dmg) {
+      for (let ai = game.airdrops.length - 1; ai >= 0; ai--) {
+        const ad = game.airdrops[ai];
+        if (ad.fallT > 0) continue;
+        if (Math.hypot(ad.x - x, ad.y - y) <= rad + 26) {
+          ad.hp -= dmg; spawnVoxels(ad.x, ad.y, '#facc15', 6, 150);
+          if (ad.hp <= 0) { game.airdrops.splice(ai, 1); openAirDropChest(ad); }
+        }
+      }
+    }
+    function moveBotSmart(bot, tx, ty, spd, dt) {
+      const baseA = Math.atan2(ty - bot.y, tx - bot.x);
+      const tryStep = (a) => {
+        const px = bot.x, py = bot.y;
+        moveWithCollide(bot, Math.cos(a) * spd * dt, Math.sin(a) * spd * dt);
+        return Math.hypot(bot.x - px, bot.y - py) > spd * dt * 0.35;
+      };
+      if (tryStep(baseA)) return baseA;
+      const side = bot.detourDir || (bot.id && bot.id.charCodeAt(bot.id.length - 1) % 2 === 0 ? 1 : -1);
+      for (const off of [0.95 * side, -0.95 * side, 1.55 * side, -1.55 * side]) {
+        if (tryStep(baseA + off)) { bot.detourDir = off > 0 ? 1 : -1; return baseA + off; }
+      }
+      return baseA;
     }
 
     const game = {
@@ -2406,12 +2480,10 @@
       }
 
       const allTargets = [game.player, game.remotePlayer, ...game.allies, ...game.enemies].filter(Boolean);
+      damageAirDropsInArea(x, y, rad, dmg);
       for (const ent of allTargets) {
         if (ent.dead) continue;
-        if (game.mode === 'brawlball') {
-        document.getElementById('hud-mode-stat').textContent = `⚽ 🔵${game.bbBlue} : ${game.bbRed}🔴`;
-        gBar.classList.add('hidden');
-      } else if (game.mode === 'pvp1v1') {
+        if (isPvp2P()) {
           if (owner === 'player' && ent === game.player) continue;
           if (owner === 'remote' && ent === game.remotePlayer) continue;
         } else {
@@ -2576,6 +2648,7 @@
         ent.respawnT = 4.0;
         if (ent === game.player) {
           document.getElementById('respawn-overlay').classList.remove('hidden');
+          document.querySelector('#respawn-overlay .text-rose-400').textContent = '💥 陣亡重整中（身上的寶石已掉落！）';
           addKillFeed(`💥 你陣亡了！4 秒後復活`, '#fb7185');
         } else if (killer === 'player') {
           game.kills++; save.stats.kills++; game.streak++; game.streakTimer = 5.0;
@@ -2614,6 +2687,7 @@
           endBattle(false);
         } else if (ent === getLocalPlayer()) {
           document.getElementById('respawn-overlay').classList.remove('hidden');
+          document.querySelector('#respawn-overlay .text-rose-400').textContent = '💥 你倒下了！撐住 6 秒後回場支援隊友！';
           addKillFeed('💥 你倒下了！撐住 6 秒後復活（隊友還在戰鬥！）', '#fb7185');
         } else {
           addKillFeed(`⚠️ 隊友 ${ent.nick} 倒下了！撐住 6 秒等他復活！`, '#facc15');
@@ -2812,7 +2886,7 @@
         }
         // DEFLECT HOSTILE BULLETS BACK AT ENEMIES!
         for (const b of game.bullets) {
-          const isHostile = game.mode === 'pvp1v1'
+          const isHostile = isPvp2P()
             ? (b.owner !== ownerTag)
             : (ownerTag === 'player' || ownerTag === 'remote' || ownerTag === 'ally')
               ? (b.owner !== 'player' && b.owner !== 'remote' && b.owner !== 'ally')
@@ -2831,7 +2905,8 @@
             if (isHuman) audio.playHit();
           }
         }
-        // Damage crates / TNT in slash arc
+        // Damage crates / TNT / Sky AirDrops in slash arc
+        damageAirDropsInArea(shooter.x + Math.cos(ang) * (range * 0.55), shooter.y + Math.sin(ang) * (range * 0.55), range * 0.65, Math.round(baseDmg));
         const tc1 = Math.max(1, Math.floor((shooter.x - range) / TILE)), tc2 = Math.min(MAP_COLS - 2, Math.floor((shooter.x + range) / TILE));
         const tr1 = Math.max(1, Math.floor((shooter.y - range) / TILE)), tr2 = Math.min(MAP_ROWS - 2, Math.floor((shooter.y + range) / TILE));
         for (let rr = tr1; rr <= tr2; rr++) {
@@ -2868,7 +2943,8 @@
             applyOnHitExtras(ent, finalDmg);
           }
         }
-        // Shatter nearby walls, crates & trigger TNT!
+        // Shatter nearby walls, crates, Sky AirDrops & trigger TNT!
+        damageAirDropsInArea(shooter.x, shooter.y, range, Math.round(baseDmg * 1.3));
         const c1 = Math.max(1, Math.floor((shooter.x - range) / TILE)), c2 = Math.min(MAP_COLS - 2, Math.floor((shooter.x + range) / TILE));
         const r1 = Math.max(1, Math.floor((shooter.y - range) / TILE)), r2 = Math.min(MAP_ROWS - 2, Math.floor((shooter.y + range) / TILE));
         for (let rr = r1; rr <= r2; rr++) {
@@ -2930,6 +3006,16 @@
         game.hazards.push({ type:'beam_ray', x1: sx, y1: sy, x2: ex, y2: ey, life: 0.22, maxLife: 0.22, hue, owner: ownerTag });
         spawnVoxels(ex, ey, `hsl(${hue},95%,65%)`, 4, 120);
         const dx = ex - sx, dy = ey - sy, len2 = Math.max(1, dx * dx + dy * dy);
+        // Beam also slices Sky AirDrop Chests along the ray!
+        for (let ai = game.airdrops.length - 1; ai >= 0; ai--) {
+          const ad = game.airdrops[ai];
+          if (ad.fallT > 0) continue;
+          const t = Math.max(0, Math.min(1, ((ad.x - sx) * dx + (ad.y - sy) * dy) / len2));
+          if (Math.hypot(ad.x - (sx + t * dx), ad.y - (sy + t * dy)) <= 32) {
+            ad.hp -= Math.round(baseDmg); spawnVoxels(ad.x, ad.y, '#facc15', 5, 140);
+            if (ad.hp <= 0) { game.airdrops.splice(ai, 1); openAirDropChest(ad); }
+          }
+        }
         for (const ent of getTargets()) {
           if (!ent || ent.dead) continue;
           const ptDist = (px, py) => {
@@ -3066,7 +3152,7 @@
         explodeAt(p.x, p.y, 165, Math.round(sDmg * 1.1), ownerTag, false);
       } else if (hid === 'frost_mage') {
         game.hazards.push({ type:'blast_ring', x: p.x, y: p.y, r: 235, life: 0.45, maxLife: 0.45, col:'#67e8f9' });
-        const tgts = game.mode === 'pvp1v1' ? [ownerTag === 'remote' ? game.player : game.remotePlayer].filter(Boolean) : game.enemies;
+        const tgts = isPvp2P() ? [ownerTag === 'remote' ? game.player : game.remotePlayer].filter(Boolean) : game.enemies;
         tgts.forEach(e => {
           if (!e.dead && Math.hypot(e.x - p.x, e.y - p.y) <= 235) {
             e.frozenT = 2.4; damageEntity(e, Math.round(sDmg * 1.12), ownerTag, true, p.x, p.y);
@@ -3252,7 +3338,7 @@
       const bonus = (p && p.mods && p.mods.scope && p.mods.scope.autoAdd) || 0;
       const radar = (p && p.bushRadar) || 160;
       let best = null, bestD = maxDist + bonus;
-      const list = game.mode === 'pvp1v1'
+      const list = isPvp2P()
         ? [p === game.player ? game.remotePlayer : game.player].filter(Boolean)
         : game.enemies;
       for (const e of list) {
@@ -3489,6 +3575,7 @@
 
     function stepBrawlBall(dt) {
       if (game.mode !== 'brawlball' || !game.ball) return;
+      if (game.bbBlue >= 2 || game.bbRed >= 2) return;
       if (game.bbResetT > 0) {
         game.bbResetT -= dt;
         if (game.bbResetT <= 0) {
@@ -3818,17 +3905,16 @@
         const enemyGoalY = WORLD_H / 2;
         if (b.holder === bot) {
           const ga = Math.atan2(enemyGoalY - bot.y, enemyGoalX - bot.x);
-          bot.aimAng = ga;
+          const steerA = moveBotSmart(bot, enemyGoalX, enemyGoalY, effSpd, dt);
+          bot.aimAng = hasLineOfSight(bot.x, bot.y, enemyGoalX, enemyGoalY, false) ? ga : steerA;
           const distG = Math.hypot(enemyGoalX - bot.x, enemyGoalY - bot.y);
-          moveWithCollide(bot, Math.cos(ga) * effSpd * dt, Math.sin(ga) * effSpd * dt);
           bot.walkPhase += dt * 12;
-          if (distG < 340 && hasLineOfSight(bot.x, bot.y, enemyGoalX, enemyGoalY, false)) {
+          if (distG < 350 && hasLineOfSight(bot.x, bot.y, enemyGoalX, enemyGoalY, false)) {
             kickBrawlBall(bot, ga + (Math.random() - 0.5) * 0.12, Math.random() < 0.35);
           }
         } else {
           const tx = b.holder ? b.holder.x : b.x, ty = b.holder ? b.holder.y : b.y;
-          const a = Math.atan2(ty - bot.y, tx - bot.x);
-          moveWithCollide(bot, Math.cos(a) * effSpd * dt, Math.sin(a) * effSpd * dt);
+          moveBotSmart(bot, tx, ty, effSpd, dt);
           bot.walkPhase += dt * 11;
           if (target) {
             const ta = Math.atan2(target.y - bot.y, target.x - bot.x);
@@ -4570,7 +4656,7 @@
           h.life -= dt; h.tick -= dt;
           if (h.tick <= 0) {
             h.tick = 0.4;
-            const tgts = game.mode === 'pvp1v1'
+            const tgts = isPvp2P()
               ? [h.owner === 'remote' ? p : game.remotePlayer].filter(Boolean)
               : (h.owner === 'player' || h.owner === 'remote' || h.owner === 'ally') ? game.enemies
               : [p, game.remotePlayer, ...game.allies].filter(Boolean);
@@ -4587,7 +4673,7 @@
           if (h.t <= 0) { explodeAt(h.x, h.y, h.r, h.dmg, h.owner, h.type === 'airstrike'); game.hazards.splice(i, 1); }
         } else if (h.type === 'ice_patch') {
           h.life -= dt;
-          const tgts = game.mode === 'pvp1v1'
+          const tgts = isPvp2P()
             ? [h.owner === 'remote' ? p : game.remotePlayer].filter(Boolean)
             : game.enemies;
           for (const e of tgts) {
@@ -4641,7 +4727,7 @@
             else if (dr.type === 'buff_freeze_all') {
               audio.playSuper();
               game.hazards.push({ type:'blast_ring', x: pl.x, y: pl.y, r: 520, life: 0.5, maxLife: 0.5, col:'#67e8f9' });
-              const frTgts = game.mode === 'pvp1v1' ? [pl === p ? game.remotePlayer : p].filter(Boolean) : game.enemies;
+              const frTgts = isPvp2P() ? [pl === p ? game.remotePlayer : p].filter(Boolean) : game.enemies;
               frTgts.forEach(e => { if (!e.dead) e.frozenT = Math.max(e.frozenT || 0, 3.0); });
               spawnFloat(pl.x, pl.y - 38, '❄️ 全場極寒冰封 3 秒！', '#67e8f9', true);
             }
@@ -4740,46 +4826,89 @@
         }
       }
 
-      // ⚽ BRAWL BALL STADIUM PITCH + GOALS (Left = Blue Goal, Right = Red Goal!)
+      // ⚽ BRAWL BALL STADIUM PITCH + MOWED TURF STRIPES + 3D PIXEL GOAL NETS!
       if (game.mode === 'brawlball') {
         const gTop = 8 * TILE, gH = 6 * TILE;
-        // Center pitch markings
         ctx.save();
-        ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(WORLD_W / 2, TILE); ctx.lineTo(WORLD_W / 2, WORLD_H - TILE); ctx.stroke();
+        // Alternating mowed stadium turf bands!
+        for (let sc = 1; sc < MAP_COLS - 1; sc += 2) {
+          ctx.fillStyle = 'rgba(255,255,255,0.065)';
+          ctx.fillRect(sc * TILE, TILE, TILE, WORLD_H - TILE * 2);
+        }
+        // Crisp white stadium boundary, penalty boxes & center circle
+        ctx.strokeStyle = 'rgba(255,255,255,0.52)'; ctx.lineWidth = 4;
+        ctx.strokeRect(TILE * 1.6, TILE * 1.15, WORLD_W - TILE * 3.2, WORLD_H - TILE * 2.3);
+        ctx.beginPath(); ctx.moveTo(WORLD_W / 2, TILE * 1.15); ctx.lineTo(WORLD_W / 2, WORLD_H - TILE * 1.15); ctx.stroke();
         ctx.beginPath(); ctx.arc(WORLD_W / 2, WORLD_H / 2, 92, 0, Math.PI * 2); ctx.stroke();
-        // Blue Goal Box (Left) & Red Goal Box (Right)
-        ctx.fillStyle = 'rgba(14,165,233,0.34)'; ctx.fillRect(TILE * 0.2, gTop, TILE * 1.4, gH);
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5; ctx.strokeRect(TILE * 0.2, gTop, TILE * 1.4, gH);
-        ctx.fillStyle = 'rgba(239,68,68,0.34)'; ctx.fillRect(WORLD_W - TILE * 1.6, gTop, TILE * 1.4, gH);
-        ctx.strokeStyle = '#f87171'; ctx.lineWidth = 5; ctx.strokeRect(WORLD_W - TILE * 1.6, gTop, TILE * 1.4, gH);
-        ctx.font = '900 13px "Noto Sans TC"'; ctx.textAlign = 'center';
-        ctx.fillStyle = '#bae6fd'; ctx.fillText('藍門', TILE * 0.9, WORLD_H / 2 + 5);
-        ctx.fillStyle = '#fecaca'; ctx.fillText('紅門', WORLD_W - TILE * 0.9, WORLD_H / 2 + 5);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.arc(WORLD_W / 2, WORLD_H / 2, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeRect(TILE * 1.6, gTop - TILE, TILE * 3.2, gH + TILE * 2);
+        ctx.strokeRect(WORLD_W - TILE * 4.8, gTop - TILE, TILE * 3.2, gH + TILE * 2);
+
+        // Helper: Draw 3D Pixel Goal Net with Wooden/Iron Posts & Mesh Grid!
+        const drawGoal = (gx, colFill, colBorder, lbl, isLeft) => {
+          const gw = TILE * 1.45;
+          ctx.fillStyle = colFill; ctx.fillRect(gx, gTop, gw, gH);
+          // Woven pixel goal net mesh
+          ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.6;
+          for (let ny = gTop + 16; ny < gTop + gH; ny += 16) {
+            ctx.beginPath(); ctx.moveTo(gx, ny); ctx.lineTo(gx + gw, ny); ctx.stroke();
+          }
+          for (let nx = gx + 14; nx < gx + gw; nx += 14) {
+            ctx.beginPath(); ctx.moveTo(nx, gTop); ctx.lineTo(nx, gTop + gH); ctx.stroke();
+          }
+          // Bold glowing goal frame + 3D iron corner posts!
+          ctx.strokeStyle = colBorder; ctx.lineWidth = 5; ctx.strokeRect(gx, gTop, gw, gH);
+          const postX = isLeft ? gx + gw - 7 : gx - 3;
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+          ctx.fillRect(postX, gTop - 6, 10, 14); ctx.strokeRect(postX, gTop - 6, 10, 14);
+          ctx.fillRect(postX, gTop + gH - 8, 10, 14); ctx.strokeRect(postX, gTop + gH - 8, 10, 14);
+          ctx.font = '900 13px "Noto Sans TC"'; ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffffff'; ctx.fillText(lbl, gx + gw / 2, WORLD_H / 2 + 5);
+        };
+        drawGoal(TILE * 0.18, 'rgba(14,165,233,0.36)', '#38bdf8', '🔵藍門', true);
+        drawGoal(WORLD_W - TILE * 1.63, 'rgba(239,68,68,0.36)', '#f87171', '🔴紅門', false);
         ctx.restore();
       }
 
-      // 🚀 JUMP PADS (Animated Glowing Chevrons!) & 🌀 ENDER PORTALS (Swirling Twin Rings!)
+      // 🚀 MINECRAFT REDSTONE JUMP PADS (3D Iron-Bevel Slime Bounce Plate!) & 🌀 OBSIDIAN ENDER PORTALS!
       for (const jp of game.jumpPads) {
-        const pulse = 0.7 + 0.3 * Math.sin(now * 0.01);
+        const pulse = 0.65 + 0.35 * Math.sin(now * 0.01);
         ctx.save(); ctx.translate(jp.x, jp.y); ctx.rotate(jp.ang);
-        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
-        ctx.fillRect(-20, -20, 40, 40); ctx.strokeRect(-20, -20, 40, 40);
+        // 3D Iron outer frame + Slime-Emerald/Cyan spring bed
+        ctx.fillStyle = '#334155'; ctx.strokeStyle = '#09090b'; ctx.lineWidth = 2.5;
+        ctx.fillRect(-23, -23, 46, 46); ctx.strokeRect(-23, -23, 46, 46);
+        ctx.fillStyle = '#64748b'; ctx.fillRect(-21, -21, 42, 6);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(-17, -17, 34, 34);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.strokeRect(-17, -17, 34, 34);
+        // Corner gold bolts
+        ctx.fillStyle = '#facc15';
+        [[-20,-20],[16,-20],[-20,16],[16,16]].forEach(([bx,by]) => ctx.fillRect(bx, by, 4, 4));
+        // Animated glowing bounce chevrons
         ctx.strokeStyle = `rgba(56,189,248,${pulse})`; ctx.lineWidth = 4; ctx.lineCap = 'round';
-        const off = ((now * 0.03) % 10) - 5;
-        [-8, 2].forEach(cx => {
+        const off = ((now * 0.032) % 10) - 5;
+        [-7, 3].forEach(cx => {
           ctx.beginPath(); ctx.moveTo(cx + off - 4, -10); ctx.lineTo(cx + off + 6, 0); ctx.lineTo(cx + off - 4, 10); ctx.stroke();
         });
         ctx.restore();
       }
       for (const pt of game.portals) {
         ctx.save(); ctx.translate(pt.x, pt.y);
-        ctx.fillStyle = pt.col === '#c084fc' ? 'rgba(168,85,247,0.32)' : 'rgba(56,189,248,0.32)';
-        ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+        // Blocky Obsidian Minecraft Portal Frame (4 corner pillars!)
+        ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#09090b'; ctx.lineWidth = 2;
+        [[-22,-22],[12,-22],[-22,12],[12,12]].forEach(([px,py]) => {
+          ctx.fillRect(px, py, 10, 10); ctx.strokeRect(px, py, 10, 10);
+          ctx.fillStyle = pt.col; ctx.fillRect(px + 3, py + 3, 4, 4); ctx.fillStyle = '#1e1b4b';
+        });
+        // Multi-layer swirling Ender Vortex!
+        ctx.fillStyle = pt.col === '#c084fc' ? 'rgba(147,51,234,0.45)' : 'rgba(14,165,233,0.45)';
+        ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
         ctx.rotate(now * 0.006);
-        ctx.strokeStyle = pt.col; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
-        ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = pt.col; ctx.lineWidth = 3.5; ctx.setLineDash([10, 7]);
+        ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.rotate(-now * 0.013);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+        ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
@@ -4936,28 +5065,44 @@
         ctx.restore();
       }
 
-      // 4.5. 🎁 SKY AIR DROP CHESTS (Parachute Descent -> Glowing Breakable Supply Crate!)
+      // 4.5. 🎁 MINECRAFT GOLD-TRIMMED SKY AIR DROP CHESTS (Voxel Chest + Parachute, Zero Out-of-Place Emoji!)
       for (const ad of game.airdrops) {
         ctx.save();
+        const drawPixelChest = (cx, cy, sz) => {
+          const hs = sz / 2;
+          ctx.fillStyle = '#92400e'; ctx.fillRect(cx - hs, cy - hs, sz, sz);
+          ctx.fillStyle = '#d97706'; ctx.fillRect(cx - hs + 3, cy - hs + 3, sz - 6, sz - 6);
+          // Gold lid trim & center seam
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(cx - hs, cy - hs, sz, 5); ctx.fillRect(cx - hs, cy + hs - 5, sz, 5);
+          ctx.fillRect(cx - hs, cy - hs, 5, sz); ctx.fillRect(cx + hs - 5, cy - hs, 5, sz);
+          ctx.fillStyle = '#451a03'; ctx.fillRect(cx - hs + 4, cy - 2, sz - 8, 3);
+          // Glowing Diamond Clasp Lock!
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - 5, cy - 6, 10, 11);
+          ctx.fillStyle = '#22d3ee'; ctx.fillRect(cx - 3, cy - 4, 6, 7);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - 2, cy - 3, 2, 2);
+          ctx.strokeStyle = '#09090b'; ctx.lineWidth = 2.5; ctx.strokeRect(cx - hs, cy - hs, sz, sz);
+        };
         if (ad.fallT > 0) {
           const frac = ad.fallT / (ad.maxFall || 1.45);
           const lift = frac * 220;
           ctx.strokeStyle = '#facc15'; ctx.fillStyle = 'rgba(250,204,21,0.18)'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(ad.x, ad.y, 26 + frac * 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          // Parachute canopy
+          // Voxel Parachute canopy
           ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(ad.x - 16, ad.y - lift - 26); ctx.lineTo(ad.x - 8, ad.y - lift - 8);
-          ctx.moveTo(ad.x + 16, ad.y - lift - 26); ctx.lineTo(ad.x + 8, ad.y - lift - 8); ctx.stroke();
-          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ad.x, ad.y - lift - 26, 20, Math.PI, 0); ctx.fill();
-          ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
-          ctx.fillRect(ad.x - 14, ad.y - lift - 14, 28, 28); ctx.strokeRect(ad.x - 14, ad.y - lift - 14, 28, 28);
+          ctx.beginPath(); ctx.moveTo(ad.x - 18, ad.y - lift - 28); ctx.lineTo(ad.x - 9, ad.y - lift - 10);
+          ctx.moveTo(ad.x + 18, ad.y - lift - 28); ctx.lineTo(ad.x + 9, ad.y - lift - 10); ctx.stroke();
+          ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#09090b'; ctx.lineWidth = 2;
+          ctx.fillRect(ad.x - 22, ad.y - lift - 38, 44, 12); ctx.strokeRect(ad.x - 22, ad.y - lift - 38, 44, 12);
+          ctx.fillStyle = '#facc15'; ctx.fillRect(ad.x - 8, ad.y - lift - 38, 16, 12);
+          drawPixelChest(ad.x, ad.y - lift, 30);
         } else {
-          ctx.fillStyle = 'rgba(250,204,21,0.28)'; ctx.beginPath(); ctx.arc(ad.x, ad.y, 30, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5;
-          ctx.fillRect(ad.x - 18, ad.y - 18, 36, 36); ctx.strokeRect(ad.x - 18, ad.y - 18, 36, 36);
-          ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🎁', ad.x, ad.y + 7);
+          const pulse = 0.22 + 0.14 * Math.sin(now * 0.008);
+          ctx.fillStyle = `rgba(250,204,21,${pulse})`; ctx.beginPath(); ctx.arc(ad.x, ad.y, 32, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.fillRect(ad.x - 16, ad.y + 14, 36, 10);
+          drawPixelChest(ad.x, ad.y, 36);
           ctx.fillStyle = '#0f172a'; ctx.fillRect(ad.x - 18, ad.y - 28, 36, 5);
-          ctx.fillStyle = '#facc15'; ctx.fillRect(ad.x - 17, ad.y - 27, 34 * Math.max(0, ad.hp / ad.maxHp), 3);
+          ctx.fillStyle = '#22d3ee'; ctx.fillRect(ad.x - 17, ad.y - 27, 34 * Math.max(0, ad.hp / ad.maxHp), 3);
         }
         ctx.restore();
       }
@@ -5018,7 +5163,7 @@
       const pBush = tileAt(Math.floor(p.x / TILE), Math.floor(p.y / TILE)) === 3 && (p.stealthBrokenT || 0) <= 0;
       const drawList = [];
       if (!p.dead) {
-        const hideHostFromGuest = (mp.role === 'guest' && game.mode === 'pvp1v1' && pBush && Math.hypot(p.x - lp.x, p.y - lp.y) > myRadar);
+        const hideHostFromGuest = (mp.role === 'guest' && isPvp2P() && pBush && Math.hypot(p.x - lp.x, p.y - lp.y) > myRadar);
         const jumpLift = (p.jumpT || 0) > 0 ? Math.sin((1 - p.jumpT / (p.jumpDur || 0.56)) * Math.PI) * 90 : 0;
         if (!hideHostFromGuest) drawList.push({ y: p.y, fn: () => {
           if ((p.hyperT || 0) > 0) {
@@ -5044,7 +5189,7 @@
       if (game.remotePlayer && !game.remotePlayer.dead) {
         const rp = game.remotePlayer;
         const rBush = tileAt(Math.floor(rp.x / TILE), Math.floor(rp.y / TILE)) === 3 && (rp.stealthBrokenT || 0) <= 0;
-        const hideGuestFromHost = (mp.role !== 'guest' && game.mode === 'pvp1v1' && rBush && Math.hypot(rp.x - lp.x, rp.y - lp.y) > myRadar);
+        const hideGuestFromHost = (mp.role !== 'guest' && isPvp2P() && rBush && Math.hypot(rp.x - lp.x, rp.y - lp.y) > myRadar);
         const rJumpLift = (rp.jumpT || 0) > 0 ? Math.sin((1 - rp.jumpT / (rp.jumpDur || 0.56)) * Math.PI) * 90 : 0;
         if (!hideGuestFromHost) drawList.push({ y: rp.y, fn: () => {
           if ((rp.hyperT || 0) > 0) {
@@ -5097,24 +5242,40 @@
       }
       drawList.sort((a, b) => a.y - b.y).forEach(d => d.fn());
 
-      // ⚽ Draw Brawl Ball Soccer Ball (with Golden Super-Kick Fire Glow!)
+      // ⚽ Draw Shaded 3D Pixel Soccer Ball (with Airborne Jump Lift & Blazing Super-Kick Trail!)
       if (game.mode === 'brawlball' && game.ball) {
         const bl = game.ball;
+        const bLift = (bl.holder && (bl.holder.jumpT || 0) > 0) ? Math.sin((1 - bl.holder.jumpT / (bl.holder.jumpDur || 0.56)) * Math.PI) * 90 : 0;
         ctx.save(); ctx.translate(bl.x, bl.y);
-        ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.beginPath(); ctx.ellipse(0, 10, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.36)'; ctx.beginPath(); ctx.ellipse(0, 11, 13 * (1 - bLift / 260), 5.5 * (1 - bLift / 260), 0, 0, Math.PI * 2); ctx.fill();
+        ctx.translate(0, -bLift);
         if (bl.superKick) {
-          ctx.fillStyle = 'rgba(250,204,21,0.5)'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(249,115,22,0.52)'; ctx.beginPath(); ctx.arc(0, 0, 23, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
         } else if (bl.holder) {
-          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
         }
         ctx.rotate(bl.spin || 0);
-        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Shaded 3D soccer ball body
+        const grad = ctx.createRadialGradient(-4, -4, 2, 0, 0, 14);
+        grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.75, '#e2e8f0'); grad.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = grad; ctx.strokeStyle = '#09090b'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(0, 0, 13.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Crisp pentagon center + 5 rim patches
         ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
         for (let k = 0; k < 5; k++) {
-          const ka = (k * Math.PI * 2) / 5;
-          ctx.fillRect(Math.cos(ka) * 8 - 2, Math.sin(ka) * 8 - 2, 4, 4);
+          const a = (k * Math.PI * 2) / 5 - Math.PI / 2;
+          const px = Math.cos(a) * 5.2, py = Math.sin(a) * 5.2;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+        for (let k = 0; k < 5; k++) {
+          const a = (k * Math.PI * 2) / 5 - Math.PI / 2;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a) * 5, Math.sin(a) * 5); ctx.lineTo(Math.cos(a) * 11, Math.sin(a) * 11); ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(Math.cos(a) * 11.5, Math.sin(a) * 11.5, 2.8, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
@@ -5338,7 +5499,7 @@
         miniCtx.beginPath(); miniCtx.arc(game.remotePlayer.x * sx, game.remotePlayer.y * sy, 3.5, 0, Math.PI * 2); miniCtx.fill();
       }
       if (game.player && !game.player.dead) {
-        miniCtx.fillStyle = mp.role === 'guest' && game.mode === 'pvp1v1' ? '#ef4444' : '#facc15';
+        miniCtx.fillStyle = mp.role === 'guest' && isPvp2P() ? '#ef4444' : '#facc15';
         miniCtx.beginPath(); miniCtx.arc(game.player.x * sx, game.player.y * sy, 3.5, 0, Math.PI * 2); miniCtx.fill();
       }
     }
