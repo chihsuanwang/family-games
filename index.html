@@ -643,12 +643,12 @@
             <h2 class="title">方塊亂鬥特攻隊 BLOCK BRAWL</h2>
             <span class="play-chip">開戰 ▶</span>
           </div>
-          <p class="desc">v3.5 好友連線大改版！支援免伺服器「🌐 好友 1v1 單挑 BO3 ＆ 2P 協力打王」！全新 4 槽武器組裝、Minecraft 裝備附魔台（不死圖騰／冰霜行者）、紅石英雄天賦、星級覺醒光環與 12 種立體敵人！</p>
+          <p class="desc">v4.0 畫面＋流派大進化！Minecraft 像素紋理地圖、帥氣立體機甲戰士、16 把特色武器（新增免費近戰「鑽石光刃劈子彈」、越牆毒霧瓶、震地熔岩戰錘、終界彩虹光束！）＋免伺服器好友 1v1 單挑／2P 打王！</p>
           <div id="brawl-record" class="record-pill"></div>
           <div class="tags">
-            <span class="tag tag-mint">🌐 好友 1v1＋2P 打王</span>
-            <span class="tag tag-amber">🔧 組裝＋✨ 裝備附魔</span>
-            <span class="tag tag-purple">⭐ 星級覺醒＋12種敵人</span>
+            <span class="tag tag-mint">🗡️ 近戰劈彈／光束／越牆</span>
+            <span class="tag tag-amber">🌐 好友 1v1＋2P 打王</span>
+            <span class="tag tag-purple">🧱 像素貼圖＋組裝附魔</span>
           </div>
         </div>
       </a>
@@ -749,7 +749,7 @@
         const bel = document.getElementById('brawl-record');
         const wCnt = bSave.ownedWeapons ? Object.keys(bSave.ownedWeapons).length : 1;
         const pCnt = bSave.ownedParts ? bSave.ownedParts.length : 4;
-        bel.textContent = `🏆 ${bSave.trophies || 0} 獎盃 · 🔫 武器 ${wCnt}/12 · 🔧 零件 ${pCnt}/16`;
+        bel.textContent = `🏆 ${bSave.trophies || 0} 獎盃 · ⚔️ 武器 ${wCnt}/16 · 🔧 零件 ${pCnt}/16`;
         bel.style.display = 'inline-block';
       }
     } catch (_) {}

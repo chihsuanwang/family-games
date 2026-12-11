@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>🧱 方塊亂鬥特攻隊 v3.5｜BLOCK BRAWL</title>
+  <title>🧱 方塊亂鬥特攻隊 v4.0｜BLOCK BRAWL</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%2322c55e'/><rect y='36' width='100' height='64' fill='%2378350f'/><text x='50' y='66' font-size='54' text-anchor='middle'>🔫</text></svg>" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -348,7 +348,7 @@
       <section id="tab-armory" class="hidden max-w-5xl mx-auto flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 sm:gap-2">
-            <button data-arm="weapons" class="arm-sub-btn mc-btn rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black bg-amber-400 text-slate-950">🔫 武器 (12)</button>
+            <button data-arm="weapons" class="arm-sub-btn mc-btn rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black bg-amber-400 text-slate-950">⚔️ 武器 (16)</button>
             <button data-arm="heroes" class="arm-sub-btn mc-btn rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black bg-slate-800 text-slate-200">🧱 英雄 (8)</button>
             <button data-arm="gears" class="arm-sub-btn mc-btn rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black bg-slate-800 text-slate-200">🛡️ 裝備 (12)</button>
           </div>
@@ -639,24 +639,28 @@
       UR:  { name:'傳說 UR',  color:'#facc15', bg:'bg-amber-400/25',   text:'text-yellow-300'  }
     };
 
-    // -------------------- 12 PRO-REBALANCED WEAPONS (STRICT R -> SR -> SSR -> UR CURVE!) --------------------
+    // -------------------- 16 DIVERSE WEAPONS (GUNS + MELEE SLASH + OVER-WALL THROW + HAMMER SLAM + CONTINUOUS BEAM!) --------------------
     const WEAPONS = [
       // R Tier (~370 - 470 sustain DPS)
-      { id:'pistol',      name:'像素戰術手槍', rar:'R',   icon:'🔫', dmg:125, cd:0.25, mag:12, reload:1.05,spd:780, range:470, count:1, spread:0.04, pierce:1, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#fde047', gunCol:'#94a3b8', sfx:'pistol', desc:'穩定順手、換彈超快的新手標配' },
-      { id:'smg',         name:'方塊衝鋒槍',   rar:'R',   icon:'⚡', dmg:72,  cd:0.11, mag:28, reload:1.25,spd:800, range:420, count:1, spread:0.11, pierce:1, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#38bdf8', gunCol:'#475569', sfx:'smg',    desc:'高射速火力壓制，走位靈活' },
-      { id:'shotgun',     name:'雙管散彈槍',   rar:'R',   icon:'💥', dmg:82,  cd:0.68, mag:5,  reload:1.35,spd:720, range:310, count:5, spread:0.32, pierce:1, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#fb923c', gunCol:'#78350f', sfx:'shotgun',desc:'5發貼臉高爆！草叢伏擊瞬間秒殺' },
-      // SR Tier (~528 - 585 sustain DPS)
-      { id:'burst_rifle', name:'三連脈衝步槍', rar:'SR',  icon:'🎯', dmg:96,  cd:0.42, mag:15, reload:1.25,spd:880, range:530, count:3, spread:0.07, pierce:1, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#34d399', gunCol:'#0f766e', sfx:'smg',    desc:'精準三發齊射，中遠程主力輸出' },
-      { id:'sniper',      name:'重型穿透狙擊', rar:'SR',  icon:'🔭', dmg:540, cd:0.72, mag:5,  reload:1.35,spd:1240,range:740, count:1, spread:0.01, pierce:3, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#f87171', gunCol:'#334155', sfx:'sniper', desc:'超高速貫穿 3 敵！單發狙殺極痛' },
-      { id:'frost_gun',   name:'極地冰霜凍槍', rar:'SR',  icon:'❄️', dmg:165, cd:0.23, mag:14, reload:1.15,spd:760, range:490, count:1, spread:0.04, pierce:1, splash:0,   slow:2.4, chain:0, breaksWall:false, col:'#67e8f9', gunCol:'#0284c7', sfx:'laser',  desc:'強效冰彈緩速 45%，拉打苦力怕神槍' },
-      { id:'flame',       name:'熔岩噴火器',   rar:'SR',  icon:'🔥', dmg:62,  cd:0.14, mag:20, reload:1.45,spd:540, range:275, count:2, spread:0.28, pierce:3, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#f97316', gunCol:'#b91c1c', sfx:'flame',  desc:'近距離寬幅穿透烈焰，清怪超爽' },
-      // SSR Tier (~625 - 805 sustain DPS + huge AoE/chain!)
-      { id:'bazooka',     name:'方塊火箭筒',   rar:'SSR', icon:'🚀', dmg:680, cd:0.74, mag:4,  reload:1.40,spd:680, range:580, count:1, spread:0.02, pierce:1, splash:112, slow:0,   chain:0, breaksWall:true,  col:'#fb923c', gunCol:'#15803d', sfx:'rocket', desc:'超高單發範圍爆傷＋直接轟碎石牆！' },
-      { id:'tesla',       name:'電漿連鎖閃電', rar:'SSR', icon:'⚡', dmg:245, cd:0.26, mag:12, reload:1.20,spd:860, range:520, count:1, spread:0.04, pierce:1, splash:0,   slow:0.6, chain:3, breaksWall:false, col:'#a855f7', gunCol:'#6d28d9', sfx:'laser',  desc:'命中自動連鎖電擊 3 敵，群戰清場王！' },
-      { id:'minigun',     name:'黃金六管加特林',rar:'SSR',icon:'🌟', dmg:96,  cd:0.085,mag:48, reload:1.65,spd:880, range:520, count:1, spread:0.13, pierce:1, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#facc15', gunCol:'#ca8a04', sfx:'smg',    desc:'極速黃金彈雨，單體融化魔王血條！' },
-      { id:'shuriken_x',  name:'終界迴旋苦無', rar:'SSR', icon:'💠', dmg:120, cd:0.38, mag:12, reload:1.15,spd:900, range:510, count:3, spread:0.20, pierce:2, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#f472b6', gunCol:'#7e22ce', sfx:'laser',  desc:'三枚穿透霓虹苦無，高速靈動連斬！' },
-      // UR Legendary Tier (~1,100+ sustain DPS + pierce + splash + chain + breaksWall!)
-      { id:'ender_rail',  name:'終界軌道雷射砲',rar:'UR', icon:'🌌', dmg:680, cd:0.46, mag:8,  reload:1.25,spd:1320,range:760, count:1, spread:0.01, pierce:5, splash:86,  slow:1.4, chain:3, breaksWall:true,  col:'#facc15', gunCol:'#a855f7', sfx:'rail',   desc:'【終極傳說】貫穿5敵＋爆破拆牆＋3連鎖雷電！' }
+      { id:'pistol',      name:'像素戰術手槍', rar:'R',   atkType:'gun',    vfx:'bullet',   icon:'🔫', dmg:125, cd:0.25, mag:12, reload:1.05,spd:780, range:470, count:1, spread:0.04, pierce:1, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#fde047', gunCol:'#94a3b8', sfx:'pistol', desc:'穩定順手、換彈超快的新手標配' },
+      { id:'iron_blade',  name:'鑽石光刃',     rar:'R',   atkType:'melee',  vfx:'slash',    icon:'🗡️', dmg:235, cd:0.42, mag:6,  reload:0.95,spd:900, range:142, count:1, spread:0.00, pierce:9, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#22d3ee', gunCol:'#0284c7', sfx:'slash',  desc:'【近戰劈彈】135° 發光月牙斬！直接劈掉並反彈敵方子彈！' },
+      { id:'smg',         name:'方塊衝鋒槍',   rar:'R',   atkType:'gun',    vfx:'bullet',   icon:'⚡', dmg:72,  cd:0.11, mag:28, reload:1.25,spd:800, range:420, count:1, spread:0.11, pierce:1, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#38bdf8', gunCol:'#475569', sfx:'smg',    desc:'高射速火力壓制，走位靈活' },
+      { id:'shotgun',     name:'雙管散彈槍',   rar:'R',   atkType:'gun',    vfx:'pellet',   icon:'💥', dmg:82,  cd:0.68, mag:5,  reload:1.35,spd:720, range:310, count:5, spread:0.32, pierce:1, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#fb923c', gunCol:'#78350f', sfx:'shotgun',desc:'5發貼臉高爆！草叢伏擊瞬間秒殺' },
+      // SR Tier (~528 - 590 sustain DPS)
+      { id:'alch_flask',  name:'爆裂毒霧瓶',   rar:'SR',  atkType:'throw',  vfx:'flask',    icon:'🧪', dmg:320, cd:0.64, mag:6,  reload:1.20,spd:640, range:440, count:1, spread:0.04, pierce:1, splash:88,  slow:0.8, chain:0, breaksWall:false, col:'#4ade80', gunCol:'#16a34a', sfx:'rocket', desc:'【越牆投擲】高拋越過所有石牆！落地炸出 3.2 秒劇毒酸池！' },
+      { id:'burst_rifle', name:'三連脈衝步槍', rar:'SR',  atkType:'gun',    vfx:'bullet',   icon:'🎯', dmg:96,  cd:0.42, mag:15, reload:1.25,spd:880, range:530, count:3, spread:0.07, pierce:1, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#34d399', gunCol:'#0f766e', sfx:'smg',    desc:'精準三發齊射，中遠程主力輸出' },
+      { id:'sniper',      name:'重型穿透狙擊', rar:'SR',  atkType:'gun',    vfx:'sniper',   icon:'🔭', dmg:540, cd:0.72, mag:5,  reload:1.35,spd:1240,range:740, count:1, spread:0.01, pierce:3, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#f87171', gunCol:'#334155', sfx:'sniper', desc:'超高速光束尾痕貫穿 3 敵！單發狙殺極痛' },
+      { id:'frost_gun',   name:'極地冰霜凍槍', rar:'SR',  atkType:'gun',    vfx:'frost',    icon:'❄️', dmg:165, cd:0.23, mag:14, reload:1.15,spd:760, range:490, count:1, spread:0.04, pierce:1, splash:0,   slow:2.4, chain:0, breaksWall:false, col:'#67e8f9', gunCol:'#0284c7', sfx:'laser',  desc:'發射稜鏡冰晶緩速 45%，拉打苦力怕神槍' },
+      { id:'flame',       name:'熔岩噴火器',   rar:'SR',  atkType:'gun',    vfx:'flame',    icon:'🔥', dmg:62,  cd:0.14, mag:20, reload:1.45,spd:540, range:275, count:2, spread:0.28, pierce:3, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#f97316', gunCol:'#b91c1c', sfx:'flame',  desc:'近距離滾動烈焰火團，穿透燒烤清怪超爽' },
+      // SSR Tier (~625 - 805 sustain DPS + huge AoE/stun/chain!)
+      { id:'magma_hammer',name:'熔岩泰坦戰錘', rar:'SSR', atkType:'hammer', vfx:'slam',     icon:'🔨', dmg:560, cd:0.76, mag:5,  reload:1.25,spd:900, range:162, count:1, spread:0.00, pierce:9, splash:155, slow:0,   chain:0, breaksWall:true,  col:'#f97316', gunCol:'#7c2d12', sfx:'boom',   desc:'【震地暈眩】360° 熔岩重擊震飛＋暈眩敵人，連石牆一起砸爛！' },
+      { id:'bazooka',     name:'方塊火箭筒',   rar:'SSR', atkType:'gun',    vfx:'rocket',   icon:'🚀', dmg:680, cd:0.74, mag:4,  reload:1.40,spd:680, range:580, count:1, spread:0.02, pierce:1, splash:112, slow:0,   chain:0, breaksWall:true,  col:'#fb923c', gunCol:'#15803d', sfx:'rocket', desc:'發射真實尾焰飛彈！超高爆傷＋直接轟碎石牆！' },
+      { id:'tesla',       name:'電漿連鎖閃電', rar:'SSR', atkType:'gun',    vfx:'frost',    icon:'⚡', dmg:245, cd:0.26, mag:12, reload:1.20,spd:860, range:520, count:1, spread:0.04, pierce:1, splash:0,   slow:0.6, chain:3, breaksWall:false, col:'#a855f7', gunCol:'#6d28d9', sfx:'laser',  desc:'命中自動連鎖電擊 3 敵，群戰清場王！' },
+      { id:'minigun',     name:'黃金六管加特林',rar:'SSR',atkType:'gun',    vfx:'bullet',   icon:'🌟', dmg:96,  cd:0.085,mag:48, reload:1.65,spd:880, range:520, count:1, spread:0.13, pierce:1, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#facc15', gunCol:'#ca8a04', sfx:'smg',    desc:'六管旋轉黃金曳光彈雨，單體融化魔王血條！' },
+      { id:'shuriken_x',  name:'終界迴旋苦無', rar:'SSR', atkType:'gun',    vfx:'shuriken', icon:'💠', dmg:120, cd:0.38, mag:12, reload:1.15,spd:900, range:510, count:3, spread:0.20, pierce:2, splash:0,   slow:0,   chain:0, breaksWall:false, col:'#f472b6', gunCol:'#7e22ce', sfx:'laser',  desc:'三枚高速旋轉霓虹手裡劍，穿透連斬！' },
+      // UR Legendary Tier (~1,100+ sustain DPS!)
+      { id:'prism_beam',  name:'終界稜鏡死光', rar:'UR',  atkType:'beam',   vfx:'beam',     icon:'🌈', dmg:165, cd:0.12, mag:26, reload:1.30,spd:1600,range:560, count:1, spread:0.00, pierce:9, splash:0,   slow:0.8, chain:0, breaksWall:false, col:'#38bdf8', gunCol:'#0284c7', sfx:'laser',  desc:'【連續光束】按住射出貫穿全場的彩虹等離子死光柱！橫掃蒸發！' },
+      { id:'ender_rail',  name:'終界軌道雷射砲',rar:'UR', atkType:'gun',    vfx:'rail',     icon:'🌌', dmg:680, cd:0.46, mag:8,  reload:1.25,spd:1320,range:760, count:1, spread:0.01, pierce:5, splash:86,  slow:1.4, chain:3, breaksWall:true,  col:'#facc15', gunCol:'#a855f7', sfx:'rail',   desc:'【終極傳說】紫金光柱貫穿5敵＋爆破拆牆＋3連鎖雷電！' }
     ];
 
     const HEROES = [
@@ -796,7 +800,7 @@
         gold: 160, gems: 45, trophies: 0, pity: 0, pityUR: 0, muted: false,
         unlockedDiffIdx: 0, // 0=ch1, 1=ch2, 2=ch3, 3=ch4, 4=ch5, 5=hell
         mats: { redstone: 6, lapis: 4, bossCore: 0 },
-        ownedWeapons: { pistol: { lv:1, shards:0 } },
+        ownedWeapons: { pistol: { lv:1, shards:0 }, iron_blade: { lv:1, shards:0 } },
         ownedHeroes:  { commando: { lv:1, shards:0 } },
         ownedGears:   { h_iron: { lv:1, shards:0 } },
         ownedParts:   ['br_std', 'sc_std', 'mg_std', 'cr_std'],
@@ -901,7 +905,9 @@
         osc.start(t); osc.stop(t + dur + 0.02);
       }
       playGun(kind) {
-        if (kind === 'shotgun') { this.noise(0.14, 0.22, 650); this.tone(180, 55, 0.13, 'sawtooth', 0.16); }
+        if (kind === 'slash') { this.noise(0.11, 0.18, 2200); this.tone(720, 260, 0.12, 'sawtooth', 0.14); }
+        else if (kind === 'boom') { this.playBoom(); }
+        else if (kind === 'shotgun') { this.noise(0.14, 0.22, 650); this.tone(180, 55, 0.13, 'sawtooth', 0.16); }
         else if (kind === 'sniper') { this.noise(0.11, 0.2, 1800); this.tone(820, 140, 0.15, 'triangle', 0.18); }
         else if (kind === 'rocket') { this.noise(0.16, 0.18, 500); this.tone(240, 75, 0.18, 'sawtooth', 0.15); }
         else if (kind === 'laser') { this.tone(920, 320, 0.11, 'sine', 0.14); this.tone(1320, 480, 0.09, 'triangle', 0.09); }
@@ -1041,7 +1047,106 @@
       return '🪵 木牌新兵';
     }
 
-    // -------------------- DETAILED ASSEMBLED GUN RENDERER (HERO + GUNSMITH WORKBENCH!) --------------------
+    // -------------------- PROCEDURAL MINECRAFT PIXEL-ART TEXTURE ATLAS --------------------
+    const tileAtlasCache = {};
+    function makeTileCanvas(fn) {
+      const cv = document.createElement('canvas');
+      cv.width = TILE; cv.height = TILE;
+      fn(cv.getContext('2d'), TILE);
+      return cv;
+    }
+    function getTileAtlas(themeKey) {
+      if (tileAtlasCache[themeKey]) return tileAtlasCache[themeKey];
+      const th = MAP_THEMES[themeKey] || MAP_THEMES.plains;
+      const hash = (x, y, s) => Math.abs(Math.sin(x * 12.9898 + y * 78.233 + s * 37.719) * 43758.5453) % 1;
+      const px = 4; // crisp 13x13 pixel grid per 52px tile!
+
+      const makeFloor = seed => makeTileCanvas((g, sz) => {
+        g.fillStyle = seed % 2 === 0 ? th.floorA : th.floorB;
+        g.fillRect(0, 0, sz, sz);
+        for (let y = 0; y < sz; y += px) {
+          for (let x = 0; x < sz; x += px) {
+            const h = hash(x, y, seed * 17 + 3);
+            if (h < 0.16) { g.fillStyle = th.floorC; g.fillRect(x, y, px, px); }
+            else if (h > 0.88) { g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(x, y, px, px); }
+            else if (h > 0.82 && h <= 0.88) { g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(x, y, px, px); }
+          }
+        }
+        // Rare organic flowers / nether embers / endstone runes (only on seed === 5!)
+        if (seed === 5) {
+          if (themeKey === 'plains') {
+            g.fillStyle = '#15803d'; g.fillRect(14, 24, 4, 8); g.fillRect(34, 30, 4, 8);
+            g.fillStyle = '#fef08a'; g.fillRect(14, 20, 4, 4);
+            g.fillStyle = '#f472b6'; g.fillRect(34, 26, 4, 4);
+          } else if (themeKey === 'nether') {
+            g.fillStyle = '#f97316'; g.fillRect(16, 22, 8, 4); g.fillStyle = '#facc15'; g.fillRect(20, 22, 4, 4);
+          } else {
+            g.fillStyle = '#c084fc'; g.fillRect(18, 22, 4, 4); g.fillRect(30, 30, 4, 4);
+          }
+        }
+      });
+
+      const makeBrick = (topCol, mortarCol, crackCol, glowCol) => makeTileCanvas((g, sz) => {
+        g.fillStyle = topCol; g.fillRect(0, 0, sz, sz);
+        // Pixel noise
+        for (let y = 0; y < sz; y += px) {
+          for (let x = 0; x < sz; x += px) {
+            const h = hash(x, y, 91);
+            if (h < 0.15) { g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x, y, px, px); }
+            else if (h > 0.85) { g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(x, y, px, px); }
+          }
+        }
+        // Staggered brick mortar seams!
+        g.fillStyle = mortarCol;
+        g.fillRect(0, 16, sz, 3); g.fillRect(0, 34, sz, 3);
+        g.fillRect(24, 0, 3, 16); g.fillRect(10, 16, 3, 18); g.fillRect(38, 16, 3, 18); g.fillRect(24, 34, 3, 18);
+        if (glowCol) {
+          g.fillStyle = glowCol;
+          g.fillRect(12, 8, 6, 4); g.fillRect(32, 24, 4, 6); g.fillRect(16, 40, 8, 4);
+        }
+        // Crisp 3D top bevel highlight + bottom rim
+        g.fillStyle = 'rgba(255,255,255,0.24)'; g.fillRect(0, 0, sz, 4); g.fillRect(0, 0, 4, sz);
+        g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(0, sz - 4, sz, 4); g.fillRect(sz - 4, 0, 4, sz);
+      });
+
+      const crate = makeTileCanvas((g, sz) => {
+        g.fillStyle = '#b45309'; g.fillRect(0, 0, sz, sz);
+        // Horizontal wooden planks
+        g.fillStyle = '#d97706';
+        for (let y = 6; y < sz - 6; y += 10) g.fillRect(5, y, sz - 10, 8);
+        // Outer oak frame + iron corner bolts
+        g.strokeStyle = '#451a03'; g.lineWidth = 5; g.strokeRect(2.5, 2.5, sz - 5, sz - 5);
+        g.fillStyle = '#94a3b8';
+        [[4,4],[sz-10,4],[4,sz-10],[sz-10,sz-10]].forEach(([bx,by]) => g.fillRect(bx, by, 6, 6));
+        // Glowing emerald power core center
+        g.fillStyle = '#14532d'; g.fillRect(sz/2 - 10, sz/2 - 10, 20, 20);
+        g.fillStyle = '#4ade80'; g.fillRect(sz/2 - 7, sz/2 - 7, 14, 14);
+        g.fillStyle = '#fef08a'; g.fillRect(sz/2 - 3, sz/2 - 3, 6, 6);
+      });
+
+      const bush = makeTileCanvas((g, sz) => {
+        for (let y = 2; y < sz - 2; y += px) {
+          for (let x = 2; x < sz - 2; x += px) {
+            const d = Math.hypot(x + 2 - sz/2, y + 2 - sz/2);
+            if (d > sz * 0.48) continue;
+            const h = hash(x, y, 55);
+            g.fillStyle = h < 0.25 ? '#064e3b' : h < 0.65 ? th.bushA : h < 0.9 ? th.bushB : '#86efac';
+            g.fillRect(x, y, px, px);
+          }
+        }
+      });
+
+      const atlas = {
+        floors: [makeFloor(0), makeFloor(1), makeFloor(2), makeFloor(3), makeFloor(4), makeFloor(5)],
+        wallTop: makeBrick(th.wallTop, 'rgba(15,23,42,0.38)', null, null),
+        rockTop: makeBrick(th.rockTop, 'rgba(2,6,23,0.65)', null, themeKey === 'nether' ? 'rgba(249,115,22,0.55)' : 'rgba(192,132,252,0.45)'),
+        crate, bush
+      };
+      tileAtlasCache[themeKey] = atlas;
+      return atlas;
+    }
+
+    // -------------------- DETAILED ASSEMBLED WEAPON RENDERER (GUNS + SWORD + HAMMER + FLASK + BEAM!) --------------------
     function drawAssembledGun(c, wpn, mods, s, kick = 0, now = 0) {
       if (!wpn) return;
       const m = mods || {};
@@ -1049,11 +1154,67 @@
       const sc = m.scope  || { id:'sc_std' };
       const mg = m.mag    || { id:'mg_std' };
       const cr = m.core   || { id:'cr_std' };
-
-      const baseLen = wpn.id === 'sniper' || wpn.id === 'ender_rail' ? 28 : wpn.id === 'bazooka' || wpn.id === 'minigun' ? 24 : 19;
-      const len = baseLen + (br.id === 'br_long' ? 8 : br.id === 'br_ender' ? 6 : 0);
-      const thk = wpn.id === 'bazooka' || wpn.id === 'minigun' ? 8.5 : 6.5;
       const ox = (6 - kick) * s;
+
+      // 1. MELEE DIAMOND / ENDER BLADE!
+      if (wpn.atkType === 'melee') {
+        c.save();
+        const swingAng = kick > 0.5 ? (-1.2 + (1 - Math.min(1, kick / 7)) * 2.4) : -0.45;
+        c.rotate(swingAng);
+        c.strokeStyle = '#09090b'; c.lineWidth = Math.max(1.4, 1.6 * s);
+        // Hilt & Golden Crossguard
+        c.fillStyle = '#78350f'; c.fillRect(4 * s, -2 * s, 8 * s, 4 * s); c.strokeRect(4 * s, -2 * s, 8 * s, 4 * s);
+        c.fillStyle = '#facc15'; c.fillRect(11 * s, -7 * s, 4 * s, 14 * s); c.strokeRect(11 * s, -7 * s, 4 * s, 14 * s);
+        // Glowing Diamond Pixel Blade!
+        c.fillStyle = wpn.col || '#22d3ee';
+        c.beginPath(); c.moveTo(15 * s, -3.5 * s); c.lineTo(35 * s, -2.5 * s); c.lineTo(40 * s, 0); c.lineTo(35 * s, 2.5 * s); c.lineTo(15 * s, 3.5 * s); c.closePath();
+        c.fill(); c.stroke();
+        c.fillStyle = '#e0f2fe'; c.fillRect(16 * s, -1.2 * s, 19 * s, 1.5 * s);
+        c.restore();
+        return;
+      }
+
+      // 2. MAGMA TITAN WARHAMMER!
+      if (wpn.atkType === 'hammer') {
+        c.save();
+        const slamRot = kick > 0.5 ? 0.9 : -0.35;
+        c.rotate(slamRot);
+        c.strokeStyle = '#09090b'; c.lineWidth = Math.max(1.4, 1.6 * s);
+        c.fillStyle = '#451a03'; c.fillRect(4 * s, -2 * s, 22 * s, 4 * s); c.strokeRect(4 * s, -2 * s, 22 * s, 4 * s);
+        // Giant Obsidian Hammer Head + Molten Cracks!
+        c.fillStyle = '#292524'; c.fillRect(21 * s, -12 * s, 13 * s, 24 * s); c.strokeRect(21 * s, -12 * s, 13 * s, 24 * s);
+        c.fillStyle = '#f97316'; c.fillRect(23 * s, -9 * s, 9 * s, 4 * s); c.fillRect(23 * s, 5 * s, 9 * s, 4 * s);
+        c.fillStyle = '#fef08a'; c.fillRect(25 * s, -2 * s, 5 * s, 4 * s);
+        c.restore();
+        return;
+      }
+
+      // 3. ALCHEMIST TOXIC FLASK THROWER!
+      if (wpn.atkType === 'throw') {
+        c.save();
+        const bob = Math.sin(now * 0.01) * 1.5 * s;
+        c.strokeStyle = '#09090b'; c.lineWidth = Math.max(1.3, 1.5 * s);
+        c.fillStyle = '#e2e8f0'; c.fillRect((10 - kick * 0.6) * s, -7 * s + bob, 6 * s, 4 * s);
+        c.fillStyle = '#16a34a'; c.beginPath(); c.arc((13 - kick * 0.6) * s, 1 * s + bob, 7.5 * s, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#86efac'; c.beginPath(); c.arc((11.5 - kick * 0.6) * s, -1 * s + bob, 2.8 * s, 0, Math.PI * 2); c.fill();
+        c.restore();
+        return;
+      }
+
+      // 4. CONTINUOUS PRISM BEAM EMITTER!
+      if (wpn.atkType === 'beam') {
+        c.strokeStyle = '#09090b'; c.lineWidth = Math.max(1.3, 1.5 * s);
+        c.fillStyle = '#1e293b'; c.fillRect(ox, -5 * s, 20 * s, 10 * s); c.strokeRect(ox, -5 * s, 20 * s, 10 * s);
+        c.fillStyle = '#38bdf8'; c.fillRect(ox + 18 * s, -6.5 * s, 6 * s, 4 * s); c.fillRect(ox + 18 * s, 2.5 * s, 6 * s, 4 * s);
+        const hue = (now * 0.25) % 360;
+        c.fillStyle = `hsl(${hue}, 95%, 65%)`;
+        c.beginPath(); c.arc(ox + 22 * s, 0, 4.2 * s, 0, Math.PI * 2); c.fill();
+        return;
+      }
+
+      const baseLen = wpn.id === 'sniper' || wpn.id === 'ender_rail' ? 29 : wpn.id === 'bazooka' || wpn.id === 'minigun' ? 25 : 20;
+      const len = baseLen + (br.id === 'br_long' ? 8 : br.id === 'br_ender' ? 6 : 0);
+      const thk = wpn.id === 'bazooka' || wpn.id === 'minigun' ? 9 : 6.5;
 
       // Grip / Stock
       c.fillStyle = '#1e293b'; c.strokeStyle = '#09090b'; c.lineWidth = Math.max(1.2, 1.4 * s);
@@ -1074,14 +1235,21 @@
         c.fillStyle = '#475569'; c.fillRect(ox + 7.5 * s, 2 * s, 4 * s, 5.5 * s); c.strokeRect(ox + 7.5 * s, 2 * s, 4 * s, 5.5 * s);
       }
 
-      // Main receiver body + 2.5D top highlight
+      // Main receiver body + weapon-specific barrels (Minigun 6-barrels / RPG warhead / Sniper!)
       c.fillStyle = '#0f172a';
       c.fillRect(ox - 0.8 * s, -thk * 0.5 * s - 0.8 * s, (len + 1.6) * s, (thk + 1.6) * s);
       c.fillStyle = wpn.gunCol || '#64748b';
       c.fillRect(ox, -thk * 0.5 * s, len * s, thk * s);
-      c.fillStyle = 'rgba(255,255,255,0.22)';
+      c.fillStyle = 'rgba(255,255,255,0.24)';
       c.fillRect(ox + 1 * s, -thk * 0.5 * s, (len - 2) * s, thk * 0.32 * s);
-      // Neon energy stripe
+      if (wpn.id === 'minigun') {
+        c.fillStyle = '#713f12';
+        c.fillRect(ox + 8 * s, -1.5 * s, (len - 9) * s, 1.2 * s);
+        c.fillRect(ox + 8 * s,  1.2 * s, (len - 9) * s, 1.2 * s);
+      } else if (wpn.id === 'bazooka') {
+        c.fillStyle = '#dc2626';
+        c.beginPath(); c.moveTo(ox + len * s, -4.5 * s); c.lineTo(ox + (len + 6) * s, 0); c.lineTo(ox + len * s, 4.5 * s); c.closePath(); c.fill();
+      }
       c.fillStyle = wpn.col || '#fde047';
       c.fillRect(ox + len * 0.45 * s, -thk * 0.18 * s, len * 0.42 * s, thk * 0.36 * s);
 
@@ -1119,6 +1287,17 @@
         c.save(); c.globalAlpha = pulse;
         c.fillStyle = cr.col || '#facc15';
         c.beginPath(); c.arc(ox + 4.5 * s, 0, 2.6 * s, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+
+      // Bright Starburst Muzzle Flash when firing!
+      if (kick > 3.6) {
+        c.save();
+        const fx = ox + (len + 3) * s;
+        c.fillStyle = wpn.col || '#fef08a';
+        c.beginPath(); c.arc(fx, 0, 6.5 * s, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.arc(fx, 0, 3.5 * s, 0, Math.PI * 2); c.fill();
         c.restore();
       }
     }
@@ -1387,16 +1566,22 @@
 
           if (helmet) {
             c.fillStyle = helmet.col;
-            c.fillRect(-13 * s, -33.5 * s + byOff, 26 * s, 9.5 * s);
-            c.fillRect(-13 * s, -27 * s + byOff, 4.2 * s, 10.5 * s);
-            c.fillRect(8.8 * s, -27 * s + byOff, 4.2 * s, 10.5 * s);
-            c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(-12 * s, -33 * s + byOff, 24 * s, 3 * s);
-            c.strokeRect(-13 * s, -33.5 * s + byOff, 26 * s, 9.5 * s);
-            c.fillStyle = helmet.accent; c.fillRect(-4.5 * s, -31.5 * s + byOff, 9 * s, 4.2 * s);
+            c.fillRect(-13.5 * s, -34 * s + byOff, 27 * s, 10 * s);
+            c.fillRect(-13.5 * s, -27 * s + byOff, 4.5 * s, 11 * s);
+            c.fillRect(9 * s, -27 * s + byOff, 4.5 * s, 11 * s);
+            c.fillStyle = 'rgba(255,255,255,0.28)'; c.fillRect(-12.5 * s, -33.5 * s + byOff, 25 * s, 3 * s);
+            c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(7 * s, -33 * s + byOff, 6 * s, 9 * s);
+            c.strokeRect(-13.5 * s, -34 * s + byOff, 27 * s, 10 * s);
+            // Sleek Tactical Visor Bar + Helmet Crest!
+            const vCol = helmet.id === 'h_ender' ? '#e879f9' : helmet.id === 'h_diamond' ? '#22d3ee' : helmet.id === 'h_gold' ? '#facc15' : '#38bdf8';
+            c.fillStyle = '#0f172a'; c.fillRect(-10 * s, -27.5 * s + byOff, 20 * s, 4.2 * s);
+            c.fillStyle = vCol; c.fillRect(-8.5 * s, -26.8 * s + byOff, 17 * s, 2.6 * s);
+            c.fillStyle = '#ffffff'; c.fillRect(-7.5 * s, -26.5 * s + byOff, 5 * s, 1.2 * s);
+            c.fillStyle = helmet.accent; c.fillRect(-3.5 * s, -32.5 * s + byOff, 7 * s, 4 * s);
             if (helmet.id === 'h_ender' || helmet.id === 'h_gold') {
               c.fillStyle = '#facc15';
-              c.fillRect(-13.5 * s, -39.5 * s + byOff, 4 * s, 7 * s);
-              c.fillRect(9.5 * s, -39.5 * s + byOff, 4 * s, 7 * s);
+              c.fillRect(-14 * s, -40 * s + byOff, 4.2 * s, 7.5 * s);
+              c.fillRect(9.8 * s, -40 * s + byOff, 4.2 * s, 7.5 * s);
             }
           } else {
             // Signature Hero Hair / Headgear!
@@ -1414,8 +1599,13 @@
               c.fillStyle = '#facc15';
               c.fillRect(-10 * s, -36 * s + byOff, 4 * s, 5 * s); c.fillRect(-2 * s, -38 * s + byOff, 4 * s, 7 * s); c.fillRect(6 * s, -36 * s + byOff, 4 * s, 5 * s);
             } else if (heroId === 'commando') {
-              c.fillStyle = '#15803d'; c.fillRect(-12.5 * s, -33 * s + byOff, 25 * s, 6.5 * s);
-              c.fillStyle = '#facc15'; c.fillRect(-3 * s, -31 * s + byOff, 6 * s, 3 * s);
+              // Tactical Spec-Ops Helmet + Glowing Cyan Visor Goggles!
+              c.fillStyle = '#14532d'; c.fillRect(-13 * s, -33.5 * s + byOff, 26 * s, 8 * s);
+              c.fillStyle = '#22c55e'; c.fillRect(-12 * s, -33 * s + byOff, 24 * s, 3 * s);
+              c.fillStyle = '#0f172a'; c.fillRect(-10.5 * s, -27.5 * s + byOff, 21 * s, 5.5 * s);
+              c.fillStyle = '#38bdf8'; c.fillRect(-9 * s, -26.5 * s + byOff, 7.5 * s, 3.6 * s); c.fillRect(1.5 * s, -26.5 * s + byOff, 7.5 * s, 3.6 * s);
+              c.fillStyle = '#e0f2fe'; c.fillRect(-8 * s, -26 * s + byOff, 3 * s, 1.5 * s); c.fillRect(2.5 * s, -26 * s + byOff, 3 * s, 1.5 * s);
+              c.strokeStyle = '#09090b'; c.lineWidth = Math.max(1.3, 1.5 * s); c.strokeRect(-13 * s, -33.5 * s + byOff, 26 * s, 8 * s);
             }
           }
 
@@ -1742,13 +1932,18 @@
         }
       }
 
-      const allTargets = [game.player, ...game.allies, ...game.enemies].filter(Boolean);
+      const allTargets = [game.player, game.remotePlayer, ...game.allies, ...game.enemies].filter(Boolean);
       for (const ent of allTargets) {
         if (ent.dead) continue;
-        const isBlueAtk = owner === 'player' || owner === 'ally';
-        const isBlueEnt = ent === game.player || ent.team === 'blue';
-        if (isBlueAtk && isBlueEnt) continue;
-        if (owner === 'enemy' && !isBlueEnt && !ent.isBot) continue;
+        if (game.mode === 'pvp1v1') {
+          if (owner === 'player' && ent === game.player) continue;
+          if (owner === 'remote' && ent === game.remotePlayer) continue;
+        } else {
+          const isBlueAtk = owner === 'player' || owner === 'ally' || owner === 'remote';
+          const isBlueEnt = ent === game.player || ent === game.remotePlayer || ent.team === 'blue';
+          if (isBlueAtk && isBlueEnt) continue;
+          if (owner === 'enemy' && !isBlueEnt && !ent.isBot) continue;
+        }
         const dist = Math.hypot(ent.x - x, ent.y - y);
         if (dist <= rad + (ent.rad || 16)) {
           const falloff = 1 - (dist / (rad + 40)) * 0.45;
@@ -2034,9 +2229,10 @@
       }
     }
 
-    // -------------------- WEAPON FIRING & HERO SUPERS --------------------
+    // -------------------- WEAPON FIRING (GUNS + MELEE SLASH + HAMMER SLAM + OVER-WALL THROW + CONTINUOUS BEAM!) --------------------
     function fireWeapon(shooter, ang, isPlayer) {
       const w = shooter.wpn;
+      const atkType = w.atkType || 'gun';
       const isHuman = isPlayer || shooter === game.remotePlayer;
       const isHostP = isPlayer && shooter === game.player;
       const rapidM = isHostP ? Math.pow(0.82, game.chips.rapid_fire || 0) : 1;
@@ -2051,7 +2247,7 @@
       shooter.recoil = 1.0;
       if (isHuman) {
         audio.playGun(w.sfx);
-        spawnShell(shooter.x, shooter.y - 2, ang);
+        if (atkType === 'gun') spawnShell(shooter.x, shooter.y - 2, ang);
       }
 
       const cubeMult = 1 + (shooter.cubes || 0) * 0.10;
@@ -2066,17 +2262,203 @@
       const critMult = 1.65 + critBonus * 0.25 + modCritDmg + (shooter.wAwakenCritDmg || 0);
 
       const ownerTag = shooter === game.remotePlayer ? 'remote' : isPlayer ? 'player' : (shooter.team === 'blue' ? 'ally' : shooter.isBot ? shooter.botId : 'enemy');
+      const getTargets = () => game.mode === 'pvp1v1'
+        ? [shooter === game.player ? game.remotePlayer : game.player].filter(Boolean)
+        : (ownerTag === 'player' || ownerTag === 'ally' || ownerTag === 'remote') ? game.enemies
+        : ownerTag === 'enemy' ? [game.player, game.remotePlayer, ...game.allies].filter(Boolean)
+        : (game.mode === 'gemgrab' ? [game.player, ...game.allies] : [game.player, ...game.enemies.filter(e => e.botId !== ownerTag)]);
 
+      const applyOnHitExtras = (ent, finalDmg) => {
+        if (w.slow > 0) ent.slowT = Math.max(ent.slowT || 0, w.slow);
+        if (w.chain > 0 && (ownerTag === 'player' || ownerTag === 'remote')) {
+          let prev = ent, left = w.chain; const shocked = new Set([ent.id]);
+          while (left > 0) {
+            let nxt = null, nd = 195;
+            for (const o of getTargets()) {
+              if (o.dead || shocked.has(o.id)) continue;
+              const d = Math.hypot(o.x - prev.x, o.y - prev.y);
+              if (d < nd) { nd = d; nxt = o; }
+            }
+            if (!nxt) break;
+            shocked.add(nxt.id);
+            game.hazards.push({ type:'lightning', x1:prev.x, y1:prev.y, x2:nxt.x, y2:nxt.y, life:0.18, maxLife:0.18 });
+            damageEntity(nxt, Math.round(finalDmg * 0.65), ownerTag, false, prev.x, prev.y);
+            prev = nxt; left--;
+          }
+        }
+      };
+
+      // ===== 1. MELEE CRESCENT SLASH + BULLET DEFLECTION! =====
+      if (atkType === 'melee') {
+        const range = w.range || 125;
+        game.hazards.push({ type:'slash_arc', x: shooter.x, y: shooter.y - 4, ang, r: range, life: 0.28, maxLife: 0.28, col: w.col || '#22d3ee', owner: ownerTag });
+        spawnVoxels(shooter.x + Math.cos(ang) * (range * 0.55), shooter.y - 4 + Math.sin(ang) * (range * 0.55), w.col || '#22d3ee', 8, 160);
+        // Hit enemies in wide 140° arc
+        for (const ent of getTargets()) {
+          if (!ent || ent.dead) continue;
+          const d = Math.hypot(ent.x - shooter.x, ent.y - shooter.y);
+          const aTo = Math.atan2(ent.y - shooter.y, ent.x - shooter.x);
+          const diff = Math.abs(Math.atan2(Math.sin(aTo - ang), Math.cos(aTo - ang)));
+          if (d <= range + (ent.rad || 16) + 12 && (diff <= 1.25 || d <= 44)) {
+            const crit = isHuman && (Math.random() * 100 < critChance);
+            const finalDmg = Math.round(baseDmg * demoMult * (crit ? critMult : 1));
+            damageEntity(ent, finalDmg, ownerTag, crit, shooter.x, shooter.y);
+            if (isHuman) audio.playHit();
+            applyOnHitExtras(ent, finalDmg);
+            if (w.splash > 0) explodeAt(ent.x, ent.y, w.splash, Math.round(finalDmg * 0.65), ownerTag, false);
+          }
+        }
+        // DEFLECT HOSTILE BULLETS BACK AT ENEMIES!
+        for (const b of game.bullets) {
+          const isHostile = game.mode === 'pvp1v1'
+            ? (b.owner !== ownerTag)
+            : (ownerTag === 'player' || ownerTag === 'remote' || ownerTag === 'ally')
+              ? (b.owner !== 'player' && b.owner !== 'remote' && b.owner !== 'ally')
+              : (b.owner === 'player' || b.owner === 'remote' || b.owner === 'ally');
+          if (!isHostile) continue;
+          const d = Math.hypot(b.x - shooter.x, b.y - shooter.y);
+          const aTo = Math.atan2(b.y - shooter.y, b.x - shooter.x);
+          const diff = Math.abs(Math.atan2(Math.sin(aTo - ang), Math.cos(aTo - ang)));
+          if (d <= range + 22 && (diff <= 1.38 || d <= 48)) {
+            b.vx = -b.vx * 1.35; b.vy = -b.vy * 1.35;
+            b.owner = ownerTag; b.col = '#22d3ee'; b.vfx = 'sniper';
+            b.dmg = Math.round((b.dmg || 90) * 1.45);
+            b.hitSet = new Set(); b.life = Math.max(b.life, 0.95);
+            spawnVoxels(b.x, b.y, '#67e8f9', 8, 190);
+            spawnFloat(b.x, b.y - 16, '⚔️ 劈彈反彈!', '#22d3ee', true);
+            if (isHuman) audio.playHit();
+          }
+        }
+        // Damage crates / TNT in slash arc
+        const tc1 = Math.max(1, Math.floor((shooter.x - range) / TILE)), tc2 = Math.min(MAP_COLS - 2, Math.floor((shooter.x + range) / TILE));
+        const tr1 = Math.max(1, Math.floor((shooter.y - range) / TILE)), tr2 = Math.min(MAP_ROWS - 2, Math.floor((shooter.y + range) / TILE));
+        for (let rr = tr1; rr <= tr2; rr++) {
+          for (let cc = tc1; cc <= tc2; cc++) {
+            const t = tileAt(cc, rr);
+            if (t !== 5 && t !== 6) continue;
+            const tx = (cc + 0.5) * TILE, ty = (rr + 0.5) * TILE;
+            const d = Math.hypot(tx - shooter.x, ty - shooter.y);
+            const diff = Math.abs(Math.atan2(Math.sin(Math.atan2(ty - shooter.y, tx - shooter.x) - ang), Math.cos(Math.atan2(ty - shooter.y, tx - shooter.x) - ang)));
+            if (d <= range + 24 && (diff <= 1.25 || d <= 52)) damageTile(cc, rr, Math.round(baseDmg), ownerTag);
+          }
+        }
+        return;
+      }
+
+      // ===== 2. MAGMA TITAN WARHAMMER (360° SEISMIC SLAM + STUN + WALL SHATTER!) =====
+      if (atkType === 'hammer') {
+        const range = w.range || 152;
+        game.shake = Math.max(game.shake, 11);
+        game.hazards.push({ type:'slam_ring', x: shooter.x, y: shooter.y, r: range, life: 0.42, maxLife: 0.42, col: '#f97316', owner: ownerTag });
+        spawnVoxels(shooter.x, shooter.y, '#f97316', 18, 250);
+        spawnVoxels(shooter.x, shooter.y, '#facc15', 10, 190);
+        for (const ent of getTargets()) {
+          if (!ent || ent.dead) continue;
+          const d = Math.hypot(ent.x - shooter.x, ent.y - shooter.y);
+          if (d <= range + (ent.rad || 16)) {
+            const crit = isHuman && (Math.random() * 100 < critChance);
+            const finalDmg = Math.round(baseDmg * demoMult * (crit ? critMult : 1));
+            damageEntity(ent, finalDmg, ownerTag, crit, shooter.x, shooter.y);
+            ent.frozenT = Math.max(ent.frozenT || 0, ent.isBoss ? 0.35 : 0.78);
+            const ka = Math.atan2(ent.y - shooter.y, ent.x - shooter.x);
+            if (!ent.dead) moveWithCollide(ent, Math.cos(ka) * (ent.isBoss ? 16 : 44), Math.sin(ka) * (ent.isBoss ? 16 : 44));
+            if (isHuman) audio.playHit();
+            applyOnHitExtras(ent, finalDmg);
+          }
+        }
+        // Shatter nearby walls, crates & trigger TNT!
+        const c1 = Math.max(1, Math.floor((shooter.x - range) / TILE)), c2 = Math.min(MAP_COLS - 2, Math.floor((shooter.x + range) / TILE));
+        const r1 = Math.max(1, Math.floor((shooter.y - range) / TILE)), r2 = Math.min(MAP_ROWS - 2, Math.floor((shooter.y + range) / TILE));
+        for (let rr = r1; rr <= r2; rr++) {
+          for (let cc = c1; cc <= c2; cc++) {
+            const tx = (cc + 0.5) * TILE, ty = (rr + 0.5) * TILE;
+            if (Math.hypot(tx - shooter.x, ty - shooter.y) > range + 16) continue;
+            const t = tileAt(cc, rr);
+            if (t === 6) triggerTNT(cc, rr, ownerTag);
+            else if (t === 5) damageTile(cc, rr, Math.round(baseDmg * 1.4), ownerTag);
+            else if (t === 1) {
+              game.grid[rr][cc] = 0; delete game.crateHp[`${cc},${rr}`];
+              spawnVoxels(tx, ty, '#94a3b8', 8, 170);
+            }
+          }
+        }
+        return;
+      }
+
+      // ===== 3. ALCHEMIST OVER-WALL THROW FLASK -> POISON POOL! =====
+      if (atkType === 'throw') {
+        const maxR = w.range || 395;
+        let throwDist = maxR * 0.70;
+        let bestD = maxR + 20;
+        for (const ent of getTargets()) {
+          if (!ent || ent.dead) continue;
+          const d = Math.hypot(ent.x - shooter.x, ent.y - shooter.y);
+          const diff = Math.abs(Math.atan2(Math.sin(Math.atan2(ent.y - shooter.y, ent.x - shooter.x) - ang), Math.cos(Math.atan2(ent.y - shooter.y, ent.x - shooter.x) - ang)));
+          if (d <= maxR && diff < 0.55 && d < bestD) { bestD = d; throwDist = Math.max(70, d); }
+        }
+        const tx = Math.max(TILE * 1.4, Math.min(WORLD_W - TILE * 1.4, shooter.x + Math.cos(ang) * throwDist));
+        const ty = Math.max(TILE * 1.4, Math.min(WORLD_H - TILE * 1.4, shooter.y + Math.sin(ang) * throwDist));
+        const crit = isHuman && (Math.random() * 100 < critChance);
+        const finalDmg = Math.round(baseDmg * demoMult * (crit ? critMult : 1));
+        game.hazards.push({
+          type: 'lob_proj', sx: shooter.x, sy: shooter.y - 6, x: shooter.x, y: shooter.y - 6,
+          tx, ty, t: 0, dur: 0.46, r: w.splash || 92, dmg: finalDmg, crit,
+          owner: ownerTag, col: w.col || '#4ade80', slow: w.slow || 1.2
+        });
+        spawnVoxels(shooter.x + Math.cos(ang) * 18, shooter.y - 6 + Math.sin(ang) * 18, '#86efac', 4, 100);
+        return;
+      }
+
+      // ===== 4. CONTINUOUS PIERCING RAINBOW PRISM BEAM! =====
+      if (atkType === 'beam') {
+        const range = w.range || 465;
+        const sx = shooter.x + Math.cos(ang) * 20, sy = shooter.y - 4 + Math.sin(ang) * 20;
+        let ex = sx + Math.cos(ang) * range, ey = sy + Math.sin(ang) * range;
+        const steps = Math.ceil(range / 14);
+        for (let k = 1; k <= steps; k++) {
+          const rx = sx + Math.cos(ang) * (k * 14), ry = sy + Math.sin(ang) * (k * 14);
+          const tc = Math.floor(rx / TILE), tr = Math.floor(ry / TILE);
+          if (isBulletBlocked(tileAt(tc, tr))) {
+            ex = rx; ey = ry;
+            damageTile(tc, tr, Math.round(baseDmg * 1.25), ownerTag);
+            break;
+          }
+        }
+        const hue = (performance.now() * 0.35) % 360;
+        game.hazards.push({ type:'beam_ray', x1: sx, y1: sy, x2: ex, y2: ey, life: 0.22, maxLife: 0.22, hue, owner: ownerTag });
+        spawnVoxels(ex, ey, `hsl(${hue},95%,65%)`, 4, 120);
+        const dx = ex - sx, dy = ey - sy, len2 = Math.max(1, dx * dx + dy * dy);
+        for (const ent of getTargets()) {
+          if (!ent || ent.dead) continue;
+          const ptDist = (px, py) => {
+            const t = Math.max(0, Math.min(1, ((px - sx) * dx + (py - sy) * dy) / len2));
+            return Math.hypot(px - (sx + t * dx), py - (sy + t * dy));
+          };
+          const hitR = (ent.rad || 16) + 15;
+          const hitLow = ptDist(ent.x, ent.y) <= hitR;
+          const hitUp = ent.isBoss && ptDist(ent.x, ent.y - 26 * ((ent.bossScale || 2) / 2)) <= hitR;
+          if (hitLow || hitUp) {
+            const crit = isHuman && (Math.random() * 100 < critChance);
+            const finalDmg = Math.round(baseDmg * demoMult * (crit ? critMult : 1));
+            damageEntity(ent, finalDmg, ownerTag, crit, sx, sy);
+            if (isHuman) audio.playHit();
+            applyOnHitExtras(ent, finalDmg);
+          }
+        }
+        return;
+      }
+
+      // ===== 5. STANDARD & SPECIALIZED GUN PROJECTILES =====
       for (let i = 0; i < totalCount; i++) {
         const a = ang + (Math.random() - 0.5) * effSpread * 0.5 + (totalCount > 1 ? ((i / (totalCount - 1)) - 0.5) * effSpread : 0);
         const crit = isHuman && (Math.random() * 100 < critChance);
         const finalDmg = Math.round(baseDmg * demoMult * (crit ? critMult : 1));
+        const bx = shooter.x + Math.cos(a) * 18, by = shooter.y - 4 + Math.sin(a) * 18;
         game.bullets.push({
-          x: shooter.x + Math.cos(a) * 18,
-          y: shooter.y - 4 + Math.sin(a) * 18,
+          x: bx, y: by, px: bx, py: by,
           vx: Math.cos(a) * w.spd,
           vy: Math.sin(a) * w.spd,
-          dmg: finalDmg, crit, owner: ownerTag, col: w.col,
+          dmg: finalDmg, crit, owner: ownerTag, col: w.col, vfx: w.vfx || 'bullet',
           rad: w.splash > 0 ? 7 : w.id === 'ender_rail' ? 7 : 5,
           life: w.range / w.spd, pierce: w.pierce || 1, hitSet: new Set(),
           splash: w.splash || 0, slow: w.slow || 0, chain: w.chain || 0,
@@ -2851,6 +3233,7 @@
           const effSpd = pl.spd * (pl.slowT > 0 ? 0.6 : 1) * (pl.blossomT > 0 ? 1.25 : 1);
           moveWithCollide(pl, mx * effSpd * dt, my * effSpd * dt);
           pl.walkPhase += dt * 14;
+          if (Math.random() < 0.22) spawnVoxels(pl.x + (Math.random() - 0.5) * 10, pl.y + 15, game.mapTheme === 'nether' ? '#7c2d12' : game.mapTheme === 'end' ? '#d8b4fe' : '#bbf7d0', 1, 28);
           if (pl.boots && pl.boots.id === 'b_jet' && Math.random() < 0.45) spawnVoxels(pl.x, pl.y + 14, '#facc15', 1, 40);
           if (!isRemote && (game.chips.flame_boots || 0) > 0) {
             pl.flameTick -= dt;
@@ -3164,6 +3547,7 @@
             b.vx = Math.cos(newA) * spd; b.vy = Math.sin(newA) * spd;
           }
         }
+        b.px = b.x; b.py = b.y;
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         if (b.life <= 0) { game.bullets.splice(i, 1); continue; }
 
@@ -3220,11 +3604,42 @@
         }
       }
 
-      // 7. Hazards (Airstrikes, Boss Zones, Black Holes, Flame Boots Patches)
+      // 7. Hazards (Airstrikes, Boss Zones, Black Holes, Flame/Ice/Poison Patches, Slash, Slam, Beam & Over-Wall Lob!)
       for (let i = game.hazards.length - 1; i >= 0; i--) {
         const h = game.hazards[i];
-        if (h.type === 'blast_ring' || h.type === 'lightning') {
+        if (h.type === 'blast_ring' || h.type === 'lightning' || h.type === 'slash_arc' || h.type === 'slam_ring' || h.type === 'beam_ray') {
           h.life -= dt; if (h.life <= 0) game.hazards.splice(i, 1);
+        } else if (h.type === 'lob_proj') {
+          h.t += dt;
+          const frac = Math.min(1, h.t / (h.dur || 0.46));
+          h.x = h.sx + (h.tx - h.sx) * frac;
+          h.y = h.sy + (h.ty - h.sy) * frac;
+          if (h.t >= (h.dur || 0.46)) {
+            explodeAt(h.tx, h.ty, h.r, h.dmg, h.owner, false);
+            spawnVoxels(h.tx, h.ty, '#4ade80', 14, 180);
+            game.hazards.push({
+              type: 'poison_pool', x: h.tx, y: h.ty, r: h.r, life: 3.2, maxLife: 3.2, tick: 0.12,
+              dmg: Math.max(24, Math.round(h.dmg * 0.34)), slow: h.slow || 1.0,
+              owner: h.owner, col: h.col || '#4ade80'
+            });
+            game.hazards.splice(i, 1);
+          }
+        } else if (h.type === 'poison_pool') {
+          h.life -= dt; h.tick -= dt;
+          if (h.tick <= 0) {
+            h.tick = 0.4;
+            const tgts = game.mode === 'pvp1v1'
+              ? [h.owner === 'remote' ? p : game.remotePlayer].filter(Boolean)
+              : (h.owner === 'player' || h.owner === 'remote' || h.owner === 'ally') ? game.enemies
+              : [p, game.remotePlayer, ...game.allies].filter(Boolean);
+            for (const e of tgts) {
+              if (!e.dead && Math.hypot(e.x - h.x, e.y - h.y) < h.r + (e.rad || 16)) {
+                damageEntity(e, h.dmg, h.owner, false, h.x, h.y);
+                e.slowT = Math.max(e.slowT || 0, h.slow || 1.0);
+              }
+            }
+          }
+          if (h.life <= 0) game.hazards.splice(i, 1);
         } else if (h.type === 'airstrike' || h.type === 'boss_zone') {
           h.t -= dt;
           if (h.t <= 0) { explodeAt(h.x, h.y, h.r, h.dmg, h.owner, h.type === 'airstrike'); game.hazards.splice(i, 1); }
@@ -3348,24 +3763,25 @@
       const rMin = Math.max(0, Math.floor((game.camY - halfH) / TILE) - 1);
       const rMax = Math.min(MAP_ROWS - 1, Math.ceil((game.camY + halfH) / TILE) + 1);
 
-      // 1. Floor & Water/Lava
+      // 1. Pixel-Art Minecraft Floor & Animated Water/Lava
+      const atlas = getTileAtlas(game.mapTheme);
       for (let r = rMin; r <= rMax; r++) {
         for (let c = cMin; c <= cMax; c++) {
           const x = c * TILE, y = r * TILE;
           const t = game.grid[r][c];
           if (t === 4) {
             ctx.fillStyle = theme.liquidA; ctx.fillRect(x, y, TILE, TILE);
-            const wave = Math.sin(now * 0.004 + c + r) * 4;
+            const wave = Math.sin(now * 0.0045 + c * 1.1 + r * 0.9) * 5;
             ctx.fillStyle = theme.liquidB;
-            ctx.fillRect(x + 8 + wave, y + 14, 18, 5);
-            ctx.fillRect(x + 22 - wave, y + 32, 16, 5);
+            ctx.fillRect(x + 6 + wave, y + 10, 20, 6);
+            ctx.fillRect(x + 22 - wave, y + 28, 18, 6);
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.fillRect(x + 12 + wave, y + 12, 8, 2);
+            ctx.fillRect(x + 26 - wave, y + 30, 8, 2);
           } else {
-            ctx.fillStyle = ((c + r) % 2 === 0) ? theme.floorA : theme.floorB;
-            ctx.fillRect(x, y, TILE, TILE);
-            if ((c * 7 + r * 13) % 5 === 0) {
-              ctx.fillStyle = theme.floorC;
-              ctx.fillRect(x + 10, y + 12, 8, 8); ctx.fillRect(x + 30, y + 28, 10, 6);
-            }
+            const fh = ((c * 73 + r * 151 + c * r * 17) & 31);
+            const idx = fh < 2 ? 5 : (fh % 5);
+            ctx.drawImage(atlas.floors[idx], x, y);
           }
         }
       }
@@ -3394,17 +3810,30 @@
         ctx.fillRect(-3, -1.5, 6, 3); ctx.restore();
       }
 
-      // 2. Manual Aim Laser Preview
+      // 2. Manual Aim Preview (Supports Melee Arc, Hammer 360° Ring, Over-Wall Throw Circle & Gun Laser!)
       const p = game.player;
-      if (game.joyR.active && game.joyR.moved && !p.dead) {
-        const w = p.wpn;
-        ctx.save(); ctx.translate(p.x, p.y - 4); ctx.rotate(p.aimAng);
-        if (w.count > 2) {
+      const aimP = getLocalPlayer() || p;
+      if (game.joyR.active && game.joyR.moved && aimP && !aimP.dead) {
+        const w = aimP.wpn;
+        ctx.save(); ctx.translate(aimP.x, aimP.y - 4); ctx.rotate(aimP.aimAng);
+        if (w.atkType === 'melee') {
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.20)'; ctx.strokeStyle = 'rgba(34, 211, 238, 0.85)'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, w.range || 125, -1.15, 1.15); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        } else if (w.atkType === 'hammer') {
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.18)'; ctx.strokeStyle = 'rgba(249, 115, 22, 0.85)'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(0, 0, w.range || 152, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (w.atkType === 'throw') {
+          const td = (w.range || 395) * 0.70;
+          ctx.strokeStyle = 'rgba(74, 222, 128, 0.75)'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(td, 0); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(74, 222, 128, 0.22)'; ctx.beginPath(); ctx.arc(td, 0, w.splash || 92, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (w.count > 2) {
           ctx.fillStyle = 'rgba(250, 204, 21, 0.16)'; ctx.strokeStyle = 'rgba(250, 204, 21, 0.72)'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, Math.min(340, w.range), -w.spread * 0.85, w.spread * 0.85); ctx.closePath();
           ctx.fill(); ctx.stroke();
         } else {
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.76)'; ctx.lineWidth = w.splash > 0 ? 5 : 3;
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.76)'; ctx.lineWidth = w.atkType === 'beam' ? 7 : w.splash > 0 ? 5 : 3;
           ctx.setLineDash([10, 6]); ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(Math.min(460, w.range), 0); ctx.stroke(); ctx.setLineDash([]);
         }
         ctx.restore();
@@ -3428,9 +3857,37 @@
         }
       }
 
-      // 3. Hazards Ground Telegraphs + Fire Patches + Frost Walker Ice Patches
+      // 3. Hazards Ground Telegraphs + Fire/Ice/Poison Patches + Volcanic Slam Cracks!
       for (const h of game.hazards) {
-        if (h.type === 'ice_patch') {
+        if (h.type === 'poison_pool') {
+          ctx.save(); ctx.globalAlpha = Math.min(0.75, h.life * 0.45);
+          ctx.fillStyle = 'rgba(22, 163, 74, 0.55)'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.stroke(); ctx.setLineDash([]);
+          for (let b = 0; b < 5; b++) {
+            const ba = b * 1.3 + now * 0.002;
+            const br = (h.r * 0.62) * ((Math.sin(now * 0.005 + b * 2) + 1) * 0.5);
+            const sz = 4 + Math.sin(now * 0.012 + b) * 3;
+            ctx.fillStyle = '#86efac';
+            ctx.beginPath(); ctx.arc(h.x + Math.cos(ba) * br, h.y + Math.sin(ba) * br, Math.max(2, sz), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        } else if (h.type === 'slam_ring') {
+          const frac = 1 - h.life / (h.maxLife || 0.42);
+          ctx.save(); ctx.globalAlpha = 1 - frac * 0.9;
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.25)';
+          ctx.beginPath(); ctx.arc(h.x, h.y, h.r * (0.4 + frac * 0.6), 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#f97316'; ctx.lineWidth = 8 * (1 - frac * 0.5);
+          ctx.beginPath(); ctx.arc(h.x, h.y, h.r * (0.35 + frac * 0.65), 0, Math.PI * 2); ctx.stroke();
+          // Volcanic fissure crack rays!
+          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3;
+          for (let k = 0; k < 8; k++) {
+            const ca = (k * Math.PI) / 4 + 0.2;
+            ctx.beginPath(); ctx.moveTo(h.x + Math.cos(ca) * 18, h.y + Math.sin(ca) * 18);
+            ctx.lineTo(h.x + Math.cos(ca) * h.r * (0.55 + frac * 0.4), h.y + Math.sin(ca) * h.r * (0.55 + frac * 0.4));
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (h.type === 'ice_patch') {
           ctx.save(); ctx.globalAlpha = Math.min(0.65, h.life * 0.4);
           ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2; ctx.stroke();
@@ -3476,23 +3933,25 @@
         ctx.restore();
       }
 
-      // 5. 2.5D Blocks (Walls, Rocks, Crates, TNT)
+      // 5. 2.5D Pixel-Art Minecraft Blocks (Brick Walls, Obsidian Rocks, Emerald Crates, TNT)
       for (let r = rMin; r <= rMax; r++) {
         for (let c = cMin; c <= cMax; c++) {
           const t = game.grid[r][c];
           if (t !== 1 && t !== 2 && t !== 5 && t !== 6) continue;
-          const x = c * TILE, y = r * TILE, h3d = 12;
-          ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(x + 4, y + 6, TILE, TILE);
+          const x = c * TILE, y = r * TILE, h3d = 13;
+          ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fillRect(x + 5, y + 6, TILE, TILE);
           if (t === 1 || t === 2) {
             ctx.fillStyle = t === 2 ? theme.rockSide : theme.wallSide; ctx.fillRect(x, y + TILE - h3d, TILE, h3d);
-            ctx.fillStyle = t === 2 ? theme.rockTop : theme.wallTop; ctx.fillRect(x, y - h3d, TILE, TILE);
-            ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2; ctx.strokeRect(x, y - h3d, TILE, TILE);
-            ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x + 4, y - h3d + 4, TILE - 8, 5);
+            ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x, y + TILE - 4, TILE, 4);
+            ctx.drawImage(t === 2 ? atlas.rockTop : atlas.wallTop, x, y - h3d);
+            const whp = game.crateHp[`${c},${r}`];
+            if (t === 1 && whp && whp < 450) {
+              ctx.strokeStyle = 'rgba(15,23,42,0.75)'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.moveTo(x + 12, y - h3d + 12); ctx.lineTo(x + 26, y - h3d + 24); ctx.lineTo(x + 38, y - h3d + 18); ctx.stroke();
+            }
           } else if (t === 5) {
-            ctx.fillStyle = '#78350f'; ctx.fillRect(x + 2, y + TILE - h3d, TILE - 4, h3d);
-            ctx.fillStyle = '#d97706'; ctx.fillRect(x + 2, y - h3d + 2, TILE - 4, TILE - 4);
-            ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3; ctx.strokeRect(x + 2, y - h3d + 2, TILE - 4, TILE - 4);
-            ctx.fillStyle = '#fde047'; ctx.font = '900 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚡', x + TILE / 2, y + TILE / 2 - 4);
+            ctx.fillStyle = '#78350f'; ctx.fillRect(x + 1, y + TILE - h3d, TILE - 2, h3d);
+            ctx.drawImage(atlas.crate, x, y - h3d);
             const curHp = game.crateHp[`${c},${r}`];
             if (curHp && curHp < 320) {
               ctx.fillStyle = '#0f172a'; ctx.fillRect(x + 6, y - h3d - 6, TILE - 12, 5);
@@ -3500,13 +3959,16 @@
             }
           } else if (t === 6) {
             const lit = game.tntFuses.some(f => f.c === c && f.r === r) && (Math.floor(now / 60) % 2 === 0);
-            ctx.fillStyle = lit ? '#ffffff' : '#991b1b'; ctx.fillRect(x + 3, y + TILE - h3d, TILE - 6, h3d);
-            ctx.fillStyle = lit ? '#ffffff' : '#dc2626'; ctx.fillRect(x + 3, y - h3d + 2, TILE - 6, TILE - 4);
+            ctx.fillStyle = lit ? '#ffffff' : '#991b1b'; ctx.fillRect(x + 2, y + TILE - h3d, TILE - 4, h3d);
+            ctx.fillStyle = lit ? '#ffffff' : '#dc2626'; ctx.fillRect(x + 2, y - h3d + 2, TILE - 4, TILE - 4);
             if (!lit) {
-              ctx.fillStyle = '#f8fafc'; ctx.fillRect(x + 3, y + 6, TILE - 6, 15);
-              ctx.fillStyle = '#0f172a'; ctx.font = '900 11px "Chakra Petch"'; ctx.textAlign = 'center'; ctx.fillText('TNT', x + TILE / 2, y + 18);
+              ctx.fillStyle = '#b91c1c';
+              for (let bx = 6; bx < TILE - 6; bx += 10) ctx.fillRect(x + bx, y - h3d + 4, 4, TILE - 8);
+              ctx.fillStyle = '#f8fafc'; ctx.fillRect(x + 2, y + 4, TILE - 4, 16);
+              ctx.fillStyle = '#0f172a'; ctx.font = '900 11px "Chakra Petch"'; ctx.textAlign = 'center'; ctx.fillText('TNT', x + TILE / 2, y + 16);
+              ctx.fillStyle = '#facc15'; ctx.fillRect(x + TILE / 2 - 2, y - h3d - 3, 4, 5);
             }
-            ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2.5; ctx.strokeRect(x + 3, y - h3d + 2, TILE - 6, TILE - 4);
+            ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2.5; ctx.strokeRect(x + 2, y - h3d + 2, TILE - 4, TILE - 4);
           }
         }
       }
@@ -3604,24 +4066,72 @@
         }
       }
 
-      // 8. Bushes Overlay
+      // 8. Pixel-Art Bushes Overlay (with gentle wind sway!)
       for (let r = rMin; r <= rMax; r++) {
         for (let c = cMin; c <= cMax; c++) {
           if (game.grid[r][c] !== 3) continue;
           const x = c * TILE, y = r * TILE;
-          const nearP = Math.hypot(x + TILE / 2 - p.x, y + TILE / 2 - p.y) < 88;
-          ctx.save(); ctx.globalAlpha = nearP ? 0.45 : 0.92;
-          ctx.fillStyle = theme.bushA; ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
-          ctx.fillStyle = theme.bushB;
-          ctx.fillRect(x + 6, y + 4, 14, 16); ctx.fillRect(x + 26, y + 8, 16, 18); ctx.fillRect(x + 12, y + 26, 22, 16);
+          const nearP = Math.hypot(x + TILE / 2 - lp.x, y + TILE / 2 - lp.y) < 88;
+          const sway = Math.sin(now * 0.0032 + c * 1.7 + r) * 1.6;
+          ctx.save(); ctx.globalAlpha = nearP ? 0.44 : 0.94;
+          ctx.drawImage(atlas.bush, x + sway, y);
           ctx.restore();
         }
       }
 
-      // 9. Bullets, Lightning & Blast Rings
+      // 9. Custom VFX Projectiles + Crescent Slashes + Parabolic Flasks + Rainbow Prism Beams!
       for (const b of game.bullets) {
-        ctx.save(); ctx.fillStyle = b.col; ctx.shadowColor = b.col; ctx.shadowBlur = 8;
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.rad, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        const ang = Math.atan2(b.vy || 0, b.vx || 1);
+        const vfx = b.vfx || 'bullet';
+        ctx.save();
+        if (vfx === 'rocket') {
+          ctx.translate(b.x, b.y); ctx.rotate(ang);
+          ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(-16 - Math.random() * 5, 0); ctx.lineTo(-7, -5); ctx.lineTo(-7, 5); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#475569'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+          ctx.fillRect(-8, -4.5, 14, 9); ctx.strokeRect(-8, -4.5, 14, 9);
+          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(6, -5); ctx.lineTo(14, 0); ctx.lineTo(6, 5); ctx.closePath(); ctx.fill();
+        } else if (vfx === 'shuriken') {
+          ctx.translate(b.x, b.y); ctx.rotate(now * 0.028 + b.x * 0.1);
+          ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let k = 0; k < 4; k++) {
+            const a1 = (k * Math.PI) / 2, a2 = a1 + Math.PI / 4;
+            ctx.lineTo(Math.cos(a1) * 11, Math.sin(a1) * 11);
+            ctx.lineTo(Math.cos(a2) * 3.5, Math.sin(a2) * 3.5);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (vfx === 'flame') {
+          const sz = (b.rad || 6) * 2.1;
+          ctx.globalAlpha = 0.82;
+          ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(b.x, b.y, sz, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(b.x, b.y, sz * 0.55, 0, Math.PI * 2); ctx.fill();
+        } else if (vfx === 'rail') {
+          ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+          ctx.shadowColor = '#facc15'; ctx.shadowBlur = 14;
+          ctx.beginPath(); ctx.moveTo(b.x - Math.cos(ang) * 34, b.y - Math.sin(ang) * 34); ctx.lineTo(b.x + Math.cos(ang) * 8, b.y + Math.sin(ang) * 8); ctx.stroke();
+          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 4; ctx.stroke();
+        } else if (vfx === 'sniper') {
+          ctx.strokeStyle = b.col || '#f43f5e'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+          ctx.shadowColor = b.col || '#f43f5e'; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.moveTo(b.x - Math.cos(ang) * 28, b.y - Math.sin(ang) * 28); ctx.lineTo(b.x + Math.cos(ang) * 6, b.y + Math.sin(ang) * 6); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+        } else if (vfx === 'frost') {
+          ctx.translate(b.x, b.y); ctx.rotate(ang);
+          ctx.fillStyle = '#67e8f9'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(0, -5.5); ctx.lineTo(-9, 0); ctx.lineTo(0, 5.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else {
+          // Sleek Elongated Glowing Tracer Bolt (No more plain boring dots!)
+          const tailLen = b.rad >= 8 ? 14 : 18;
+          ctx.strokeStyle = b.col || '#fde047'; ctx.lineWidth = Math.max(4, (b.rad || 5) * 1.35); ctx.lineCap = 'round';
+          ctx.shadowColor = b.col || '#fde047'; ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.moveTo(b.x - Math.cos(ang) * tailLen, b.y - Math.sin(ang) * tailLen);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(2.2, (b.rad || 5) * 0.55), 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
       }
       for (const h of game.hazards) {
         if (h.type === 'blast_ring') {
@@ -3633,6 +4143,46 @@
           ctx.beginPath(); ctx.moveTo(h.x1, h.y1);
           ctx.lineTo((h.x1 + h.x2) / 2 + (Math.random() - 0.5) * 18, (h.y1 + h.y2) / 2 + (Math.random() - 0.5) * 18);
           ctx.lineTo(h.x2, h.y2); ctx.stroke(); ctx.restore();
+        } else if (h.type === 'slash_arc') {
+          const frac = 1 - h.life / (h.maxLife || 0.22);
+          ctx.save(); ctx.translate(h.x, h.y); ctx.globalAlpha = 1 - frac * 0.85;
+          // Outer glowing diamond energy crescent!
+          ctx.strokeStyle = h.col || '#22d3ee'; ctx.lineWidth = 18 * (1 - frac * 0.45); ctx.lineCap = 'round';
+          ctx.shadowColor = h.col || '#22d3ee'; ctx.shadowBlur = 16;
+          ctx.beginPath(); ctx.arc(0, 0, h.r * (0.68 + frac * 0.28), h.ang - 1.15, h.ang + 1.15); ctx.stroke();
+          // Crisp white razor edge
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5 * (1 - frac * 0.5);
+          ctx.beginPath(); ctx.arc(0, 0, h.r * (0.76 + frac * 0.24), h.ang - 1.05, h.ang + 1.05); ctx.stroke();
+          ctx.restore();
+        } else if (h.type === 'lob_proj') {
+          const frac = Math.min(1, h.t / (h.dur || 0.46));
+          const lift = Math.sin(frac * Math.PI) * 105;
+          ctx.save();
+          // Landing warning ring
+          ctx.strokeStyle = 'rgba(74,222,128,0.85)'; ctx.fillStyle = 'rgba(74,222,128,0.16)'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(h.tx, h.ty, h.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Ground shadow under soaring flask
+          ctx.fillStyle = 'rgba(0,0,0,0.34)';
+          ctx.beginPath(); ctx.ellipse(h.x, h.y + 8, 12 * (1 - lift / 220), 6 * (1 - lift / 220), 0, 0, Math.PI * 2); ctx.fill();
+          // Spinning Alchemist Toxic Bottle high in the air (flies over walls!)
+          ctx.translate(h.x, h.y - lift); ctx.rotate(frac * Math.PI * 5);
+          ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#09090b'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 2, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-4, -12, 8, 6); ctx.strokeRect(-4, -12, 8, 6);
+          ctx.fillStyle = '#bbf7d0'; ctx.beginPath(); ctx.arc(-3, -1, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else if (h.type === 'beam_ray') {
+          const frac = 1 - h.life / (h.maxLife || 0.14);
+          const hue = h.hue || ((now * 0.35) % 360);
+          ctx.save(); ctx.globalAlpha = 1 - frac * 0.7; ctx.lineCap = 'round';
+          ctx.strokeStyle = `hsl(${hue}, 95%, 58%)`; ctx.lineWidth = 18 * (1 - frac * 0.4);
+          ctx.shadowColor = `hsl(${(hue + 40) % 360}, 95%, 65%)`; ctx.shadowBlur = 18;
+          ctx.beginPath(); ctx.moveTo(h.x1, h.y1); ctx.lineTo(h.x2, h.y2); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6 * (1 - frac * 0.4);
+          ctx.beginPath(); ctx.moveTo(h.x1, h.y1); ctx.lineTo(h.x2, h.y2); ctx.stroke();
+          // Impact starburst at beam tip
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(h.x2, h.y2, 11 * (1 - frac * 0.5), 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
         }
       }
 
@@ -3646,11 +4196,23 @@
         ctx.beginPath(); ctx.arc(cx, cy, game.poisonRadius, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
       }
 
-      // 11. Voxels & Floats
+      // 11. Voxels, Ambient World Motes & Floats
       for (const pt of game.particles) {
         ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.col;
         ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size); ctx.restore();
       }
+      // Subtle ambient fireflies (plains) / glowing embers (nether) / ender runes (end)!
+      const moteCol = game.mapTheme === 'nether' ? '#fb923c' : game.mapTheme === 'end' ? '#e879f9' : '#fef08a';
+      ctx.save();
+      for (let m = 0; m < 18; m++) {
+        const mx = ((m * 197 + now * 0.015 * ((m % 3) - 1)) % WORLD_W + WORLD_W) % WORLD_W;
+        const my = ((m * 131 - now * (0.012 + (m % 4) * 0.004)) % WORLD_H + WORLD_H) % WORLD_H;
+        if (Math.abs(mx - game.camX) > halfW + 40 || Math.abs(my - game.camY) > halfH + 40) continue;
+        ctx.globalAlpha = 0.25 + 0.45 * Math.abs(Math.sin(now * 0.003 + m * 1.9));
+        ctx.fillStyle = moteCol;
+        ctx.fillRect(mx, my, 4, 4);
+      }
+      ctx.restore();
       for (const fl of game.floats) {
         ctx.save(); ctx.globalAlpha = Math.min(1, fl.life * 1.6);
         ctx.font = `900 ${fl.big ? 18 : 13}px "Chakra Petch", "Noto Sans TC"`; ctx.textAlign = 'center';
@@ -3659,6 +4221,14 @@
       }
 
       ctx.restore();
+
+      // Subtle Cinematic Edge Vignette for Rich Atmospheric Depth!
+      const vig = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.36, cw / 2, ch / 2, Math.max(cw, ch) * 0.72);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(2,6,23,0.34)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, cw, ch);
+
       renderMinimap();
     }
 
@@ -4061,14 +4631,24 @@
           : '★3 覺醒：裝備屬性額外+20% · ★5 滿星神裝';
         const matCostTxt = req ? (req.bossCore > 0 ? `🔥${req.bossCore}` : `🔴${req.redstone}`) : '';
 
+        const atkBadges = {
+          melee:  '<span class="rounded px-1.5 py-0.2 text-[9px] font-black bg-cyan-900/90 text-cyan-200 border border-cyan-400/50">🗡️ 近戰劈彈</span>',
+          throw:  '<span class="rounded px-1.5 py-0.2 text-[9px] font-black bg-emerald-900/90 text-emerald-200 border border-emerald-400/50">🧪 越牆投擲</span>',
+          hammer: '<span class="rounded px-1.5 py-0.2 text-[9px] font-black bg-orange-900/90 text-orange-200 border border-orange-400/50">🔨 震地暈眩</span>',
+          beam:   '<span class="rounded px-1.5 py-0.2 text-[9px] font-black bg-fuchsia-900/90 text-fuchsia-200 border border-fuchsia-400/50">🌈 連續光束</span>',
+          gun:    '<span class="rounded px-1.5 py-0.2 text-[9px] font-black bg-slate-800 text-slate-300">🔫 射擊</span>'
+        };
+        const typeBadge = sub === 'weapons' ? (atkBadges[item.atkType || 'gun'] || '') : '';
+
         return `<div class="rounded-2xl bg-slate-900/95 border-2 ${own ? 'rar-' + item.rar : 'border-slate-700 opacity-60'} p-3 flex flex-col justify-between gap-2">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <div class="w-11 h-11 rounded-xl ${r.bg} border border-slate-600 flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1 flex-wrap">
                   <span class="text-sm font-black text-white truncate">${item.name}</span>
                   <span class="rounded px-1.5 py-0.2 text-[9px] font-black ${r.bg} ${r.text}">${item.rar}</span>
+                  ${typeBadge}
                 </div>
                 <div class="text-[10px] font-bold text-slate-300 mt-0.5">${statLine}</div>
               </div>
@@ -4289,9 +4869,17 @@
         const w = prevCv.width, h = prevCv.height;
         prevCtx.clearRect(0, 0, w, h);
         const px = w / 2, py = h * 0.74;
-        prevCtx.fillStyle = '#78350f'; prevCtx.fillRect(px - 62, py, 124, 26);
-        prevCtx.fillStyle = '#22c55e'; prevCtx.fillRect(px - 62, py - 10, 124, 14);
-        prevCtx.strokeStyle = '#0f172a'; prevCtx.lineWidth = 3; prevCtx.strokeRect(px - 62, py - 10, 124, 36);
+        // Glowing arena spotlight behind hero!
+        const rad = prevCtx.createRadialGradient(px, py - 35, 10, px, py - 35, 108);
+        rad.addColorStop(0, 'rgba(56,189,248,0.34)'); rad.addColorStop(1, 'rgba(56,189,248,0)');
+        prevCtx.fillStyle = rad; prevCtx.fillRect(0, 0, w, h);
+        // Minecraft Pixel Dirt + Grass Pedestal!
+        prevCtx.fillStyle = '#78350f'; prevCtx.fillRect(px - 68, py, 136, 28);
+        prevCtx.fillStyle = '#92400e';
+        for (let dx = -60; dx < 60; dx += 18) prevCtx.fillRect(px + dx, py + 8 + ((dx * 7) & 7), 8, 8);
+        prevCtx.fillStyle = '#22c55e'; prevCtx.fillRect(px - 68, py - 11, 136, 15);
+        prevCtx.fillStyle = '#4ade80'; prevCtx.fillRect(px - 64, py - 10, 128, 5);
+        prevCtx.strokeStyle = '#0f172a'; prevCtx.lineWidth = 3; prevCtx.strokeRect(px - 68, py - 11, 136, 39);
 
         drawVoxelChar(prevCtx, px, py - 30 + Math.sin(now * 0.004) * 4, {
           heroId: b.hero.id, now, starAura: b.starAura,
@@ -4391,10 +4979,12 @@
           fr: e.frozenT > 0 ? 1 : 0, eg: e.enraged ? 1 : 0, at: e.aimTelegraph || 0,
           sk: e.skin, sr: e.shirt, pn: e.pants, hr: e.hair
         })),
-        bl: game.bullets.slice(0, 48).map(b => [Math.round(b.x), Math.round(b.y), b.col, b.rad]),
-        hz: game.hazards.slice(0, 24).map(h => h.type === 'lightning'
-          ? { tp: h.type, x1: Math.round(h.x1), y1: Math.round(h.y1), x2: Math.round(h.x2), y2: Math.round(h.y2) }
-          : { tp: h.type, x: Math.round(h.x), y: Math.round(h.y), r: Math.round(h.r), t: +(h.t || h.life || 0.5).toFixed(2), ml: h.maxLife || 0.4, ow: h.owner || '', cl: h.col || '#fb923c' }),
+        bl: game.bullets.slice(0, 48).map(b => [Math.round(b.x), Math.round(b.y), Math.round(b.vx || 0), Math.round(b.vy || 0), b.col, b.rad, b.vfx || 'bullet']),
+        hz: game.hazards.slice(0, 28).map(h => (h.type === 'lightning' || h.type === 'beam_ray')
+          ? { tp: h.type, x1: Math.round(h.x1), y1: Math.round(h.y1), x2: Math.round(h.x2), y2: Math.round(h.y2), t: +(h.life || 0.14).toFixed(2), ml: h.maxLife || 0.14, hu: Math.round(h.hue || 180) }
+          : h.type === 'lob_proj'
+            ? { tp: h.type, x: Math.round(h.x), y: Math.round(h.y), tx: Math.round(h.tx), ty: Math.round(h.ty), r: Math.round(h.r), t: +(h.t || 0).toFixed(2), ml: h.dur || 0.46 }
+            : { tp: h.type, x: Math.round(h.x), y: Math.round(h.y), r: Math.round(h.r || 60), a: +(h.ang || 0).toFixed(2), t: +(h.t || h.life || 0.4).toFixed(2), ml: h.maxLife || 0.4, ow: h.owner || '', cl: h.col || '#fb923c' }),
         dr: game.drops.slice(0, 24).map(d => [Math.round(d.x), Math.round(d.y), d.type])
       };
       mpSend(snap);
@@ -4430,10 +5020,12 @@
         skin: e.sk, shirt: e.sr, pants: e.pn, hair: e.hr, dead: false
       }));
       game.bossRef = game.enemies.find(e => e.isBoss) || null;
-      game.bullets = (s.bl || []).map(b => ({ x: b[0], y: b[1], col: b[2], rad: b[3] }));
-      game.hazards = (s.hz || []).map(h => h.tp === 'lightning'
-        ? { type:'lightning', x1: h.x1, y1: h.y1, x2: h.x2, y2: h.y2 }
-        : { type: h.tp, x: h.x, y: h.y, r: h.r, t: h.t, life: h.t, maxLife: h.ml, owner: h.ow, col: h.cl });
+      game.bullets = (s.bl || []).map(b => ({ x: b[0], y: b[1], vx: b[2] || 0, vy: b[3] || 0, col: b[4], rad: b[5], vfx: b[6] || 'bullet' }));
+      game.hazards = (s.hz || []).map(h => (h.tp === 'lightning' || h.tp === 'beam_ray')
+        ? { type: h.tp, x1: h.x1, y1: h.y1, x2: h.x2, y2: h.y2, life: h.t, maxLife: h.ml, hue: h.hu }
+        : h.tp === 'lob_proj'
+          ? { type: h.tp, x: h.x, y: h.y, tx: h.tx, ty: h.ty, r: h.r, t: h.t, dur: h.ml }
+          : { type: h.tp, x: h.x, y: h.y, r: h.r, ang: h.a || 0, t: h.t, life: h.t, maxLife: h.ml, owner: h.ow, col: h.cl });
       game.drops = (s.dr || []).map(d => ({ x: d[0], y: d[1], type: d[2] }));
     }
 
