@@ -643,12 +643,12 @@
             <h2 class="title">方塊亂鬥特攻隊 BLOCK BRAWL</h2>
             <span class="play-chip">開戰 ▶</span>
           </div>
-          <p class="desc">Minecraft 方塊畫風 × 荒野亂鬥 × Roblox 抽卡養成！含「關卡打王（每波晶片三選一）＋3v3 寶石爭奪＋10人毒圈吃雞」三大模式、12 把神槍、8 位大絕英雄、可視化裝備與 18 段熱血電競播報！</p>
+          <p class="desc">v3.5 好友連線大改版！支援免伺服器「🌐 好友 1v1 單挑 BO3 ＆ 2P 協力打王」！全新 4 槽武器組裝、Minecraft 裝備附魔台（不死圖騰／冰霜行者）、紅石英雄天賦、星級覺醒光環與 12 種立體敵人！</p>
           <div id="brawl-record" class="record-pill"></div>
           <div class="tags">
-            <span class="tag tag-mint">💎 3v3 寶石＋吃雞＋打王</span>
-            <span class="tag tag-amber">⚡ 晶片構築＆雙保底</span>
-            <span class="tag tag-purple">🎁 12神槍＋8英雄</span>
+            <span class="tag tag-mint">🌐 好友 1v1＋2P 打王</span>
+            <span class="tag tag-amber">🔧 組裝＋✨ 裝備附魔</span>
+            <span class="tag tag-purple">⭐ 星級覺醒＋12種敵人</span>
           </div>
         </div>
       </a>
@@ -744,12 +744,12 @@
         qel.textContent = `🎓 ${qSave.bestDegreeLabel || '挑戰中'} · 🏆 ${qSave.bestScore || 0}分 · 📚 ${seen}/500題`;
         qel.style.display = 'inline-block';
       }
-      const bSave = JSON.parse(localStorage.getItem('fg_block_brawl_v1') || 'null');
+      const bSave = JSON.parse(localStorage.getItem('fg_block_brawl_v3') || 'null');
       if (bSave && ((bSave.trophies || 0) > 0 || (bSave.stats && bSave.stats.kills > 0) || (bSave.ownedWeapons && Object.keys(bSave.ownedWeapons).length > 1))) {
         const bel = document.getElementById('brawl-record');
         const wCnt = bSave.ownedWeapons ? Object.keys(bSave.ownedWeapons).length : 1;
-        const hCnt = bSave.ownedHeroes ? Object.keys(bSave.ownedHeroes).length : 1;
-        bel.textContent = `🏆 ${bSave.trophies || 0} 獎盃 · 🔫 武器 ${wCnt}/12 · 🧱 英雄 ${hCnt}/8`;
+        const pCnt = bSave.ownedParts ? bSave.ownedParts.length : 4;
+        bel.textContent = `🏆 ${bSave.trophies || 0} 獎盃 · 🔫 武器 ${wCnt}/12 · 🔧 零件 ${pCnt}/16`;
         bel.style.display = 'inline-block';
       }
     } catch (_) {}
