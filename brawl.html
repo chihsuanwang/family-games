@@ -854,21 +854,261 @@
       } catch (_) {}
     }
 
-    // -------------------- SYNTH GUNFIRE + 18 ESPORTS ANNOUNCER MP3s --------------------
+    // -------------------- STUDIO-GRADE 3-STAGE DYNAMIC BGM + SYNTH SFX + 18 ESPORTS MP3s --------------------
     class BrawlAudio {
-      constructor() { this.ctx = null; this.voice = new Audio(); this.lastVoiceAt = 0; }
+      constructor() {
+        this.ctx = null;
+        this.voice = new Audio();
+        this.lastVoiceAt = 0;
+        this.bgmMode = 'lobby'; // 'lobby' | 'battle' | 'boss' | 'off'
+        this.bgmStep = 0;
+        this.bgmNextTime = 0;
+        this.bgmTimer = null;
+        this.bgmMaster = null;
+        this.bgmBus = null;
+        this.echoIn = null;
+        this.noiseBuf = null;
+        this.duckUntil = 0;
+      }
+      midiToHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
       unlock() {
         if (!this.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) this.ctx = new AC();
+          if (AC) {
+            this.ctx = new AC();
+            this.initBgmGraph();
+          }
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        if (this.ctx && !this.bgmTimer) this.startBgmLoop();
+        this.syncMuteGain();
+      }
+      initBgmGraph() {
+        const ctx = this.ctx;
+        // Reusable 0.5s white-noise buffer for silky drums (avoids per-hit GC!)
+        const n = Math.floor(ctx.sampleRate * 0.5);
+        this.noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
+        const ch = this.noiseBuf.getChannelData(0);
+        for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+
+        // Warm Master Bus: Gentle Low-Pass (eliminates harsh robotic highs!) + Subtle Studio Echo!
+        this.bgmMaster = ctx.createGain();
+        this.bgmMaster.gain.value = save.muted ? 0.0001 : 0.44;
+        this.bgmMaster.connect(ctx.destination);
+
+        const warmLPF = ctx.createBiquadFilter();
+        warmLPF.type = 'lowpass'; warmLPF.frequency.value = 3400; warmLPF.Q.value = 0.55;
+        warmLPF.connect(this.bgmMaster);
+        this.bgmBus = warmLPF;
+
+        // Lush Warm Delay/Echo Send for Melodies & Chords
+        const delay = ctx.createDelay(0.6); delay.delayTime.value = 0.24;
+        const echoLPF = ctx.createBiquadFilter(); echoLPF.type = 'lowpass'; echoLPF.frequency.value = 1850;
+        const echoFb = ctx.createGain(); echoFb.gain.value = 0.24;
+        const echoWet = ctx.createGain(); echoWet.gain.value = 0.24;
+        delay.connect(echoLPF);
+        echoLPF.connect(echoFb); echoFb.connect(delay);
+        echoLPF.connect(echoWet); echoWet.connect(this.bgmMaster);
+        this.echoIn = delay;
+      }
+      syncMuteGain() {
+        if (!this.ctx || !this.bgmMaster) return;
+        const now = this.ctx.currentTime;
+        const ducked = performance.now() < this.duckUntil;
+        const target = (save.muted || document.hidden || this.bgmMode === 'off') ? 0.0001 : (ducked ? 0.16 : 0.44);
+        this.bgmMaster.gain.setTargetAtTime(target, now, 0.08);
+      }
+      setBgmMode(mode) {
+        if (this.bgmMode === mode) return;
+        this.bgmMode = mode;
+        this.bgmStep = 0;
+        if (this.ctx) this.bgmNextTime = Math.max(this.ctx.currentTime + 0.04, this.bgmNextTime);
+        this.syncMuteGain();
+      }
+      startBgmLoop() {
+        if (this.bgmTimer || !this.ctx) return;
+        this.bgmNextTime = this.ctx.currentTime + 0.08;
+        this.bgmTimer = setInterval(() => this.schedulerTick(), 40);
+      }
+      schedulerTick() {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        this.syncMuteGain();
+        if (save.muted || document.hidden || this.bgmMode === 'off') {
+          this.bgmNextTime = this.ctx.currentTime + 0.1;
+          return;
+        }
+        const bpm = this.bgmMode === 'boss' ? 148 : this.bgmMode === 'battle' ? 134 : 114;
+        const stepDur = 60 / bpm / 4; // 16th-note resolution
+        if (this.bgmNextTime < this.ctx.currentTime - 0.2) this.bgmNextTime = this.ctx.currentTime + 0.04;
+        while (this.bgmNextTime < this.ctx.currentTime + 0.16) {
+          this.playBgmStep(this.bgmMode, this.bgmStep, this.bgmNextTime, stepDur);
+          this.bgmNextTime += stepDur;
+          this.bgmStep = (this.bgmStep + 1) % 64;
+        }
+      }
+      // --- Warm Studio Instruments (Zero harsh unfiltered square-wave beeps!) ---
+      bgmKick(t, vol = 0.42) {
+        const ctx = this.ctx;
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(148, t);
+        osc.frequency.exponentialRampToValueAtTime(42, t + 0.11);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+        osc.connect(g); g.connect(this.bgmBus);
+        osc.start(t); osc.stop(t + 0.19);
+      }
+      bgmSnare(t, vol = 0.20) {
+        const ctx = this.ctx;
+        // Crisp filtered noise snap
+        const src = ctx.createBufferSource(); src.buffer = this.noiseBuf;
+        const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1950; flt.Q.value = 0.8;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        src.connect(flt); flt.connect(g); g.connect(this.bgmBus);
+        src.start(t); src.stop(t + 0.13);
+        // Warm drum body thump
+        const body = ctx.createOscillator(), bg = ctx.createGain();
+        body.type = 'triangle';
+        body.frequency.setValueAtTime(210, t); body.frequency.exponentialRampToValueAtTime(115, t + 0.07);
+        bg.gain.setValueAtTime(vol * 0.65, t); bg.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+        body.connect(bg); bg.connect(this.bgmBus);
+        body.start(t); body.stop(t + 0.09);
+      }
+      bgmHat(t, vol = 0.075, open = false) {
+        const ctx = this.ctx;
+        const src = ctx.createBufferSource(); src.buffer = this.noiseBuf;
+        const flt = ctx.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = 6800;
+        const g = ctx.createGain();
+        const dur = open ? 0.095 : 0.032;
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        src.connect(flt); flt.connect(g); g.connect(this.bgmBus);
+        src.start(t); src.stop(t + dur + 0.01);
+      }
+      bgmBass(t, midi, dur, vol = 0.28) {
+        const ctx = this.ctx, hz = this.midiToHz(midi);
+        const sub = ctx.createOscillator(), mid = ctx.createOscillator();
+        const lpf = ctx.createBiquadFilter(), g = ctx.createGain();
+        sub.type = 'triangle'; sub.frequency.setValueAtTime(hz, t);
+        mid.type = 'sawtooth'; mid.frequency.setValueAtTime(hz * 1.002, t);
+        lpf.type = 'lowpass'; lpf.Q.value = 1.6;
+        lpf.frequency.setValueAtTime(640, t);
+        lpf.frequency.exponentialRampToValueAtTime(210, t + Math.min(dur, 0.22));
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        sub.connect(lpf); mid.connect(lpf); lpf.connect(g); g.connect(this.bgmBus);
+        sub.start(t); mid.start(t); sub.stop(t + dur + 0.02); mid.stop(t + dur + 0.02);
+      }
+      bgmChord(t, midis, dur, vol = 0.105) {
+        const ctx = this.ctx;
+        const lpf = ctx.createBiquadFilter(), g = ctx.createGain();
+        lpf.type = 'lowpass'; lpf.Q.value = 0.7;
+        lpf.frequency.setValueAtTime(1650, t);
+        lpf.frequency.exponentialRampToValueAtTime(760, t + dur);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        lpf.connect(g); g.connect(this.bgmBus); g.connect(this.echoIn);
+        midis.forEach(m => {
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(this.midiToHz(m), t);
+          osc.connect(lpf); osc.start(t); osc.stop(t + dur + 0.02);
+        });
+      }
+      bgmLead(t, midi, dur, vol = 0.16, bright = 2400) {
+        const ctx = this.ctx, hz = this.midiToHz(midi);
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+        const lpf = ctx.createBiquadFilter(), g = ctx.createGain();
+        // Dual slightly detuned warm synth lead (rich lush chorus feel, zero harsh robot buzz!)
+        o1.type = 'triangle'; o1.frequency.setValueAtTime(hz, t);
+        o2.type = 'sawtooth'; o2.frequency.setValueAtTime(hz * 1.004, t);
+        const o2g = ctx.createGain(); o2g.gain.value = 0.34;
+        lpf.type = 'lowpass'; lpf.Q.value = 1.2;
+        lpf.frequency.setValueAtTime(bright, t);
+        lpf.frequency.exponentialRampToValueAtTime(880, t + Math.min(dur, 0.28));
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.014);
+        g.gain.exponentialRampToValueAtTime(vol * 0.45, t + dur * 0.65);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o1.connect(lpf); o2.connect(o2g); o2g.connect(lpf);
+        lpf.connect(g); g.connect(this.bgmBus); g.connect(this.echoIn);
+        o1.start(t); o2.start(t); o1.stop(t + dur + 0.02); o2.stop(t + dur + 0.02);
+      }
+      playBgmStep(mode, s, t, sd) {
+        const bar = Math.floor(s / 16); // 0..3
+        const st = s % 16;              // 0..15
+
+        if (mode === 'lobby') {
+          // 🎵 LOBBY: Sunny Heroic Adventure Groove (Am7 - Fmaj7 - Cmaj7 - G6, 114 BPM)
+          if (st === 0 || st === 6 || st === 8) this.bgmKick(t, st === 0 ? 0.36 : 0.28);
+          if (st === 4 || st === 12) this.bgmSnare(t, 0.14);
+          if (st % 2 === 0) this.bgmHat(t, st % 4 === 2 ? 0.065 : 0.035, st === 14);
+          const roots = [45, 41, 48, 43]; // A2, F2, C3, G2
+          const chords = [[57,60,64,67], [53,57,60,64], [60,64,67,71], [55,59,62,64]];
+          if (st === 0 || st === 6 || st === 10) this.bgmBass(t, roots[bar] + (st === 10 ? 12 : 0), sd * 2.4, 0.24);
+          if (st === 0 || st === 10) this.bgmChord(t, chords[bar], sd * 5.2, 0.095);
+          // Catchy melodic hook (64-step 4-bar phrase)
+          const mel = {
+            0:[69,2], 3:[72,2], 6:[76,2], 8:[79,3], 12:[76,2], 14:[72,2],
+            16:[69,2], 19:[72,2], 22:[74,2], 24:[76,4], 30:[72,2],
+            32:[72,2], 35:[76,2], 38:[79,2], 40:[81,3], 44:[79,2], 46:[76,2],
+            48:[74,3], 52:[76,2], 54:[74,2], 56:[72,3], 60:[71,3]
+          };
+          if (mel[s]) this.bgmLead(t, mel[s][0], sd * mel[s][1] * 1.15, 0.135, 2200);
+        } else if (mode === 'battle') {
+          // 🔥 BATTLE: High-Energy Heroic Esports Action Anthem (Dm - Bb - F - C / A7, 134 BPM)
+          if (st % 4 === 0 || (bar === 3 && st === 14)) this.bgmKick(t, 0.44);
+          if (st === 4 || st === 12 || (bar === 3 && st === 15)) this.bgmSnare(t, 0.22);
+          this.bgmHat(t, st % 2 === 1 ? 0.068 : 0.032, st === 14);
+          const roots = [38, 34, 41, 36]; // D2, Bb1, F2, C2
+          const chords = [[62,65,69], [58,62,65], [60,65,69], [60,64,67]];
+          // Driving bouncy octave EDM bassline
+          if (st % 2 === 0) {
+            const oct = (st % 4 === 2) ? 12 : 0;
+            this.bgmBass(t, roots[bar] + oct, sd * 1.85, 0.29);
+          }
+          // Energetic rhythmic synth chord stabs
+          if (st === 0 || st === 6 || st === 12) this.bgmChord(t, chords[bar], sd * 3.4, 0.11);
+          // Soaring Heroic Chorus Lead!
+          const mel = {
+            0:[69,2], 2:[74,2], 4:[77,2], 6:[76,2], 8:[74,3], 12:[72,2], 14:[69,2],
+            16:[70,2], 18:[74,2], 20:[77,2], 22:[79,2], 24:[81,4], 28:[79,2], 30:[77,2],
+            32:[81,2], 34:[81,2], 36:[79,2], 38:[77,2], 40:[76,3], 44:[72,2], 46:[74,2],
+            48:[76,2], 50:[79,2], 52:[77,2], 54:[76,2], 56:[74,4], 60:[76,2], 62:[73,2]
+          };
+          if (mel[s]) this.bgmLead(t, mel[s][0], sd * mel[s][1] * 1.15, 0.165, 2750);
+        } else if (mode === 'boss') {
+          // 👑 BOSS: Epic Final Showdown (Em - C - D - B7, 148 BPM!)
+          if (st % 4 === 0 || st === 10 || st === 14) this.bgmKick(t, 0.48);
+          if (st === 4 || st === 12 || (bar === 3 && (st === 14 || st === 15))) this.bgmSnare(t, 0.25);
+          this.bgmHat(t, st % 2 === 1 ? 0.075 : 0.04, st === 6 || st === 14);
+          const roots = [40, 36, 38, 35]; // E2, C2, D2, B1
+          const chords = [[64,67,71], [60,64,67], [62,66,69], [59,63,66]];
+          // Relentless pounding 8th-note boss bass
+          if (st % 2 === 0) {
+            const lift = st === 14 ? 7 : (st % 4 === 2 ? 12 : 0);
+            this.bgmBass(t, roots[bar] + lift, sd * 1.65, 0.32);
+          }
+          if (st === 0 || st === 3 || st === 6 || st === 12) this.bgmChord(t, chords[bar], sd * 2.5, 0.12);
+          // Thrilling Boss Fight Heroic Lead Riff!
+          const mel = {
+            0:[76,2], 2:[79,2], 4:[83,2], 6:[81,2], 8:[79,2], 10:[78,2], 12:[76,3],
+            16:[76,2], 18:[79,2], 20:[84,3], 24:[83,2], 26:[81,2], 28:[79,3],
+            32:[74,2], 34:[78,2], 36:[81,2], 38:[83,2], 40:[81,2], 42:[79,2], 44:[78,3],
+            48:[75,2], 50:[78,2], 52:[83,2], 54:[81,2], 56:[79,2], 58:[78,2], 60:[83,4]
+          };
+          if (mel[s]) this.bgmLead(t, mel[s][0], sd * mel[s][1] * 1.12, 0.175, 3100);
+        }
       }
       speak(clip, priority = false) {
         if (save.muted || !clip) return;
         const now = performance.now();
         if (!priority && now - this.lastVoiceAt < 1400) return;
         this.lastVoiceAt = now;
+        this.duckUntil = now + 1700;
+        this.syncMuteGain();
         try {
           this.voice.pause();
           this.voice.src = `audio/brawl/${clip}.mp3?v=2`;
@@ -1739,6 +1979,7 @@
       active: false, paused: false, over: false, orientDismissed: false,
       mode: 'campaign', diff: 'ch1', mapTheme: 'plains',
       grid: [], crateHp: {}, tntFuses: [],
+      flowDist: null, flowUpdatedAt: 0,
       player: null,
       remotePlayer: null, // P2 Guest in 1v1 PvP / 2P Co-op!
       mpScoreHost: 0, mpScoreGuest: 0, mpRoundResetT: 0,
@@ -1768,6 +2009,94 @@
     }
     function isSolidTile(t) { return t === 1 || t === 2 || t === 4 || t === 5 || t === 6; }
     function isBulletBlocked(t) { return t === 1 || t === 2 || t === 5 || t === 6; }
+
+    // -------------------- SMART ENEMY PATHFINDING: BFS FLOW FIELD + LINE-OF-SIGHT! --------------------
+    function hasLineOfSight(x1, y1, x2, y2, checkSolid = false) {
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const steps = Math.max(1, Math.ceil(dist / 16));
+      for (let i = 1; i < steps; i++) {
+        const f = i / steps;
+        const t = tileAt(Math.floor((x1 + (x2 - x1) * f) / TILE), Math.floor((y1 + (y2 - y1) * f) / TILE));
+        if (checkSolid ? isSolidTile(t) : isBulletBlocked(t)) return false;
+      }
+      return true;
+    }
+
+    function hasWalkLineOfSight(x1, y1, x2, y2, rad = 14) {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const px = -Math.sin(ang) * (rad * 0.72), py = Math.cos(ang) * (rad * 0.72);
+      return hasLineOfSight(x1, y1, x2, y2, true)
+        && hasLineOfSight(x1 + px, y1 + py, x2 + px, y2 + py, true)
+        && hasLineOfSight(x1 - px, y1 - py, x2 - px, y2 - py, true);
+    }
+
+    function updateEnemyFlowField(now, force = false) {
+      if (!force && game.flowDist && now - (game.flowUpdatedAt || 0) < 220) return;
+      game.flowUpdatedAt = now;
+      if (!game.flowDist) game.flowDist = new Int16Array(MAP_COLS * MAP_ROWS);
+      const distArr = game.flowDist;
+      distArr.fill(9999);
+      const q = new Int16Array(MAP_COLS * MAP_ROWS);
+      let head = 0, tail = 0;
+
+      const seeds = [game.player, (game.mode === 'coop' ? game.remotePlayer : null)].filter(pl => pl && !pl.dead);
+      for (const pl of seeds) {
+        const sc = Math.max(1, Math.min(MAP_COLS - 2, Math.floor(pl.x / TILE)));
+        const sr = Math.max(1, Math.min(MAP_ROWS - 2, Math.floor(pl.y / TILE)));
+        const idx = sr * MAP_COLS + sc;
+        if (distArr[idx] > 0) { distArr[idx] = 0; q[tail++] = idx; }
+      }
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+      while (head < tail) {
+        const cur = q[head++];
+        const cc = cur % MAP_COLS, cr = (cur / MAP_COLS) | 0;
+        const nd = distArr[cur] + 1;
+        for (let k = 0; k < 4; k++) {
+          const nc = cc + dirs[k][0], nr = cr + dirs[k][1];
+          if (nc <= 0 || nr <= 0 || nc >= MAP_COLS - 1 || nr >= MAP_ROWS - 1) continue;
+          const ni = nr * MAP_COLS + nc;
+          if (distArr[ni] <= nd) continue;
+          if (isSolidTile(tileAt(nc, nr))) continue;
+          distArr[ni] = nd;
+          q[tail++] = ni;
+        }
+      }
+    }
+
+    function getFlowMoveAngle(ent, tx, ty) {
+      if (ent.flying) return Math.atan2(ty - ent.y, tx - ent.x);
+      // Direct smooth walk when clearly unobstructed and not recovering from a corner snag
+      if ((ent.stuckBoostT || 0) <= 0 && hasWalkLineOfSight(ent.x, ent.y, tx, ty, ent.rad || 16)) {
+        return Math.atan2(ty - ent.y, tx - ent.x);
+      }
+      const distArr = game.flowDist;
+      if (!distArr) return Math.atan2(ty - ent.y, tx - ent.x);
+      const ec = Math.max(1, Math.min(MAP_COLS - 2, Math.floor(ent.x / TILE)));
+      const er = Math.max(1, Math.min(MAP_ROWS - 2, Math.floor(ent.y / TILE)));
+      const curD = distArr[er * MAP_COLS + ec];
+      let bestC = ec, bestR = er, bestD = curD, bestDistToGoal = Math.hypot((ec + 0.5) * TILE - tx, (er + 0.5) * TILE - ty);
+
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dc === 0 && dr === 0) continue;
+          const nc = ec + dc, nr = er + dr;
+          if (nc <= 0 || nr <= 0 || nc >= MAP_COLS - 1 || nr >= MAP_ROWS - 1) continue;
+          if (isSolidTile(tileAt(nc, nr))) continue;
+          // Prevent diagonal corner clipping against L-shaped walls!
+          if (dc !== 0 && dr !== 0 && (isSolidTile(tileAt(ec + dc, er)) || isSolidTile(tileAt(ec, er + dr)))) continue;
+          const nd = distArr[nr * MAP_COLS + nc];
+          if (nd >= 9999) continue;
+          const gx = (nc + 0.5) * TILE, gy = (nr + 0.5) * TILE;
+          const dg = Math.hypot(gx - tx, gy - ty);
+          if (nd < bestD || (nd === bestD && dg < bestDistToGoal - 4)) {
+            bestD = nd; bestC = nc; bestR = nr; bestDistToGoal = dg;
+          }
+        }
+      }
+      if (bestC === ec && bestR === er) return Math.atan2(ty - ent.y, tx - ent.x);
+      const wx = (bestC + 0.5) * TILE, wy = (bestR + 0.5) * TILE;
+      return Math.atan2(wy - ent.y, wx - ent.x);
+    }
 
     function generateArenaMap(mode) {
       game.grid = Array.from({ length: MAP_ROWS }, () => Array(MAP_COLS).fill(0));
@@ -3406,43 +3735,66 @@
         }
       }
 
-      // 5. Update Allies (3v3) & Enemies
+      // 5. Update Allies (3v3) & Smart Wall-Avoiding Enemies (BFS Flow Field + LOS!)
       for (const al of game.allies) stepBrawlerBot(al, dt, now);
 
-      const pInBush = tileAt(Math.floor(p.x / TILE), Math.floor(p.y / TILE)) === 3 && (p.stealthBrokenT || 0) <= 0;
+      if (game.mode === 'campaign' || game.mode === 'coop') updateEnemyFlowField(now);
+      const humanTargets = [p, (game.mode === 'coop' ? game.remotePlayer : null)].filter(pl => pl && !pl.dead);
       for (const e of game.enemies) {
         if (e.isBot) { stepBrawlerBot(e, dt, now); continue; }
         if (e.dead) continue;
         if (e.flashT > 0) e.flashT = Math.max(0, e.flashT - dt);
         if (e.slowT > 0) e.slowT = Math.max(0, e.slowT - dt);
+        if (e.stuckBoostT > 0) e.stuckBoostT = Math.max(0, e.stuckBoostT - dt);
         if (e.frozenT > 0) { e.frozenT = Math.max(0, e.frozenT - dt); continue; }
 
+        // Pick closest alive human target (supports both Solo & 2P Co-op!)
+        let tgt = p;
+        if (humanTargets.length > 0) {
+          tgt = humanTargets[0];
+          let minD = Math.hypot(tgt.x - e.x, tgt.y - e.y);
+          for (let ti = 1; ti < humanTargets.length; ti++) {
+            const d2 = Math.hypot(humanTargets[ti].x - e.x, humanTargets[ti].y - e.y);
+            if (d2 < minD) { minD = d2; tgt = humanTargets[ti]; }
+          }
+        }
         const effSpd = e.spd * (e.slowT > 0 ? 0.55 : 1);
-        const dx = p.x - e.x, dy = p.y - e.y;
+        const dx = tgt.x - e.x, dy = tgt.y - e.y;
         const dist = Math.hypot(dx, dy);
-        const canSee = !p.dead && (!pInBush || dist < 165 || e.isBoss);
+        const tgtInBush = !tgt.dead && tileAt(Math.floor(tgt.x / TILE), Math.floor(tgt.y / TILE)) === 3 && (tgt.stealthBrokenT || 0) <= 0;
+        const canSee = !tgt.dead && (!tgtInBush || dist < 175 || e.isBoss);
         const ang = Math.atan2(dy, dx);
+        const hasLOS = e.flying || hasLineOfSight(e.x, e.y, tgt.x, tgt.y, false);
+        const pathAng = getFlowMoveAngle(e, tgt.x, tgt.y);
         if (canSee) e.aimAng = ang;
+
+        // Anti-Stuck Detector: if enemy tried to walk and barely moved, force strict Flow Field detour!
+        const prevX = e.x, prevY = e.y;
+        let triedWalk = false;
 
         if (e.isBoss) {
           const rage = e.hp < e.maxHp * 0.5 ? 1.25 : 1.0;
           e.enraged = rage > 1;
-          if (dist > 155) { moveWithCollide(e, Math.cos(ang) * effSpd * rage * dt, Math.sin(ang) * effSpd * rage * dt); e.walkPhase += dt * 8; }
+          if (dist > 155 || !hasLOS) {
+            const bossAng = hasLOS ? ang : pathAng;
+            moveWithCollide(e, Math.cos(bossAng) * effSpd * rage * dt, Math.sin(bossAng) * effSpd * rage * dt);
+            e.walkPhase += dt * 8; triedWalk = true;
+          }
           e.atkCd -= dt; e.specialCd -= dt;
-          if (e.atkCd <= 0) {
+          if (e.atkCd <= 0 && !tgt.dead) {
             e.atkCd = e.cd / rage;
             const spreadN = e.kind === 'dragon' ? 5 : e.kind === 'magma' ? 4 : e.kind === 'wither' ? 3 : 4;
             for (let k = 0; k < spreadN; k++) {
               const ba = ang + ((k / (spreadN - 1)) - 0.5) * 0.72;
               const bCol = e.kind === 'dragon' ? '#e879f9' : e.kind === 'magma' ? '#ef4444' : e.kind === 'wither' ? '#38bdf8' : '#f97316';
-              game.bullets.push({ x:e.x, y:e.y, vx:Math.cos(ba)*420, vy:Math.sin(ba)*420, dmg:e.dmg, crit:false, owner:'enemy', col: bCol, rad:9, life:1.7, pierce:1, hitSet:new Set(), splash: e.kind === 'magma' ? 45 : 0, slow:0, chain:0, breaksWall:false });
+              game.bullets.push({ x:e.x, y:e.y, px:e.x, py:e.y, vx:Math.cos(ba)*420, vy:Math.sin(ba)*420, dmg:e.dmg, crit:false, owner:'enemy', col: bCol, rad:9, life:1.7, pierce:1, hitSet:new Set(), splash: e.kind === 'magma' ? 45 : 0, slow:0, chain:0, breaksWall:false });
             }
             audio.playGun('rocket');
           }
-          if (e.specialCd <= 0) {
+          if (e.specialCd <= 0 && !tgt.dead) {
             e.specialCd = 4.6 / rage;
             for (let m = 0; m < (rage > 1 ? 3 : 2); m++) {
-              game.hazards.push({ type:'boss_zone', x: p.x + (Math.random()-0.5)*140, y: p.y + (Math.random()-0.5)*140, r: 85, t: 1.05, dmg: Math.round(e.dmg * 1.35), owner:'enemy' });
+              game.hazards.push({ type:'boss_zone', x: tgt.x + (Math.random()-0.5)*140, y: tgt.y + (Math.random()-0.5)*140, r: 85, t: 1.05, dmg: Math.round(e.dmg * 1.35), owner:'enemy' });
             }
             if (game.enemies.filter(x => !x.dead).length < 7) {
               const summonKind = e.kind === 'magma' ? 'slime' : e.kind === 'wither' ? 'creeper' : e.kind === 'dragon' ? 'ender' : 'spider';
@@ -3453,13 +3805,14 @@
           if (e.fuseT > 0) {
             e.fuseT -= dt; e.flashT = (Math.floor(e.fuseT * 18) % 2 === 0) ? 0.1 : 0;
             if (e.fuseT <= 0) { e.dead = true; explodeAt(e.x, e.y, 120, e.dmg, 'enemy', true); }
-          } else if (canSee) {
-            moveWithCollide(e, Math.cos(ang) * effSpd * dt, Math.sin(ang) * effSpd * dt); e.walkPhase += dt * 13;
-            if (dist < e.range) { e.fuseT = 0.62; audio.tone(600, 980, 0.25, 'sawtooth', 0.1); }
+          } else if (!tgt.dead) {
+            const spdM = canSee ? 1.0 : 0.78;
+            moveWithCollide(e, Math.cos(pathAng) * effSpd * spdM * dt, Math.sin(pathAng) * effSpd * spdM * dt);
+            e.walkPhase += dt * 13; e.aimAng = pathAng; triedWalk = true;
+            if (canSee && dist < e.range) { e.fuseT = 0.62; audio.tone(600, 980, 0.25, 'sawtooth', 0.1); }
           }
         } else if (e.kind === 'healer') {
           e.atkCd -= dt; e.healBeamT = Math.max(0, (e.healBeamT || 0) - dt);
-          // Find most injured nearby ally mob!
           let inj = null, bestRatio = 0.92;
           for (const o of game.enemies) {
             if (o === e || o.dead || o.isBoss) continue;
@@ -3470,60 +3823,95 @@
             const healAmt = Math.round(inj.maxHp * 0.26);
             inj.hp = Math.min(inj.maxHp, inj.hp + healAmt);
             spawnFloat(inj.x, inj.y - 26, `+${healAmt} 💚`, '#4ade80');
-          } else if (canSee) {
-            if (dist < 185) moveWithCollide(e, -Math.cos(ang) * effSpd * dt, -Math.sin(ang) * effSpd * dt);
-            else if (dist > 280) moveWithCollide(e, Math.cos(ang) * effSpd * dt, Math.sin(ang) * effSpd * dt);
-            e.walkPhase += dt * 10;
-            if (!inj && e.atkCd <= 0 && dist < e.range) {
+          } else if (!tgt.dead) {
+            if (!canSee || !hasLOS || dist > 280) {
+              moveWithCollide(e, Math.cos(pathAng) * effSpd * (canSee ? 1 : 0.78) * dt, Math.sin(pathAng) * effSpd * (canSee ? 1 : 0.78) * dt);
+              e.walkPhase += dt * 10; triedWalk = true;
+            } else if (dist < 165) {
+              moveWithCollide(e, -Math.cos(ang) * effSpd * 0.75 * dt, -Math.sin(ang) * effSpd * 0.75 * dt);
+              e.walkPhase += dt * 10;
+            }
+            if (!inj && canSee && hasLOS && e.atkCd <= 0 && dist < e.range) {
               e.atkCd = e.cd;
-              game.bullets.push({ x:e.x, y:e.y, vx:Math.cos(ang)*420, vy:Math.sin(ang)*420, dmg:e.dmg, crit:false, owner:'enemy', col:'#4ade80', rad:6, life:1.2, pierce:1, hitSet:new Set(), splash:0, slow:0, chain:0, breaksWall:false });
+              game.bullets.push({ x:e.x, y:e.y, px:e.x, py:e.y, vx:Math.cos(ang)*420, vy:Math.sin(ang)*420, dmg:e.dmg, crit:false, owner:'enemy', col:'#4ade80', rad:6, life:1.2, pierce:1, hitSet:new Set(), splash:0, slow:0, chain:0, breaksWall:false });
             }
           }
         } else if (e.kind === 'skeleton' || e.kind === 'mage' || e.kind === 'ghast' || e.kind === 'laser_bot') {
           e.atkCd -= dt;
-          if (canSee) {
-            if (dist > e.range * 0.78) { moveWithCollide(e, Math.cos(ang) * effSpd * dt, Math.sin(ang) * effSpd * dt); e.walkPhase += dt * 10; }
-            else if (dist < 140) { moveWithCollide(e, -Math.cos(ang) * effSpd * 0.7 * dt, -Math.sin(ang) * effSpd * 0.7 * dt); e.walkPhase += dt * 10; }
+          const needFlank = (e.kind !== 'mage' && e.kind !== 'ghast' && !hasLOS);
+          if (!tgt.dead) {
+            if (!canSee || needFlank || dist > e.range * 0.80) {
+              const spdM = canSee ? 1.0 : 0.78;
+              moveWithCollide(e, Math.cos(pathAng) * effSpd * spdM * dt, Math.sin(pathAng) * effSpd * spdM * dt);
+              e.walkPhase += dt * 10; if (!canSee || needFlank) e.aimAng = pathAng; triedWalk = true;
+            } else if (dist < 130 && hasLOS) {
+              moveWithCollide(e, -Math.cos(ang) * effSpd * 0.65 * dt, -Math.sin(ang) * effSpd * 0.65 * dt);
+              e.walkPhase += dt * 10;
+            }
+            const canShootNow = canSee && (e.kind === 'mage' || e.kind === 'ghast' || hasLOS) && dist < e.range + 60;
             const teleWin = e.kind === 'laser_bot' ? 0.85 : e.kind === 'skeleton' ? 0.45 : 0;
-            e.aimTelegraph = (teleWin > 0 && e.atkCd > 0 && e.atkCd < teleWin && dist < e.range + 60) ? (e.kind === 'laser_bot' ? 2 : 1) : 0;
-            if (e.atkCd <= 0 && dist < e.range + 60) {
+            e.aimTelegraph = (canShootNow && teleWin > 0 && e.atkCd > 0 && e.atkCd < teleWin) ? (e.kind === 'laser_bot' ? 2 : 1) : 0;
+            if (canShootNow && e.atkCd <= 0) {
               e.atkCd = e.cd; e.aimTelegraph = 0;
-              if (e.kind === 'mage') game.hazards.push({ type:'boss_zone', x: p.x, y: p.y, r: 66, t: 0.95, dmg: e.dmg, owner:'enemy' });
+              if (e.kind === 'mage') game.hazards.push({ type:'boss_zone', x: tgt.x, y: tgt.y, r: 66, t: 0.95, dmg: e.dmg, owner:'enemy' });
               else if (e.kind === 'ghast') {
-                game.bullets.push({ x:e.x, y:e.y, vx:Math.cos(ang)*390, vy:Math.sin(ang)*390, dmg:e.dmg, crit:false, owner:'enemy', col:'#fb923c', rad:9, life:1.6, pierce:1, hitSet:new Set(), splash:56, slow:0, chain:0, breaksWall:false });
+                game.bullets.push({ x:e.x, y:e.y, px:e.x, py:e.y, vx:Math.cos(ang)*390, vy:Math.sin(ang)*390, dmg:e.dmg, crit:false, owner:'enemy', col:'#fb923c', rad:9, life:1.6, pierce:1, hitSet:new Set(), splash:56, slow:0, chain:0, breaksWall:false, vfx:'flame' });
               } else if (e.kind === 'laser_bot') {
-                game.bullets.push({ x:e.x, y:e.y, vx:Math.cos(ang)*920, vy:Math.sin(ang)*920, dmg:e.dmg, crit:false, owner:'enemy', col:'#ef4444', rad:7, life:0.75, pierce:2, hitSet:new Set(), splash:0, slow:0, chain:0, breaksWall:false });
+                game.bullets.push({ x:e.x, y:e.y, px:e.x, py:e.y, vx:Math.cos(ang)*920, vy:Math.sin(ang)*920, dmg:e.dmg, crit:false, owner:'enemy', col:'#ef4444', rad:7, life:0.75, pierce:2, hitSet:new Set(), splash:0, slow:0, chain:0, breaksWall:false, vfx:'sniper' });
                 audio.playGun('laser');
               } else {
-                game.bullets.push({ x:e.x, y:e.y, vx:Math.cos(ang)*480, vy:Math.sin(ang)*480, dmg:e.dmg, crit:false, owner:'enemy', col:'#f87171', rad:6, life:1.4, pierce:1, hitSet:new Set(), splash:0, slow:0, chain:0, breaksWall:false });
+                game.bullets.push({ x:e.x, y:e.y, px:e.x, py:e.y, vx:Math.cos(ang)*480, vy:Math.sin(ang)*480, dmg:e.dmg, crit:false, owner:'enemy', col:'#f87171', rad:6, life:1.4, pierce:1, hitSet:new Set(), splash:0, slow:0, chain:0, breaksWall:false });
               }
             }
           } else e.aimTelegraph = 0;
         } else {
           if (e.kind === 'ender' && canSee) {
             e.tpCd -= dt;
-            if (e.tpCd <= 0 && dist > 160 && dist < 440) {
+            if (e.tpCd <= 0 && dist > 160 && dist < 460) {
               e.tpCd = 4.2; spawnVoxels(e.x, e.y, '#c084fc', 10, 140);
-              const tx = p.x - Math.cos(ang) * 75, ty = p.y - Math.sin(ang) * 75;
+              const tx = tgt.x - Math.cos(ang) * 75, ty = tgt.y - Math.sin(ang) * 75;
               if (!isSolidTile(tileAt(Math.floor(tx / TILE), Math.floor(ty / TILE)))) { e.x = tx; e.y = ty; }
               spawnVoxels(e.x, e.y, '#c084fc', 10, 140);
             }
           }
-          // Pillager Berserker enrages below 50% HP (+42% speed!) & Spider weaves zigzag!
-          let moveSpd = effSpd;
-          let moveAng = ang;
+          // Pillager Berserker enrages below 50% HP (+42% speed!) & Spider weaves zigzag only when open!
+          let moveSpd = effSpd * (canSee ? 1.0 : 0.80);
+          let moveAng = pathAng;
           if (e.kind === 'pillager') {
             e.enraged = e.hp < e.maxHp * 0.5;
             if (e.enraged) moveSpd *= 1.42;
-          } else if (e.kind === 'spider') {
-            moveAng += Math.sin(now * 0.008 + e.x * 0.05) * 0.52;
+          } else if (e.kind === 'spider' && hasLOS && (e.stuckBoostT || 0) <= 0) {
+            moveAng += Math.sin(now * 0.008 + e.x * 0.05) * 0.45;
           }
           e.atkCd -= dt;
-          if (canSee && dist > e.range - 4) { moveWithCollide(e, Math.cos(moveAng) * moveSpd * dt, Math.sin(moveAng) * moveSpd * dt); e.walkPhase += dt * (e.kind === 'spider' ? 18 : 12); }
+          if (!tgt.dead && (dist > e.range - 4 || !canSee)) {
+            moveWithCollide(e, Math.cos(moveAng) * moveSpd * dt, Math.sin(moveAng) * moveSpd * dt);
+            e.walkPhase += dt * (e.kind === 'spider' ? 18 : 12);
+            if (!canSee) e.aimAng = moveAng;
+            triedWalk = true;
+          }
           if (canSee && dist <= e.range + 6 && e.atkCd <= 0) {
             e.atkCd = e.enraged ? e.cd * 0.72 : e.cd;
-            damageEntity(p, e.enraged ? Math.round(e.dmg * 1.25) : e.dmg, 'enemy', false, e.x, e.y);
-            if (e.kind === 'spider') p.slowT = Math.max(p.slowT || 0, 1.1);
+            damageEntity(tgt, e.enraged ? Math.round(e.dmg * 1.25) : e.dmg, 'enemy', false, e.x, e.y);
+            if (e.kind === 'spider') tgt.slowT = Math.max(tgt.slowT || 0, 1.1);
+          }
+        }
+
+        // Anti-stuck safeguard: if an enemy gets snagged on a wall corner, activate Flow Field center-steering!
+        if (triedWalk) {
+          const moved = Math.hypot(e.x - prevX, e.y - prevY);
+          if (moved < Math.max(0.4, effSpd * dt * 0.18)) {
+            e.stuckAcc = (e.stuckAcc || 0) + dt;
+            if (e.stuckAcc > 0.28) {
+              e.stuckBoostT = 0.85;
+              e.stuckAcc = 0;
+              // Gentle slide toward current tile center to clear any corner lip immediately!
+              const cx = (Math.floor(e.x / TILE) + 0.5) * TILE, cy = (Math.floor(e.y / TILE) + 0.5) * TILE;
+              const sa = Math.atan2(cy - e.y, cx - e.x);
+              moveWithCollide(e, Math.cos(sa) * effSpd * dt * 1.4, Math.sin(sa) * effSpd * dt * 1.4);
+            }
+          } else {
+            e.stuckAcc = Math.max(0, (e.stuckAcc || 0) - dt);
           }
         }
       }
@@ -5222,9 +5610,12 @@
         refreshLobbyUI();
       };
 
-      const toggleMute = () => { audio.unlock(); save.muted = !save.muted; persistSave(); refreshLobbyUI(); };
+      const toggleMute = () => { audio.unlock(); save.muted = !save.muted; audio.syncMuteGain(); persistSave(); refreshLobbyUI(); };
       document.getElementById('lobby-mute-btn').onclick = toggleMute;
       document.getElementById('battle-mute-btn').onclick = toggleMute;
+      document.addEventListener('visibilitychange', () => audio.syncMuteGain());
+      window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
+      window.addEventListener('keydown', () => audio.unlock(), { once: true });
 
       document.getElementById('battle-pause-btn').onclick = () => { game.paused = true; document.getElementById('pause-modal').classList.remove('hidden'); };
       document.getElementById('resume-battle-btn').onclick = () => { game.paused = false; document.getElementById('pause-modal').classList.add('hidden'); };
@@ -5326,9 +5717,12 @@
       const dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
       if (game.active) {
+        const hasAliveBoss = game.enemies.some(e => e.isBoss && !e.dead);
+        audio.setBgmMode(hasAliveBoss ? 'boss' : 'battle');
         stepGame(dt, now);
         renderGame(now);
       } else {
+        audio.setBgmMode('lobby');
         renderLobbyShowcase(now);
       }
     }
