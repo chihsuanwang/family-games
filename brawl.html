@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>🧱 方塊亂鬥特攻隊 v4.0｜BLOCK BRAWL</title>
+  <title>🧱 方塊亂鬥特攻隊 v5.0｜BLOCK BRAWL</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%2322c55e'/><rect y='36' width='100' height='64' fill='%2378350f'/><text x='50' y='66' font-size='54' text-anchor='middle'>🔫</text></svg>" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -152,6 +152,12 @@
     </div>
 
     <!-- Bottom Controls: Brawl Stars Fan Layout (130px+ clear gap even on narrow portrait phones!) -->
+    <!-- Purple HYPERCHARGE Button (cleanly above Left Move Stick, zero right-cluster crowding!) -->
+    <button id="btn-hyper" class="pointer-events-auto mc-btn fixed bottom-[126px] left-3 sm:bottom-[168px] sm:left-5 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-900/90 border-fuchsia-500/70 text-fuchsia-200 font-black flex flex-col items-center justify-center leading-none">
+      <span class="text-base sm:text-lg">🔥</span>
+      <span id="hyper-pct-txt" class="font-tech text-[9px] mt-0.5">0%</span>
+    </button>
+
     <!-- Left Move Stick -->
     <div id="joy-left-zone" class="pointer-events-auto fixed bottom-3 left-2.5 sm:bottom-5 sm:left-5 w-28 h-28 sm:w-36 sm:h-36 flex items-center justify-center">
       <div id="joy-left-base" class="relative w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-slate-900/45 border-[3px] border-sky-400/75 shadow-inner flex items-center justify-center">
@@ -179,6 +185,12 @@
         <span id="super-pct-txt" class="font-tech text-[9px] sm:text-[10px] mt-0.5">0%</span>
       </button>
 
+      <!-- Dual-Weapon Instant SWAP Button (bottom-left of right fan cluster!) -->
+      <button id="btn-swap" class="mc-btn absolute bottom-1 left-0 sm:bottom-1.5 sm:left-1 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-b from-indigo-400 to-violet-600 border-indigo-200 text-white font-black flex flex-col items-center justify-center leading-none">
+        <span id="swap-wpn-icon" class="text-sm sm:text-base">🗡️</span>
+        <span class="text-[8px]">切槍Q</span>
+      </button>
+
       <!-- Right Fire Stick (bottom-right corner: Tap/Hold = Auto-Aim, Drag = Manual Aim!) -->
       <div id="joy-right-zone" class="absolute bottom-0 right-0 w-26 h-26 sm:w-32 sm:h-32 flex items-center justify-center" style="width:104px;height:104px;">
         <div id="joy-right-base" class="relative w-24 h-24 sm:w-30 sm:h-30 rounded-full bg-rose-950/55 border-[3px] border-rose-400/90 shadow-inner flex items-center justify-center">
@@ -195,6 +207,8 @@
       <span><b class="text-amber-300">空白/右鍵</b> 大絕</span>
       <span><b class="text-cyan-300">Shift</b> 閃避</span>
       <span><b class="text-emerald-300">R</b> 換彈</span>
+      <span><b class="text-indigo-300">Q</b> 切槍</span>
+      <span><b class="text-fuchsia-300">E</b> 紫火超載</span>
     </div>
   </div>
 
@@ -267,11 +281,15 @@
         <!-- Right: 3 Game Modes + Progressive Difficulty + Map + Start -->
         <div class="lg:col-span-7 flex flex-col gap-3">
           <div class="mc-panel rounded-3xl p-3.5 sm:p-4">
-            <div class="text-xs font-black text-slate-300 mb-2">1. 選擇四大戰鬥模式</div>
+            <div class="text-xs font-black text-slate-300 mb-2">1. 選擇五大戰鬥模式</div>
             <div class="grid grid-cols-2 gap-2">
               <button data-mode="campaign" class="mode-btn mc-btn text-left rounded-2xl p-2.5 bg-gradient-to-br from-emerald-500 to-teal-700 text-white ring-4 ring-amber-300">
                 <div class="text-xs sm:text-sm font-black">👑 關卡打王</div>
                 <div class="text-[10px] font-bold text-emerald-100 mt-0.5 leading-snug">5章節＋晶片構築＋掉魔王核心！</div>
+              </button>
+              <button data-mode="brawlball" class="mode-btn mc-btn text-left rounded-2xl p-2.5 bg-gradient-to-br from-lime-500 to-emerald-700 text-white opacity-80">
+                <div class="text-xs sm:text-sm font-black flex items-center justify-between"><span>⚽ 3v3 亂鬥足球</span><span class="rounded bg-yellow-300 px-1 text-[9px] text-slate-950">HOT</span></div>
+                <div class="text-[10px] font-bold text-lime-100 mt-0.5 leading-snug">搶球過人、必殺爆牆射門先奪2球！</div>
               </button>
               <button data-mode="gemgrab" class="mode-btn mc-btn text-left rounded-2xl p-2.5 bg-gradient-to-br from-fuchsia-600 to-purple-800 text-white opacity-80">
                 <div class="text-xs sm:text-sm font-black">💎 3v3 寶石戰</div>
@@ -281,9 +299,12 @@
                 <div class="text-xs sm:text-sm font-black">☠️ 毒圈吃雞</div>
                 <div class="text-[10px] font-bold text-amber-100 mt-0.5 leading-snug">10人大混戰！前3掉青金石＋紅石！</div>
               </button>
-              <button id="open-mp-mode-btn" type="button" class="mc-btn text-left rounded-2xl p-2.5 bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 text-white border-cyan-300">
-                <div class="text-xs sm:text-sm font-black flex items-center justify-between"><span>🌐 好友連線對戰</span><span class="rounded bg-yellow-300 px-1 text-[9px] text-slate-950">NEW</span></div>
-                <div class="text-[10px] font-bold text-sky-100 mt-0.5 leading-snug">1v1 單挑 BO3 ＆ 2人連線協力打大王！</div>
+              <button id="open-mp-mode-btn" type="button" class="col-span-2 mc-btn text-left rounded-2xl p-2.5 bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 text-white border-cyan-300 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs sm:text-sm font-black">🌐 好友即時連線對戰（免伺服器 P2P）</div>
+                  <div class="text-[10px] font-bold text-sky-100 mt-0.5">支援 🥊 1v1 單挑 BO3 · 🤝 2人協力打大王 · ⚽ 1v1 亂鬥足球！</div>
+                </div>
+                <span class="rounded-lg bg-yellow-300 px-2 py-0.5 text-[10px] font-black text-slate-950 shrink-0">開房 ▶</span>
               </button>
             </div>
 
@@ -347,10 +368,11 @@
       <!-- ===== TAB 2: ARMORY (TRUE STAR FUSION + MATERIALS!) ===== -->
       <section id="tab-armory" class="hidden max-w-5xl mx-auto flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <button data-arm="weapons" class="arm-sub-btn mc-btn rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black bg-amber-400 text-slate-950">⚔️ 武器 (16)</button>
-            <button data-arm="heroes" class="arm-sub-btn mc-btn rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black bg-slate-800 text-slate-200">🧱 英雄 (8)</button>
-            <button data-arm="gears" class="arm-sub-btn mc-btn rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black bg-slate-800 text-slate-200">🛡️ 裝備 (12)</button>
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <button data-arm="weapons" class="arm-sub-btn mc-btn rounded-xl px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-black bg-amber-400 text-slate-950">⚔️ 武器 (16)</button>
+            <button data-arm="heroes" class="arm-sub-btn mc-btn rounded-xl px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-black bg-slate-800 text-slate-200">🧱 英雄 (8)</button>
+            <button data-arm="gears" class="arm-sub-btn mc-btn rounded-xl px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-black bg-slate-800 text-slate-200">🛡️ 裝備 (12)</button>
+            <button data-arm="pets" class="arm-sub-btn mc-btn rounded-xl px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-black bg-slate-800 text-slate-200">🐾 寵物 (4)</button>
           </div>
           <div id="armory-mats-bar" class="flex items-center gap-1.5 text-[11px] font-black">
             <span class="rounded-lg bg-rose-950/90 border border-rose-500/60 px-2 py-0.5 text-rose-300">🔴 紅石 <b id="mat-redstone-a">0</b></span>
@@ -554,9 +576,10 @@
         </div>
         <div class="rounded-2xl bg-slate-900/90 border border-slate-700 p-2">
           <div class="text-[10px] font-black text-slate-400">對戰玩法（房主選擇）</div>
-          <div class="mt-0.5 grid grid-cols-2 gap-1.5">
-            <button data-mpmode="pvp1v1" class="mp-mode-btn mc-btn rounded-xl py-1 text-xs font-black bg-amber-400 text-slate-950">🥊 1v1 單挑</button>
-            <button data-mpmode="coop" class="mp-mode-btn mc-btn rounded-xl py-1 text-xs font-black bg-slate-800 text-slate-200">🤝 2人打王</button>
+          <div class="mt-0.5 grid grid-cols-3 gap-1">
+            <button data-mpmode="pvp1v1" class="mp-mode-btn mc-btn rounded-xl py-1 text-[11px] font-black bg-amber-400 text-slate-950">🥊 1v1單挑</button>
+            <button data-mpmode="coop" class="mp-mode-btn mc-btn rounded-xl py-1 text-[11px] font-black bg-slate-800 text-slate-200">🤝 2人打王</button>
+            <button data-mpmode="brawlball" class="mp-mode-btn mc-btn rounded-xl py-1 text-[11px] font-black bg-slate-800 text-slate-200">⚽ 1v1足球</button>
           </div>
         </div>
       </div>
@@ -793,6 +816,14 @@
       return                  { shards:5, redstone:0, bossCore:3, gold:520, tag:'★5 傳說滿星!' };
     }
 
+    // -------------------- 🐾 4 MINECRAFT BATTLE PET COMPANIONS --------------------
+    const PETS = [
+      { id:'wolf',        name:'忠誠方塊狼',   rar:'R',   icon:'🐺', col:'#e2e8f0', accent:'#ef4444', dmg:95,  cd:0.85, range:210, spd:255, style:'bite',   craftMat:'redstone', craftNeed:0,  gold:0,   desc:'【免費夥伴】自動飛撲撕咬近身敵人與木箱，最忠心的戰友！' },
+      { id:'snow_golem',  name:'雪傀儡小弟',   rar:'SR',  icon:'⛄', col:'#f8fafc', accent:'#f97316', dmg:75,  cd:0.78, range:310, spd:195, style:'snow',   craftMat:'redstone', craftNeed:8,  gold:220, desc:'【控場冰球】快速連丟冰霜雪球，讓追擊你的敵人集體緩速！' },
+      { id:'drone',       name:'紅石無人機',   rar:'SSR', icon:'🤖', col:'#38bdf8', accent:'#ef4444', dmg:115, cd:0.55, range:340, spd:270, style:'laser',  craftMat:'lapis',    craftNeed:8,  gold:360, desc:'【浮空掃射＋磁吸】飛行自動補槍，並將附近金幣／能量磁吸範圍加倍！' },
+      { id:'mini_dragon', name:'迷你終界龍',   rar:'UR',  icon:'🐉', col:'#7e22ce', accent:'#e879f9', dmg:195, cd:1.15, range:380, spd:260, style:'dragon', craftMat:'bossCore', craftNeed:2,  gold:550, desc:'【終極空中龍息】無視障礙飛行，狂吐紫色範圍爆炸龍息火球！' }
+    ];
+
     // -------------------- SEASON 3 FRESH PERSISTENT SAVE --------------------
     function defaultSave() {
       return {
@@ -803,12 +834,13 @@
         ownedWeapons: { pistol: { lv:1, shards:0 }, iron_blade: { lv:1, shards:0 } },
         ownedHeroes:  { commando: { lv:1, shards:0 } },
         ownedGears:   { h_iron: { lv:1, shards:0 } },
+        ownedPets:    { wolf: { lv:1, shards:0 } },
         ownedParts:   ['br_std', 'sc_std', 'mg_std', 'cr_std'],
         eqMods:       { barrel:'br_std', scope:'sc_std', mag:'mg_std', core:'cr_std' },
         heroTalents:  {},
         ownedEnchants:[],
         gearEnchants: { helmet:null, armor:null, boots:null },
-        eqWeapon: 'pistol', eqHero: 'commando',
+        eqWeapon: 'pistol', eqWeapon2: 'iron_blade', eqHero: 'commando', eqPet: 'wolf',
         eqHelmet: 'h_iron', eqArmor: null, eqBoots: null,
         claimedRoad: [],
         stats: { kills:0, crates:0, bosses:0, gemwins:0, showdown:0, pulls:0, wins:0, maxWave:0 },
@@ -822,12 +854,13 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const def = defaultSave();
-          return {
+          const merged = {
             ...def, ...parsed,
             mats:         { ...def.mats,         ...(parsed.mats || {}) },
             ownedWeapons: { ...def.ownedWeapons, ...(parsed.ownedWeapons || {}) },
             ownedHeroes:  { ...def.ownedHeroes,  ...(parsed.ownedHeroes || {}) },
             ownedGears:   { ...def.ownedGears,   ...(parsed.ownedGears || {}) },
+            ownedPets:    { ...def.ownedPets,    ...(parsed.ownedPets || {}) },
             ownedParts:   Array.from(new Set([...def.ownedParts, ...(parsed.ownedParts || [])])),
             eqMods:       { ...def.eqMods,       ...(parsed.eqMods || {}) },
             heroTalents:  { ...(parsed.heroTalents || {}) },
@@ -836,6 +869,10 @@
             stats:        { ...def.stats,        ...(parsed.stats || {}) },
             bountyClaimed:{ ...def.bountyClaimed,...(parsed.bountyClaimed || {}) }
           };
+          if (!merged.eqWeapon2 || merged.eqWeapon2 === merged.eqWeapon) {
+            merged.eqWeapon2 = merged.eqWeapon === 'iron_blade' ? 'pistol' : 'iron_blade';
+          }
+          return merged;
         }
       } catch (_) {}
       return defaultSave();
@@ -1174,6 +1211,7 @@
     function getGear(id) { return GEARS.find(g => g.id === id) || null; }
     function getPart(id) { return WEAPON_PARTS.find(p => p.id === id) || null; }
     function getEnchant(id) { return GEAR_ENCHANTS.find(e => e.id === id) || null; }
+    function getPet(id) { return PETS.find(p => p.id === id) || null; }
     function lvMult(lv) { return 1 + (Math.max(1, lv) - 1) * 0.16; }
 
     function getActiveMods(modIds = null) {
@@ -1195,6 +1233,10 @@
       const hLv = spec ? (spec.hLv || 1) : ((save.ownedHeroes[hero.id] && save.ownedHeroes[hero.id].lv) || 1);
       const baseWpn = getWeapon(spec ? spec.eqWeapon : save.eqWeapon);
       const wLv = spec ? (spec.wLv || 1) : ((save.ownedWeapons[baseWpn.id] && save.ownedWeapons[baseWpn.id].lv) || 1);
+      const baseWpn2 = getWeapon(spec ? (spec.eqWeapon2 || 'iron_blade') : (save.eqWeapon2 || 'iron_blade'));
+      const wLv2 = spec ? (spec.wLv2 || 1) : ((save.ownedWeapons[baseWpn2.id] && save.ownedWeapons[baseWpn2.id].lv) || 1);
+      const pet = getPet(spec ? spec.eqPet : save.eqPet);
+      const petLv = pet ? (spec ? (spec.petLv || 1) : ((save.ownedPets && save.ownedPets[pet.id] && save.ownedPets[pet.id].lv) || 1)) : 1;
       const mods = getActiveMods(spec ? spec.eqMods : save.eqMods);
       const tal = spec ? (spec.talent || { hp:0, spd:0, sup:0 }) : getHeroTalent(hero.id);
       const encMap = spec ? (spec.gearEnchants || {}) : (save.gearEnchants || {});
@@ -1204,21 +1246,24 @@
         boots:  getEnchant(encMap.boots)
       };
 
-      // ★3 Weapon Awakening: -20% reload & +15% crit dmg!
-      const wAwakenReload = wLv >= 3 ? 0.80 : 1.0;
-      const wpn = {
-        ...baseWpn,
-        mag:    Math.max(1, Math.round(baseWpn.mag * (1 + (mods.mag.magPct || 0) / 100))),
-        reload: Math.max(0.42, +(baseWpn.reload * (1 - (mods.mag.reloadFast || 0) / 100) * wAwakenReload).toFixed(2)),
-        range:  Math.round(baseWpn.range * (1 + (mods.barrel.rangePct || 0) / 100)),
-        count:  baseWpn.count + (mods.barrel.extraCount || 0),
-        pierce: (baseWpn.pierce || 1) + (mods.barrel.pierceAdd || 0),
-        slow:   Math.max(baseWpn.slow || 0, mods.mag.frostSec || 0),
-        splash: Math.max(baseWpn.splash || 0, mods.mag.tntSplash || 0),
-        chain:  (baseWpn.chain || 0) + (mods.core.chainAdd || 0),
-        col:    mods.mag.bulletCol || baseWpn.col,
-        homing: Boolean(mods.scope.homing)
+      const buildModdedWpn = (bw, lv) => {
+        const awakenReload = lv >= 3 ? 0.80 : 1.0;
+        return {
+          ...bw, lv,
+          mag:    Math.max(1, Math.round(bw.mag * (1 + (mods.mag.magPct || 0) / 100))),
+          reload: Math.max(0.42, +(bw.reload * (1 - (mods.mag.reloadFast || 0) / 100) * awakenReload).toFixed(2)),
+          range:  Math.round(bw.range * (1 + (mods.barrel.rangePct || 0) / 100)),
+          count:  bw.count + (mods.barrel.extraCount || 0),
+          pierce: (bw.pierce || 1) + (mods.barrel.pierceAdd || 0),
+          slow:   Math.max(bw.slow || 0, mods.mag.frostSec || 0),
+          splash: Math.max(bw.splash || 0, mods.mag.tntSplash || 0),
+          chain:  (bw.chain || 0) + (mods.core.chainAdd || 0),
+          col:    mods.mag.bulletCol || bw.col,
+          homing: Boolean(mods.scope.homing)
+        };
       };
+      const wpn = buildModdedWpn(baseWpn, wLv);
+      const wpn2 = buildModdedWpn(baseWpn2, wLv2);
 
       const gearIds = spec ? [spec.eqHelmet, spec.eqArmor, spec.eqBoots] : [save.eqHelmet, save.eqArmor, save.eqBoots];
       const gears = gearIds.map((id, idx) => {
@@ -1248,8 +1293,8 @@
       const sustain = (wpn.dmg * wpn.count * dmgMult * wpn.mag) / (wpn.mag * wpn.cd + wpn.reload);
       const power = Math.round(maxHp * 0.14 + sustain * 0.55 + spd * 0.4 + crit * 3 + (mods.scope.homing ? 45 : 0) + (mods.mag.tntSplash ? 45 : 0) + (mods.core.chainAdd ? 45 : 0) + (enchants.armor && enchants.armor.totem ? 65 : 0) + (starAura ? 80 : 0));
       return {
-        hero, hLv, wpn, wLv, mods, tal, enchants, gears, maxHp, dmgMult, spd,
-        crit: Math.min(85, crit), power, superDmgMult, superChargeBonus, starAura,
+        hero, hLv, wpn, wLv, wpn2, wLv2, pet, petLv, mods, tal, enchants, gears, maxHp, dmgMult, spd,
+        crit: Math.min(85, crit), power: power + (pet ? Math.round(55 * lvMult(petLv)) : 0), superDmgMult, superChargeBonus, starAura,
         wAwakenCritDmg: wLv >= 3 ? 0.15 : 0,
         hStartSuper: hLv >= 3 ? 25 : 0,
         bushRadar: (enchants.helmet && enchants.helmet.bushRadar) || 160,
@@ -1264,10 +1309,14 @@
     function exportMyLoadoutSpec() {
       const hLv = (save.ownedHeroes[save.eqHero] && save.ownedHeroes[save.eqHero].lv) || 1;
       const wLv = (save.ownedWeapons[save.eqWeapon] && save.ownedWeapons[save.eqWeapon].lv) || 1;
+      const w2Id = save.eqWeapon2 || 'iron_blade';
+      const wLv2 = (save.ownedWeapons[w2Id] && save.ownedWeapons[w2Id].lv) || 1;
+      const petLv = (save.eqPet && save.ownedPets && save.ownedPets[save.eqPet] && save.ownedPets[save.eqPet].lv) || 1;
       const glv = id => (id && save.ownedGears[id] && save.ownedGears[id].lv) || 1;
       return {
         nick: save.nick || '方塊特工',
-        eqHero: save.eqHero, hLv, eqWeapon: save.eqWeapon, wLv,
+        eqHero: save.eqHero, hLv, eqWeapon: save.eqWeapon, wLv, eqWeapon2: w2Id, wLv2,
+        eqPet: save.eqPet, petLv,
         eqHelmet: save.eqHelmet, eqArmor: save.eqArmor, eqBoots: save.eqBoots,
         gearLvs: [glv(save.eqHelmet), glv(save.eqArmor), glv(save.eqBoots)],
         eqMods: { ...save.eqMods },
@@ -1943,6 +1992,68 @@
       c.restore();
     }
 
+    // -------------------- 🐾 MINECRAFT VOXEL PET RENDERER (WOLF / SNOW GOLEM / DRONE / MINI DRAGON!) --------------------
+    function drawVoxelPet(c, x, y, petId, opts = {}) {
+      const { scale = 1, now = performance.now(), walkPhase = 0, aimAng = 0, isEnemy = false } = opts;
+      const s = scale;
+      const bob = Math.sin(now * 0.008 + x * 0.03) * 3 * s;
+      c.save(); c.translate(x, y);
+      c.fillStyle = 'rgba(0,0,0,0.28)';
+      c.beginPath(); c.ellipse(0, 12 * s, 11 * s, 5 * s, 0, 0, Math.PI * 2); c.fill();
+      if (isEnemy) {
+        c.strokeStyle = 'rgba(239,68,68,0.8)'; c.lineWidth = 2;
+        c.beginPath(); c.ellipse(0, 11 * s, 13 * s, 6 * s, 0, 0, Math.PI * 2); c.stroke();
+      }
+      c.strokeStyle = '#09090b'; c.lineWidth = Math.max(1.2, 1.5 * s);
+      if (petId === 'wolf') {
+        const wag = Math.sin(now * 0.018) * 4 * s;
+        const hop = Math.abs(Math.sin(walkPhase)) * 3 * s;
+        // Wagging tail
+        c.fillStyle = '#cbd5e1'; c.fillRect(-13 * s, -4 * s - hop + wag * 0.4, 6 * s, 4 * s); c.strokeRect(-13 * s, -4 * s - hop + wag * 0.4, 6 * s, 4 * s);
+        // Body + Red Tamed Collar!
+        c.fillStyle = '#e2e8f0'; c.fillRect(-8 * s, -5 * s - hop, 15 * s, 11 * s); c.strokeRect(-8 * s, -5 * s - hop, 15 * s, 11 * s);
+        c.fillStyle = '#ef4444'; c.fillRect(4 * s, -5 * s - hop, 3.5 * s, 11 * s);
+        // Wolf Head + Ears + Snout
+        c.fillStyle = '#f1f5f9'; c.fillRect(5 * s, -12 * s - hop, 11 * s, 11 * s); c.strokeRect(5 * s, -12 * s - hop, 11 * s, 11 * s);
+        c.fillStyle = '#94a3b8'; c.fillRect(6 * s, -16 * s - hop, 3.5 * s, 4 * s); c.fillRect(11.5 * s, -16 * s - hop, 3.5 * s, 4 * s);
+        c.fillStyle = '#0f172a'; c.fillRect(11 * s, -8 * s - hop, 2.5 * s, 2.5 * s); c.fillRect(15 * s, -5 * s - hop, 3 * s, 3 * s);
+      } else if (petId === 'snow_golem') {
+        const hop = Math.abs(Math.sin(walkPhase * 0.8)) * 3 * s;
+        c.fillStyle = '#f8fafc';
+        c.fillRect(-9 * s, -1 * s - hop, 18 * s, 11 * s); c.strokeRect(-9 * s, -1 * s - hop, 18 * s, 11 * s);
+        c.fillRect(-7 * s, -10 * s - hop, 14 * s, 9 * s); c.strokeRect(-7 * s, -10 * s - hop, 14 * s, 9 * s);
+        // Glowing Pumpkin Head!
+        c.fillStyle = '#f97316'; c.fillRect(-7.5 * s, -22 * s - hop, 15 * s, 12 * s); c.strokeRect(-7.5 * s, -22 * s - hop, 15 * s, 12 * s);
+        c.fillStyle = '#fef08a';
+        c.fillRect(-4.5 * s, -18 * s - hop, 3 * s, 3 * s); c.fillRect(1.5 * s, -18 * s - hop, 3 * s, 3 * s);
+        c.fillRect(-4 * s, -13.5 * s - hop, 8 * s, 2.2 * s);
+      } else if (petId === 'drone') {
+        const hv = -12 * s + bob;
+        // Spinning cyan rotor blades
+        const spin = Math.sin(now * 0.04) * 5 * s;
+        c.fillStyle = '#67e8f9';
+        c.fillRect((-14 - spin * 0.3) * s, hv - 8 * s, 10 * s, 2.5 * s);
+        c.fillRect((4 + spin * 0.3) * s,  hv - 8 * s, 10 * s, 2.5 * s);
+        // Sleek Iron+Redstone Chassis
+        c.fillStyle = '#334155'; c.fillRect(-10 * s, hv - 5 * s, 20 * s, 12 * s); c.strokeRect(-10 * s, hv - 5 * s, 20 * s, 12 * s);
+        c.fillStyle = '#ef4444'; c.beginPath(); c.arc(0, hv + 1 * s, 3.8 * s, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#fef08a'; c.beginPath(); c.arc(0, hv + 1 * s, 1.5 * s, 0, Math.PI * 2); c.fill();
+      } else if (petId === 'mini_dragon') {
+        const hv = -14 * s + bob;
+        const flap = Math.sin(now * 0.018) * 8 * s;
+        // Flapping Ender Wings!
+        c.fillStyle = '#4c1d95'; c.strokeStyle = '#e879f9'; c.lineWidth = 1.4;
+        c.beginPath(); c.moveTo(-4 * s, hv); c.lineTo(-19 * s, hv - 9 * s + flap); c.lineTo(-14 * s, hv + 5 * s); c.closePath(); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(4 * s, hv);  c.lineTo(19 * s, hv - 9 * s + flap);  c.lineTo(14 * s, hv + 5 * s);  c.closePath(); c.fill(); c.stroke();
+        // Dragon Head & Glowing Purple Eyes
+        c.strokeStyle = '#09090b';
+        c.fillStyle = '#18181b'; c.fillRect(-7 * s, hv - 6 * s, 14 * s, 12 * s); c.strokeRect(-7 * s, hv - 6 * s, 14 * s, 12 * s);
+        c.fillStyle = '#e879f9'; c.fillRect(-4.5 * s, hv - 2 * s, 3 * s, 2.5 * s); c.fillRect(1.5 * s, hv - 2 * s, 3 * s, 2.5 * s);
+        c.fillStyle = '#c084fc'; c.fillRect(-6 * s, hv - 10 * s, 2.5 * s, 4 * s); c.fillRect(3.5 * s, hv - 10 * s, 2.5 * s, 4 * s);
+      }
+      c.restore();
+    }
+
     // -------------------- GAME STATE & MAP GENERATOR --------------------
     const canvas = document.getElementById('game-canvas');
     const ctx = canvas.getContext('2d');
@@ -1960,8 +2071,8 @@
       roomCode: '',
       hostSpec: null,
       guestSpec: null,
-      guestInput: { mx:0, my:0, aimAng:0, firing:false, dash:false, super:false, reload:false },
-      pendingDash: false, pendingSuper: false, pendingReload: false,
+      guestInput: { mx:0, my:0, aimAng:0, firing:false, dash:false, super:false, reload:false, swap:false, hyper:false },
+      pendingDash: false, pendingSuper: false, pendingReload: false, pendingSwap: false, pendingHyper: false,
       lastNetAt: 0
     };
 
@@ -1981,10 +2092,13 @@
       grid: [], crateHp: {}, tntFuses: [],
       flowDist: null, flowUpdatedAt: 0,
       player: null,
-      remotePlayer: null, // P2 Guest in 1v1 PvP / 2P Co-op!
+      remotePlayer: null, // P2 Guest in 1v1 PvP / 2P Co-op / 1v1 Brawl Ball!
       mpScoreHost: 0, mpScoreGuest: 0, mpRoundResetT: 0,
-      allies: [],  // 3v3 Gem Grab AI teammates!
+      allies: [],  // 3v3 Gem Grab & Brawl Ball AI teammates!
       enemies: [], // Campaign mobs/bosses OR 9 Showdown bots OR 3 Red Team 3v3 brawlers!
+      pets: [],    // Active Minecraft battle pets!
+      jumpPads: [], portals: [], airdrops: [], airdropTimer: 14,
+      ball: null, bbBlue: 0, bbRed: 0, bbResetT: 0, // Brawl Ball state!
       bullets: [], turrets: [], hazards: [], drops: [], particles: [], shells: [], floats: [],
       chips: {}, // Active Roguelike chips in current run: { split_shot:1, ... }
       wave: 1, maxWaves: 3, waveSpawnLeft: 0, waveSpawnTimer: 0, bossSpawned: false, bossRef: null,
@@ -2125,7 +2239,19 @@
       [[3,3],[4,3],[3,4],[9,5],[10,5],[10,6],[6,9],[7,9],[12,4],[13,4]].forEach(([c,r]) => setSym(c, r, 3));
       [[8,4],[5,7],[12,8]].forEach(([c,r]) => setSym(c, r, 6));
 
-      if (mode === 'showdown') {
+      if (mode === 'brawlball') {
+        // ⚽ Clean Brawl Ball Stadium Pitch with destructible goal-guard stone walls & flanking bushes!
+        for (let r = 1; r < MAP_ROWS - 1; r++)
+          for (let c = 1; c < MAP_COLS - 1; c++) game.grid[r][c] = 0;
+        // Destructible stone wall goal shields in front of Blue Goal (left) and Red Goal (right)!
+        [9, 10, 11, 12].forEach(r => {
+          game.grid[r][4] = 1; game.crateHp[`4,${r}`] = 420;
+          game.grid[r][MAP_COLS - 5] = 1; game.crateHp[`${MAP_COLS - 5},${r}`] = 420;
+        });
+        // Midfield tactical cover walls & bushes
+        [[9,5],[10,5],[9,16],[10,16],[19,5],[20,5],[19,16],[20,16]].forEach(([c,r]) => { game.grid[r][c] = 1; game.crateHp[`${c},${r}`] = 420; });
+        [[7,10],[7,11],[22,10],[22,11],[14,4],[15,4],[14,17],[15,17]].forEach(([c,r]) => { game.grid[r][c] = 3; });
+      } else if (mode === 'showdown') {
         [[3,7],[6,3],[9,3],[13,6],[13,9],[4,6],[11,9]].forEach(([c,r]) => setSym(c, r, 5));
         [[midC - 1, midR], [midC + 1, midR], [midC, midR - 1], [midC, midR + 1]].forEach(([cc, rr]) => {
           game.grid[rr][cc] = 5; game.crateHp[`${cc},${rr}`] = 360;
@@ -2136,6 +2262,24 @@
         // Gem Grab: clear middle lanes + add strategic bushes near mine
         [[11,9],[11,10],[12,9]].forEach(([c,r]) => setSym(c, r, 3));
       }
+
+      // 🚀 2 Symmetrical Jump Pads + 🌀 1 Linked Ender Portal Pair (clear their tiles so landing is ALWAYS safe!)
+      const clearTile = (c, r) => {
+        if (c > 0 && c < MAP_COLS - 1 && r > 0 && r < MAP_ROWS - 1) {
+          game.grid[r][c] = 0; delete game.crateHp[`${c},${r}`];
+        }
+      };
+      const jpA = { x: 6.5 * TILE, y: 6.5 * TILE, tx: 11.5 * TILE, ty: 9.5 * TILE, ang: Math.atan2(3, 5) };
+      const jpB = { x: (MAP_COLS - 6.5) * TILE, y: (MAP_ROWS - 6.5) * TILE, tx: (MAP_COLS - 11.5) * TILE, ty: (MAP_ROWS - 9.5) * TILE, ang: Math.atan2(-3, -5) };
+      game.jumpPads = [jpA, jpB];
+      [jpA, jpB].forEach(jp => {
+        clearTile(Math.floor(jp.x / TILE), Math.floor(jp.y / TILE));
+        clearTile(Math.floor(jp.tx / TILE), Math.floor(jp.ty / TILE));
+      });
+      const ptA = { x: 4.5 * TILE, y: (MAP_ROWS - 4.5) * TILE, col: '#c084fc', pair: 1 };
+      const ptB = { x: (MAP_COLS - 4.5) * TILE, y: 4.5 * TILE, col: '#38bdf8', pair: 0 };
+      game.portals = [ptA, ptB];
+      [ptA, ptB].forEach(pt => clearTile(Math.floor(pt.x / TILE), Math.floor(pt.y / TILE)));
     }
 
     // FIX #5A: Full-footprint safe spawn (prevents Bosses with rad=36 from ever spawning clipped inside walls/bedrock!)
@@ -2264,7 +2408,10 @@
       const allTargets = [game.player, game.remotePlayer, ...game.allies, ...game.enemies].filter(Boolean);
       for (const ent of allTargets) {
         if (ent.dead) continue;
-        if (game.mode === 'pvp1v1') {
+        if (game.mode === 'brawlball') {
+        document.getElementById('hud-mode-stat').textContent = `⚽ 🔵${game.bbBlue} : ${game.bbRed}🔴`;
+        gBar.classList.add('hidden');
+      } else if (game.mode === 'pvp1v1') {
           if (owner === 'player' && ent === game.player) continue;
           if (owner === 'remote' && ent === game.remotePlayer) continue;
         } else {
@@ -2356,16 +2503,19 @@
           const turboM = 1 + (attacker === 'player' ? (game.chips.super_turbo || 0) * 0.55 : 0) + ((p.mods && p.mods.core && p.mods.core.superPct) || 0) / 100 + (p.superChargeBonus || 0);
           const chargeGain = (dmg / 34) * (p.hero.id === 'engineer' ? 1.25 : 1.0) * turboM;
           p.superCharge = Math.min(100, p.superCharge + chargeGain);
+          if ((p.hyperT || 0) <= 0) p.hyperCharge = Math.min(100, (p.hyperCharge || 0) + chargeGain * 0.48);
           if (attacker === 'player' && !wasReady && p.superCharge >= 100) audio.speak('super_ready');
         }
       } else if ((attacker === 'player' && ent === game.remotePlayer) || (attacker === 'remote' && ent === game.player)) {
-        // PvP 1v1 super charge & vampire!
+        // PvP 1v1 / Brawl Ball 1v1 super & hypercharge!
         const p = attacker === 'remote' ? game.remotePlayer : game.player;
         if (p) {
           const vampRate = (p.mods && p.mods.core && p.mods.core.vampPct) || 0;
           if (vampRate > 0) p.hp = Math.min(p.maxHp, p.hp + Math.max(4, Math.round(dmg * vampRate)));
           const turboM = 1 + ((p.mods && p.mods.core && p.mods.core.superPct) || 0) / 100 + (p.superChargeBonus || 0);
-          p.superCharge = Math.min(100, p.superCharge + (dmg / 30) * turboM);
+          const cg = (dmg / 30) * turboM;
+          p.superCharge = Math.min(100, p.superCharge + cg);
+          if ((p.hyperT || 0) <= 0) p.hyperCharge = Math.min(100, (p.hyperCharge || 0) + cg * 0.55);
         }
       }
 
@@ -2404,6 +2554,21 @@
     function handleEntityDeath(ent, killer) {
       spawnVoxels(ent.x, ent.y, ent.isBoss ? '#facc15' : '#ef4444', ent.isBoss ? 36 : 16, ent.isBoss ? 320 : 210);
       audio.playBoom();
+
+      // ⚽ BRAWL BALL: Drop the soccer ball if carrier dies & schedule 3.5s respawn!
+      if (game.mode === 'brawlball') {
+        if (game.ball && game.ball.holder === ent) {
+          game.ball.holder = null; game.ball.vx = (Math.random() - 0.5) * 140; game.ball.vy = (Math.random() - 0.5) * 140;
+          spawnFloat(ent.x, ent.y - 34, '⚽ 掉球啦！快搶！', '#fef08a', true);
+        }
+        ent.respawnT = 3.5;
+        if (ent === getLocalPlayer()) {
+          document.getElementById('respawn-overlay').classList.remove('hidden');
+          document.querySelector('#respawn-overlay .text-rose-400').textContent = '⚽ 陣亡重整中！3.5 秒後回場踢球！';
+        }
+        if (killer === 'player') { game.kills++; save.stats.kills++; persistSave(); }
+        return;
+      }
 
       // 3v3 Gem Grab: Drop all purple gems & schedule 4.0s respawn!
       if (game.mode === 'gemgrab') {
@@ -2558,13 +2723,19 @@
       }
     }
 
-    // -------------------- WEAPON FIRING (GUNS + MELEE SLASH + HAMMER SLAM + OVER-WALL THROW + CONTINUOUS BEAM!) --------------------
+    // -------------------- WEAPON FIRING (GUNS + MELEE SLASH + HAMMER SLAM + OVER-WALL THROW + CONTINUOUS BEAM + BRAWL BALL KICK!) --------------------
     function fireWeapon(shooter, ang, isPlayer) {
+      // ⚽ BRAWL BALL: Attacking while carrying the ball KICKS it cleanly in aim direction!
+      if (game.mode === 'brawlball' && game.ball && game.ball.holder === shooter) {
+        kickBrawlBall(shooter, ang, false);
+        shooter.fireCd = 0.25;
+        return;
+      }
       const w = shooter.wpn;
       const atkType = w.atkType || 'gun';
       const isHuman = isPlayer || shooter === game.remotePlayer;
       const isHostP = isPlayer && shooter === game.player;
-      const rapidM = isHostP ? Math.pow(0.82, game.chips.rapid_fire || 0) : 1;
+      const rapidM = (isHostP ? Math.pow(0.82, game.chips.rapid_fire || 0) : 1) * ((shooter.hyperT || 0) > 0 ? 0.74 : 1) * ((shooter.rageT || 0) > 0 ? 0.62 : 1);
       if (isHuman) {
         if (shooter.reloading > 0 || shooter.ammo <= 0) return;
         shooter.ammo--;
@@ -2581,7 +2752,9 @@
 
       const cubeMult = 1 + (shooter.cubes || 0) * 0.10;
       const chipDmgM = isHostP ? (1 + (game.chips.giant_dmg || 0) * 0.24) : 1;
-      const baseDmg = w.dmg * (shooter.dmgMult || 1) * cubeMult * chipDmgM * (isHuman ? (game.mode === 'pvp1v1' ? 0.58 : 1) : 0.44);
+      const buffDmgM = ((shooter.hyperT || 0) > 0 ? 1.32 : 1) * ((shooter.rageT || 0) > 0 ? 1.38 : 1);
+      const isPvpDuel = game.mode === 'pvp1v1' || (game.mode === 'brawlball' && Boolean(game.remotePlayer));
+      const baseDmg = w.dmg * (shooter.dmgMult || 1) * cubeMult * chipDmgM * buffDmgM * (isHuman ? (isPvpDuel ? 0.60 : 1) : 0.44);
       const demoMult = (shooter.hero && shooter.hero.id === 'demoman' && w.splash > 0) ? 1.25 : 1.0;
       const totalCount = w.count + (isHostP ? (game.chips.split_shot || 0) : 0);
       const effSpread = totalCount > w.count ? Math.max(w.spread, 0.16) : w.spread;
@@ -2591,11 +2764,11 @@
       const critMult = 1.65 + critBonus * 0.25 + modCritDmg + (shooter.wAwakenCritDmg || 0);
 
       const ownerTag = shooter === game.remotePlayer ? 'remote' : isPlayer ? 'player' : (shooter.team === 'blue' ? 'ally' : shooter.isBot ? shooter.botId : 'enemy');
-      const getTargets = () => game.mode === 'pvp1v1'
+      const getTargets = () => (game.mode === 'pvp1v1' || (game.mode === 'brawlball' && Boolean(game.remotePlayer)))
         ? [shooter === game.player ? game.remotePlayer : game.player].filter(Boolean)
         : (ownerTag === 'player' || ownerTag === 'ally' || ownerTag === 'remote') ? game.enemies
         : ownerTag === 'enemy' ? [game.player, game.remotePlayer, ...game.allies].filter(Boolean)
-        : (game.mode === 'gemgrab' ? [game.player, ...game.allies] : [game.player, ...game.enemies.filter(e => e.botId !== ownerTag)]);
+        : ((game.mode === 'gemgrab' || game.mode === 'brawlball') ? [game.player, ...game.allies] : [game.player, ...game.enemies.filter(e => e.botId !== ownerTag)]);
 
       const applyOnHitExtras = (ent, finalDmg) => {
         if (w.slow > 0) ent.slowT = Math.max(ent.slowT || 0, w.slow);
@@ -2818,10 +2991,46 @@
       spawnVoxels(p.x, p.y, '#38bdf8', 10, 140);
     }
 
+    function swapWeapon(targetP = null) {
+      if (!targetP && mp.role === 'guest') { mp.pendingSwap = true; return; }
+      const p = targetP || game.player;
+      if (!p || p.dead || !p.wpnSlots || p.wpnSlots.length < 2) return;
+      p.ammoSlots[p.activeSlot] = p.ammo;
+      p.activeSlot = p.activeSlot === 0 ? 1 : 0;
+      p.wpn = p.wpnSlots[p.activeSlot];
+      p.ammo = p.ammoSlots[p.activeSlot];
+      p.reloading = 0; p.fireCd = 0.08;
+      if (p.ammo <= 0) startReload(p);
+      audio.tone(540, 860, 0.09, 'triangle', 0.12);
+      spawnFloat(p.x, p.y - 34, `🔄 ${p.wpn.icon} ${p.wpn.name}`, '#a5b4fc', false);
+    }
+
+    function triggerHyper(targetP = null) {
+      if (!targetP && mp.role === 'guest') { mp.pendingHyper = true; return; }
+      const p = targetP || game.player;
+      if (!p || p.dead || (p.hyperCharge || 0) < 100 || (p.hyperT || 0) > 0) return;
+      p.hyperCharge = 0; p.hyperT = 6.2; p.invuln = Math.max(p.invuln || 0, 0.6);
+      p.ammo = p.wpn.mag; p.reloading = 0;
+      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.20));
+      game.shake = Math.max(game.shake, 11);
+      audio.playSuper(); audio.tone(240, 960, 0.35, 'sawtooth', 0.16);
+      game.hazards.push({ type:'blast_ring', x: p.x, y: p.y, r: 165, life: 0.45, maxLife: 0.45, col:'#d946ef' });
+      spawnVoxels(p.x, p.y, '#e879f9', 26, 260);
+      spawnFloat(p.x, p.y - 46, '🔥 紫火超載爆發！！', '#e879f9', true);
+      if (p === getLocalPlayer()) showKillBanner('🔥 HYPERCHARGE! 紫火超載 6 秒暴走！', 'rampage');
+    }
+
     function triggerSuper(targetP = null) {
       if (!targetP && mp.role === 'guest') { mp.pendingSuper = true; return; }
       const p = targetP || game.player;
       if (!p || p.dead || p.superCharge < 100) return;
+      // ⚽ BRAWL BALL: Pressing Super while carrying the ball unleashes WALL-SMASHING SUPER KICK!
+      if (game.mode === 'brawlball' && game.ball && game.ball.holder === p) {
+        p.superCharge = 0;
+        const aim = p === game.player ? (p.aimAng) : p.aimAng;
+        kickBrawlBall(p, aim, true);
+        return;
+      }
       const ownerTag = p === game.remotePlayer ? 'remote' : 'player';
       p.superCharge = 0; p.stealthBrokenT = 1.5; p.lastCombatAt = performance.now();
       audio.playSuper(); game.shake = 10;
@@ -3077,7 +3286,8 @@
         x: pos.x, y: pos.y, spawnX: pos.x, spawnY: pos.y, rad: 16,
         hp: build.maxHp, maxHp: build.maxHp,
         spd: build.spd, dmgMult: build.dmgMult, crit: build.crit,
-        hero: build.hero, wpn: build.wpn, mods: build.mods,
+        hero: build.hero, wpn: build.wpn, wpnSlots: [build.wpn, build.wpn2], ammoSlots: [build.wpn.mag, build.wpn2.mag], activeSlot: 0,
+        petDef: build.pet, petLv: build.petLv, mods: build.mods,
         helmet: getGear(spec ? spec.eqHelmet : save.eqHelmet),
         armor:  getGear(spec ? spec.eqArmor  : save.eqArmor),
         boots:  getGear(spec ? spec.eqBoots  : save.eqBoots),
@@ -3089,10 +3299,272 @@
         ammo: build.wpn.mag, reloading: 0, reloadMax: build.wpn.reload, fireCd: 0, recoil: 0,
         aimAng: team === 'red' ? Math.PI : 0, mvX: 0, mvY: 0, walkPhase: 0,
         dashCd: 0, dashT: 0, dashVx: 0, dashVy: 0, invuln: 1.0, shieldT: 0,
+        jumpT: 0, jumpDur: 0.56, jumpSx: 0, jumpSy: 0, jumpTx: 0, jumpTy: 0, portalCd: 0,
         stealthBrokenT: 0, lastCombatAt: 0, flameTick: 0, iceTick: 0, respawnT: 0,
-        superCharge: build.hStartSuper || 0, cubes: 0, carryGems: 0, flashT: 0, slowT: 0, frozenT: 0,
+        superCharge: build.hStartSuper || 0, hyperCharge: 0, hyperT: 0, rageT: 0, starT: 0,
+        cubes: 0, carryGems: 0, flashT: 0, slowT: 0, frozenT: 0,
         blossomT: 0, blossomTick: 0, dead: false
       };
+    }
+
+    // -------------------- 🐾 MINECRAFT PETS + 🌀 ARENA MECHANICS + ⚽ BRAWL BALL ENGINE --------------------
+    function spawnPlayerPet(owner) {
+      if (!owner || !owner.petDef) return;
+      const pd = owner.petDef;
+      game.pets.push({
+        id: 'pet_' + owner.id, owner, ownerTag: owner === game.remotePlayer ? 'remote' : 'player',
+        petId: pd.id, def: pd, lv: owner.petLv || 1,
+        x: owner.x - 28, y: owner.y + 16, aimAng: 0, walkPhase: 0, atkCd: 0.4,
+        flying: pd.id === 'drone' || pd.id === 'mini_dragon'
+      });
+    }
+
+    function stepPets(dt, now) {
+      for (const pet of game.pets) {
+        const own = pet.owner;
+        if (!own || own.dead) continue;
+        pet.atkCd = Math.max(0, pet.atkCd - dt);
+        const tgts = (game.mode === 'pvp1v1' || (game.mode === 'brawlball' && Boolean(game.remotePlayer)))
+          ? [own === game.player ? game.remotePlayer : game.player].filter(Boolean)
+          : game.enemies;
+        let near = null, nd = pet.def.range + 90;
+        for (const e of tgts) {
+          if (!e || e.dead) continue;
+          const d = Math.hypot(e.x - own.x, e.y - own.y);
+          if (d < nd) { nd = d; near = e; }
+        }
+        const goalX = (pet.def.style === 'bite' && near && Math.hypot(near.x - own.x, near.y - own.y) < 260) ? near.x : (own.x - Math.cos(own.aimAng) * 34);
+        const goalY = (pet.def.style === 'bite' && near && Math.hypot(near.x - own.x, near.y - own.y) < 260) ? near.y : (own.y - Math.sin(own.aimAng) * 34 + 14);
+        const distG = Math.hypot(goalX - pet.x, goalY - pet.y);
+        if (distG > 380) { pet.x = own.x - 24; pet.y = own.y + 12; }
+        else if (distG > 14) {
+          const a = Math.atan2(goalY - pet.y, goalX - pet.x);
+          pet.aimAng = a;
+          const spd = pet.def.spd * (distG > 140 ? 1.35 : 1);
+          if (pet.flying) { pet.x += Math.cos(a) * spd * dt; pet.y += Math.sin(a) * spd * dt; }
+          else {
+            const tmp = { x: pet.x, y: pet.y, rad: 10, flying: false };
+            moveWithCollide(tmp, Math.cos(a) * spd * dt, Math.sin(a) * spd * dt);
+            pet.x = tmp.x; pet.y = tmp.y;
+          }
+          pet.walkPhase += dt * 15;
+        }
+        if (near && pet.atkCd <= 0) {
+          const dToE = Math.hypot(near.x - pet.x, near.y - pet.y);
+          const pDmg = Math.round(pet.def.dmg * lvMult(pet.lv) * (game.mode === 'pvp1v1' ? 0.55 : 1));
+          if (pet.def.style === 'bite' && dToE < 46) {
+            pet.atkCd = pet.def.cd;
+            damageEntity(near, pDmg, pet.ownerTag, false, pet.x, pet.y);
+            spawnVoxels(near.x, near.y, '#f8fafc', 6, 150);
+          } else if (pet.def.style !== 'bite' && dToE <= pet.def.range) {
+            pet.atkCd = pet.def.cd;
+            const a = Math.atan2(near.y - pet.y, near.x - pet.x);
+            pet.aimAng = a;
+            game.bullets.push({
+              x: pet.x, y: pet.y - 6, px: pet.x, py: pet.y - 6,
+              vx: Math.cos(a) * (pet.def.style === 'laser' ? 760 : 540),
+              vy: Math.sin(a) * (pet.def.style === 'laser' ? 760 : 540),
+              dmg: pDmg, crit: false, owner: pet.ownerTag,
+              col: pet.def.style === 'snow' ? '#bae6fd' : pet.def.style === 'dragon' ? '#e879f9' : '#38bdf8',
+              vfx: pet.def.style === 'snow' ? 'frost' : pet.def.style === 'dragon' ? 'flame' : 'bullet',
+              rad: pet.def.style === 'dragon' ? 7 : 5, life: 0.72, pierce: 1, hitSet: new Set(),
+              splash: pet.def.style === 'dragon' ? 68 : 0, slow: pet.def.style === 'snow' ? 1.5 : 0, chain: 0, breaksWall: false
+            });
+          }
+        }
+      }
+    }
+
+    function spawnSkyAirDrop() {
+      const pos = findSafeSpawn(180, 26);
+      const buffs = ['star', 'rage', 'freeze_all'];
+      const buff = buffs[Math.floor(Math.random() * buffs.length)];
+      game.airdrops.push({ x: pos.x, y: pos.y, fallT: 1.45, maxFall: 1.45, hp: 220, maxHp: 220, buff });
+      addKillFeed('🪂 天空空投補給箱降落中！快搶！', '#facc15');
+      audio.tone(440, 880, 0.25, 'triangle', 0.12);
+    }
+
+    function openAirDropChest(ad) {
+      spawnVoxels(ad.x, ad.y, '#facc15', 20, 240);
+      audio.playSuper();
+      game.drops.push({ x: ad.x, y: ad.y, type: 'buff_' + ad.buff, val: 1, life: 25 });
+      spawnFloat(ad.x, ad.y - 26, ad.buff === 'star' ? '⭐ 掉落無敵星！' : ad.buff === 'rage' ? '⚡ 掉落狂暴藥水！' : '❄️ 掉落全圖冰封彈！', '#facc15', true);
+    }
+
+    function stepArenaFeatures(dt, now) {
+      const actors = [game.player, game.remotePlayer, ...game.allies, ...game.enemies.filter(e => e.isBot)].filter(Boolean);
+      for (const a of actors) {
+        if (a.dead) continue;
+        if (a.portalCd > 0) a.portalCd = Math.max(0, a.portalCd - dt);
+        if ((a.jumpT || 0) > 0) {
+          a.jumpT = Math.max(0, a.jumpT - dt);
+          const frac = 1 - a.jumpT / (a.jumpDur || 0.56);
+          a.x = a.jumpSx + (a.jumpTx - a.jumpSx) * frac;
+          a.y = a.jumpSy + (a.jumpTy - a.jumpSy) * frac;
+          a.invuln = Math.max(a.invuln || 0, 0.15);
+          if (a.jumpT <= 0) {
+            spawnVoxels(a.x, a.y + 10, '#facc15', 12, 160);
+            game.shake = Math.max(game.shake, a === getLocalPlayer() ? 5 : 0);
+          }
+          continue;
+        }
+        // 🚀 Jump Pad trigger!
+        for (const jp of game.jumpPads) {
+          if (Math.hypot(a.x - jp.x, a.y - jp.y) < 25) {
+            a.jumpT = 0.56; a.jumpDur = 0.56; a.jumpSx = a.x; a.jumpSy = a.y; a.jumpTx = jp.tx; a.jumpTy = jp.ty;
+            audio.tone(320, 920, 0.22, 'sine', 0.14);
+            spawnVoxels(jp.x, jp.y, '#38bdf8', 12, 170);
+            if (a === getLocalPlayer()) spawnFloat(a.x, a.y - 30, '🚀 彈跳起飛！', '#facc15', true);
+            break;
+          }
+        }
+        // 🌀 Ender Portal trigger!
+        if ((a.portalCd || 0) <= 0 && game.portals.length === 2) {
+          for (let i = 0; i < 2; i++) {
+            const pt = game.portals[i];
+            if (Math.hypot(a.x - pt.x, a.y - pt.y) < 24) {
+              const dst = game.portals[pt.pair];
+              spawnVoxels(a.x, a.y, '#c084fc', 14, 180);
+              a.x = dst.x; a.y = dst.y; a.portalCd = 3.5;
+              spawnVoxels(dst.x, dst.y, '#38bdf8', 14, 180);
+              audio.tone(680, 1240, 0.18, 'triangle', 0.13);
+              if (a === getLocalPlayer()) spawnFloat(dst.x, dst.y - 32, '🌀 終界傳送！', '#e879f9', true);
+              break;
+            }
+          }
+        }
+      }
+
+      // 🎁 Sky Air Drops (Campaign / Showdown / PvP1v1 / Co-op)
+      if (game.mode !== 'brawlball' && game.mode !== 'gemgrab') {
+        game.airdropTimer -= dt;
+        if (game.airdropTimer <= 0 && game.airdrops.length < 2) {
+          game.airdropTimer = 17;
+          spawnSkyAirDrop();
+        }
+      }
+      for (const ad of game.airdrops) {
+        if (ad.fallT > 0) {
+          ad.fallT = Math.max(0, ad.fallT - dt);
+          if (ad.fallT <= 0) {
+            spawnVoxels(ad.x, ad.y, '#facc15', 14, 170);
+            audio.playCrate();
+          }
+        }
+      }
+    }
+
+    // ⚽ BRAWL BALL ENGINE (Kick, Super Kick, Bouncing, Wall-Breaking, Goals & Kickoff!)
+    function resetBrawlBallKickoff() {
+      game.ball = { x: WORLD_W / 2, y: WORLD_H / 2, vx: 0, vy: 0, holder: null, kickImmT: 0, lastKicker: null, superKick: false, spin: 0 };
+      const allP = [game.player, game.remotePlayer, ...game.allies, ...game.enemies].filter(Boolean);
+      allP.forEach(pl => {
+        pl.dead = false; pl.hp = pl.maxHp; pl.x = pl.spawnX; pl.y = pl.spawnY;
+        pl.invuln = 1.4; pl.respawnT = 0; pl.jumpT = 0;
+        if (pl.wpn) pl.ammo = pl.wpn.mag;
+      });
+      document.getElementById('respawn-overlay').classList.add('hidden');
+    }
+
+    function kickBrawlBall(kicker, ang, isSuper = false) {
+      if (!game.ball) return;
+      const spd = isSuper ? 980 : 640;
+      game.ball.holder = null;
+      game.ball.lastKicker = kicker;
+      game.ball.kickImmT = 0.32;
+      game.ball.superKick = isSuper;
+      game.ball.x = kicker.x + Math.cos(ang) * 24;
+      game.ball.y = kicker.y + Math.sin(ang) * 24;
+      game.ball.vx = Math.cos(ang) * spd;
+      game.ball.vy = Math.sin(ang) * spd;
+      audio.tone(isSuper ? 260 : 420, isSuper ? 880 : 180, isSuper ? 0.28 : 0.14, isSuper ? 'sawtooth' : 'triangle', 0.18);
+      if (isSuper) {
+        game.shake = Math.max(game.shake, 10);
+        spawnVoxels(game.ball.x, game.ball.y, '#facc15', 18, 240);
+        spawnFloat(kicker.x, kicker.y - 40, '🔥 必殺爆牆射門！！', '#facc15', true);
+      } else {
+        spawnVoxels(game.ball.x, game.ball.y, '#ffffff', 6, 120);
+      }
+    }
+
+    function stepBrawlBall(dt) {
+      if (game.mode !== 'brawlball' || !game.ball) return;
+      if (game.bbResetT > 0) {
+        game.bbResetT -= dt;
+        if (game.bbResetT <= 0) {
+          resetBrawlBallKickoff();
+          showKillBanner(`⚽ 重新開球！（🔵${game.bbBlue} : ${game.bbRed}🔴）`, 'battle_start');
+        }
+        return;
+      }
+      const b = game.ball;
+      if (b.kickImmT > 0) b.kickImmT = Math.max(0, b.kickImmT - dt);
+      const goalTop = 8 * TILE, goalBot = 14 * TILE;
+
+      if (b.holder) {
+        if (b.holder.dead) { b.holder = null; }
+        else {
+          b.x = b.holder.x + Math.cos(b.holder.aimAng) * 22;
+          b.y = b.holder.y + Math.sin(b.holder.aimAng) * 22;
+          b.vx = 0; b.vy = 0; b.superKick = false;
+        }
+      } else {
+        const nx = b.x + b.vx * dt, ny = b.y + b.vy * dt;
+        const spd = Math.hypot(b.vx, b.vy);
+        b.spin += spd * dt * 0.04;
+        if (b.superKick && spd > 220) spawnVoxels(b.x, b.y, '#f97316', 1, 80);
+
+        const checkBounce = (px, py) => {
+          const tc = Math.floor(px / TILE), tr = Math.floor(py / TILE);
+          if ((tc <= 0 || tc >= MAP_COLS - 1) && py >= goalTop && py <= goalBot) return false;
+          const t = tileAt(tc, tr);
+          if (b.superKick && (t === 1 || t === 5)) {
+            game.grid[tr][tc] = 0; delete game.crateHp[`${tc},${tr}`];
+            spawnVoxels((tc + 0.5) * TILE, (tr + 0.5) * TILE, '#f59e0b', 14, 210);
+            audio.playBoom();
+            return false;
+          }
+          return isSolidTile(t);
+        };
+        if (checkBounce(nx, b.y)) b.vx = -b.vx * 0.78; else b.x = nx;
+        if (checkBounce(b.x, ny)) b.vy = -b.vy * 0.78; else b.y = ny;
+        b.vx *= Math.pow(0.96, dt * 60); b.vy *= Math.pow(0.96, dt * 60);
+        if (Math.hypot(b.vx, b.vy) < 18) { b.vx = 0; b.vy = 0; b.superKick = false; }
+
+        // Blazing Super Kick (>480px/s) blasts right past defenders instead of getting passively caught!
+        if (!b.superKick || Math.hypot(b.vx, b.vy) <= 480) {
+          const players = [game.player, game.remotePlayer, ...game.allies, ...game.enemies].filter(pl => pl && !pl.dead && (pl.jumpT || 0) <= 0);
+          for (const pl of players) {
+            if (b.kickImmT > 0 && pl === b.lastKicker) continue;
+            if (Math.hypot(pl.x - b.x, pl.y - b.y) < 28) {
+              b.holder = pl; b.superKick = false;
+              audio.playCoin();
+              break;
+            }
+          }
+        }
+      }
+
+      if (b.y >= goalTop && b.y <= goalBot) {
+        let scorer = null;
+        if (b.x > WORLD_W - TILE * 1.45) scorer = 'blue';
+        else if (b.x < TILE * 1.45) scorer = 'red';
+        if (scorer) {
+          if (scorer === 'blue') game.bbBlue++; else game.bbRed++;
+          audio.playSuper(); game.shake = 14;
+          spawnVoxels(b.x, b.y, scorer === 'blue' ? '#38bdf8' : '#ef4444', 32, 300);
+          showKillBanner(scorer === 'blue' ? `⚽ GOAL!! 藍隊進球！（${game.bbBlue} : ${game.bbRed}）` : `⚽ GOAL!! 紅隊進球！（${game.bbBlue} : ${game.bbRed}）`, 'double_kill');
+          if (mp.role === 'host') mpSend({ t:'goal', b: game.bbBlue, r: game.bbRed, scorer });
+          b.holder = null; b.vx = 0; b.vy = 0;
+          if (game.bbBlue >= 2 || game.bbRed >= 2) {
+            const blueWon = game.bbBlue >= 2;
+            if (mp.role === 'host') mpSend({ t:'end', hostWon: blueWon });
+            setTimeout(() => endBattle(mp.role === 'guest' ? !blueWon : blueWon), 950);
+          } else {
+            game.bbResetT = 2.0;
+          }
+        }
+      }
     }
 
     // -------------------- START / END BATTLE --------------------
@@ -3110,24 +3582,27 @@
       }
       generateArenaMap(game.mode === 'pvp1v1' ? 'gemgrab' : game.mode === 'coop' ? 'campaign' : game.mode);
 
-      const startPos = (game.mode === 'gemgrab' || game.mode === 'pvp1v1')
-        ? { x: TILE * 2.5, y: WORLD_H / 2 }
+      const startPos = (game.mode === 'gemgrab' || game.mode === 'pvp1v1' || game.mode === 'brawlball')
+        ? { x: TILE * 6.5, y: WORLD_H / 2 }
         : game.mode === 'coop'
           ? { x: WORLD_W / 2 - 44, y: WORLD_H / 2 }
           : game.mode === 'showdown' ? findSafeSpawn(0, 16) : { x: WORLD_W / 2, y: WORLD_H / 2 };
+      if (game.mode === 'gemgrab' || game.mode === 'pvp1v1') startPos.x = TILE * 2.5;
 
       const hostSpec = mpLaunch ? mpLaunch.hostSpec : null;
       game.player = createHumanEntity('player', 'blue', startPos, hostSpec);
       game.remotePlayer = null;
       if (mpLaunch && mpLaunch.guestSpec) {
-        const gPos = game.mode === 'pvp1v1'
-          ? { x: WORLD_W - TILE * 2.5, y: WORLD_H / 2 }
+        const gPos = (game.mode === 'pvp1v1' || game.mode === 'brawlball')
+          ? { x: WORLD_W - (game.mode === 'brawlball' ? TILE * 6.5 : TILE * 2.5), y: WORLD_H / 2 }
           : { x: WORLD_W / 2 + 44, y: WORLD_H / 2 };
-        game.remotePlayer = createHumanEntity('remote', game.mode === 'pvp1v1' ? 'red' : 'blue', gPos, mpLaunch.guestSpec);
+        game.remotePlayer = createHumanEntity('remote', (game.mode === 'pvp1v1' || game.mode === 'brawlball') ? 'red' : 'blue', gPos, mpLaunch.guestSpec);
       }
 
-      game.allies = []; game.enemies = []; game.bullets = []; game.turrets = [];
+      game.allies = []; game.enemies = []; game.pets = []; game.airdrops = []; game.airdropTimer = 11;
+      game.bullets = []; game.turrets = [];
       game.hazards = []; game.drops = []; game.particles = []; game.shells = []; game.floats = [];
+      game.ball = null; game.bbBlue = 0; game.bbRed = 0; game.bbResetT = 0;
       game.chips = {}; game.unlockedPartName = '';
       game.mpScoreHost = 0; game.mpScoreGuest = 0; game.mpRoundResetT = 0;
       game.kills = 0; game.streak = 0; game.streakTimer = 0;
@@ -3139,6 +3614,9 @@
       game.gemSpawnTimer = 2.0; game.gemCountTeam = null; game.gemCountdown = 12.0; game.gemCountdownAnnounced = false;
       game.active = true; game.paused = false; game.over = false;
 
+      spawnPlayerPet(game.player);
+      if (game.remotePlayer) spawnPlayerPet(game.remotePlayer);
+
       document.getElementById('kill-feed').innerHTML = '';
       document.getElementById('hud-chips-bar').innerHTML = '';
       document.getElementById('respawn-overlay').classList.add('hidden');
@@ -3146,7 +3624,12 @@
       document.getElementById('chip-modal').classList.add('hidden');
       document.getElementById('mp-modal').classList.add('hidden');
 
-      if (game.mode === 'pvp1v1') {
+      if (game.mode === 'brawlball') {
+        if (!game.remotePlayer) spawnGemGrabTeams();
+        resetBrawlBallKickoff();
+        audio.speak('battle_start', true);
+        showKillBanner(game.remotePlayer ? '⚽ 好友 1v1 亂鬥足球！先奪 2 球獲勝！' : '⚽ 3v3 方塊亂鬥足球！先奪 2 球獲勝！');
+      } else if (game.mode === 'pvp1v1') {
         audio.speak('battle_start', true);
         showKillBanner('⚔️ 1v1 好友決鬥 BO3！開戰！');
       } else if (game.mode === 'coop') {
@@ -3193,7 +3676,10 @@
       let unlockedNewDiff = '';
 
       // Season 3 Rebalanced Economy + Battle-Earned Minecraft Materials!
-      if (game.mode === 'pvp1v1') {
+      if (game.mode === 'brawlball') {
+        if (won) { trophiesGain = 22; goldGain += 120; gemGain += 30; redGain = 4; lapisGain = 3; save.stats.wins++; }
+        else { trophiesGain = 4; goldGain += 50; gemGain += 10; redGain = 2; lapisGain = 1; }
+      } else if (game.mode === 'pvp1v1') {
         if (won) { trophiesGain = 24; goldGain += 120; gemGain += 30; redGain = 4; lapisGain = 3; save.stats.wins++; }
         else { trophiesGain = 6; goldGain += 60; gemGain += 12; redGain = 2; lapisGain = 1; }
       } else if (game.mode === 'coop') {
@@ -3245,7 +3731,9 @@
       else if (!aborted) audio.speak('defeat', true);
 
       document.getElementById('res-icon').textContent = won ? '🏆' : (game.mode === 'showdown' && rank <= 3 ? '🥈' : '💥');
-      document.getElementById('res-title').textContent = game.mode === 'pvp1v1'
+      document.getElementById('res-title').textContent = game.mode === 'brawlball'
+        ? (won ? `⚽ 亂鬥足球大獲全勝！(${game.bbBlue}:${game.bbRed})` : `⚽ 亂鬥足球惜敗 (${game.bbBlue}:${game.bbRed})！再戰！`)
+        : game.mode === 'pvp1v1'
         ? (won ? `⚔️ 好友單挑勝利！(${game.mpScoreHost}:${game.mpScoreGuest})` : `⚔️ 惜敗好友 (${game.mpScoreHost}:${game.mpScoreGuest})！再戰！`)
         : game.mode === 'coop'
           ? (won ? '🤝 雙人協力擊破大王！大獲全勝！' : '🤝 雙人撤退整補！強化再戰！')
@@ -3263,8 +3751,8 @@
             ? '🎉 獎盃晉級！回大廳「📜 懸賞」領取獎盃之路獎勵！'
             : `使用 ${getLocalPlayer().hero.name} ＋ ${getLocalPlayer().wpn.name}`;
 
-      const midLbl = game.mode === 'pvp1v1' ? 'BO3 比分' : game.mode === 'showdown' ? '本場名次' : game.mode === 'gemgrab' ? '持有寶石' : '抵達波次';
-      const midVal = game.mode === 'pvp1v1' ? `${game.mpScoreHost}:${game.mpScoreGuest}` : game.mode === 'showdown' ? '#' + rank : game.mode === 'gemgrab' ? '💎' + game.player.carryGems : 'W' + game.wave;
+      const midLbl = game.mode === 'brawlball' ? '足球比分' : game.mode === 'pvp1v1' ? 'BO3 比分' : game.mode === 'showdown' ? '本場名次' : game.mode === 'gemgrab' ? '持有寶石' : '抵達波次';
+      const midVal = game.mode === 'brawlball' ? `${game.bbBlue}:${game.bbRed}` : game.mode === 'pvp1v1' ? `${game.mpScoreHost}:${game.mpScoreGuest}` : game.mode === 'showdown' ? '#' + rank : game.mode === 'gemgrab' ? '💎' + game.player.carryGems : 'W' + game.wave;
       const totRed = redGain + (game.lootRedstone || 0);
       const totLap = lapisGain + (game.lootLapis || 0);
       const totCore = coreGain + (game.lootCores || 0);
@@ -3283,7 +3771,7 @@
     // -------------------- BOT AI HELPER (SHOWDOWN + 3v3 GEM GRAB!) --------------------
     function stepBrawlerBot(bot, dt, now) {
       if (bot.dead) {
-        if (game.mode === 'gemgrab' && bot.respawnT > 0) {
+        if ((game.mode === 'gemgrab' || game.mode === 'brawlball') && bot.respawnT > 0) {
           bot.respawnT -= dt;
           if (bot.respawnT <= 0) {
             bot.dead = false; bot.hp = bot.maxHp; bot.x = bot.spawnX; bot.y = bot.spawnY;
@@ -3293,6 +3781,7 @@
         }
         return;
       }
+      if ((bot.jumpT || 0) > 0) return;
       if (bot.flashT > 0) bot.flashT = Math.max(0, bot.flashT - dt);
       if (bot.slowT > 0) bot.slowT = Math.max(0, bot.slowT - dt);
       if (bot.invuln > 0) bot.invuln = Math.max(0, bot.invuln - dt);
@@ -3320,6 +3809,37 @@
         if (fBush && d > 155) continue;
         const score = d - (f.carryGems || 0) * 35;
         if (d < 460 && score < bestScore) { bestScore = score; target = f; }
+      }
+
+      // ⚽ 3v3 BRAWL BALL BOT AI: Carry ball -> dribble & shoot at enemy goal; else chase ball or tackle carrier!
+      if (game.mode === 'brawlball' && game.ball) {
+        const b = game.ball;
+        const enemyGoalX = bot.team === 'blue' ? WORLD_W - TILE * 1.2 : TILE * 1.2;
+        const enemyGoalY = WORLD_H / 2;
+        if (b.holder === bot) {
+          const ga = Math.atan2(enemyGoalY - bot.y, enemyGoalX - bot.x);
+          bot.aimAng = ga;
+          const distG = Math.hypot(enemyGoalX - bot.x, enemyGoalY - bot.y);
+          moveWithCollide(bot, Math.cos(ga) * effSpd * dt, Math.sin(ga) * effSpd * dt);
+          bot.walkPhase += dt * 12;
+          if (distG < 340 && hasLineOfSight(bot.x, bot.y, enemyGoalX, enemyGoalY, false)) {
+            kickBrawlBall(bot, ga + (Math.random() - 0.5) * 0.12, Math.random() < 0.35);
+          }
+        } else {
+          const tx = b.holder ? b.holder.x : b.x, ty = b.holder ? b.holder.y : b.y;
+          const a = Math.atan2(ty - bot.y, tx - bot.x);
+          moveWithCollide(bot, Math.cos(a) * effSpd * dt, Math.sin(a) * effSpd * dt);
+          bot.walkPhase += dt * 11;
+          if (target) {
+            const ta = Math.atan2(target.y - bot.y, target.x - bot.x);
+            bot.aimAng = ta;
+            if (bot.fireCd <= 0 && Math.hypot(target.x - bot.x, target.y - bot.y) < bot.wpn.range * 0.88) {
+              fireWeapon(bot, ta + (Math.random() - 0.5) * 0.14, false);
+              bot.fireCd = Math.max(0.48, bot.wpn.cd * 1.65);
+            }
+          }
+        }
+        return;
       }
 
       // 3v3 Gem Grab Priority: Grab loose purple gems, retreat to base if holding 4+ gems!
@@ -3457,9 +3977,9 @@
           mp.lastNetAt = now;
           mpSend({
             t:'inp', mx: +mx.toFixed(2), my: +my.toFixed(2), aimAng: +aimAng.toFixed(3), firing,
-            dash: mp.pendingDash, super: mp.pendingSuper, reload: mp.pendingReload
+            dash: mp.pendingDash, super: mp.pendingSuper, reload: mp.pendingReload, swap: mp.pendingSwap, hyper: mp.pendingHyper
           });
-          mp.pendingDash = false; mp.pendingSuper = false; mp.pendingReload = false;
+          mp.pendingDash = false; mp.pendingSuper = false; mp.pendingReload = false; mp.pendingSwap = false; mp.pendingHyper = false;
         }
         // Smooth local camera & visual particles/floats
         for (let i = game.particles.length - 1; i >= 0; i--) { const pt = game.particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt; if (pt.life <= 0) game.particles.splice(i, 1); }
@@ -3499,9 +4019,9 @@
         return;
       }
 
-      // Player Respawn in 3v3 Gem Grab OR 2P Co-op!
+      // Player Respawn in 3v3 Gem Grab, ⚽ Brawl Ball OR 2P Co-op!
       [p, game.remotePlayer].filter(Boolean).forEach(pl => {
-        if (pl.dead && (game.mode === 'gemgrab' || game.mode === 'coop')) {
+        if (pl.dead && (game.mode === 'gemgrab' || game.mode === 'brawlball' || game.mode === 'coop')) {
           pl.respawnT -= dt;
           if (pl === getLocalPlayer()) document.getElementById('respawn-sec-txt').textContent = `${Math.max(0, pl.respawnT).toFixed(1)}s 後基地復活！`;
           if (pl.respawnT <= 0) {
@@ -3518,6 +4038,19 @@
         if (!pl || pl.dead) return;
         if (pl.invuln > 0) pl.invuln = Math.max(0, pl.invuln - dt);
         if (pl.shieldT > 0) pl.shieldT = Math.max(0, pl.shieldT - dt);
+        if (pl.hyperT > 0) {
+          pl.hyperT = Math.max(0, pl.hyperT - dt);
+          if (Math.random() < 0.5) spawnVoxels(pl.x + (Math.random()-0.5)*16, pl.y, '#d946ef', 1, 70);
+        }
+        if (pl.rageT > 0) {
+          pl.rageT = Math.max(0, pl.rageT - dt);
+          if (Math.random() < 0.35) spawnVoxels(pl.x + (Math.random()-0.5)*14, pl.y, '#f97316', 1, 60);
+        }
+        if (pl.starT > 0) {
+          pl.starT = Math.max(0, pl.starT - dt);
+          pl.invuln = Math.max(pl.invuln, 0.15);
+          if (Math.random() < 0.45) spawnVoxels(pl.x + (Math.random()-0.5)*16, pl.y - 6, '#facc15', 1, 80);
+        }
         if (pl.dashCd > 0) pl.dashCd = Math.max(0, pl.dashCd - dt);
         if (pl.flashT > 0) pl.flashT = Math.max(0, pl.flashT - dt);
         if (pl.slowT > 0) pl.slowT = Math.max(0, pl.slowT - dt);
@@ -3536,6 +4069,7 @@
           if (Math.floor(pl.hp) - prevWhole >= 15 && Math.random() < 0.25) spawnFloat(pl.x, pl.y - 28, '+💚', '#4ade80');
         }
         pl.superCharge = Math.min(100, pl.superCharge + dt * 1.4 * (1 + (!isRemote ? (game.chips.super_turbo || 0) * 0.55 : 0) + (pl.superChargeBonus || 0)));
+        if (pl.hyperT <= 0) pl.hyperCharge = Math.min(100, (pl.hyperCharge || 0) + dt * 0.85);
 
         let mx = 0, my = 0;
         if (isRemote) {
@@ -3543,6 +4077,8 @@
           if (mp.guestInput.dash)   { mp.guestInput.dash = false; triggerDash(pl); }
           if (mp.guestInput.super)  { mp.guestInput.super = false; triggerSuper(pl); }
           if (mp.guestInput.reload) { mp.guestInput.reload = false; startReload(pl); }
+          if (mp.guestInput.swap)   { mp.guestInput.swap = false; swapWeapon(pl); }
+          if (mp.guestInput.hyper)  { mp.guestInput.hyper = false; triggerHyper(pl); }
         } else {
           mx = game.joyL.dx; my = game.joyL.dy;
           if (game.keys['KeyW'] || game.keys['ArrowUp']) my -= 1;
@@ -3554,12 +4090,14 @@
         if (mLen > 1) { mx /= mLen; my /= mLen; }
         pl.mvX = mx; pl.mvY = my;
 
-        if (pl.dashT > 0) {
+        if ((pl.jumpT || 0) > 0) {
+          // Airborne on Jump Pad: skip ground movement!
+        } else if (pl.dashT > 0) {
           pl.dashT -= dt;
           moveWithCollide(pl, pl.dashVx * dt, pl.dashVy * dt);
           spawnVoxels(pl.x, pl.y, '#38bdf8', 1, 50);
         } else if (mLen > 0.05) {
-          const effSpd = pl.spd * (pl.slowT > 0 ? 0.6 : 1) * (pl.blossomT > 0 ? 1.25 : 1);
+          const effSpd = pl.spd * (pl.slowT > 0 ? 0.6 : 1) * (pl.blossomT > 0 ? 1.25 : 1) * (pl.hyperT > 0 ? 1.32 : 1) * (pl.starT > 0 ? 1.26 : 1);
           moveWithCollide(pl, mx * effSpd * dt, my * effSpd * dt);
           pl.walkPhase += dt * 14;
           if (Math.random() < 0.22) spawnVoxels(pl.x + (Math.random() - 0.5) * 10, pl.y + 15, game.mapTheme === 'nether' ? '#7c2d12' : game.mapTheme === 'end' ? '#d8b4fe' : '#bbf7d0', 1, 28);
@@ -3620,6 +4158,9 @@
 
       stepHuman(p, false);
       if (game.remotePlayer) stepHuman(game.remotePlayer, true);
+      stepArenaFeatures(dt, now);
+      stepPets(dt, now);
+      if (game.mode === 'brawlball') stepBrawlBall(dt);
 
       // 2. TNT Fuses
       for (let i = game.tntFuses.length - 1; i >= 0; i--) {
@@ -3939,11 +4480,24 @@
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
         if (b.life <= 0) { game.bullets.splice(i, 1); continue; }
 
-        const targets = game.mode === 'pvp1v1'
+        const targets = (game.mode === 'pvp1v1' || (game.mode === 'brawlball' && Boolean(game.remotePlayer)))
           ? (b.owner === 'player' ? [game.remotePlayer].filter(Boolean) : b.owner === 'remote' ? [p] : [p, game.remotePlayer].filter(Boolean))
           : (b.owner === 'player' || b.owner === 'ally' || b.owner === 'remote') ? game.enemies
             : b.owner === 'enemy' ? [p, game.remotePlayer, ...game.allies].filter(Boolean)
-            : (game.mode === 'gemgrab' ? [p, ...game.allies] : [p, ...game.enemies.filter(e => e.botId !== b.owner)]);
+            : ((game.mode === 'gemgrab' || game.mode === 'brawlball') ? [p, ...game.allies] : [p, ...game.enemies.filter(e => e.botId !== b.owner)]);
+
+        // Check Sky Air Drop Chest hit!
+        let hitDropChest = false;
+        for (let ai = game.airdrops.length - 1; ai >= 0; ai--) {
+          const ad = game.airdrops[ai];
+          if (ad.fallT > 0) continue;
+          if (Math.hypot(ad.x - b.x, ad.y - b.y) <= 28 + b.rad) {
+            ad.hp -= b.dmg; spawnVoxels(ad.x, ad.y, '#facc15', 5, 140);
+            if (ad.hp <= 0) { game.airdrops.splice(ai, 1); openAirDropChest(ad); }
+            hitDropChest = true; break;
+          }
+        }
+        if (hitDropChest) { game.bullets.splice(i, 1); continue; }
 
         // FIX #5C: Check entity hit BEFORE wall block for giant bosses + check BOTH lower body AND upper torso/head!
         let consumed = false;
@@ -4070,19 +4624,31 @@
         dr.life -= dt;
         if (dr.life <= 0) { game.drops.splice(i, 1); continue; }
 
-        if (!p.dead) {
-          const dp = Math.hypot(dr.x - p.x, dr.y - p.y);
-          if (dp < 64) { dr.x += (p.x - dr.x) * Math.min(1, dt * 10); dr.y += (p.y - dr.y) * Math.min(1, dt * 10); }
+        // Both P1 & Remote P2 can pick up Drops (and Drone pet doubles magnet radius!)
+        for (const pl of [p, game.remotePlayer].filter(pl => pl && !pl.dead)) {
+          const magnetR = (pl.petDef && pl.petDef.id === 'drone') ? 155 : 66;
+          const dp = Math.hypot(dr.x - pl.x, dr.y - pl.y);
+          if (dp < magnetR) { dr.x += (pl.x - dr.x) * Math.min(1, dt * 11); dr.y += (pl.y - dr.y) * Math.min(1, dt * 11); }
           if (dp < 26) {
             audio.playCoin();
-            if (dr.type === 'pgem') { p.carryGems++; spawnFloat(p.x, p.y - 30, '💎 +1 寶石!', '#e879f9', true); }
-            else if (dr.type === 'cube') { p.cubes += dr.val; p.maxHp += 120 * dr.val; p.hp += 120 * dr.val; spawnFloat(p.x, p.y - 30, `💚 能量 +${dr.val}!`, '#4ade80', true); }
-            else if (dr.type === 'coin') { game.lootGold += dr.val; spawnFloat(p.x, p.y - 26, `🪙 +${dr.val}`, '#fde047'); }
-            else if (dr.type === 'gem') { game.lootGems += dr.val; spawnFloat(p.x, p.y - 26, `💎 +${dr.val}`, '#67e8f9', true); }
-            else if (dr.type === 'heal') { const h = Math.round(p.maxHp * 0.32); p.hp = Math.min(p.maxHp, p.hp + h); spawnFloat(p.x, p.y - 26, `🍎 +${h} HP`, '#4ade80'); }
-            game.drops.splice(i, 1); continue;
+            if (dr.type === 'pgem') { pl.carryGems++; spawnFloat(pl.x, pl.y - 30, '💎 +1 寶石!', '#e879f9', true); }
+            else if (dr.type === 'cube') { pl.cubes += dr.val; pl.maxHp += 120 * dr.val; pl.hp += 120 * dr.val; spawnFloat(pl.x, pl.y - 30, `💚 能量 +${dr.val}!`, '#4ade80', true); }
+            else if (dr.type === 'coin') { game.lootGold += dr.val; spawnFloat(pl.x, pl.y - 26, `🪙 +${dr.val}`, '#fde047'); }
+            else if (dr.type === 'gem') { game.lootGems += dr.val; spawnFloat(pl.x, pl.y - 26, `💎 +${dr.val}`, '#67e8f9', true); }
+            else if (dr.type === 'heal') { const h = Math.round(pl.maxHp * 0.32); pl.hp = Math.min(pl.maxHp, pl.hp + h); spawnFloat(pl.x, pl.y - 26, `🍎 +${h} HP`, '#4ade80'); }
+            else if (dr.type === 'buff_star') { pl.starT = 6.0; pl.invuln = 6.0; audio.playSuper(); spawnFloat(pl.x, pl.y - 38, '⭐ 無敵星 6秒無敵加速！', '#facc15', true); }
+            else if (dr.type === 'buff_rage') { pl.rageT = 8.0; audio.playSuper(); spawnFloat(pl.x, pl.y - 38, '⚡ 狂暴藥水 8秒極速暴傷！', '#fb923c', true); }
+            else if (dr.type === 'buff_freeze_all') {
+              audio.playSuper();
+              game.hazards.push({ type:'blast_ring', x: pl.x, y: pl.y, r: 520, life: 0.5, maxLife: 0.5, col:'#67e8f9' });
+              const frTgts = game.mode === 'pvp1v1' ? [pl === p ? game.remotePlayer : p].filter(Boolean) : game.enemies;
+              frTgts.forEach(e => { if (!e.dead) e.frozenT = Math.max(e.frozenT || 0, 3.0); });
+              spawnFloat(pl.x, pl.y - 38, '❄️ 全場極寒冰封 3 秒！', '#67e8f9', true);
+            }
+            game.drops.splice(i, 1); break;
           }
         }
+        if (!game.drops[i] || game.drops[i] !== dr) continue;
         // Bots grab purple gems (3v3) or cubes/apples (Showdown)
         const collectors = game.mode === 'gemgrab' ? [...game.allies, ...game.enemies] : game.mode === 'showdown' ? game.enemies : [];
         for (const b of collectors) {
@@ -4172,6 +4738,49 @@
             ctx.drawImage(atlas.floors[idx], x, y);
           }
         }
+      }
+
+      // ⚽ BRAWL BALL STADIUM PITCH + GOALS (Left = Blue Goal, Right = Red Goal!)
+      if (game.mode === 'brawlball') {
+        const gTop = 8 * TILE, gH = 6 * TILE;
+        // Center pitch markings
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(WORLD_W / 2, TILE); ctx.lineTo(WORLD_W / 2, WORLD_H - TILE); ctx.stroke();
+        ctx.beginPath(); ctx.arc(WORLD_W / 2, WORLD_H / 2, 92, 0, Math.PI * 2); ctx.stroke();
+        // Blue Goal Box (Left) & Red Goal Box (Right)
+        ctx.fillStyle = 'rgba(14,165,233,0.34)'; ctx.fillRect(TILE * 0.2, gTop, TILE * 1.4, gH);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5; ctx.strokeRect(TILE * 0.2, gTop, TILE * 1.4, gH);
+        ctx.fillStyle = 'rgba(239,68,68,0.34)'; ctx.fillRect(WORLD_W - TILE * 1.6, gTop, TILE * 1.4, gH);
+        ctx.strokeStyle = '#f87171'; ctx.lineWidth = 5; ctx.strokeRect(WORLD_W - TILE * 1.6, gTop, TILE * 1.4, gH);
+        ctx.font = '900 13px "Noto Sans TC"'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#bae6fd'; ctx.fillText('藍門', TILE * 0.9, WORLD_H / 2 + 5);
+        ctx.fillStyle = '#fecaca'; ctx.fillText('紅門', WORLD_W - TILE * 0.9, WORLD_H / 2 + 5);
+        ctx.restore();
+      }
+
+      // 🚀 JUMP PADS (Animated Glowing Chevrons!) & 🌀 ENDER PORTALS (Swirling Twin Rings!)
+      for (const jp of game.jumpPads) {
+        const pulse = 0.7 + 0.3 * Math.sin(now * 0.01);
+        ctx.save(); ctx.translate(jp.x, jp.y); ctx.rotate(jp.ang);
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+        ctx.fillRect(-20, -20, 40, 40); ctx.strokeRect(-20, -20, 40, 40);
+        ctx.strokeStyle = `rgba(56,189,248,${pulse})`; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        const off = ((now * 0.03) % 10) - 5;
+        [-8, 2].forEach(cx => {
+          ctx.beginPath(); ctx.moveTo(cx + off - 4, -10); ctx.lineTo(cx + off + 6, 0); ctx.lineTo(cx + off - 4, 10); ctx.stroke();
+        });
+        ctx.restore();
+      }
+      for (const pt of game.portals) {
+        ctx.save(); ctx.translate(pt.x, pt.y);
+        ctx.fillStyle = pt.col === '#c084fc' ? 'rgba(168,85,247,0.32)' : 'rgba(56,189,248,0.32)';
+        ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(now * 0.006);
+        ctx.strokeStyle = pt.col; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
+        ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#09090b'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       }
 
       // 3v3 Gem Grab Central Purple Mine & Team Bases!
@@ -4314,9 +4923,41 @@
           ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.2;
           ctx.fillRect(-10, -10, 20, 20); ctx.strokeRect(-10, -10, 20, 20);
           ctx.fillStyle = '#fff'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚡', 0, 4);
+        } else if (dr.type === 'buff_star' || dr.type === 'buff_rage' || dr.type === 'buff_freeze_all') {
+          const glowCol = dr.type === 'buff_star' ? 'rgba(250,204,21,0.45)' : dr.type === 'buff_rage' ? 'rgba(249,115,22,0.45)' : 'rgba(56,189,248,0.45)';
+          ctx.fillStyle = glowCol; ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(dr.type === 'buff_star' ? '⭐' : dr.type === 'buff_rage' ? '⚡' : '❄️', 0, 8);
         } else {
           ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
           ctx.fillText(dr.type === 'gem' ? '💎' : dr.type === 'heal' ? '🍎' : '🪙', 0, 6);
+        }
+        ctx.restore();
+      }
+
+      // 4.5. 🎁 SKY AIR DROP CHESTS (Parachute Descent -> Glowing Breakable Supply Crate!)
+      for (const ad of game.airdrops) {
+        ctx.save();
+        if (ad.fallT > 0) {
+          const frac = ad.fallT / (ad.maxFall || 1.45);
+          const lift = frac * 220;
+          ctx.strokeStyle = '#facc15'; ctx.fillStyle = 'rgba(250,204,21,0.18)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(ad.x, ad.y, 26 + frac * 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Parachute canopy
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(ad.x - 16, ad.y - lift - 26); ctx.lineTo(ad.x - 8, ad.y - lift - 8);
+          ctx.moveTo(ad.x + 16, ad.y - lift - 26); ctx.lineTo(ad.x + 8, ad.y - lift - 8); ctx.stroke();
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ad.x, ad.y - lift - 26, 20, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+          ctx.fillRect(ad.x - 14, ad.y - lift - 14, 28, 28); ctx.strokeRect(ad.x - 14, ad.y - lift - 14, 28, 28);
+        } else {
+          ctx.fillStyle = 'rgba(250,204,21,0.28)'; ctx.beginPath(); ctx.arc(ad.x, ad.y, 30, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5;
+          ctx.fillRect(ad.x - 18, ad.y - 18, 36, 36); ctx.strokeRect(ad.x - 18, ad.y - 18, 36, 36);
+          ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🎁', ad.x, ad.y + 7);
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(ad.x - 18, ad.y - 28, 36, 5);
+          ctx.fillStyle = '#facc15'; ctx.fillRect(ad.x - 17, ad.y - 27, 34 * Math.max(0, ad.hp / ad.maxHp), 3);
         }
         ctx.restore();
       }
@@ -4378,38 +5019,57 @@
       const drawList = [];
       if (!p.dead) {
         const hideHostFromGuest = (mp.role === 'guest' && game.mode === 'pvp1v1' && pBush && Math.hypot(p.x - lp.x, p.y - lp.y) > myRadar);
-        if (!hideHostFromGuest) drawList.push({ y: p.y, fn: () => drawVoxelChar(ctx, p.x, p.y, {
-          heroId: p.hero.id, now, starAura: Boolean(p.starAura),
-          skin: p.hero.skin, shirt: p.hero.shirt, pants: p.hero.pants, hair: p.hero.hair,
-          aimAng: p.aimAng, walkPhase: p.walkPhase, recoil: p.recoil,
-          helmet: p.helmet, armor: p.armor, boots: p.boots, wpn: p.wpn, mods: p.mods,
-          alpha: pBush ? 0.5 : 1, flashWhite: p.flashT > 0, shieldOn: p.shieldT > 0,
-          isAlly: game.mode === 'gemgrab' || game.mode === 'coop' || (game.mode === 'pvp1v1' && mp.role !== 'guest'),
-          isEnemy: game.mode === 'pvp1v1' && mp.role === 'guest',
-          label: (game.mode === 'pvp1v1' || game.mode === 'coop') ? p.nick : '',
-          hp: p.hp, maxHp: p.maxHp, cubes: p.cubes, carryGems: p.carryGems,
-          superGlow: p.superCharge >= 100, regenOn: p.isRegening,
-          ammoFrac: mp.role === 'guest' ? null : (p.reloading > 0 ? null : (p.ammo / p.wpn.mag)),
-          reloadingFrac: mp.role === 'guest' ? null : (p.reloading > 0 ? (1 - p.reloading / p.reloadMax) : null)
-        })});
+        const jumpLift = (p.jumpT || 0) > 0 ? Math.sin((1 - p.jumpT / (p.jumpDur || 0.56)) * Math.PI) * 90 : 0;
+        if (!hideHostFromGuest) drawList.push({ y: p.y, fn: () => {
+          if ((p.hyperT || 0) > 0) {
+            ctx.save(); ctx.strokeStyle = '#d946ef'; ctx.fillStyle = 'rgba(217,70,239,0.25)'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(p.x, p.y - 8 - jumpLift, 32, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+          }
+          drawVoxelChar(ctx, p.x, p.y - jumpLift, {
+            heroId: p.hero.id, now, starAura: Boolean(p.starAura || (p.starT || 0) > 0),
+            skin: p.hero.skin, shirt: p.hero.shirt, pants: p.hero.pants, hair: p.hero.hair,
+            aimAng: p.aimAng, walkPhase: p.walkPhase, recoil: p.recoil,
+            helmet: p.helmet, armor: p.armor, boots: p.boots, wpn: p.wpn, mods: p.mods,
+            alpha: pBush ? 0.5 : 1, flashWhite: p.flashT > 0, shieldOn: p.shieldT > 0 || (p.starT || 0) > 0,
+            isAlly: game.mode === 'gemgrab' || game.mode === 'brawlball' || game.mode === 'coop' || (game.mode === 'pvp1v1' && mp.role !== 'guest'),
+            isEnemy: (game.mode === 'pvp1v1' || game.mode === 'brawlball') && mp.role === 'guest',
+            label: (game.mode === 'pvp1v1' || game.mode === 'coop' || (game.mode === 'brawlball' && game.remotePlayer)) ? p.nick : '',
+            hp: p.hp, maxHp: p.maxHp, cubes: p.cubes, carryGems: p.carryGems,
+            superGlow: p.superCharge >= 100 || (p.hyperT || 0) > 0, regenOn: p.isRegening,
+            ammoFrac: mp.role === 'guest' ? null : (p.reloading > 0 ? null : (p.ammo / p.wpn.mag)),
+            reloadingFrac: mp.role === 'guest' ? null : (p.reloading > 0 ? (1 - p.reloading / p.reloadMax) : null)
+          });
+        }});
       }
       if (game.remotePlayer && !game.remotePlayer.dead) {
         const rp = game.remotePlayer;
         const rBush = tileAt(Math.floor(rp.x / TILE), Math.floor(rp.y / TILE)) === 3 && (rp.stealthBrokenT || 0) <= 0;
         const hideGuestFromHost = (mp.role !== 'guest' && game.mode === 'pvp1v1' && rBush && Math.hypot(rp.x - lp.x, rp.y - lp.y) > myRadar);
-        if (!hideGuestFromHost) drawList.push({ y: rp.y, fn: () => drawVoxelChar(ctx, rp.x, rp.y, {
-          heroId: rp.hero.id, now, starAura: Boolean(rp.starAura),
-          skin: rp.hero.skin, shirt: rp.hero.shirt, pants: rp.hero.pants, hair: rp.hero.hair,
-          aimAng: rp.aimAng, walkPhase: rp.walkPhase, recoil: rp.recoil || 0,
-          helmet: rp.helmet, armor: rp.armor, boots: rp.boots, wpn: rp.wpn, mods: rp.mods,
-          alpha: rBush ? 0.5 : 1, flashWhite: rp.flashT > 0, shieldOn: rp.shieldT > 0,
-          isAlly: game.mode === 'coop' || (game.mode === 'pvp1v1' && mp.role === 'guest'),
-          isEnemy: game.mode === 'pvp1v1' && mp.role !== 'guest',
-          label: rp.nick || '好友', hp: rp.hp, maxHp: rp.maxHp, cubes: rp.cubes || 0,
-          superGlow: rp.superCharge >= 100, regenOn: rp.isRegening, frozen: rp.frozenT > 0,
-          ammoFrac: mp.role === 'guest' ? (rp.reloading > 0 ? null : (rp.ammo / rp.wpn.mag)) : null,
-          reloadingFrac: mp.role === 'guest' ? (rp.reloading > 0 ? (1 - rp.reloading / rp.reloadMax) : null) : null
-        })});
+        const rJumpLift = (rp.jumpT || 0) > 0 ? Math.sin((1 - rp.jumpT / (rp.jumpDur || 0.56)) * Math.PI) * 90 : 0;
+        if (!hideGuestFromHost) drawList.push({ y: rp.y, fn: () => {
+          if ((rp.hyperT || 0) > 0) {
+            ctx.save(); ctx.strokeStyle = '#d946ef'; ctx.fillStyle = 'rgba(217,70,239,0.25)'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(rp.x, rp.y - 8 - rJumpLift, 32, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+          }
+          drawVoxelChar(ctx, rp.x, rp.y - rJumpLift, {
+            heroId: rp.hero.id, now, starAura: Boolean(rp.starAura || (rp.starT || 0) > 0),
+            skin: rp.hero.skin, shirt: rp.hero.shirt, pants: rp.hero.pants, hair: rp.hero.hair,
+            aimAng: rp.aimAng, walkPhase: rp.walkPhase, recoil: rp.recoil || 0,
+            helmet: rp.helmet, armor: rp.armor, boots: rp.boots, wpn: rp.wpn, mods: rp.mods,
+            alpha: rBush ? 0.5 : 1, flashWhite: rp.flashT > 0, shieldOn: rp.shieldT > 0 || (rp.starT || 0) > 0,
+            isAlly: game.mode === 'coop' || ((game.mode === 'pvp1v1' || game.mode === 'brawlball') && mp.role === 'guest'),
+            isEnemy: (game.mode === 'pvp1v1' || game.mode === 'brawlball') && mp.role !== 'guest',
+            label: rp.nick || '好友', hp: rp.hp, maxHp: rp.maxHp, cubes: rp.cubes || 0,
+            superGlow: rp.superCharge >= 100 || (rp.hyperT || 0) > 0, regenOn: rp.isRegening, frozen: rp.frozenT > 0,
+            ammoFrac: mp.role === 'guest' ? (rp.reloading > 0 ? null : (rp.ammo / rp.wpn.mag)) : null,
+            reloadingFrac: mp.role === 'guest' ? (rp.reloading > 0 ? (1 - rp.reloading / rp.reloadMax) : null) : null
+          });
+        }});
+      }
+      // 🐾 Draw Active Minecraft Battle Pets!
+      for (const pet of game.pets) {
+        if (pet.owner && pet.owner.dead) continue;
+        drawList.push({ y: pet.y, fn: () => drawVoxelPet(ctx, pet.x, pet.y, pet.petId, { now, walkPhase: pet.walkPhase || 0, aimAng: pet.aimAng || 0, isEnemy: (game.mode === 'pvp1v1' || game.mode === 'brawlball') && ((mp.role === 'guest' && pet.ownerTag === 'player') || (mp.role !== 'guest' && pet.ownerTag === 'remote')) }) });
       }
 
       for (const al of game.allies) {
@@ -4436,6 +5096,28 @@
         })});
       }
       drawList.sort((a, b) => a.y - b.y).forEach(d => d.fn());
+
+      // ⚽ Draw Brawl Ball Soccer Ball (with Golden Super-Kick Fire Glow!)
+      if (game.mode === 'brawlball' && game.ball) {
+        const bl = game.ball;
+        ctx.save(); ctx.translate(bl.x, bl.y);
+        ctx.fillStyle = 'rgba(0,0,0,0.34)'; ctx.beginPath(); ctx.ellipse(0, 10, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
+        if (bl.superKick) {
+          ctx.fillStyle = 'rgba(250,204,21,0.5)'; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+        } else if (bl.holder) {
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.rotate(bl.spin || 0);
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+        for (let k = 0; k < 5; k++) {
+          const ka = (k * Math.PI * 2) / 5;
+          ctx.fillRect(Math.cos(ka) * 8 - 2, Math.sin(ka) * 8 - 2, 4, 4);
+        }
+        ctx.restore();
+      }
 
       // Off-screen Enemy / Boss Tracker Arrows (so last enemies hiding in bushes NEVER feel like a stuck wave!)
       if (game.mode === 'campaign' && !p.dead) {
@@ -4638,6 +5320,9 @@
         miniCtx.beginPath(); miniCtx.arc(mw / 2, mh / 2, game.poisonRadius * sx, 0, Math.PI * 2); miniCtx.stroke();
       } else if (game.mode === 'gemgrab') {
         miniCtx.fillStyle = '#e879f9'; miniCtx.beginPath(); miniCtx.arc(mw / 2, mh / 2, 4, 0, Math.PI * 2); miniCtx.fill();
+      } else if (game.mode === 'brawlball' && game.ball) {
+        miniCtx.fillStyle = '#ffffff'; miniCtx.strokeStyle = '#facc15'; miniCtx.lineWidth = 1.5;
+        miniCtx.beginPath(); miniCtx.arc(game.ball.x * sx, game.ball.y * sy, 4, 0, Math.PI * 2); miniCtx.fill(); miniCtx.stroke();
       }
       for (const al of game.allies) {
         if (al.dead) continue;
@@ -4678,7 +5363,10 @@
       document.getElementById('hud-regen-pill').classList.toggle('hidden', !p.isRegening);
 
       const gBar = document.getElementById('gem-countdown-bar');
-      if (game.mode === 'pvp1v1') {
+      if (game.mode === 'brawlball') {
+        document.getElementById('hud-mode-stat').textContent = `⚽ 🔵${game.bbBlue} : ${game.bbRed}🔴`;
+        gBar.classList.add('hidden');
+      } else if (game.mode === 'pvp1v1') {
         document.getElementById('hud-mode-stat').textContent = `⚔️ 🔵${game.mpScoreHost} : ${game.mpScoreGuest}🔴`;
         gBar.classList.add('hidden');
       } else if (game.mode === 'coop') {
@@ -4725,6 +5413,24 @@
 
       document.getElementById('dash-cd-txt').textContent = p.dashCd > 0 ? `${p.dashCd.toFixed(1)}s` : '閃避';
       document.getElementById('btn-dash').disabled = p.dashCd > 0;
+
+      // Dual-Weapon Swap Icon + Purple Hypercharge Button State!
+      if (p.wpnSlots && p.wpnSlots.length >= 2) {
+        const other = p.wpnSlots[p.activeSlot === 0 ? 1 : 0];
+        document.getElementById('swap-wpn-icon').textContent = other.icon;
+      }
+      const hBtn = document.getElementById('btn-hyper');
+      const hPct = Math.floor(p.hyperCharge || 0);
+      if ((p.hyperT || 0) > 0) {
+        document.getElementById('hyper-pct-txt').textContent = `${p.hyperT.toFixed(1)}s`;
+        hBtn.className = 'pointer-events-auto mc-btn super-ready-glow fixed bottom-[126px] left-3 sm:bottom-[168px] sm:left-5 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-fuchsia-400 to-purple-700 border-white text-white font-black flex flex-col items-center justify-center leading-none';
+      } else if (hPct >= 100) {
+        document.getElementById('hyper-pct-txt').textContent = '超載!';
+        hBtn.className = 'pointer-events-auto mc-btn super-ready-glow fixed bottom-[126px] left-3 sm:bottom-[168px] sm:left-5 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-fuchsia-400 to-violet-600 border-yellow-200 text-white font-black flex flex-col items-center justify-center leading-none';
+      } else {
+        document.getElementById('hyper-pct-txt').textContent = `${hPct}%`;
+        hBtn.className = 'pointer-events-auto mc-btn fixed bottom-[126px] left-3 sm:bottom-[168px] sm:left-5 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-slate-900/90 border-fuchsia-500/60 text-fuchsia-200 font-black flex flex-col items-center justify-center leading-none';
+      }
     }
 
     // -------------------- LOBBY, ARMORY (SHARD+GOLD UPGRADE!), DUAL-PITY GACHA & BOUNTIES --------------------
@@ -4750,10 +5456,10 @@
 
       const hGear = getGear(save.eqHelmet), aGear = getGear(save.eqArmor), bGear = getGear(save.eqBoots);
       document.getElementById('preview-loadout').innerHTML = `
-        <div class="rounded-xl bg-slate-900/90 border border-slate-600 px-2.5 py-1.5 truncate"><span class="text-slate-400">武器</span> <span class="${RARITY[b.wpn.rar].text}">${b.wpn.icon} ${b.wpn.name}</span></div>
-        <div class="rounded-xl bg-slate-900/90 border border-slate-600 px-2.5 py-1.5 truncate"><span class="text-slate-400">頭盔</span> <span class="${hGear ? RARITY[hGear.rar].text : 'text-slate-500'}">${hGear ? hGear.icon + ' ' + hGear.name : '未裝備'}</span></div>
-        <div class="rounded-xl bg-slate-900/90 border border-slate-600 px-2.5 py-1.5 truncate"><span class="text-slate-400">護甲</span> <span class="${aGear ? RARITY[aGear.rar].text : 'text-slate-500'}">${aGear ? aGear.icon + ' ' + aGear.name : '未裝備'}</span></div>
-        <div class="rounded-xl bg-slate-900/90 border border-slate-600 px-2.5 py-1.5 truncate"><span class="text-slate-400">戰靴</span> <span class="${bGear ? RARITY[bGear.rar].text : 'text-slate-500'}">${bGear ? bGear.icon + ' ' + bGear.name : '未裝備'}</span></div>`;
+        <div class="rounded-xl bg-slate-900/90 border border-slate-600 px-2 py-1 truncate"><span class="text-slate-400">主</span> <span class="${RARITY[b.wpn.rar].text}">${b.wpn.icon} ${b.wpn.name}</span></div>
+        <div class="rounded-xl bg-slate-900/90 border border-indigo-500/60 px-2 py-1 truncate"><span class="text-indigo-300">副</span> <span class="${RARITY[b.wpn2.rar].text}">${b.wpn2.icon} ${b.wpn2.name}</span></div>
+        <div class="rounded-xl bg-slate-900/90 border border-emerald-500/60 px-2 py-1 truncate"><span class="text-emerald-300">寵</span> <span class="${b.pet ? RARITY[b.pet.rar].text : 'text-slate-500'}">${b.pet ? b.pet.icon + ' ' + b.pet.name : '無夥伴'}</span></div>
+        <div class="rounded-xl bg-slate-900/90 border border-slate-600 px-2 py-1 truncate"><span class="text-slate-400">裝</span> <span class="${hGear ? RARITY[hGear.rar].text : 'text-slate-500'}">${hGear ? hGear.icon : ''}${aGear ? aGear.icon : ''}${bGear ? bGear.icon : ''} ${hGear ? hGear.name : '未裝備'}</span></div>`;
       document.getElementById('preview-stats').innerHTML = `
         <div class="rounded-lg bg-emerald-950/70 border border-emerald-500/40 py-1"><div class="text-emerald-400">生命</div><div class="font-tech text-xs text-white">${b.maxHp}</div></div>
         <div class="rounded-lg bg-rose-950/70 border border-rose-500/40 py-1"><div class="text-rose-400">單發傷</div><div class="font-tech text-xs text-white">${Math.round(b.wpn.dmg * b.dmgMult)}</div></div>
@@ -4995,15 +5701,17 @@
         b.className = `arm-sub-btn mc-btn rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black ${on ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`;
       });
 
-      const list = sub === 'weapons' ? WEAPONS : sub === 'heroes' ? HEROES : GEARS;
-      const ownedMap = sub === 'weapons' ? save.ownedWeapons : sub === 'heroes' ? save.ownedHeroes : save.ownedGears;
+      const list = sub === 'weapons' ? WEAPONS : sub === 'heroes' ? HEROES : sub === 'pets' ? PETS : GEARS;
+      const ownedMap = sub === 'weapons' ? save.ownedWeapons : sub === 'heroes' ? save.ownedHeroes : sub === 'pets' ? (save.ownedPets || (save.ownedPets = { wolf:{lv:1,shards:0} })) : save.ownedGears;
 
       grid.innerHTML = list.map(item => {
         const own = ownedMap[item.id];
         const r = RARITY[item.rar];
         const isEq = sub === 'weapons' ? save.eqWeapon === item.id
           : sub === 'heroes' ? save.eqHero === item.id
+          : sub === 'pets' ? save.eqPet === item.id
           : (save.eqHelmet === item.id || save.eqArmor === item.id || save.eqBoots === item.id);
+        const isEq2 = sub === 'weapons' && save.eqWeapon2 === item.id;
         const req = own && own.lv < 5 ? getStarFusionReq(own.lv) : null;
         const hasShards = own && req && own.shards >= req.shards;
         const hasMat = req && (req.bossCore > 0 ? (save.mats.bossCore || 0) >= req.bossCore : (save.mats.redstone || 0) >= req.redstone);
@@ -5012,12 +5720,16 @@
         let statLine = '';
         if (sub === 'weapons') statLine = `傷 ${Math.round(item.dmg * lvMult(own ? own.lv : 1))}${item.count > 1 ? '×' + item.count : ''} · 彈匣 ${item.mag} · 射程 ${item.range}`;
         else if (sub === 'heroes') statLine = `血 ${Math.round(item.hp * lvMult(own ? own.lv : 1))} · ${item.superName}`;
+        else if (sub === 'pets') statLine = `攻 ${Math.round(item.dmg * lvMult(own ? own.lv : 1))} · 射程 ${item.range} · 自動作戰夥伴`;
         else statLine = `${item.slot === 'helmet' ? '頭盔' : item.slot === 'armor' ? '護甲' : '戰靴'} · ${item.desc}`;
 
         const awakenHint = sub === 'weapons' ? '★3 覺醒：換彈-20%＋暴傷+15% · ★5 流光環'
           : sub === 'heroes' ? '★3 覺醒：大絕+28%＋開局25%充能 · ★5 流光環'
+          : sub === 'pets' ? '★1→★5 升星全面提升寵物傷害！可抽箱或用素材領養！'
           : '★3 覺醒：裝備屬性額外+20% · ★5 滿星神裝';
         const matCostTxt = req ? (req.bossCore > 0 ? `🔥${req.bossCore}` : `🔴${req.redstone}`) : '';
+        const canCraftPet = sub === 'pets' && !own && item.craftNeed > 0 && (save.mats[item.craftMat] || 0) >= item.craftNeed && save.gold >= item.gold;
+        const petMatIcon = item.craftMat === 'bossCore' ? '🔥' : item.craftMat === 'lapis' ? '💠' : '🔴';
 
         const atkBadges = {
           melee:  '<span class="rounded px-1.5 py-0.2 text-[9px] font-black bg-cyan-900/90 text-cyan-200 border border-cyan-400/50">🗡️ 近戰劈彈</span>',
@@ -5028,7 +5740,7 @@
         };
         const typeBadge = sub === 'weapons' ? (atkBadges[item.atkType || 'gun'] || '') : '';
 
-        return `<div class="rounded-2xl bg-slate-900/95 border-2 ${own ? 'rar-' + item.rar : 'border-slate-700 opacity-60'} p-3 flex flex-col justify-between gap-2">
+        return `<div class="rounded-2xl bg-slate-900/95 border-2 ${own ? 'rar-' + item.rar : 'border-slate-700 opacity-75'} p-3 flex flex-col justify-between gap-2">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <div class="w-11 h-11 rounded-xl ${r.bg} border border-slate-600 flex items-center justify-center text-2xl shrink-0">${item.icon}</div>
@@ -5041,39 +5753,62 @@
                 <div class="text-[10px] font-bold text-slate-300 mt-0.5">${statLine}</div>
               </div>
             </div>
-            ${own ? `<span class="font-tech text-xs font-bold ${own.lv >= 5 ? 'text-yellow-300' : own.lv >= 3 ? 'text-purple-300' : 'text-amber-300'} shrink-0">${'★'.repeat(own.lv)}</span>` : `<span class="text-[10px] font-black text-slate-500 shrink-0">🔒 抽箱解鎖</span>`}
+            ${own ? `<span class="font-tech text-xs font-bold ${own.lv >= 5 ? 'text-yellow-300' : own.lv >= 3 ? 'text-purple-300' : 'text-amber-300'} shrink-0">${'★'.repeat(own.lv)}</span>` : `<span class="text-[10px] font-black text-slate-500 shrink-0">${sub === 'pets' ? '🐾 領養/抽箱' : '🔒 抽箱解鎖'}</span>`}
           </div>
           <div class="text-[11px] font-bold text-slate-400 leading-snug">${item.desc || item.passive}</div>
           <div class="text-[10px] font-bold ${own && own.lv >= 3 ? 'text-amber-300' : 'text-slate-500'}">${own && own.lv >= 3 ? '✨ 已覺醒 · ' : ''}${awakenHint}</div>
           ${own ? `<div class="flex flex-col gap-1.5 mt-0.5">
-            <div class="flex gap-1.5">
-              <button data-eq-sub="${sub}" data-eq-id="${item.id}" class="mc-btn flex-1 rounded-xl py-1.5 text-xs font-black ${isEq ? 'bg-emerald-500 text-slate-950' : 'bg-sky-400 text-slate-950'}">${isEq ? '✅ 出戰中' : '⚡ 裝備'}</button>
+            <div class="flex gap-1">
+              <button data-eq-sub="${sub}" data-eq-id="${item.id}" class="mc-btn flex-1 rounded-xl py-1.5 text-[11px] font-black ${isEq ? 'bg-emerald-500 text-slate-950' : 'bg-sky-400 text-slate-950'}">${sub === 'weapons' ? (isEq ? '✅ 主武器' : '⚡ 裝主') : (isEq ? '✅ 出戰中' : '⚡ 裝備')}</button>
+              ${sub === 'weapons' ? `<button data-eq2-id="${item.id}" class="mc-btn rounded-xl px-2 py-1.5 text-[11px] font-black ${isEq2 ? 'bg-indigo-400 text-slate-950' : 'bg-slate-700 text-indigo-200'}">${isEq2 ? '✅ 副武' : '⚔️ 裝副'}</button>` : ''}
               ${req
-                ? `<button data-up-sub="${sub}" data-up-id="${item.id}" ${canFuse ? '' : 'disabled'} class="mc-btn rounded-xl px-2.5 py-1.5 text-[10px] font-black bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950">⭐ 合成 ${req.tag}</button>`
-                : '<span class="rounded-xl bg-yellow-500/20 border border-yellow-400 px-2.5 py-1.5 text-[11px] font-black text-yellow-300">👑 MAX ★5</span>'}
+                ? `<button data-up-sub="${sub}" data-up-id="${item.id}" ${canFuse ? '' : 'disabled'} class="mc-btn rounded-xl px-2 py-1.5 text-[10px] font-black bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950">⭐ ${req.tag}</button>`
+                : '<span class="rounded-xl bg-yellow-500/20 border border-yellow-400 px-2 py-1.5 text-[10px] font-black text-yellow-300">👑 ★5</span>'}
             </div>
             ${req ? `<div class="text-[10px] font-bold text-slate-300 flex items-center justify-between bg-slate-950/70 rounded-lg px-2 py-0.5">
               <span class="${hasShards ? 'text-emerald-300' : 'text-rose-300'}">同名星核 ${own.shards}/${req.shards}</span>
               <span class="${hasMat ? 'text-emerald-300' : 'text-rose-300'}">素材 ${matCostTxt}</span>
               <span class="${save.gold >= req.gold ? 'text-yellow-300' : 'text-rose-300'}">🪙${req.gold}</span>
             </div>` : ''}
-          </div>` : ''}
+          </div>` : (sub === 'pets' ? `<button data-craft-pet="${item.id}" ${canCraftPet ? '' : 'disabled'} class="mc-btn w-full rounded-xl py-1.5 text-xs font-black bg-emerald-400 text-slate-950">🐾 消耗 ${petMatIcon}${item.craftNeed} + 🪙${item.gold} 領養！</button>` : '')}
         </div>`;
       }).join('');
 
       grid.querySelectorAll('[data-eq-id]').forEach(btn => btn.onclick = () => {
         audio.unlock(); audio.playCoin();
         const s = btn.dataset.eqSub, id = btn.dataset.eqId;
-        if (s === 'weapons') save.eqWeapon = id;
+        if (s === 'weapons') {
+          if (save.eqWeapon2 === id) save.eqWeapon2 = save.eqWeapon;
+          save.eqWeapon = id;
+        }
         else if (s === 'heroes') save.eqHero = id;
+        else if (s === 'pets') save.eqPet = id;
         else { const g = getGear(id); if (g.slot === 'helmet') save.eqHelmet = id; else if (g.slot === 'armor') save.eqArmor = id; else save.eqBoots = id; }
         persistSave(); refreshLobbyUI();
+      });
+
+      grid.querySelectorAll('[data-eq2-id]').forEach(btn => btn.onclick = () => {
+        audio.unlock(); audio.playCoin();
+        const id = btn.dataset.eq2Id;
+        if (save.eqWeapon === id) save.eqWeapon = save.eqWeapon2;
+        save.eqWeapon2 = id;
+        persistSave(); refreshLobbyUI();
+      });
+
+      grid.querySelectorAll('[data-craft-pet]').forEach(btn => btn.onclick = () => {
+        audio.unlock();
+        const pet = getPet(btn.dataset.craftPet);
+        if (!pet || save.ownedPets[pet.id]) return;
+        if ((save.mats[pet.craftMat] || 0) < pet.craftNeed || save.gold < pet.gold) return;
+        save.mats[pet.craftMat] -= pet.craftNeed; save.gold -= pet.gold;
+        save.ownedPets[pet.id] = { lv:1, shards:0 }; save.eqPet = pet.id;
+        audio.playSuper(); persistSave(); refreshLobbyUI();
       });
 
       grid.querySelectorAll('[data-up-id]').forEach(btn => btn.onclick = () => {
         audio.unlock();
         const s = btn.dataset.upSub, id = btn.dataset.upId;
-        const map = s === 'weapons' ? save.ownedWeapons : s === 'heroes' ? save.ownedHeroes : save.ownedGears;
+        const map = s === 'weapons' ? save.ownedWeapons : s === 'heroes' ? save.ownedHeroes : s === 'pets' ? save.ownedPets : save.ownedGears;
         const own = map[id];
         if (!own || own.lv >= 5) return;
         const req = getStarFusionReq(own.lv);
@@ -5166,7 +5901,8 @@
       const allPool = [
         ...WEAPONS.map(x => ({ ...x, kind:'weapon', kindLbl:'🔫 武器' })),
         ...HEROES.map(x => ({ ...x, kind:'hero', kindLbl:'🧱 英雄' })),
-        ...GEARS.map(x => ({ ...x, kind:'gear', kindLbl:'🛡️ 裝備' }))
+        ...GEARS.map(x => ({ ...x, kind:'gear', kindLbl:'🛡️ 裝備' })),
+        ...PETS.map(x => ({ ...x, kind:'pet', kindLbl:'🐾 寵物' }))
       ];
 
       const results = [];
@@ -5197,7 +5933,7 @@
 
         const cands = allPool.filter(x => x.rar === rar);
         const pick = cands[Math.floor(Math.random() * cands.length)];
-        const ownMap = pick.kind === 'weapon' ? save.ownedWeapons : pick.kind === 'hero' ? save.ownedHeroes : save.ownedGears;
+        const ownMap = pick.kind === 'weapon' ? save.ownedWeapons : pick.kind === 'hero' ? save.ownedHeroes : pick.kind === 'pet' ? save.ownedPets : save.ownedGears;
         let isNew = false, shardAdd = 0;
         if (!ownMap[pick.id]) {
           ownMap[pick.id] = { lv:1, shards:0 };
@@ -5269,13 +6005,16 @@
         prevCtx.fillStyle = '#4ade80'; prevCtx.fillRect(px - 64, py - 10, 128, 5);
         prevCtx.strokeStyle = '#0f172a'; prevCtx.lineWidth = 3; prevCtx.strokeRect(px - 68, py - 11, 136, 39);
 
-        drawVoxelChar(prevCtx, px, py - 30 + Math.sin(now * 0.004) * 4, {
+        drawVoxelChar(prevCtx, px - (b.pet ? 18 : 0), py - 30 + Math.sin(now * 0.004) * 4, {
           heroId: b.hero.id, now, starAura: b.starAura,
           skin: b.hero.skin, shirt: b.hero.shirt, pants: b.hero.pants, hair: b.hero.hair,
           aimAng: Math.sin(now * 0.0025) * 0.32, scale: 1.92, walkPhase: now * 0.005,
           helmet: getGear(save.eqHelmet), armor: getGear(save.eqArmor), boots: getGear(save.eqBoots),
           wpn: b.wpn, mods: b.mods, label: null, maxHp: 0
         });
+        if (b.pet) {
+          drawVoxelPet(prevCtx, px + 56, py - 24, b.pet.id, { scale: 1.55, now, walkPhase: now * 0.006 });
+        }
       } else if (lobbySel.tab === 'craft' && gunCtx) {
         const gw = gunCv.width, gh = gunCv.height;
         gunCtx.clearRect(0, 0, gw, gh);
@@ -5322,13 +6061,13 @@
           <div class="text-[10px] font-bold text-emerald-300 truncate">${b.wpn.icon} ${b.wpn.name} · ⚡${b.power}</div>
         </div>`;
       };
-      grid.innerHTML = card(mp.hostSpec, '🔵 房主', 'border-sky-400') + card(mp.guestSpec, mp.mode === 'pvp1v1' ? '🔴 對手' : '🔵 隊友', mp.mode === 'pvp1v1' ? 'border-rose-400' : 'border-emerald-400');
+      grid.innerHTML = card(mp.hostSpec, '🔵 房主', 'border-sky-400') + card(mp.guestSpec, (mp.mode === 'pvp1v1' || mp.mode === 'brawlball') ? '🔴 對手' : '🔵 隊友', (mp.mode === 'pvp1v1' || mp.mode === 'brawlball') ? 'border-rose-400' : 'border-emerald-400');
 
       const startBtn = document.getElementById('mp-start-match-btn');
       if (mp.role === 'host') {
         const ready = Boolean(mp.conn && mp.conn.open && mp.guestSpec);
         startBtn.disabled = !ready;
-        startBtn.textContent = ready ? (mp.mode === 'pvp1v1' ? '⚔️ 雙人開戰！1v1 BO3！' : '🤝 雙人出發！協力打大王！') : '⏳ 等待好友加入…';
+        startBtn.textContent = ready ? (mp.mode === 'brawlball' ? '⚽ 雙人開踢！1v1 亂鬥足球！' : mp.mode === 'pvp1v1' ? '⚔️ 雙人開戰！1v1 BO3！' : '🤝 雙人出發！協力打大王！') : '⏳ 等待好友加入…';
       } else {
         startBtn.disabled = true;
         startBtn.textContent = mp.conn && mp.conn.open ? '✅ 已連線！等待房主按開戰…' : '⏳ 連線中…';
@@ -5349,6 +6088,8 @@
         x: Math.round(pl.x), y: Math.round(pl.y), hp: Math.round(pl.hp), maxHp: pl.maxHp,
         a: +pl.aimAng.toFixed(2), w: +pl.walkPhase.toFixed(2), r: +pl.recoil.toFixed(2),
         am: pl.ammo, rl: +pl.reloading.toFixed(2), rlm: pl.reloadMax, sc: Math.round(pl.superCharge),
+        hc: Math.round(pl.hyperCharge || 0), ht: +(pl.hyperT || 0).toFixed(1), ws: pl.activeSlot || 0,
+        jt: +(pl.jumpT || 0).toFixed(2), st: (pl.starT || 0) > 0 ? 1 : 0,
         dc: +pl.dashCd.toFixed(1), sh: pl.shieldT > 0 ? 1 : 0, fl: pl.flashT > 0 ? 1 : 0,
         fr: pl.frozenT > 0 ? 1 : 0, rg: pl.isRegening ? 1 : 0, dd: pl.dead ? 1 : 0,
         rs: +(pl.respawnT || 0).toFixed(1), sb: +(pl.stealthBrokenT || 0).toFixed(1), cb: pl.cubes || 0
@@ -5358,6 +6099,10 @@
         p1: packP(game.player),
         p2: packP(game.remotePlayer),
         sh: game.mpScoreHost, sg: game.mpScoreGuest,
+        bb: game.bbBlue, br: game.bbRed,
+        bal: game.ball ? [Math.round(game.ball.x), Math.round(game.ball.y), game.ball.superKick ? 1 : 0, +(game.ball.spin || 0).toFixed(1)] : null,
+        pt: game.pets.map(pt => [pt.petId, Math.round(pt.x), Math.round(pt.y), +(pt.walkPhase || 0).toFixed(1), pt.ownerTag]),
+        ad: game.airdrops.map(a => [Math.round(a.x), Math.round(a.y), +(a.fallT || 0).toFixed(2), Math.round(a.hp), a.maxHp]),
         wv: game.wave, mw: game.maxWaves, kl: game.kills,
         pr: Math.round(game.poisonRadius),
         en: game.enemies.filter(e => !e.dead).slice(0, 20).map(e => ({
@@ -5385,6 +6130,8 @@
         if (Math.hypot(d.x - pl.x, d.y - pl.y) > 120) { pl.x = d.x; pl.y = d.y; }
         pl.hp = d.hp; pl.maxHp = d.maxHp; pl.aimAng = d.a; pl.walkPhase = d.w; pl.recoil = d.r;
         pl.ammo = d.am; pl.reloading = d.rl; pl.reloadMax = d.rlm || 1; pl.superCharge = d.sc;
+        pl.hyperCharge = d.hc || 0; pl.hyperT = d.ht || 0; pl.jumpT = d.jt || 0; pl.starT = d.st ? 0.3 : 0;
+        if (pl.wpnSlots && typeof d.ws === 'number' && pl.wpnSlots[d.ws]) { pl.activeSlot = d.ws; pl.wpn = pl.wpnSlots[d.ws]; }
         pl.dashCd = d.dc; pl.shieldT = d.sh ? 0.2 : 0; pl.flashT = d.fl ? 0.1 : 0;
         pl.frozenT = d.fr ? 0.2 : 0; pl.isRegening = Boolean(d.rg); pl.dead = Boolean(d.dd);
         pl.respawnT = d.rs; pl.stealthBrokenT = d.sb; pl.cubes = d.cb;
@@ -5393,12 +6140,16 @@
       syncP(game.remotePlayer, s.p2);
       if (game.remotePlayer) {
         const ov = document.getElementById('respawn-overlay');
-        if (game.mode === 'coop' && game.remotePlayer.dead && game.remotePlayer.respawnT > 0) {
+        if ((game.mode === 'coop' || game.mode === 'brawlball') && game.remotePlayer.dead && game.remotePlayer.respawnT > 0) {
           ov.classList.remove('hidden');
           document.getElementById('respawn-sec-txt').textContent = `${game.remotePlayer.respawnT.toFixed(1)}s 後復活！`;
         } else ov.classList.add('hidden');
       }
       game.mpScoreHost = s.sh; game.mpScoreGuest = s.sg;
+      game.bbBlue = s.bb || 0; game.bbRed = s.br || 0;
+      if (s.bal) game.ball = { x: s.bal[0], y: s.bal[1], superKick: Boolean(s.bal[2]), spin: s.bal[3] || 0 };
+      if (s.pt) game.pets = s.pt.map(pt => ({ petId: pt[0], x: pt[1], y: pt[2], walkPhase: pt[3], ownerTag: pt[4] }));
+      if (s.ad) game.airdrops = s.ad.map(a => ({ x: a[0], y: a[1], fallT: a[2], maxFall: 1.45, hp: a[3], maxHp: a[4] }));
       game.wave = s.wv; game.maxWaves = s.mw; game.kills = s.kl;
       game.poisonRadius = s.pr;
       game.enemies = (s.en || []).map(e => ({
@@ -5441,7 +6192,7 @@
           document.getElementById('mp-setup-box').classList.add('hidden');
           document.getElementById('mp-room-box').classList.remove('hidden');
           document.getElementById('mp-room-code-display').textContent = mp.roomCode;
-          mpSetStatus(`🎉 已加入【${msg.hostSpec.nick}】的房間（${mp.mode === 'pvp1v1' ? '1v1 單挑' : '2人協力打王'}）！`, 'ok');
+          mpSetStatus(`🎉 已加入【${msg.hostSpec.nick}】的房間（${mp.mode === 'brawlball' ? '⚽ 1v1 足球' : mp.mode === 'pvp1v1' ? '🥊 1v1 單挑' : '🤝 2人協力打王'}）！`, 'ok');
           renderMpRoster();
         } else if (msg.t === 'start' && mp.role === 'guest') {
           mp.mode = msg.mode; mp.hostSpec = msg.hostSpec; mp.guestSpec = msg.guestSpec;
@@ -5452,8 +6203,13 @@
           if (msg.dash) mp.guestInput.dash = true;
           if (msg.super) mp.guestInput.super = true;
           if (msg.reload) mp.guestInput.reload = true;
+          if (msg.swap) mp.guestInput.swap = true;
+          if (msg.hyper) mp.guestInput.hyper = true;
         } else if (msg.t === 'snap' && mp.role === 'guest') {
           if (game.active) applyHostSnapshot(msg);
+        } else if (msg.t === 'goal' && mp.role === 'guest') {
+          game.bbBlue = msg.b; game.bbRed = msg.r;
+          showKillBanner(msg.scorer === 'red' ? `⚽ GOAL!! 你進球啦！（${msg.b}:${msg.r}）` : `⚽ 對手進球！（${msg.b}:${msg.r}）`, 'double_kill');
         } else if (msg.t === 'round' && mp.role === 'guest') {
           game.mpScoreHost = msg.h; game.mpScoreGuest = msg.g;
           showKillBanner(msg.winner === 'guest' ? `🎉 你拿下這局！(${msg.h}:${msg.g})` : `⚔️ 對手拿下這局！(${msg.h}:${msg.g})`, 'double_kill');
@@ -5559,7 +6315,7 @@
         mp.mode = btn.dataset.mpmode;
         document.querySelectorAll('.mp-mode-btn').forEach(b => {
           const on = b.dataset.mpmode === mp.mode;
-          b.className = `mp-mode-btn mc-btn rounded-xl py-1.5 text-xs font-black ${on ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`;
+          b.className = `mp-mode-btn mc-btn rounded-xl py-1 text-[11px] font-black ${on ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`;
         });
         if (mp.role === 'host' && mp.conn && mp.conn.open) {
           mpSend({ t:'welcome', mode: mp.mode, map: lobbySel.map, hostSpec: mp.hostSpec });
@@ -5595,7 +6351,7 @@
       document.getElementById('gacha-close-btn').onclick = () => document.getElementById('gacha-modal').classList.add('hidden');
       document.getElementById('start-battle-btn').onclick = () => startBattle();
       document.getElementById('res-again-btn').onclick = () => {
-        if (game.mode === 'pvp1v1' || game.mode === 'coop') {
+        if (game.mode === 'pvp1v1' || game.mode === 'coop' || (game.mode === 'brawlball' && mp.role)) {
           document.getElementById('result-modal').classList.add('hidden');
           document.getElementById('battle-hud').classList.add('hidden');
           document.getElementById('lobby-screen').classList.remove('hidden');
@@ -5623,6 +6379,8 @@
 
       document.getElementById('btn-super').addEventListener('pointerdown', e => { e.stopPropagation(); triggerSuper(); });
       document.getElementById('btn-dash').addEventListener('pointerdown', e => { e.stopPropagation(); triggerDash(); });
+      document.getElementById('btn-swap').addEventListener('pointerdown', e => { e.stopPropagation(); swapWeapon(); });
+      document.getElementById('btn-hyper').addEventListener('pointerdown', e => { e.stopPropagation(); triggerHyper(); });
       document.getElementById('btn-reload').addEventListener('pointerdown', e => {
         e.stopPropagation();
         if (mp.role === 'guest') { mp.pendingReload = true; return; }
@@ -5696,6 +6454,8 @@
         if (e.code === 'Space') { e.preventDefault(); triggerSuper(); }
         if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { e.preventDefault(); triggerDash(); }
         if (e.code === 'KeyR' && game.player) startReload(game.player);
+        if (e.code === 'KeyQ') { e.preventDefault(); swapWeapon(); }
+        if (e.code === 'KeyE') { e.preventDefault(); triggerHyper(); }
       });
       window.addEventListener('keyup', e => { game.keys[e.code] = false; });
       canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; game.mouse.active = true; game.mouse.x = e.clientX; game.mouse.y = e.clientY; });
