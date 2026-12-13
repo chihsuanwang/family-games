@@ -321,7 +321,7 @@
       <div class="mt-2.5 grid grid-cols-2 gap-2.5">
         <button data-subj="math" class="subj-btn joy-btn rounded-2xl p-2.5 sm:p-3 text-left bg-gradient-to-br from-sky-400 to-indigo-500 text-white ring-4 ring-amber-400">
           <div class="text-sm sm:text-base font-black">⚡ 數學魔法戰</div>
-          <div class="text-[10px] sm:text-[11px] font-bold text-sky-50 leading-snug mt-0.5">無限 5 玩法＋24 點創意合成＋質數破盾！</div>
+          <div class="text-[10px] sm:text-[11px] font-bold text-sky-50 leading-snug mt-0.5">10+題型不重複＋小六／資優分級＋24點大招！</div>
         </button>
         <button data-subj="idiom" class="subj-btn joy-btn rounded-2xl p-2.5 sm:p-3 text-left bg-gradient-to-br from-amber-400 to-rose-500 text-white opacity-80">
           <div class="text-sm sm:text-base font-black">📜 成語方塊戰</div>
@@ -329,7 +329,29 @@
         </button>
       </div>
 
-      <!-- 2. Multi-Select Idiom Decks + Idiom Gameplay Mode Switcher (shown when Idiom selected!) -->
+      <!-- 2A. Math Difficulty Tier Selector (shown when Math selected!) -->
+      <div id="math-tier-selector" class="mt-2.5 rounded-2xl bg-white border-2 border-sky-400 p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between flex-wrap gap-1.5">
+          <span class="text-xs font-black text-sky-900">🧮 選擇數學難度分級：</span>
+          <span class="text-[10px] font-bold text-indigo-700">洗牌袋輪轉防重複・聰明誘答選項！</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-mgrade="basic" class="math-grade-btn joy-btn rounded-xl px-2 py-1.5 text-left bg-slate-100 text-slate-700">
+            <div class="text-[11px] sm:text-xs font-black">🟢 國小暖身</div>
+            <div class="text-[9.5px] font-bold opacity-85 leading-tight mt-0.5">基礎四則・簡單空格・3牌合成</div>
+          </button>
+          <button data-mgrade="grade6" class="math-grade-btn joy-btn rounded-xl px-2 py-1.5 text-left bg-amber-200 text-amber-950 ring-2 ring-sky-500">
+            <div class="text-[11px] sm:text-xs font-black">🟡 小六進階</div>
+            <div class="text-[9.5px] font-bold opacity-85 leading-tight mt-0.5">括號・分數%・因倍數・4牌24點</div>
+          </button>
+          <button data-mgrade="gifted" class="math-grade-btn joy-btn rounded-xl px-2 py-1.5 text-left bg-slate-100 text-slate-700">
+            <div class="text-[11px] sm:text-xs font-black">🔴 資優挑戰</div>
+            <div class="text-[9.5px] font-bold opacity-85 leading-tight mt-0.5">巧算・數論・應用幾何・難24點</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2B. Multi-Select Idiom Decks + Idiom Gameplay Mode Switcher (shown when Idiom selected!) -->
       <div id="idiom-deck-selector" class="hidden mt-2.5 rounded-2xl bg-white border-2 border-amber-400 p-2.5 space-y-2">
         <div>
           <div class="flex items-center justify-between flex-wrap gap-1.5">
@@ -643,6 +665,7 @@
     function defaultSave() {
       return {
         nick: 'Raffy', mageId: 'fire', subject: 'math', dda: true,
+        mathGrade: 'grade6',
         decks: { basic: true, grade6: true, challenge: false },
         starsMath: {}, starsIdiom: {},
         endlessBestMath: 0, endlessBestIdiom: 0,
@@ -656,6 +679,7 @@
       return defaultSave();
     })();
     if (!save.decks || (!save.decks.basic && !save.decks.grade6 && !save.decks.challenge)) save.decks = { basic:true, grade6:true, challenge:false };
+    if (!['basic', 'grade6', 'gifted'].includes(save.mathGrade)) save.mathGrade = 'grade6';
     function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {} }
 
     // -------------------- 🎵 3-STAGE MELODIC FANTASY BGM + LAYERED MAGIC SFX + SUNO MP3 SLOT! --------------------
@@ -825,199 +849,953 @@
       return { sols: [...solMap.values()], canonKeys: [...solMap.keys()] };
     }
 
+    const GIFTED_24_POOL = [
+      [3, 3, 8, 8], [1, 3, 4, 6], [1, 5, 5, 5], [2, 5, 5, 10], [3, 3, 7, 7],
+      [4, 4, 7, 7], [1, 4, 5, 6], [2, 7, 7, 10], [5, 5, 7, 11], [3, 8, 8, 10],
+      [2, 3, 5, 12], [3, 4, 7, 11], [2, 4, 7, 9], [3, 6, 7, 10], [4, 5, 6, 11],
+      [2, 3, 7, 10], [1, 6, 6, 8], [4, 6, 7, 9]
+    ];
+
+    function hasAddSubOnlySolution(nums, target) {
+      const n = nums.length;
+      const lim = 1 << n;
+      for (let mask = 1; mask < lim; mask++) {
+        let sum = 0;
+        for (let i = 0; i < n; i++) sum += ((mask >> i) & 1) ? nums[i] : -nums[i];
+        if (sum === target) return true;
+      }
+      return false;
+    }
+
     function genSynthPuzzle(tier) {
       const use4 = tier >= 2;
       const intOnly = tier <= 2; // 1～2 階保證純整數解即可破關！
-      const targetPool = use4 ? [24, 24, 24, 18, 20, 30, 36] : [12, 15, 16, 18, 20, 24];
-      for (let attempt = 0; attempt < 100; attempt++) {
+      const recent = rt.synthRecentKeys || [];
+      // 資優高階 (tier 3-4) 有 35% 機率出經典資優 24 點（含分數中間值與高技巧題）
+      if (tier >= 3 && Math.random() < 0.35) {
+        const cands = shuffle(GIFTED_24_POOL.filter(arr => !recent.includes(arr.join(','))));
+        const pick = cands[0] || GIFTED_24_POOL[Math.floor(Math.random() * GIFTED_24_POOL.length)];
+        const nums = shuffle([...pick]);
+        const res = solveTargetCards(nums, 24, false);
+        if (res.sols.length >= 1) {
+          recent.push(pick.join(','));
+          if (recent.length > 10) recent.shift();
+          return { nums, target: 24, sols: res.sols, canonKeys: res.canonKeys };
+        }
+      }
+      const targetPool = tier >= 3
+        ? [24, 24, 24, 24, 36, 48, 60]
+        : use4
+          ? [24, 24, 24, 18, 20, 30, 36]
+          : [12, 15, 16, 18, 20, 24];
+      for (let attempt = 0; attempt < 120; attempt++) {
         const target = targetPool[Math.floor(Math.random() * targetPool.length)];
-        const maxN = tier >= 3 ? 10 : 9;
+        const maxN = tier >= 3 ? 12 : 9;
         const nums = Array.from({ length: use4 ? 4 : 3 }, () => 1 + Math.floor(Math.random() * maxN));
+        const sig = [...nums].sort((a, b) => a - b).join(',') + '=' + target;
+        if (recent.includes(sig)) continue;
+        // 2 階以上過濾「光靠加減就能湊出來」的送分題，讓乘除技巧更有發揮空間
+        if (tier >= 2 && hasAddSubOnlySolution(nums, target)) continue;
         const res = solveTargetCards(nums, target, intOnly);
-        if (res.sols.length >= 1) return { nums, target, sols: res.sols, canonKeys: res.canonKeys };
+        if (res.sols.length >= 1) {
+          recent.push(sig);
+          if (recent.length > 12) recent.shift();
+          return { nums, target, sols: res.sols, canonKeys: res.canonKeys };
+        }
       }
       const fb = solveTargetCards([2, 3, 4, 6], 24, true);
       return { nums: [2, 3, 4, 6], target: 24, sols: fb.sols, canonKeys: fb.canonKeys };
     }
 
-    const PRIMES = new Set([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47]);
-    function genMathLightQuestion(tier, forceShieldBreak = false, revengeItem = null) {
-      if (revengeItem) {
-        return { ...revengeItem, isRevenge: true, tag: '👾 錯題復仇小怪！打敗清帳！' };
-      }
-      if (forceShieldBreak) {
-        const isPrimeMode = Math.random() < 0.5;
-        if (isPrimeMode) {
-          const poolP = [2,3,5,7,11,13,17,19,23,29,31,37];
-          const poolC = [4,6,8,9,10,12,14,15,16,18,20,21,22,24,25,27,28,33,35,39];
-          const ans = poolP[Math.floor(Math.random() * poolP.length)];
-          const opts = new Set([ans]);
-          while (opts.size < 4) opts.add(poolC[Math.floor(Math.random() * poolC.length)]);
-          return { kind:'shield', tag:'🛡️ 破盾特攻！點出「質數」碎盾！', text:'下列哪一個是【質數】？', hint:'質數只有 1 和自己兩個因數！', ans: String(ans), opts: shuffle([...opts].map(String)) };
-        } else {
-          const base = [4, 6, 7, 8, 9, 12][Math.floor(Math.random() * 6)];
-          const k = 2 + Math.floor(Math.random() * 7);
-          const ans = base * k;
-          const opts = new Set([ans]);
-          while (opts.size < 4) {
-            const fake = ans + [-5,-3,-2,-1,1,2,3,5][Math.floor(Math.random() * 8)];
-            if (fake > 1 && fake % base !== 0) opts.add(fake);
-          }
-          return { kind:'shield', tag:`🛡️ 破盾特攻！點出「${base} 的倍數」碎盾！`, text:`下列哪一個是【${base} 的倍數】？`, hint:`能被 ${base} 整除的數就能破盾！`, ans: String(ans), opts: shuffle([...opts].map(String)) };
-        }
-      }
+    const PRIMES_LOW = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47];
+    const PRIMES_HIGH = [29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+    const PSEUDO_PRIMES = [33,39,49,51,55,57,63,65,69,75,77,81,85,87,91,93,95];
 
-      const roll = Math.random();
-      // 1. 魔法天秤比大小 (22%，全程式動態隨機出題，絕不重複！)
-      if (roll < 0.22 && tier >= 2) {
-        return genRandomScaleQuestion(tier);
+    function lcm(a, b) { return (a / gcd(a, b)) * b; }
+    function countDivisors(n) {
+      let c = 0;
+      for (let i = 1; i * i <= n; i++) {
+        if (n % i === 0) c += (i * i === n) ? 1 : 2;
       }
-      // 2. 神秘空格推理 / 數列找規律 (28%，全程式動態隨機數列！)
-      if (roll < 0.50) {
-        if (Math.random() < 0.45 && tier >= 2) {
-          return genRandomSeqQuestion(tier);
-        }
-        const a = 3 + Math.floor(Math.random() * (tier >= 3 ? 11 : 8));
-        const b = 4 + Math.floor(Math.random() * (tier >= 3 ? 12 : 9));
-        const prod = a * b;
-        return { kind:'blank', tag:'🔍 神秘空格反推', text:`( ? ) × ${a} = ${prod}`, hint:`用除法反推：${prod} ÷ ${a}`, ans: String(b), exp:`${b} × ${a} = ${prod}`, opts: makeNumOpts(b, [1, 2, 3]) };
-      }
-      // 3. 四則快算連發 (50%)
-      const type = Math.floor(Math.random() * (tier >= 3 ? 4 : 3));
-      let text, ans, exp;
-      if (type === 0) {
-        const a = 12 + Math.floor(Math.random() * (25 * tier));
-        const b = 8 + Math.floor(Math.random() * (20 * tier));
-        const isAdd = Math.random() < 0.55;
-        ans = isAdd ? a + b : Math.max(a, b) - Math.min(a, b);
-        text = isAdd ? `${a} + ${b} = ?` : `${Math.max(a, b)} - ${Math.min(a, b)} = ?`;
-        exp = `${text.replace('?', ans)}`;
-      } else if (type === 1) {
-        const a = 3 + Math.floor(Math.random() * (tier >= 3 ? 13 : 8));
-        const b = 4 + Math.floor(Math.random() * (tier >= 3 ? 11 : 8));
-        ans = a * b; text = `${a} × ${b} = ?`; exp = `${a} × ${b} = ${ans}`;
-      } else if (type === 2) {
-        const b = 3 + Math.floor(Math.random() * (tier >= 3 ? 11 : 7));
-        const ansV = 4 + Math.floor(Math.random() * (tier >= 3 ? 12 : 8));
-        ans = ansV; text = `${b * ansV} ÷ ${b} = ?`; exp = `${b * ansV} ÷ ${b} = ${ansV}`;
-      } else {
-        const a = 2 + Math.floor(Math.random() * 8), b = 3 + Math.floor(Math.random() * 8), c = 5 + Math.floor(Math.random() * 18);
-        ans = a * b + c; text = `${c} + ${a} × ${b} = ?`; exp = `先乘除後加減：${a}×${b}=${a*b}，再加 ${c} = ${ans}`;
-      }
-      return { kind:'arith', tag:'⚡ 四則快算 · 輕魔法', text, hint:'又快又準集滿魔力施放大招！', ans: String(ans), exp, opts: makeNumOpts(ans, [1, 2, 5, 10]) };
+      return c;
     }
 
-    function genRandomScaleQuestion(tier) {
-      const kind = Math.floor(Math.random() * 5);
-      let L, R, lv, rv, exp;
-      if (kind === 0) {
-        // 分數 vs 小數（動態隨機）
-        const denoms = [2, 4, 5, 8, 10, 20];
-        const d = denoms[Math.floor(Math.random() * denoms.length)];
-        const n = 1 + Math.floor(Math.random() * (d - 1));
-        lv = n / d;
-        const delta = [-0.15, -0.1, -0.05, 0, 0, 0.05, 0.1, 0.15][Math.floor(Math.random() * 8)];
-        rv = Math.max(0.05, +(lv + delta).toFixed(2));
-        L = `${n}/${d}`; R = String(rv);
-        exp = `${n}/${d} = ${+lv.toFixed(3)}，右邊是 ${rv}`;
-      } else if (kind === 1) {
-        // 乘法 vs 乘法（接近數值更有挑戰性）
-        const a = 4 + Math.floor(Math.random() * (tier >= 3 ? 11 : 7));
-        const b = 4 + Math.floor(Math.random() * (tier >= 3 ? 11 : 7));
-        const c = Math.max(2, a + [-2, -1, 1, 2][Math.floor(Math.random() * 4)]);
-        const d = Math.max(2, b + [-2, -1, 1, 2][Math.floor(Math.random() * 4)]);
-        lv = a * b; rv = c * d;
-        L = `${a} × ${b}`; R = `${c} × ${d}`;
-        exp = `${a}×${b}=${lv}，${c}×${d}=${rv}`;
-      } else if (kind === 2) {
-        // 乘法 vs 鄰近整數
-        const a = 6 + Math.floor(Math.random() * (tier >= 3 ? 14 : 9));
-        const b = 5 + Math.floor(Math.random() * (tier >= 3 ? 11 : 7));
-        lv = a * b;
-        const delta = [-8, -5, -3, 0, 0, 3, 5, 8][Math.floor(Math.random() * 8)];
-        rv = lv + delta;
-        L = `${a} × ${b}`; R = String(rv);
-        exp = `${a} × ${b} = ${lv}`;
-      } else if (kind === 3) {
-        // 整除除法 vs 整數
-        const d = 4 + Math.floor(Math.random() * (tier >= 3 ? 11 : 8));
-        const q = 5 + Math.floor(Math.random() * (tier >= 3 ? 14 : 9));
-        lv = q;
-        const delta = [-3, -2, -1, 0, 0, 1, 2, 3][Math.floor(Math.random() * 8)];
-        rv = Math.max(1, q + delta);
-        L = `${d * q} ÷ ${d}`; R = String(rv);
-        exp = `${d * q} ÷ ${d} = ${lv}`;
-      } else {
-        // 簡單同分母／通分分數相加 vs 小數
-        const d = [4, 5, 10][Math.floor(Math.random() * 3)];
-        const n1 = 1 + Math.floor(Math.random() * (d - 1));
-        const n2 = 1 + Math.floor(Math.random() * (d - 1));
-        lv = (n1 + n2) / d;
-        const delta = [-0.2, -0.1, 0, 0, 0.1, 0.2][Math.floor(Math.random() * 6)];
-        rv = Math.max(0.1, +(lv + delta).toFixed(2));
-        L = `${n1}/${d} + ${n2}/${d}`; R = String(rv);
-        exp = `${n1}/${d}+${n2}/${d} = ${+lv.toFixed(2)}`;
+    function makeSmartNumOpts(ans, cfg = {}) {
+      const { traps = [], sameLast = true, deltas = [1, 2, 3, 4, 5, 6, 8, 10], minVal = 1 } = cfg;
+      const s = new Set([ans]);
+      // 1) 優先塞入經典算錯陷阱（最多 2 個）
+      let trapAdded = 0;
+      for (const tv of shuffle([...traps])) {
+        if (trapAdded >= 2 || s.size >= 4) break;
+        if (Number.isInteger(tv) && tv >= minVal && tv !== ans && !s.has(tv)) {
+          s.add(tv);
+          trapAdded++;
+        }
       }
-      const diff = lv - rv;
-      const ans = Math.abs(diff) < 1e-6 ? '一樣大' : diff > 0 ? '左邊比較大' : '右邊比較大';
-      return { kind:'scale', tag:'⚖️ 魔法天秤比大小', text:`【 ${L} 】  vs  【 ${R} 】`, hint:'快速判斷哪一邊數值比較大！', ans, exp, opts:['左邊比較大', '一樣大', '右邊比較大', '無法比較'] };
+      // 2) 同尾數干擾（防只看個位數秒猜！）
+      if (sameLast && ans >= 12 && s.size < 4) {
+        const shifts = shuffle([-20, -10, 10, 20, 30, -30]);
+        let sameAdded = 0;
+        const wantSame = ans >= 30 ? 2 : 1;
+        for (const sh of shifts) {
+          if (sameAdded >= wantSame || s.size >= 4) break;
+          const cand = ans + sh;
+          if (cand >= minVal && cand !== ans && !s.has(cand)) {
+            s.add(cand);
+            sameAdded++;
+          }
+        }
+      }
+      // 3) 鄰近差值補滿 4 格
+      let guard = 0;
+      while (s.size < 4 && guard++ < 60) {
+        const d = deltas[Math.floor(Math.random() * deltas.length)] * (Math.random() < 0.5 ? 1 : -1);
+        const v = ans + d;
+        if (v >= minVal && v !== ans) s.add(v);
+      }
+      let pad = 1;
+      while (s.size < 4) { if (ans + pad >= minVal) s.add(ans + pad); pad++; }
+      return shuffle([...s].map(String));
+    }
+
+    function makeSmartFracOpts(num, den, trapFracs = []) {
+      const ansF = mkF(num, den);
+      const ansStr = fmtF(ansF);
+      const list = [ansF];
+      const hasVal = (f) => list.some(x => x.n * f.d === f.n * x.d);
+      for (const tf of shuffle([...trapFracs])) {
+        if (list.length >= 4) break;
+        if (tf && tf.n > 0 && tf.d > 0 && !hasVal(tf)) list.push(mkF(tf.n, tf.d));
+      }
+      const dCands = [ansF.d, ansF.d * 2, Math.max(2, ansF.d - 1), ansF.d + 1, ansF.d + 2];
+      let guard = 0;
+      while (list.length < 4 && guard++ < 80) {
+        const d = dCands[Math.floor(Math.random() * dCands.length)];
+        const approxN = Math.max(1, Math.round((ansF.n / ansF.d) * d) + [-2, -1, 1, 2][Math.floor(Math.random() * 4)]);
+        const cand = mkF(approxN, d);
+        if (cand.n > 0 && !hasVal(cand)) list.push(cand);
+      }
+      return { ansStr, opts: shuffle(list.map(fmtF)) };
+    }
+
+    function genShieldBreakQuestion(tier) {
+      const modes = tier >= 2 ? [0, 1, 2, 3] : [0, 1];
+      const mode = modes[Math.floor(Math.random() * modes.length)];
+      if (mode === 0) {
+        const isHard = tier >= 3;
+        const poolP = isHard ? PRIMES_HIGH : PRIMES_LOW;
+        const poolC = isHard ? PSEUDO_PRIMES : [4,6,8,9,10,12,14,15,16,18,20,21,22,24,25,27,28,33,35,39,45];
+        const ans = poolP[Math.floor(Math.random() * poolP.length)];
+        const opts = new Set([ans]);
+        while (opts.size < 4) opts.add(poolC[Math.floor(Math.random() * poolC.length)]);
+        return {
+          kind:'shield', sig:`sh-p-${ans}`,
+          tag: isHard ? '🛡️ 資優破盾！揪出「質數」（小心偽質數！）' : '🛡️ 破盾特攻！點出「質數」碎盾！',
+          text:'下列哪一個是【質數】？',
+          hint: isHard ? '小心 51、57、87、91 都能被 3 或 7 整除喔！' : '質數只有 1 和自己兩個因數！',
+          ans: String(ans), opts: shuffle([...opts].map(String))
+        };
+      } else if (mode === 1) {
+        if (tier >= 3 && Math.random() < 0.65) {
+          const pairs = [[3, 4], [4, 6], [3, 5], [4, 5], [3, 8], [6, 8]];
+          const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
+          const L = lcm(a, b);
+          const ans = L * (2 + Math.floor(Math.random() * 5));
+          const opts = new Set([ans]);
+          // 刻意塞入「只被其中一個整除」的陷阱數！
+          const trapA = ans + a; if (trapA % b !== 0) opts.add(trapA);
+          const trapB = ans - b; if (trapB > 1 && trapB % a !== 0) opts.add(trapB);
+          let g = 0;
+          while (opts.size < 4 && g++ < 50) {
+            const fake = ans + [-9,-6,-4,-3,-2,2,3,4,6,8,9][Math.floor(Math.random() * 11)];
+            if (fake > 1 && fake % L !== 0) opts.add(fake);
+          }
+          return {
+            kind:'shield', sig:`sh-cm-${a}-${b}-${ans}`,
+            tag:`🛡️ 破盾特攻！點出【${a} 和 ${b} 的公倍數】`,
+            text:`下列哪一個同時是【${a} 和 ${b} 的倍數】？`,
+            hint:`先找最小公倍數 ${L}，再看誰能被 ${L} 整除！`,
+            ans: String(ans), opts: shuffle([...opts].map(String))
+          };
+        }
+        const base = (tier >= 3 ? [7, 8, 9, 11, 12] : [4, 6, 7, 8, 9, 12])[Math.floor(Math.random() * (tier >= 3 ? 5 : 6))];
+        const k = (tier >= 3 ? 5 : 2) + Math.floor(Math.random() * 9);
+        const ans = base * k;
+        const opts = new Set([ans]);
+        while (opts.size < 4) {
+          const fake = ans + [-10,-5,-3,-2,-1,1,2,3,5,10][Math.floor(Math.random() * 10)];
+          if (fake > 1 && fake % base !== 0) opts.add(fake);
+        }
+        return {
+          kind:'shield', sig:`sh-m-${base}-${ans}`,
+          tag:`🛡️ 破盾特攻！點出「${base} 的倍數」碎盾！`,
+          text:`下列哪一個是【${base} 的倍數】？`,
+          hint: base === 9 ? '小秘訣：各位數字加起來能被 9 整除！' : `能被 ${base} 整除的數就能破盾！`,
+          ans: String(ans), opts: shuffle([...opts].map(String))
+        };
+      } else if (mode === 2) {
+        // 完全平方數破盾
+        const baseN = (tier >= 3 ? 9 : 6) + Math.floor(Math.random() * (tier >= 3 ? 9 : 7));
+        const ans = baseN * baseN;
+        const sqSet = new Set(Array.from({ length: 25 }, (_, i) => i * i));
+        const opts = new Set([ans]);
+        for (const d of shuffle([-10, -4, -3, -2, -1, 1, 2, 3, 4, 10, 12])) {
+          if (opts.size >= 4) break;
+          const cand = ans + d;
+          if (cand > 10 && !sqSet.has(cand)) opts.add(cand);
+        }
+        return {
+          kind:'shield', sig:`sh-sq-${ans}`,
+          tag:'🛡️ 破盾特攻！點出「完全平方數」碎盾！',
+          text:'下列哪一個是【完全平方數】？',
+          hint:'找找看哪一個數剛好等於「某數 × 自己」！',
+          ans: String(ans), opts: shuffle([...opts].map(String))
+        };
+      } else {
+        // 因數破盾
+        const ns = tier >= 3 ? [54, 56, 60, 72, 84, 96, 108] : [24, 30, 36, 42, 48, 56];
+        const N = ns[Math.floor(Math.random() * ns.length)];
+        const facs = [];
+        for (let i = 4; i <= N / 2; i++) if (N % i === 0) facs.push(i);
+        const ans = facs[Math.floor(Math.random() * facs.length)];
+        const nonFacs = [];
+        const hi = Math.min(N - 1, Math.max(ans + 16, 26));
+        for (let x = 3; x <= hi; x++) if (N % x !== 0) nonFacs.push(x);
+        const nearNonFacs = shuffle(nonFacs.filter(x => Math.abs(x - ans) <= 7));
+        const restNonFacs = shuffle(nonFacs.filter(x => Math.abs(x - ans) > 7));
+        const opts = [ans, ...[...nearNonFacs, ...restNonFacs].slice(0, 3)];
+        return {
+          kind:'shield', sig:`sh-fac-${N}-${ans}`,
+          tag:`🛡️ 破盾特攻！點出「${N} 的因數」碎盾！`,
+          text:`下列哪一個是【${N} 的因數】？`,
+          hint:`能整除 ${N}（餘數為 0）的數就是因數！`,
+          ans: String(ans), opts: shuffle(opts.map(String))
+        };
+      }
+    }
+
+    function genArithMixQuestion(tier) {
+      if (tier <= 1) {
+        const t = Math.floor(Math.random() * 4);
+        let text, ans, exp, traps = [];
+        if (t === 0) {
+          const a = 18 + Math.floor(Math.random() * 45);
+          const b = 14 + Math.floor(Math.random() * 38);
+          const isAdd = Math.random() < 0.55;
+          const big = Math.max(a, b), sml = Math.min(a, b);
+          ans = isAdd ? a + b : big - sml;
+          text = isAdd ? `${a} + ${b} = ?` : `${big} - ${sml} = ?`;
+          exp = `${text.replace('?', ans)}`;
+        } else if (t === 1) {
+          const a = 5 + Math.floor(Math.random() * 8);
+          const b = 4 + Math.floor(Math.random() * 6);
+          ans = a * b; text = `${a} × ${b} = ?`; exp = `${a} × ${b} = ${ans}`;
+          traps = [a * (b + 1), a * (b - 1)];
+        } else if (t === 2) {
+          const b = 3 + Math.floor(Math.random() * 7);
+          const q = 5 + Math.floor(Math.random() * 8);
+          ans = q; text = `${b * q} ÷ ${b} = ?`; exp = `${b * q} ÷ ${b} = ${q}`;
+        } else {
+          const a = 3 + Math.floor(Math.random() * 6), b = 3 + Math.floor(Math.random() * 6), c = 6 + Math.floor(Math.random() * 14);
+          ans = a * b + c; text = `${c} + ${a} × ${b} = ?`;
+          exp = `先乘除後加減：${a}×${b}=${a * b}，再加 ${c} = ${ans}`;
+          traps = [(c + a) * b];
+        }
+        return { kind:'arith', sig:`ar1-${text}`, tag:'⚡ 四則快算 · 輕魔法', text, hint:'仔細看清運算順序與進借位！', ans: String(ans), exp, opts: makeSmartNumOpts(ans, { traps, sameLast: true }) };
+      }
+
+      const sub = Math.floor(Math.random() * (tier >= 3 ? 5 : 4));
+      let text, ans, exp, traps = [];
+      if (sub === 0) {
+        // 先乘除後加減（含經典順序陷阱）
+        const a = 4 + Math.floor(Math.random() * (tier >= 3 ? 9 : 6));
+        const b = 3 + Math.floor(Math.random() * (tier >= 3 ? 8 : 6));
+        const c = 8 + Math.floor(Math.random() * 24);
+        const isMinus = Math.random() < 0.45 && (a * b + c) > 25;
+        if (isMinus) {
+          const big = a * b + 12 + Math.floor(Math.random() * 35);
+          ans = big - a * b;
+          text = `${big} - ${a} × ${b} = ?`;
+          exp = `先算 ${a}×${b}=${a * b}，再算 ${big}-${a * b}=${ans}`;
+          traps = [Math.max(1, (big - a) * b), ans + 10, Math.max(1, ans - 10)];
+        } else {
+          ans = c + a * b;
+          text = `${c} + ${a} × ${b} = ?`;
+          exp = `先算 ${a}×${b}=${a * b}，再加 ${c}=${ans}`;
+          traps = [(c + a) * b, ans + 10];
+        }
+      } else if (sub === 1) {
+        // 含括號乘除
+        const useSub = Math.random() < 0.45;
+        const c = 3 + Math.floor(Math.random() * (tier >= 3 ? 7 : 5));
+        if (useSub) {
+          const b = 5 + Math.floor(Math.random() * 14);
+          const diff = 4 + Math.floor(Math.random() * (tier >= 3 ? 12 : 9));
+          const a = b + diff;
+          ans = diff * c;
+          text = `(${a} - ${b}) × ${c} = ?`;
+          exp = `先算括號 ${a}-${b}=${diff}，再乘 ${c}=${ans}`;
+          traps = [Math.max(1, a - b * c), (diff + 1) * c];
+        } else {
+          const a = 5 + Math.floor(Math.random() * 12);
+          const b = 4 + Math.floor(Math.random() * 11);
+          ans = (a + b) * c;
+          text = `(${a} + ${b}) × ${c} = ?`;
+          exp = `先算括號 ${a}+${b}=${a + b}，再乘 ${c}=${ans}`;
+          traps = [a + b * c, a * c + b];
+        }
+      } else if (sub === 2) {
+        // 兩位數乘法（高階考心算與同尾數辨識）
+        const a = (tier >= 3 ? 12 : 8) + Math.floor(Math.random() * (tier >= 3 ? 14 : 8));
+        const b = (tier >= 3 ? 6 : 5) + Math.floor(Math.random() * (tier >= 3 ? 11 : 7));
+        ans = a * b;
+        text = `${a} × ${b} = ?`;
+        exp = `${a} × ${b} = ${ans}`;
+        traps = [a * (b + 1), a * (b - 1)];
+      } else if (sub === 3) {
+        // 雙乘相加
+        const a = 4 + Math.floor(Math.random() * 7), b = 4 + Math.floor(Math.random() * 7);
+        const c = 3 + Math.floor(Math.random() * 7), d = 3 + Math.floor(Math.random() * 7);
+        ans = a * b + c * d;
+        text = `${a} × ${b} + ${c} × ${d} = ?`;
+        exp = `${a * b} + ${c * d} = ${ans}`;
+        traps = [ans + 10, Math.max(1, ans - 10), a * b + c + d];
+      } else {
+        // 三段混合：M - (d*q) ÷ d × k
+        const d = 4 + Math.floor(Math.random() * 6);
+        const q = 4 + Math.floor(Math.random() * 7);
+        const k = 2 + Math.floor(Math.random() * 5);
+        const M = q * k + 18 + Math.floor(Math.random() * 50);
+        ans = M - q * k;
+        text = `${M} - ${d * q} ÷ ${d} × ${k} = ?`;
+        exp = `先由左而右算乘除：${d * q}÷${d}=${q}，${q}×${k}=${q * k}，${M}-${q * k}=${ans}`;
+        traps = [Math.max(1, M - Math.round(q / k)), ans + q, Math.max(1, ans - q)];
+      }
+      return { kind:'arith_mix', sig:`am-${text}`, tag:'⚡ 四則混合運算', text, hint:'先算括號、先乘除後加減，別掉進尾數陷阱！', ans: String(ans), exp, opts: makeSmartNumOpts(ans, { traps, sameLast: true }) };
+    }
+
+    function genCleverCalcQuestion(tier) {
+      const sub = Math.floor(Math.random() * 4);
+      let text, ans, exp, traps = [];
+      if (sub === 0) {
+        // 分配律湊百：a×k + (100-a)×k
+        const a = 13 + Math.floor(Math.random() * 35);
+        const b = 100 - a;
+        const k = 3 + Math.floor(Math.random() * (tier >= 4 ? 10 : 7));
+        ans = 100 * k;
+        text = `${a} × ${k} + ${b} × ${k} = ?`;
+        exp = `乘法分配律：(${a}+${b}) × ${k} = 100 × ${k} = ${ans}`;
+        traps = [ans - 100, ans + 100, ans + k * 10];
+      } else if (sub === 1) {
+        // 99 或 101 巧算
+        const k = 6 + Math.floor(Math.random() * 14);
+        const use99 = Math.random() < 0.6;
+        if (use99) {
+          const addOne = Math.random() < 0.55;
+          if (addOne) {
+            ans = 100 * k;
+            text = `99 × ${k} + ${k} = ?`;
+            exp = `(99 + 1) × ${k} = 100 × ${k} = ${ans}`;
+            traps = [99 * k, ans + k, ans - 100];
+          } else {
+            ans = 99 * k;
+            text = `99 × ${k} = ?`;
+            exp = `100 × ${k} - ${k} = ${100 * k} - ${k} = ${ans}`;
+            traps = [100 * k - 1, 99 * k + 10, 99 * k - 10];
+          }
+        } else {
+          ans = 101 * k;
+          text = `101 × ${k} = ?`;
+          exp = `100 × ${k} + ${k} = ${ans}`;
+          traps = [100 * k + 1, ans + 10, ans - 10];
+        }
+      } else if (sub === 2) {
+        // 25 / 125 拆數巧算
+        const use125 = tier >= 4 && Math.random() < 0.45;
+        if (use125) {
+          const m = [16, 24, 32, 40, 48][Math.floor(Math.random() * 5)];
+          ans = 125 * m;
+          text = `125 × ${m} = ?`;
+          exp = `125 × 8 × ${m / 8} = 1000 × ${m / 8} = ${ans}`;
+          traps = [ans - 500, ans + 500, ans + 1000];
+        } else {
+          const m = [12, 16, 24, 28, 32, 36, 44][Math.floor(Math.random() * 7)];
+          ans = 25 * m;
+          text = `25 × ${m} = ?`;
+          exp = `25 × 4 × ${m / 4} = 100 × ${m / 4} = ${ans}`;
+          traps = [ans - 100, ans + 100, ans + 50];
+        }
+      } else {
+        // 平方差巧算 a² - b² = (a+b)(a-b)
+        const consecutive = Math.random() < 0.6;
+        if (consecutive) {
+          const a = 11 + Math.floor(Math.random() * 14);
+          const b = a - 1;
+          ans = a + b;
+          text = `${a}² - ${b}² = ?`;
+          exp = `平方差巧算：(${a}+${b})×(${a}-${b}) = ${ans} × 1 = ${ans}`;
+          traps = [a * 2, b * 2, ans + 2];
+        } else {
+          const pairs = [[12, 8], [13, 7], [14, 6], [15, 5], [16, 4], [11, 9], [17, 3]];
+          const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
+          ans = (a + b) * (a - b);
+          text = `${a}² - ${b}² = ?`;
+          exp = `平方差巧算：(${a}+${b})×(${a}-${b}) = ${a + b} × ${a - b} = ${ans}`;
+          traps = [(a - b) * (a - b), ans + 20, ans - 20];
+        }
+      }
+      return { kind:'clever_calc', sig:`clv-${text}`, tag:'✨ 資優巧算速解', text, hint:'善用分配律、湊整百或平方差，一眼秒算！', ans: String(ans), exp, opts: makeSmartNumOpts(ans, { traps, sameLast: true, deltas: [2, 5, 10, 20, 50, 100] }) };
+    }
+
+    function genBlankAlgebraQuestion(tier) {
+      let text, ans, exp, traps = [];
+      if (tier <= 1) {
+        const sub = Math.floor(Math.random() * 3);
+        if (sub === 0) {
+          const a = 3 + Math.floor(Math.random() * 7), b = 4 + Math.floor(Math.random() * 8);
+          ans = b; text = `( ? ) × ${a} = ${a * b}`; exp = `${a * b} ÷ ${a} = ${b}`;
+        } else if (sub === 1) {
+          const a = 12 + Math.floor(Math.random() * 25), b = 11 + Math.floor(Math.random() * 24);
+          ans = b; text = `${a} + ( ? ) = ${a + b}`; exp = `${a + b} - ${a} = ${b}`;
+        } else {
+          const b = 11 + Math.floor(Math.random() * 22), d = 14 + Math.floor(Math.random() * 25);
+          ans = b + d; text = `( ? ) - ${b} = ${d}`; exp = `${d} + ${b} = ${ans}`;
+          traps = [Math.max(1, d - b)];
+        }
+        return { kind:'blank', sig:`bl1-${text}`, tag:'🔍 神秘空格反推', text, hint:'用逆運算把空格的數字倒推回來！', ans: String(ans), exp, opts: makeSmartNumOpts(ans, { traps, sameLast: false, deltas: [1, 2, 3, 4, 10] }) };
+      }
+
+      const sub = Math.floor(Math.random() * (tier >= 3 ? 5 : 3));
+      if (sub === 0) {
+        // k × (?) + b = res
+        const k = 3 + Math.floor(Math.random() * (tier >= 3 ? 7 : 5));
+        const x = 4 + Math.floor(Math.random() * (tier >= 3 ? 11 : 8));
+        const b = 5 + Math.floor(Math.random() * 19);
+        const res = k * x + b;
+        ans = x; text = `${k} × ( ? ) + ${b} = ${res}`;
+        exp = `先減 ${b} 得 ${k * x}，再除以 ${k} 得 ${x}`;
+        traps = [Math.round((res + b) / k), x + 2, Math.max(1, x - 2)];
+      } else if (sub === 1) {
+        // k × (?) - b = res
+        const k = 3 + Math.floor(Math.random() * (tier >= 3 ? 7 : 5));
+        const x = 5 + Math.floor(Math.random() * (tier >= 3 ? 10 : 7));
+        const b = 4 + Math.floor(Math.random() * Math.min(18, k * x - 6));
+        const res = k * x - b;
+        ans = x; text = `${k} × ( ? ) - ${b} = ${res}`;
+        exp = `先加 ${b} 得 ${k * x}，再除以 ${k} 得 ${x}`;
+        traps = [Math.max(1, Math.round((res - b) / k)), x + 1, Math.max(1, x - 1)];
+      } else if (sub === 2) {
+        // (? + b) × k = res
+        const k = 3 + Math.floor(Math.random() * 6);
+        const x = 4 + Math.floor(Math.random() * 11);
+        const b = 3 + Math.floor(Math.random() * 9);
+        const res = (x + b) * k;
+        ans = x; text = `( ? + ${b} ) × ${k} = ${res}`;
+        exp = `先算 ${res} ÷ ${k} = ${x + b}，再減 ${b} = ${x}`;
+        traps = [x + b, x + 2 * b];
+      } else if (sub === 3) {
+        // 合併同類項：a×(?) + b×(?) = res
+        const a = 2 + Math.floor(Math.random() * 5);
+        const b = 3 + Math.floor(Math.random() * 5);
+        const x = 4 + Math.floor(Math.random() * 11);
+        const res = (a + b) * x;
+        ans = x; text = `${a} × ( ? ) + ${b} × ( ? ) = ${res}`;
+        exp = `合併成 (${a}+${b}) × ? = ${res}，所以 ? = ${res} ÷ ${a + b} = ${x}`;
+        traps = [a + b, Math.round(res / a), x + 2];
+      } else {
+        // N ÷ (? + b) = q
+        const q = 4 + Math.floor(Math.random() * 8);
+        const x = 3 + Math.floor(Math.random() * 9);
+        const b = 2 + Math.floor(Math.random() * 6);
+        const N = q * (x + b);
+        ans = x; text = `${N} ÷ ( ? + ${b} ) = ${q}`;
+        exp = `括號等於 ${N} ÷ ${q} = ${x + b}，所以 ? = ${x + b} - ${b} = ${x}`;
+        traps = [x + b, x + 2 * b];
+      }
+      return { kind:'blank', sig:`bl-${text}`, tag:'🔍 兩步代數空格反推', text, hint:'一步一步逆推回去就能找出神秘數字！', ans: String(ans), exp, opts: makeSmartNumOpts(ans, { traps, sameLast: false, deltas: [1, 2, 3, 4, 5] }) };
+    }
+
+    function genScaleMaxQuestion(tier) {
+      const askMax = Math.random() < 0.55;
+      const askTxt = askMax ? '最大' : '最小';
+
+      if (tier <= 1) {
+        // 國小暖身：4 個簡單算式找最大／最小
+        const items = [];
+        let guard = 0;
+        while (items.length < 4 && guard++ < 60) {
+          const a = 4 + Math.floor(Math.random() * 7);
+          const b = 4 + Math.floor(Math.random() * 7);
+          const val = a * b;
+          if (!items.some(x => x.val === val)) items.push({ label: `${a} × ${b}`, val });
+        }
+        items.sort((x, y) => askMax ? y.val - x.val : x.val - y.val);
+        const winner = items[0];
+        return {
+          kind:'scale', sig:`sc1-${askTxt}-${items.map(x => x.label).join('|')}`,
+          tag:`⚖️ 魔法天秤 · 找出【${askTxt}】`,
+          text:`下列哪一個算式的結果【${askTxt}】？`,
+          hint:'快速心算比較這 4 個算式的大小！',
+          ans: winner.label,
+          exp: items.map(x => `${x.label}=${x.val}`).join('，'),
+          opts: shuffle(items.map(x => x.label))
+        };
+      }
+
+      const sub = Math.random() < 0.6 ? 0 : 1;
+      if (sub === 0) {
+        // 分數 / 小數 / 百分比 4 選 1 找最大或最小（完全淘汰廢選項「無法比較」！）
+        const bank = tier >= 3
+          ? [
+              { label:'3/4', val:0.75 }, { label:'4/5', val:0.80 }, { label:'5/6', val:5/6 },
+              { label:'7/8', val:0.875 }, { label:'11/12', val:11/12 }, { label:'17/20', val:0.85 },
+              { label:'19/25', val:0.76 }, { label:'7/9', val:7/9 }, { label:'8/9', val:8/9 },
+              { label:'0.78', val:0.78 }, { label:'0.82', val:0.82 }, { label:'0.86', val:0.86 },
+              { label:'0.91', val:0.91 }, { label:'74%', val:0.74 }, { label:'84%', val:0.84 },
+              { label:'88%', val:0.88 }, { label:'79%', val:0.79 }
+            ]
+          : [
+              { label:'1/2', val:0.5 }, { label:'2/3', val:2/3 }, { label:'3/4', val:0.75 },
+              { label:'4/5', val:0.8 }, { label:'5/8', val:0.625 }, { label:'7/10', val:0.7 },
+              { label:'3/5', val:0.6 }, { label:'0.55', val:0.55 }, { label:'0.68', val:0.68 },
+              { label:'0.72', val:0.72 }, { label:'0.82', val:0.82 }, { label:'65%', val:0.65 },
+              { label:'78%', val:0.78 }, { label:'85%', val:0.85 }
+            ];
+        const picked = [];
+        for (const it of shuffle([...bank])) {
+          if (picked.length >= 4) break;
+          if (!picked.some(x => Math.abs(x.val - it.val) < 0.008)) picked.push(it);
+        }
+        picked.sort((x, y) => askMax ? y.val - x.val : x.val - y.val);
+        const winner = picked[0];
+        return {
+          kind:'scale', sig:`scf-${askTxt}-${picked.map(x => x.label).sort().join('|')}`,
+          tag:`⚖️ 分數小數大亂鬥 · 找【${askTxt}】`,
+          text:`下列哪一個數值【${askTxt}】？`,
+          hint:'都換成小數或百分比來比較最準！',
+          ans: winner.label,
+          exp: picked.map(x => `${x.label}≈${+x.val.toFixed(3)}`).join('，'),
+          opts: shuffle(picked.map(x => x.label))
+        };
+      } else {
+        // 和定積最大（資優必考！）或近距離乘法估算
+        const half = (tier >= 3 ? 13 : 9) + Math.floor(Math.random() * 6); // sum = 2*half
+        const offsets = shuffle([0, 1, 2, 3, 4]).slice(0, 4);
+        const items = offsets.map(d => {
+          const a = half - d, b = half + d;
+          return { label: `${a} × ${b}`, val: a * b };
+        });
+        items.sort((x, y) => askMax ? y.val - x.val : x.val - y.val);
+        const winner = items[0];
+        return {
+          kind:'scale', sig:`scp-${askTxt}-${half}-${offsets.join('')}`,
+          tag:`⚖️ 乘積估算王 · 找【${askTxt}】`,
+          text:`下列哪一個乘積【${askTxt}】？`,
+          hint:'小秘訣：兩數相加一樣時，越接近乘起來越大！',
+          ans: winner.label,
+          exp: items.map(x => `${x.label}=${x.val}`).join('，'),
+          opts: shuffle(items.map(x => x.label))
+        };
+      }
     }
 
     function genRandomSeqQuestion(tier) {
-      const kind = Math.floor(Math.random() * 5);
-      let arr = [], ans = 0, exp = '';
+      const poolKinds = tier <= 1 ? [0, 1, 2] : tier === 2 ? [0, 1, 2, 3, 4] : [2, 3, 4, 5, 6, 7];
+      const kind = poolKinds[Math.floor(Math.random() * poolKinds.length)];
+      let arr = [], ans = 0, exp = '', traps = [];
       if (kind === 0) {
-        // 等差遞增
-        const start = 2 + Math.floor(Math.random() * 15);
-        const step = 3 + Math.floor(Math.random() * (tier >= 3 ? 12 : 8));
+        const start = 3 + Math.floor(Math.random() * 18);
+        const step = 4 + Math.floor(Math.random() * (tier >= 3 ? 13 : 8));
         arr = [0, 1, 2, 3].map(i => start + i * step);
         ans = start + 4 * step;
         exp = `每項加 ${step}`;
       } else if (kind === 1) {
-        // 等差遞減
-        const step = 4 + Math.floor(Math.random() * (tier >= 3 ? 12 : 8));
-        const start = 4 * step + 10 + Math.floor(Math.random() * 35);
+        const step = 4 + Math.floor(Math.random() * (tier >= 3 ? 13 : 8));
+        const start = 4 * step + 12 + Math.floor(Math.random() * 35);
         arr = [0, 1, 2, 3].map(i => start - i * step);
         ans = start - 4 * step;
         exp = `每項減 ${step}`;
       } else if (kind === 2) {
-        // 等比數列
         const r = Math.random() < 0.7 ? 2 : 3;
         const start = 1 + Math.floor(Math.random() * (r === 2 ? 6 : 3));
         arr = [0, 1, 2, 3].map(i => start * Math.pow(r, i));
         ans = start * Math.pow(r, 4);
         exp = `每項乘 ${r}`;
       } else if (kind === 3) {
-        // 二階遞增（差值每次多 +d，或平移平方數）
-        const a0 = 1 + Math.floor(Math.random() * 6);
-        const d0 = 2 + Math.floor(Math.random() * 4);
-        const inc = 2 + Math.floor(Math.random() * 3);
-        let cur = a0;
-        arr = [cur];
+        const a0 = 2 + Math.floor(Math.random() * 7);
+        const d0 = 2 + Math.floor(Math.random() * 5);
+        const inc = 2 + Math.floor(Math.random() * 4);
+        let cur = a0; arr = [cur];
         for (let i = 0; i < 3; i++) { cur += d0 + i * inc; arr.push(cur); }
         ans = cur + d0 + 3 * inc;
         exp = `相鄰差依序 +${d0}, +${d0 + inc}, +${d0 + 2 * inc}, +${d0 + 3 * inc}`;
-      } else {
-        // 隨機費氏數列（前兩項相加＝下一項）
+        traps = [cur + d0 + 2 * inc, ans + inc];
+      } else if (kind === 4) {
         const a = 1 + Math.floor(Math.random() * 5);
-        const b = 1 + Math.floor(Math.random() * 6);
+        const b = 2 + Math.floor(Math.random() * 6);
         arr = [a, b, a + b, a + 2 * b, 2 * a + 3 * b];
         ans = arr[3] + arr[4];
         exp = `前兩項相加：${arr[3]} + ${arr[4]} = ${ans}`;
+      } else if (kind === 5) {
+        // 資優：前項 × 2 + k（如 2, 5, 11, 23, ?）
+        const k = [1, 2, 3, -1][Math.floor(Math.random() * 4)];
+        let cur = (k < 0 ? 3 : 1) + Math.floor(Math.random() * 4);
+        arr = [cur];
+        for (let i = 0; i < 3; i++) { cur = cur * 2 + k; arr.push(cur); }
+        ans = cur * 2 + k;
+        exp = `規律為「前一項 × 2 ${k >= 0 ? '+ ' + k : '- ' + Math.abs(k)}」＝ ${ans}`;
+        traps = [cur * 2, cur * 2 + k + 2];
+      } else if (kind === 6) {
+        // 資優：平方數列偏移 n² + k
+        const k = Math.floor(Math.random() * 5);
+        const base = 1 + Math.floor(Math.random() * 3);
+        arr = [0, 1, 2, 3, 4].map(i => (base + i) * (base + i) + k);
+        ans = (base + 5) * (base + 5) + k;
+        exp = `平方數列偏移：${base + 5}² + ${k} = ${ans}`;
+        traps = [(base + 5) * (base + 5), ans - 2];
+      } else {
+        // 資優：雙跳交替數列（奇數項＋偶數項各自等差！）
+        const o0 = 2 + Math.floor(Math.random() * 6), od = 3 + Math.floor(Math.random() * 5);
+        const e0 = 24 + Math.floor(Math.random() * 14), ed = 2 + Math.floor(Math.random() * 4);
+        arr = [o0, e0, o0 + od, e0 - ed, o0 + 2 * od, e0 - 2 * ed];
+        ans = o0 + 3 * od;
+        exp = `跳格看奇數項：${o0}, ${o0 + od}, ${o0 + 2 * od}，每次 +${od} → ${ans}`;
+        traps = [e0 - 3 * ed, arr[5] + od];
       }
-      return { kind:'seq', tag:'🔍 數列規律推理', text:`${arr.join(', ')}, ( ? )`, hint:'觀察相鄰數字之間的變化！', ans: String(ans), exp, opts: makeNumOpts(ans, [2, 3, 4, 6]) };
+      return { kind:'seq', sig:`sq-${kind}-${arr.join(',')}`, tag:'🔍 數列規律推理', text:`${arr.join(', ')}, ( ? )`, hint:'觀察相鄰差、倍數、平方或跳格規律！', ans: String(ans), exp, opts: makeSmartNumOpts(ans, { traps, sameLast: true, deltas: [1, 2, 3, 4, 6, 10] }) };
+    }
+
+    function genFracPctQuestion(tier) {
+      const isPct = Math.random() < 0.55;
+      if (!isPct) {
+        // 異分母分數加減
+        const denomPairs = tier >= 3
+          ? [[2, 3], [3, 4], [4, 5], [3, 5], [4, 6], [6, 8], [3, 8], [5, 10], [4, 12]]
+          : [[2, 4], [2, 6], [3, 6], [4, 8], [2, 3], [3, 4], [5, 10]];
+        const [d1, d2] = denomPairs[Math.floor(Math.random() * denomPairs.length)];
+        const coprimeNums = (d) => Array.from({ length: d - 1 }, (_, i) => i + 1).filter(n => gcd(n, d) === 1);
+        const c1 = coprimeNums(d1), c2 = coprimeNums(d2);
+        const n1 = c1[Math.floor(Math.random() * c1.length)];
+        const n2 = c2[Math.floor(Math.random() * c2.length)];
+        const f1 = mkF(n1, d1), f2 = mkF(n2, d2);
+        const canSub = (f1.n * f2.d > f2.n * f1.d);
+        const isAdd = !canSub || Math.random() < 0.6;
+        const res = opF(f1, f2, isAdd ? '+' : '-');
+        const opSym = isAdd ? '+' : '-';
+        const traps = isAdd
+          ? [mkF(n1 + n2, d1 + d2), mkF(res.n + 1, res.d), mkF(Math.max(1, res.n - 1), res.d)]
+          : [mkF(Math.abs(n1 - n2) || 1, Math.abs(d1 - d2) || d1), mkF(res.n + 1, res.d)];
+        const { ansStr, opts } = makeSmartFracOpts(res.n, res.d, traps);
+        return {
+          kind:'frac_pct', sig:`fr-${n1}/${d1}${opSym}${n2}/${d2}`,
+          tag:'🍰 分數通分速算',
+          text:`${n1}/${d1} ${opSym} ${n2}/${d2} = ?`,
+          hint:'先通分再加減，記得約分成最簡分數！',
+          ans: ansStr,
+          exp:`${n1}/${d1} ${opSym} ${n2}/${d2} = ${ansStr}`,
+          opts
+        };
+      }
+      // 百分比與打折速算
+      const isDiscount = Math.random() < 0.5;
+      if (isDiscount) {
+        const base = [200, 300, 400, 500, 600, 800][Math.floor(Math.random() * 6)];
+        const discList = tier >= 3 ? [[75, '75 折'], [85, '85 折'], [65, '65 折'], [80, '8 折'], [70, '7 折']] : [[80, '8 折'], [75, '75 折'], [70, '7 折'], [90, '9 折'], [60, '6 折']];
+        const [disc, discLbl] = discList[Math.floor(Math.random() * discList.length)];
+        const askSaved = Math.random() < 0.5;
+        const pay = (base * disc) / 100;
+        const saved = base - pay;
+        const ans = askSaved ? saved : pay;
+        const text = askSaved ? `原價 ${base} 元打 ${discLbl}，省了幾元？` : `原價 ${base} 元打 ${discLbl}，特價幾元？`;
+        const exp = askSaved ? `省下 ${100 - disc}%：${base} × ${100 - disc}% = ${saved} 元` : `${base} × ${disc}% = ${pay} 元`;
+        return {
+          kind:'frac_pct', sig:`dc-${base}-${disc}-${askSaved}`,
+          tag:'🏷️ 打折百分比心算',
+          text, hint: askSaved ? '看清楚問的是「省下多少元」喔！' : `打 ${discLbl} 就是原價的 ${disc}%！`,
+          ans: String(ans), exp,
+          opts: makeSmartNumOpts(ans, { traps: [askSaved ? pay : saved, ans + 20, Math.max(10, ans - 20)], sameLast: true, deltas: [10, 15, 20, 25, 30] })
+        };
+      } else {
+        const pairs = [];
+        const bases = [80, 120, 160, 200, 240, 280, 300, 320, 360, 400, 500];
+        const pcts = tier >= 3 ? [15, 25, 35, 45, 65, 75] : [10, 20, 25, 30, 40, 50, 75];
+        for (const b of bases) for (const p of pcts) if ((b * p) % 100 === 0) pairs.push([b, p]);
+        const [base, pct] = pairs[Math.floor(Math.random() * pairs.length)];
+        const ans = (base * pct) / 100;
+        return {
+          kind:'frac_pct', sig:`pc-${base}-${pct}`,
+          tag:'📊 百分比心算',
+          text:`${base} 的 ${pct}% 是多少？`,
+          hint:`先算 ${base} 的 10% 或 25% 再推算更快！`,
+          ans: String(ans),
+          exp:`${base} × ${pct}% = ${ans}`,
+          opts: makeSmartNumOpts(ans, { traps: [base - ans, ans + 10, Math.max(2, ans - 10)], sameLast: true, deltas: [4, 5, 8, 10, 12, 20] })
+        };
+      }
+    }
+
+    function genNumTheoryQuestion(tier) {
+      const sub = Math.floor(Math.random() * (tier >= 3 ? 4 : 3));
+      if (sub === 0) {
+        // 最大公因數 GCD
+        const gPool = tier >= 3 ? [6, 8, 9, 12, 14, 15, 18] : [4, 6, 8, 9, 12];
+        const g = gPool[Math.floor(Math.random() * gPool.length)];
+        const coprimes = [[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [3, 7], [5, 6]];
+        const [m, n] = coprimes[Math.floor(Math.random() * coprimes.length)];
+        const a = g * m, b = g * n;
+        const traps = [g / 2, g * 2, Math.min(a, b)].filter(x => Number.isInteger(x) && x >= 2 && x !== g);
+        return {
+          kind:'num_theory', sig:`gcd-${a}-${b}`,
+          tag:'🧩 數論 · 最大公因數',
+          text:`${a} 和 ${b} 的最大公因數 = ?`,
+          hint:'找同時能整除兩數的最大數字！',
+          ans: String(g), exp:`${a}=${g}×${m}，${b}=${g}×${n}，最大公因數為 ${g}`,
+          opts: makeSmartNumOpts(g, { traps, sameLast: false, deltas: [1, 2, 3, 4, 6] })
+        };
+      } else if (sub === 1) {
+        // 最小公倍數 LCM
+        const pairs = tier >= 3
+          ? [[12, 18], [12, 16], [14, 21], [15, 20], [16, 24], [18, 24], [15, 25], [20, 30]]
+          : [[6, 8], [8, 12], [9, 12], [10, 15], [6, 15], [8, 10], [12, 18]];
+        const [a, b] = pairs[Math.floor(Math.random() * pairs.length)];
+        const ans = lcm(a, b);
+        const traps = [a * b, ans / 2, ans + a, gcd(a, b)].filter(x => Number.isInteger(x) && x > 1 && x !== ans);
+        return {
+          kind:'num_theory', sig:`lcm-${a}-${b}`,
+          tag:'🧩 數論 · 最小公倍數',
+          text:`${a} 和 ${b} 的最小公倍數 = ?`,
+          hint:`從較大數 ${b} 的倍數開始找，看哪個能被 ${a} 整除！`,
+          ans: String(ans), exp:`${a} 和 ${b} 的最小公倍數為 ${ans}`,
+          opts: makeSmartNumOpts(ans, { traps, sameLast: true, deltas: [4, 6, 8, 12] })
+        };
+      } else if (sub === 2) {
+        // 餘數計算（全部選項皆落在 0 .. d-1，無法靠「餘數必小於除數」秒刪！）
+        const d = (tier >= 3 ? [7, 8, 9, 11, 12] : [5, 6, 7, 8, 9])[Math.floor(Math.random() * 5)];
+        const q = (tier >= 3 ? 8 : 5) + Math.floor(Math.random() * 9);
+        const r = 1 + Math.floor(Math.random() * (d - 1));
+        const N = d * q + r;
+        const validRems = shuffle(Array.from({ length: d }, (_, i) => i).filter(x => x !== r));
+        const opts = shuffle([r, ...validRems.slice(0, 3)].map(String));
+        return {
+          kind:'num_theory', sig:`rem-${N}-${d}`,
+          tag:'🧩 數論 · 餘數推理',
+          text:`${N} ÷ ${d} 的餘數是多少？`,
+          hint:`找最接近 ${N} 且小於它的 ${d} 的倍數（${d * q}）！`,
+          ans: String(r), exp:`${N} = ${d} × ${q} + ${r}，餘數為 ${r}`,
+          opts
+        };
+      } else {
+        // 資優：因數個數 or 兩位數平方心算
+        if (Math.random() < 0.5) {
+          const pool = [18, 20, 24, 28, 30, 32, 36, 40, 42, 48, 54, 60];
+          const N = pool[Math.floor(Math.random() * pool.length)];
+          const ans = countDivisors(N);
+          return {
+            kind:'num_theory', sig:`divcnt-${N}`,
+            tag:'🧩 資優數論 · 因數個數',
+            text:`${N} 總共有幾個正因數？`,
+            hint:'成對找出因數（別忘了 1 和自己，平方數中間那數只算 1 次）！',
+            ans: String(ans), exp:`${N} 共有 ${ans} 個正因數`,
+            opts: makeSmartNumOpts(ans, { traps: [ans - 2, ans + 2, ans - 1, ans + 1], sameLast: false, deltas: [1, 2, 3], minVal: 2 })
+          };
+        } else {
+          const n = 12 + Math.floor(Math.random() * 8); // 12..19
+          const ans = n * n;
+          return {
+            kind:'num_theory', sig:`sqn-${n}`,
+            tag:'🧩 資優心算 · 平方數',
+            text:`${n}²（${n} × ${n}）= ?`,
+            hint:`可以拆成 (${n - 10} + 10)² 或先記常用平方數！`,
+            ans: String(ans), exp:`${n} × ${n} = ${ans}`,
+            opts: makeSmartNumOpts(ans, { traps: [ans + 10, ans - 10, n * (n + 1)], sameLast: true, deltas: [2, 4, 10, 20] })
+          };
+        }
+      }
+    }
+
+    function genRatioGeomWordQuestion(tier) {
+      const pool = tier <= 1 ? [0, 1, 2] : tier === 2 ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6, 7];
+      const sub = pool[Math.floor(Math.random() * pool.length)];
+      if (sub === 0) {
+        // 三角形內角和
+        const a = 35 + Math.floor(Math.random() * 55);
+        const b = 25 + Math.floor(Math.random() * 50);
+        const ans = 180 - a - b;
+        return {
+          kind:'ratio_geom', sig:`tri-ang-${a}-${b}`,
+          tag:'📐 幾何速算 · 三角形內角',
+          text:`三角形兩內角 ${a}°、${b}°，第三角幾度？`,
+          hint:'三角形三個內角加起來一定是 180°！',
+          ans: String(ans), exp:`180° - ${a}° - ${b}° = ${ans}°`,
+          opts: makeSmartNumOpts(ans, { traps: [ans + 10, Math.max(5, ans - 10), Math.abs(a - b)], sameLast: true, deltas: [5, 10, 15] })
+        };
+      } else if (sub === 1) {
+        // 正方形面積反推周長（或周長反推面積）
+        const s = (tier >= 3 ? 6 : 4) + Math.floor(Math.random() * (tier >= 3 ? 10 : 7));
+        const askArea = Math.random() < 0.5;
+        if (askArea) {
+          const P = 4 * s, ans = s * s;
+          return {
+            kind:'ratio_geom', sig:`sq-pa-${s}`,
+            tag:'📐 幾何速算 · 正方形',
+            text:`正方形周長 ${P}，面積是多少？`,
+            hint:`先除以 4 算出邊長 ${s}，再算邊長×邊長！`,
+            ans: String(ans), exp:`邊長 = ${P}÷4 = ${s}，面積 = ${s}×${s} = ${ans}`,
+            opts: makeSmartNumOpts(ans, { traps: [s, P * 2, ans + 10], sameLast: true, deltas: [4, 8, 10, 12] })
+          };
+        } else {
+          const area = s * s, ans = 4 * s;
+          return {
+            kind:'ratio_geom', sig:`sq-ap-${s}`,
+            tag:'📐 幾何速算 · 正方形',
+            text:`正方形面積 ${area}，周長是多少？`,
+            hint:`先找出邊長（幾×幾=${area}），再乘 4！`,
+            ans: String(ans), exp:`邊長 = ${s}，周長 = ${s}×4 = ${ans}`,
+            opts: makeSmartNumOpts(ans, { traps: [s, 2 * s, ans + 4], sameLast: false, deltas: [2, 4, 8] })
+          };
+        }
+      } else if (sub === 2) {
+        // 植樹問題（兩端都種）
+        const segs = (tier >= 3 ? 8 : 5) + Math.floor(Math.random() * 10);
+        const gap = [4, 5, 6, 8, 10][Math.floor(Math.random() * 5)];
+        const len = segs * gap;
+        const ans = segs + 1;
+        return {
+          kind:'ratio_geom', sig:`tree-${len}-${gap}`,
+          tag:'🌳 應用速算 · 植樹問題',
+          text:`長 ${len}m 路兩端都種樹，每 ${gap}m 種 1 棵，共幾棵？`,
+          hint:'兩端都種樹：棵數 ＝ 間隔數 ＋ 1！',
+          ans: String(ans), exp:`${len} ÷ ${gap} + 1 = ${segs} + 1 = ${ans} 棵`,
+          opts: makeSmartNumOpts(ans, { traps: [segs, segs - 1, segs + 2], sameLast: false, deltas: [1, 2, 3] })
+        };
+      } else if (sub === 3) {
+        // 比例反推
+        const ratios = [[2, 3], [3, 4], [3, 5], [2, 5], [4, 5], [3, 7], [5, 6], [4, 7], [5, 8]];
+        const [a, b] = ratios[Math.floor(Math.random() * ratios.length)];
+        const k = 2 + Math.floor(Math.random() * (tier >= 3 ? 8 : 5));
+        const ans = b * k;
+        return {
+          kind:'ratio_geom', sig:`rat-${a}-${b}-${k}`,
+          tag:'⚖️ 比例反推速算',
+          text:`${a} : ${b} = ${a * k} : ( ? )`,
+          hint:`前項放大了 ${k} 倍，後項也要放大 ${k} 倍！`,
+          ans: String(ans), exp:`${a}×${k}=${a * k}，所以 ${b}×${k}=${ans}`,
+          opts: makeSmartNumOpts(ans, { traps: [a * k + (b - a), b * (k + 1), b * (k - 1)], sameLast: true, deltas: [2, 3, 5, 10] })
+        };
+      } else if (sub === 4) {
+        // 長方形周長反推面積
+        const W = 4 + Math.floor(Math.random() * 7);
+        const L = W + 2 + Math.floor(Math.random() * 7);
+        const P = 2 * (L + W);
+        const ans = L * W;
+        return {
+          kind:'ratio_geom', sig:`rect-${L}-${W}`,
+          tag:'📐 幾何速算 · 長方形',
+          text:`長方形周長 ${P}、長 ${L}，面積是多少？`,
+          hint:`周長的一半是「長＋寬 = ${L + W}」，先算寬再乘長！`,
+          ans: String(ans), exp:`寬 = ${P}÷2 - ${L} = ${W}，面積 = ${L}×${W} = ${ans}`,
+          opts: makeSmartNumOpts(ans, { traps: [L * (P - L), (L + W) * 2, L * (W + 1)], sameLast: true, deltas: [4, 6, 10] })
+        };
+      } else if (sub === 5) {
+        // 三角形面積反推高
+        let base = 4 + Math.floor(Math.random() * 11);
+        const h = 4 + Math.floor(Math.random() * 9);
+        if ((base * h) % 2 !== 0) base++;
+        const area = (base * h) / 2;
+        return {
+          kind:'ratio_geom', sig:`tri-h-${base}-${h}`,
+          tag:'📐 幾何速算 · 三角形面積',
+          text:`三角形面積 ${area}、底 ${base}，高是多少？`,
+          hint:'別忘了三角形面積是「底 × 高 ÷ 2」，反推要先 × 2！',
+          ans: String(h), exp:`高 = ${area} × 2 ÷ ${base} = ${h}`,
+          opts: makeSmartNumOpts(h, { traps: [Math.max(1, Math.round(area / base)), h * 2, h + 2], sameLast: false, deltas: [1, 2, 3, 4] })
+        };
+      } else if (sub === 6) {
+        // 資優經典：雞兔同籠！
+        const r = 3 + Math.floor(Math.random() * 7);
+        let c = 3 + Math.floor(Math.random() * 8);
+        if (c === r) c++;
+        const heads = r + c;
+        const legs = 4 * r + 2 * c;
+        return {
+          kind:'ratio_geom', sig:`cr-${r}-${c}`,
+          tag:'🐰 資優應用 · 雞兔同籠',
+          text:`雞兔共 ${heads} 頭、${legs} 隻腳，兔子有幾隻？`,
+          hint:`假設全是雞有 ${heads * 2} 隻腳，多出的腳每 2 隻就是 1 隻兔！`,
+          ans: String(r), exp:`(${legs} - ${heads}×2) ÷ 2 = ${r} 隻兔子（雞 ${c} 隻）`,
+          opts: makeSmartNumOpts(r, { traps: [c, r + 1, Math.max(1, r - 1)], sameLast: false, deltas: [1, 2, 3] })
+        };
+      } else {
+        // 資優應用：相向而行相遇時間
+        const t = 2 + Math.floor(Math.random() * 5);
+        const v1 = (4 + Math.floor(Math.random() * 6)) * 5; // 20..45
+        const v2 = (3 + Math.floor(Math.random() * 6)) * 5; // 15..40
+        const dist = (v1 + v2) * t;
+        return {
+          kind:'ratio_geom', sig:`meet-${dist}-${v1}-${v2}`,
+          tag:'🚆 資優應用 · 相遇問題',
+          text:`兩車相距 ${dist}km 相向而行，時速 ${v1} 與 ${v2}，幾小時相遇？`,
+          hint:`兩車每小時合計拉近 ${v1 + v2} 公里！`,
+          ans: String(t), exp:`${dist} ÷ (${v1} + ${v2}) = ${t} 小時`,
+          opts: makeSmartNumOpts(t, { traps: [t + 1, Math.max(1, t - 1), t + 2], sameLast: false, deltas: [1, 2, 3] })
+        };
+      }
+    }
+
+    function nextMathKind(tier) {
+      const kinds = tier <= 1
+        ? ['arith_mix', 'blank', 'scale', 'seq', 'ratio_geom']
+        : tier === 2
+          ? ['arith_mix', 'blank', 'scale', 'seq', 'frac_pct', 'num_theory', 'ratio_geom']
+          : ['clever_calc', 'blank', 'scale', 'seq', 'frac_pct', 'num_theory', 'ratio_geom', 'arith_mix'];
+      if (!rt.mathKindBag || rt.mathKindBag.length === 0) {
+        const bag = shuffle([...kinds]);
+        // 避免新洗牌袋第一張跟上一題同題型
+        if (bag.length > 1 && bag[bag.length - 1] === rt.mathLastKind) {
+          [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+        }
+        rt.mathKindBag = bag;
+      }
+      const chosen = rt.mathKindBag.pop();
+      rt.mathLastKind = chosen;
+      return chosen;
+    }
+
+    function genMathLightQuestion(tier, forceShieldBreak = false, revengeItem = null) {
+      if (revengeItem) {
+        return { ...revengeItem, isRevenge: true, tag: '👾 錯題復仇小怪！打敗清帳！' };
+      }
+      if (forceShieldBreak) {
+        return genShieldBreakQuestion(tier);
+      }
+
+      const kind = nextMathKind(tier);
+      const builders = {
+        arith_mix: () => genArithMixQuestion(tier),
+        clever_calc: () => genCleverCalcQuestion(tier),
+        blank: () => genBlankAlgebraQuestion(tier),
+        scale: () => genScaleMaxQuestion(tier),
+        seq: () => genRandomSeqQuestion(tier),
+        frac_pct: () => genFracPctQuestion(tier),
+        num_theory: () => genNumTheoryQuestion(tier),
+        ratio_geom: () => genRatioGeomWordQuestion(tier)
+      };
+      const build = builders[kind] || (() => genArithMixQuestion(tier));
+      const recent = rt.mathRecentSigs || [];
+      let q = null;
+      for (let tries = 0; tries < 10; tries++) {
+        q = build();
+        if (!q.sig || !recent.includes(q.sig)) break;
+      }
+      if (q && q.sig) {
+        recent.push(q.sig);
+        if (recent.length > 18) recent.shift();
+      }
+      return q;
     }
 
     function makeNumOpts(ans, deltas) {
-      const s = new Set([ans]);
-      let guard = 0;
-      while (s.size < 4 && guard++ < 50) {
-        const d = deltas[Math.floor(Math.random() * deltas.length)] * (Math.random() < 0.5 ? 1 : -1);
-        const v = ans + d;
-        if (v >= 0 && v !== ans) s.add(v);
-      }
-      while (s.size < 4) s.add(ans + s.size + 1);
-      return shuffle([...s].map(String));
+      return makeSmartNumOpts(ans, { deltas, sameLast: true });
     }
     function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -1044,6 +1822,7 @@
       buffs: {},
       parry: null, // ⚡ 2×4 填空完美反擊進行中狀態！
       mathTab: 'light', curMathQ: null,
+      mathKindBag: [], mathLastKind: null, mathRecentSigs: [], synthRecentKeys: [],
       synthPuzzle: null, synthCards: [], synthSelIdx: null, synthOp: null, synthHistory: [],
       idiomMode: 'classic', idiomTiles: [], idiomActiveWords: [], idiomChains: [], idiomPicked: [],
       idiomBombTick: 0, idiomHintWord: null, idiomHintPath: null, idiomHintStep: 0, chainDragging: false,
@@ -1898,7 +2677,11 @@
       const q = rt.curMathQ;
       document.getElementById('math-q-tag').textContent = q.tag;
       document.getElementById('math-q-tag').className = `inline-block rounded-full px-2.5 py-0.5 text-[10px] font-black text-white ${q.kind === 'shield' ? 'bg-amber-500' : q.isRevenge ? 'bg-rose-600' : 'bg-emerald-500'}`;
-      document.getElementById('math-q-text').textContent = q.text;
+      const qTextEl = document.getElementById('math-q-text');
+      qTextEl.textContent = q.text;
+      qTextEl.className = q.text.length > 18
+        ? 'mt-1.5 text-lg sm:text-2xl font-black text-slate-900 tracking-wide leading-snug'
+        : 'mt-1.5 text-2xl sm:text-4xl font-black text-slate-900 tracking-wide';
       document.getElementById('math-q-hint').textContent = q.hint;
 
       const grid = document.getElementById('math-options-grid');
@@ -1925,8 +2708,9 @@
           showArenaAlert('👾 錯題復仇小怪擊破！額外傷害 +40%！');
         }
         if (save.dda && rt.mode !== 'pvp') {
+          const bounds = getMathGradeBounds();
           rt.ddaStreakOk++; rt.ddaStreakBad = 0;
-          if (rt.ddaStreakOk >= 3) { rt.ddaLevel = Math.min(4, rt.ddaLevel + 1); rt.ddaStreakOk = 0; }
+          if (rt.ddaStreakOk >= 3) { rt.ddaLevel = Math.min(bounds.max, rt.ddaLevel + 1); rt.ddaStreakOk = 0; }
         }
         const isShieldAtk = q.kind === 'shield';
         const baseDmg = isShieldAtk ? 185 : q.isRevenge ? 175 : 120;
@@ -1938,8 +2722,9 @@
           persistSave(); updateHeaderBadges();
         }
         if (save.dda && rt.mode !== 'pvp') {
+          const bounds = getMathGradeBounds();
           rt.ddaStreakBad++; rt.ddaStreakOk = 0;
-          if (rt.ddaStreakBad >= 2) { rt.ddaLevel = Math.max(1, rt.ddaLevel - 1); rt.ddaStreakBad = 0; }
+          if (rt.ddaStreakBad >= 2) { rt.ddaLevel = Math.max(bounds.min, rt.ddaLevel - 1); rt.ddaStreakBad = 0; }
         }
         triggerWrongStun();
       }
@@ -2037,13 +2822,30 @@
     // ============================================================================
     // ⚔️ COMBAT RESOLUTION, ANTI-SNOWBALL, CO-OP ROLES & VISUAL EFFECTS
     // ============================================================================
+    function getMathGradeBounds() {
+      const g = save.mathGrade || 'grade6';
+      if (g === 'basic') return { min: 1, max: 2, start: 1 };
+      if (g === 'gifted') return { min: 3, max: 4, start: 3 };
+      return { min: 2, max: 3, start: 2 };
+    }
+
     function getEffectiveMathTier() {
-      if (rt.mode === 'pvp' && rt.handicapSide === 'opp') return 3; // 讓分給對方 ➔ 自己打高階
-      if (rt.mode === 'pvp' && rt.handicapSide === 'me') return 1;  // 自己受讓 ➔ 溫和階
-      if (rt.mode === 'endless') return Math.min(4, 1 + Math.floor(rt.endlessFloor / 2));
-      if (save.dda && rt.mode === 'stage') return rt.ddaLevel;
+      const bounds = getMathGradeBounds();
+      if (rt.mode === 'pvp') {
+        if (rt.handicapSide === 'opp') return Math.min(4, bounds.max + 1); // 讓分給對方 ➔ 自己打高 1 階
+        if (rt.handicapSide === 'me') return Math.max(1, bounds.min - 1);  // 自己受讓 ➔ 溫和 1 階
+        return bounds.max;
+      }
+      if (rt.mode === 'coop') return bounds.max;
+      if (rt.mode === 'endless') {
+        return Math.min(4, Math.max(bounds.min, bounds.start + Math.floor((rt.endlessFloor - 1) / 2)));
+      }
+      if (save.dda && rt.mode === 'stage') {
+        return Math.max(bounds.min, Math.min(bounds.max, rt.ddaLevel));
+      }
       const st = getStageDef('math', rt.stageLv);
-      return st ? st.diff : 2;
+      const stDiff = st ? st.diff : bounds.start;
+      return Math.max(bounds.min, Math.min(bounds.max, stDiff));
     }
 
     function triggerWrongStun() {
@@ -2283,38 +3085,43 @@
     }
 
     function genMathParry(tier) {
+      const modePool = tier <= 1
+        ? [0, 1, 2, 3]
+        : tier === 2
+          ? [0, 1, 2, 4, 5]
+          : [0, 2, 4, 5, 6, 7];
       for (let attempt = 0; attempt < 60; attempt++) {
-        const mode = Math.floor(Math.random() * 4);
+        const mode = modePool[Math.floor(Math.random() * modePool.length)];
         let a, b, tokens, answerText, check;
         if (mode === 0) {
           // [①] × [②] = product（嚴格保證 a !== b！）
-          a = 3 + Math.floor(Math.random() * (tier >= 3 ? 9 : 7));
-          b = 3 + Math.floor(Math.random() * (tier >= 3 ? 9 : 7));
+          a = (tier >= 3 ? 6 : 3) + Math.floor(Math.random() * (tier >= 3 ? 9 : 7));
+          b = (tier >= 3 ? 5 : 3) + Math.floor(Math.random() * (tier >= 3 ? 9 : 7));
           if (a === b) b = a + 1;
           const prod = a * b;
           tokens = [{ blank: 0 }, { text: '×' }, { blank: 1 }, { text: `= ${prod}` }];
           answerText = `${a} × ${b} = ${prod}`;
           check = (v1, v2) => Number(v1) * Number(v2) === prod;
         } else if (mode === 1) {
-          // k × [①] + [②] = res（嚴格保證 a !== b！）
-          const k = 2 + Math.floor(Math.random() * 4);
-          a = 3 + Math.floor(Math.random() * 7);
-          b = 2 + Math.floor(Math.random() * 9);
+          // k × [①] + [②] = res
+          const k = 2 + Math.floor(Math.random() * 5);
+          a = 3 + Math.floor(Math.random() * 8);
+          b = 2 + Math.floor(Math.random() * 11);
           if (a === b) b = a + 1;
           const res = k * a + b;
           tokens = [{ text: `${k} ×` }, { blank: 0 }, { text: '＋' }, { blank: 1 }, { text: `= ${res}` }];
           answerText = `${k} × ${a} + ${b} = ${res}`;
           check = (v1, v2) => k * Number(v1) + Number(v2) === res;
         } else if (mode === 2) {
-          // [①] ÷ [②] = q（a = b*q 且 q>=3，天然 a !== b！）
-          b = 3 + Math.floor(Math.random() * 7);
-          const q = 3 + Math.floor(Math.random() * 7);
+          // [①] ÷ [②] = q
+          b = (tier >= 3 ? 5 : 3) + Math.floor(Math.random() * 7);
+          const q = (tier >= 3 ? 5 : 3) + Math.floor(Math.random() * 7);
           a = b * q;
           tokens = [{ blank: 0 }, { text: '÷' }, { blank: 1 }, { text: `= ${q}` }];
           answerText = `${a} ÷ ${b} = ${q}`;
           check = (v1, v2) => Number(v2) !== 0 && Number(v1) / Number(v2) === q;
-        } else {
-          // [①] ＋ [②] = sum（嚴格保證 a !== b！）
+        } else if (mode === 3) {
+          // [①] ＋ [②] = sum（僅 1 階暖身）
           a = 12 + Math.floor(Math.random() * 35);
           b = 11 + Math.floor(Math.random() * 32);
           if (a === b) b = a + 3;
@@ -2322,18 +3129,61 @@
           tokens = [{ blank: 0 }, { text: '＋' }, { blank: 1 }, { text: `= ${sum}` }];
           answerText = `${a} + ${b} = ${sum}`;
           check = (v1, v2) => Number(v1) + Number(v2) === sum;
+        } else if (mode === 4) {
+          // 小六／資優：( [①] ＋ [②] ) × k = N
+          const k = 3 + Math.floor(Math.random() * (tier >= 3 ? 6 : 4));
+          a = 4 + Math.floor(Math.random() * 9);
+          b = 3 + Math.floor(Math.random() * 9);
+          if (a === b) b = a + 2;
+          const res = (a + b) * k;
+          tokens = [{ text: '(' }, { blank: 0 }, { text: '＋' }, { blank: 1 }, { text: `) × ${k} = ${res}` }];
+          answerText = `(${a} + ${b}) × ${k} = ${res}`;
+          check = (v1, v2) => (Number(v1) + Number(v2)) * k === res;
+        } else if (mode === 5) {
+          // 小六／資優：[①] × [②] － k = N
+          a = 5 + Math.floor(Math.random() * (tier >= 3 ? 8 : 6));
+          b = 4 + Math.floor(Math.random() * (tier >= 3 ? 8 : 6));
+          if (a === b) b = a + 1;
+          const k = 4 + Math.floor(Math.random() * 14);
+          const res = a * b - k;
+          if (res <= 6) continue;
+          tokens = [{ blank: 0 }, { text: '×' }, { blank: 1 }, { text: `－ ${k} = ${res}` }];
+          answerText = `${a} × ${b} - ${k} = ${res}`;
+          check = (v1, v2) => Number(v1) * Number(v2) - k === res;
+        } else if (mode === 6) {
+          // 資優：k × [①] － [②] = N
+          const k = 3 + Math.floor(Math.random() * 5);
+          a = 5 + Math.floor(Math.random() * 9);
+          b = 4 + Math.floor(Math.random() * Math.min(18, k * a - 8));
+          if (a === b) b = a + 2;
+          const res = k * a - b;
+          if (res <= 5) continue;
+          tokens = [{ text: `${k} ×` }, { blank: 0 }, { text: '－' }, { blank: 1 }, { text: `= ${res}` }];
+          answerText = `${k} × ${a} - ${b} = ${res}`;
+          check = (v1, v2) => k * Number(v1) - Number(v2) === res;
+        } else {
+          // 資優：[①]² － [②] = N
+          a = 5 + Math.floor(Math.random() * 8); // 5..12
+          b = 4 + Math.floor(Math.random() * Math.min(22, a * a - 10));
+          if (a === b) b = a + 2;
+          const res = a * a - b;
+          if (res <= 5) continue;
+          tokens = [{ blank: 0 }, { text: '² －' }, { blank: 1 }, { text: `= ${res}` }];
+          answerText = `${a}² - ${b} = ${res}`;
+          check = (v1, v2) => Number(v1) * Number(v1) - Number(v2) === res;
         }
         if (a === b) continue;
         // Build 8 distinct numeric candidate tiles (2 answers + 6 plausible distractors)
         const numSet = new Set([a, b]);
         const basePool = [a, b];
+        const maxTile = Math.max(99, a + 12, b + 12);
         let guard = 0;
         while (numSet.size < 8 && guard < 120) {
           guard++;
           const ref = basePool[guard % 2];
           const delta = [-7,-5,-4,-3,-2,-1,1,2,3,4,5,6,8][Math.floor(Math.random() * 13)];
           const cand = ref + delta;
-          if (cand >= 2 && cand <= 99) numSet.add(cand);
+          if (cand >= 2 && cand <= maxTile) numSet.add(cand);
         }
         let fallbackV = 2;
         while (numSet.size < 8) { numSet.add(fallbackV); fallbackV++; }
@@ -2731,7 +3581,8 @@
           sfx.setBgm(st.isBoss ? 'boss' : 'battle');
           sfx.speak(st.isBoss ? 'boss' : 'battle_go');
         }
-        rt.ddaLevel = st.diff || 2;
+        const mBounds = getMathGradeBounds();
+        rt.ddaLevel = Math.max(mBounds.min, Math.min(mBounds.max, st.diff || mBounds.start));
       }
 
       document.getElementById('lobby-modal').classList.add('hidden');
@@ -2743,6 +3594,10 @@
       document.getElementById('coop-role-pill').classList.toggle('hidden', mode !== 'coop');
 
       if (subject === 'math') {
+        rt.mathKindBag = [];
+        rt.mathLastKind = null;
+        rt.mathRecentSigs = [];
+        rt.synthRecentKeys = [];
         switchMathTab('light');
         loadNextMathLight(rt.oppShield > 0);
         loadNextSynthPuzzle();
@@ -2919,6 +3774,7 @@
         } else if (msg.t === 'launch') {
           save.subject = msg.subject;
           save.decks = msg.decks;
+          if (msg.mathGrade && ['basic', 'grade6', 'gifted'].includes(msg.mathGrade)) save.mathGrade = msg.mathGrade;
           if (msg.idiomMode) lobby.idiomMode = msg.idiomMode;
           mp.mode = msg.mode;
           rt.handicapSide = msg.handicap === 'guest' ? 'me' : msg.handicap === 'host' ? 'opp' : 'none';
@@ -3034,7 +3890,7 @@
     function launchOnlineMatch() {
       const hcap = document.getElementById('mp-handicap-sel').value;
       rt.handicapSide = hcap === 'host' ? 'me' : hcap === 'guest' ? 'opp' : 'none';
-      mpSend({ t: 'launch', mode: lobby.mpMode, subject: save.subject, decks: save.decks, idiomMode: lobby.idiomMode, handicap: hcap });
+      mpSend({ t: 'launch', mode: lobby.mpMode, subject: save.subject, decks: save.decks, mathGrade: save.mathGrade, idiomMode: lobby.idiomMode, handicap: hcap });
       startMatchCore({ mode: lobby.mpMode, subject: save.subject });
     }
 
@@ -3160,6 +4016,17 @@
         const active = b.dataset.subj === save.subject;
         b.classList.toggle('ring-4', active); b.classList.toggle('ring-amber-400', active); b.classList.toggle('opacity-75', !active);
       });
+      document.getElementById('math-tier-selector').classList.toggle('hidden', save.subject !== 'math');
+      const mgStyles = {
+        basic: 'bg-emerald-200 text-emerald-950 ring-2 ring-emerald-500',
+        grade6: 'bg-amber-200 text-amber-950 ring-2 ring-sky-500',
+        gifted: 'bg-rose-200 text-rose-950 ring-2 ring-rose-500'
+      };
+      document.querySelectorAll('.math-grade-btn').forEach(b => {
+        const g = b.dataset.mgrade;
+        const on = g === (save.mathGrade || 'grade6');
+        b.className = `math-grade-btn joy-btn rounded-xl px-2 py-1.5 text-left ${on ? mgStyles[g] : 'bg-slate-100 text-slate-600'}`;
+      });
       document.getElementById('idiom-deck-selector').classList.toggle('hidden', save.subject !== 'idiom');
       document.querySelectorAll('.idiom-mode-btn').forEach(b => {
         const on = b.dataset.imode === lobby.idiomMode;
@@ -3264,6 +4131,12 @@
     // ============================================================================
     function bindAllEvents() {
       document.querySelectorAll('.subj-btn').forEach(b => b.onclick = () => { save.subject = b.dataset.subj; persistSave(); renderLobby(); });
+      document.querySelectorAll('.math-grade-btn').forEach(b => b.onclick = () => {
+        sfx.unlock(); sfx.playClick();
+        save.mathGrade = b.dataset.mgrade;
+        persistSave();
+        renderLobby();
+      });
       document.querySelectorAll('.idiom-mode-btn').forEach(b => b.onclick = () => {
         sfx.unlock(); sfx.playClick();
         lobby.idiomMode = b.dataset.imode;
