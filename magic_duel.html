@@ -190,9 +190,9 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
             <span class="rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-black text-white animate-pulse">⚡ 完美反擊時刻！</span>
-            <span id="parry-zone-badge" class="rounded-full bg-amber-300 border border-amber-700 px-2 py-0.5 text-[10px] sm:text-xs font-black text-[#451a03]">👑 3.5秒內神速 1.6×反彈</span>
+            <span id="parry-zone-badge" class="rounded-full bg-amber-300 border border-amber-700 px-2 py-0.5 text-[10px] sm:text-xs font-black text-[#451a03]">👑 8秒內神速 1.6×反彈</span>
           </div>
-          <span id="parry-timer-txt" class="text-sm sm:text-base font-black text-rose-600 tabular-nums">7.0s</span>
+          <span id="parry-timer-txt" class="text-sm sm:text-base font-black text-rose-600 tabular-nums">15.0s</span>
         </div>
         <div class="h-2.5 w-full rounded-full bg-slate-200 border border-amber-700 overflow-hidden">
           <div id="parry-timer-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-all duration-100" style="width:100%"></div>
@@ -556,16 +556,16 @@
     ];
 
     const STAGES_MATH = [
-      { lv:1, name:'史萊姆算數怪', icon:'🟢', img:'assets/magic/mob_slime.svg', hp:520,  atk:75,  cd:7.0, diff:1, hasShield:false, desc:'輕鬆熱身四則快算！' },
-      { lv:2, name:'森林貓頭鷹',   icon:'🦉', img:'assets/magic/mage_ice.svg',  hp:640,  atk:85,  cd:6.5, diff:1, hasShield:false, desc:'小心空格推理題！' },
-      { lv:3, name:'見習火焰巫師', icon:'🔥', img:'assets/magic/mage_fire.svg', hp:760,  atk:95,  cd:6.2, diff:2, hasShield:false, desc:'試試 3 牌目標數大招！' },
-      { lv:4, name:'質數守衛騎士', icon:'🛡️', img:'assets/magic/mage_ice.svg',  hp:880,  atk:105, cd:6.0, diff:2, hasShield:true,  desc:'會舉質數／倍數護盾！' },
-      { lv:5, name:'天秤審判官',   icon:'⚖️', img:'assets/magic/mage_wind.svg', hp:980,  atk:112, cd:5.8, diff:2, hasShield:true,  desc:'分數小數比大小來襲！' },
-      { lv:6, name:'冰霜算術領主', icon:'❄️', img:'assets/magic/mage_ice.svg',  hp:1120, atk:120, cd:5.6, diff:3, hasShield:true,  desc:'進階 4 牌 24 點大考驗！' },
-      { lv:7, name:'烈焰煉金術士', icon:'🧪', img:'assets/magic/mage_fire.svg', hp:1260, atk:128, cd:5.4, diff:3, hasShield:true,  desc:'半血會發動護盾反擊！' },
-      { lv:8, name:'疾風時空法師', icon:'⏳', img:'assets/magic/mage_wind.svg', hp:1400, atk:135, cd:5.1, diff:4, hasShield:true,  desc:'攻擊節奏超快，善用護盾！' },
-      { lv:9, name:'黑曜魔導隊長', icon:'🔮', img:'assets/magic/boss_dragon.svg', hp:1560, atk:142, cd:4.9, diff:4, hasShield:true, desc:'準魔王試煉！' },
-      { lv:10,name:'👑 算術魔龍皇', icon:'🐉', img:'assets/magic/boss_dragon.svg', hp:1950, atk:155, cd:4.6, diff:4, hasShield:true, isBoss:true, desc:'終極魔王！用 24 點創意爆擊擊倒牠！' }
+      { lv:1, name:'史萊姆算數怪', icon:'🟢', img:'assets/magic/mob_slime.svg', hp:520,  atk:75,  cd:13.0, diff:1, hasShield:false, desc:'輕鬆熱身四則快算！' },
+      { lv:2, name:'森林貓頭鷹',   icon:'🦉', img:'assets/magic/mage_ice.svg',  hp:640,  atk:85,  cd:12.5, diff:1, hasShield:false, desc:'小心空格推理題！' },
+      { lv:3, name:'見習火焰巫師', icon:'🔥', img:'assets/magic/mage_fire.svg', hp:760,  atk:95,  cd:12.0, diff:2, hasShield:false, desc:'試試 3 牌目標數大招！' },
+      { lv:4, name:'質數守衛騎士', icon:'🛡️', img:'assets/magic/mage_ice.svg',  hp:880,  atk:105, cd:11.6, diff:2, hasShield:true,  desc:'會舉質數／倍數護盾！' },
+      { lv:5, name:'天秤審判官',   icon:'⚖️', img:'assets/magic/mage_wind.svg', hp:980,  atk:112, cd:11.2, diff:2, hasShield:true,  desc:'分數小數比大小來襲！' },
+      { lv:6, name:'冰霜算術領主', icon:'❄️', img:'assets/magic/mage_ice.svg',  hp:1120, atk:120, cd:10.8, diff:3, hasShield:true,  desc:'進階 4 牌 24 點大考驗！' },
+      { lv:7, name:'烈焰煉金術士', icon:'🧪', img:'assets/magic/mage_fire.svg', hp:1260, atk:128, cd:10.5, diff:3, hasShield:true,  desc:'半血會發動護盾反擊！' },
+      { lv:8, name:'疾風時空法師', icon:'⏳', img:'assets/magic/mage_wind.svg', hp:1400, atk:135, cd:10.1, diff:4, hasShield:true,  desc:'攻擊節奏偏快，善用護盾！' },
+      { lv:9, name:'黑曜魔導隊長', icon:'🔮', img:'assets/magic/boss_dragon.svg', hp:1560, atk:142, cd:9.8, diff:4, hasShield:true, desc:'準魔王試煉！' },
+      { lv:10,name:'👑 算術魔龍皇', icon:'🐉', img:'assets/magic/boss_dragon.svg', hp:1950, atk:155, cd:9.5, diff:4, hasShield:true, isBoss:true, desc:'終極魔王！用 24 點創意爆擊擊倒牠！' }
     ];
 
     const STAGES_IDIOM = [
@@ -601,6 +601,17 @@
       3: { name:'🌌 星界聖殿', waves:2, hpScale:1.72, atkScale:1.35, diffAdd:1, prefix:'星界・' }
     };
 
+    function getMathGradeTimeBonus() {
+      const g = (typeof save !== 'undefined' && save && save.mathGrade) ? save.mathGrade : 'grade6';
+      if (g === 'gifted') return 4.0;
+      if (g === 'grade6') return 2.0;
+      return 0;
+    }
+
+    function isGiftedMathActive(tier = 2) {
+      return tier >= 4 || (typeof save !== 'undefined' && save && save.mathGrade === 'gifted');
+    }
+
     function getStageDef(subject, lv) {
       const n = Math.max(1, Math.min(30, Number(lv) || 1));
       const chap = Math.ceil(n / 10);
@@ -611,12 +622,14 @@
       const isBoss = (idx === 9) || (chap >= 2 && idx === 4);
       const name = chap === 1 ? base.name : (idx === 9 ? (subject === 'math' ? (chap === 2 ? '👑 熔岩算術巨龍' : '👑 星界24點帝王龍') : (chap === 2 ? '👑 熔岩典籍魔皇' : '👑 星界文曲創世神')) : `${cm.prefix}${base.name}`);
       const img = isBoss ? (subject === 'math' ? 'assets/magic/boss_dragon.svg' : 'assets/magic/boss_book.svg') : base.img;
+      const minCd = subject === 'math' ? 8.5 : 4.0;
+      const extraCd = subject === 'math' ? getMathGradeTimeBonus() : 0;
       return {
         ...base, lv: n, chap, name, img, isBoss,
         waves: cm.waves,
         hp: Math.round(base.hp * cm.hpScale * (isBoss && chap > 1 ? 1.15 : 1)),
         atk: Math.round(base.atk * cm.atkScale),
-        cd: Math.max(4.0, +(base.cd - (chap - 1) * 0.4).toFixed(1)),
+        cd: +(Math.max(minCd, base.cd - (chap - 1) * 0.4) + extraCd).toFixed(1),
         diff: Math.min(4, (base.diff || 2) + cm.diffAdd),
         hasShield: base.hasShield || chap >= 2,
         stoneRate: Math.min(0.65, (base.stoneRate || 0) + (chap - 1) * 0.14),
@@ -868,11 +881,12 @@
     }
 
     function genSynthPuzzle(tier) {
+      const gifted = isGiftedMathActive(tier);
       const use4 = tier >= 2;
-      const intOnly = tier <= 2; // 1～2 階保證純整數解即可破關！
+      const intOnly = !gifted; // 國小暖身／小六進階保證純整數解即可破關！
       const recent = rt.synthRecentKeys || [];
-      // 資優高階 (tier 3-4) 有 35% 機率出經典資優 24 點（含分數中間值與高技巧題）
-      if (tier >= 3 && Math.random() < 0.35) {
+      // 資優挑戰階有 35% 機率出經典資優 24 點（含分數中間值與高技巧題）
+      if (gifted && Math.random() < 0.35) {
         const cands = shuffle(GIFTED_24_POOL.filter(arr => !recent.includes(arr.join(','))));
         const pick = cands[0] || GIFTED_24_POOL[Math.floor(Math.random() * GIFTED_24_POOL.length)];
         const nums = shuffle([...pick]);
@@ -883,14 +897,14 @@
           return { nums, target: 24, sols: res.sols, canonKeys: res.canonKeys };
         }
       }
-      const targetPool = tier >= 3
+      const targetPool = gifted
         ? [24, 24, 24, 24, 36, 48, 60]
         : use4
           ? [24, 24, 24, 18, 20, 30, 36]
           : [12, 15, 16, 18, 20, 24];
       for (let attempt = 0; attempt < 120; attempt++) {
         const target = targetPool[Math.floor(Math.random() * targetPool.length)];
-        const maxN = tier >= 3 ? 12 : 9;
+        const maxN = gifted ? 12 : 9;
         const nums = Array.from({ length: use4 ? 4 : 3 }, () => 1 + Math.floor(Math.random() * maxN));
         const sig = [...nums].sort((a, b) => a - b).join(',') + '=' + target;
         if (recent.includes(sig)) continue;
@@ -1175,7 +1189,8 @@
     }
 
     function genCleverCalcQuestion(tier) {
-      const sub = Math.floor(Math.random() * 4);
+      const gifted = isGiftedMathActive(tier);
+      const sub = Math.floor(Math.random() * (gifted ? 4 : 3));
       let text, ans, exp, traps = [];
       if (sub === 0) {
         // 分配律湊百：a×k + (100-a)×k
@@ -1400,7 +1415,8 @@
     }
 
     function genRandomSeqQuestion(tier) {
-      const poolKinds = tier <= 1 ? [0, 1, 2] : tier === 2 ? [0, 1, 2, 3, 4] : [2, 3, 4, 5, 6, 7];
+      const gifted = isGiftedMathActive(tier);
+      const poolKinds = tier <= 1 ? [0, 1, 2] : !gifted ? [0, 1, 2, 3, 4] : [2, 3, 4, 5, 6, 7];
       const kind = poolKinds[Math.floor(Math.random() * poolKinds.length)];
       let arr = [], ans = 0, exp = '', traps = [];
       if (kind === 0) {
@@ -1535,7 +1551,8 @@
     }
 
     function genNumTheoryQuestion(tier) {
-      const sub = Math.floor(Math.random() * (tier >= 3 ? 4 : 3));
+      const gifted = isGiftedMathActive(tier);
+      const sub = Math.floor(Math.random() * (gifted ? 4 : 3));
       if (sub === 0) {
         // 最大公因數 GCD
         const gPool = tier >= 3 ? [6, 8, 9, 12, 14, 15, 18] : [4, 6, 8, 9, 12];
@@ -1614,7 +1631,8 @@
     }
 
     function genRatioGeomWordQuestion(tier) {
-      const pool = tier <= 1 ? [0, 1, 2] : tier === 2 ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6, 7];
+      const gifted = isGiftedMathActive(tier);
+      const pool = tier <= 1 ? [0, 1, 2] : !gifted ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6, 7];
       const sub = pool[Math.floor(Math.random() * pool.length)];
       if (sub === 0) {
         // 三角形內角和
@@ -1814,7 +1832,7 @@
       active: false, mode: 'stage', subject: 'math', stageLv: 1, stageWave: 1, stageTotalWaves: 1, endlessFloor: 1,
       bo3My: 0, bo3Opp: 0, pvpRoundId: 1, nextRoundTimer: null, handicapSide: 'none',
       mage: MAGES[0], myHp: 1000, myMaxHp: 1000, myShield: 0, myMp: 30, combo: 0, maxCombo: 0,
-      rerolls: 1, overloadUntil: 0, immuneUntil: 0, freezeUntil: 0, freezeIdx: -1, stunUntil: 0,
+      rerolls: 1, overloadUntil: 0, immuneUntil: 0, freezeUntil: 0, freezeIdx: -1, stunUntil: 0, stunTimer: null,
       oppName: '', oppImg: '', oppHp: 600, oppMaxHp: 600, oppShield: 0, oppShieldMax: 0,
       oppAtk: 80, oppAtkCd: 6, oppAtkT: 0, oppAtkCount: 0, isRevengeWave: false,
       coopRole: 'attacker', coopRoleTimer: 22,
@@ -1823,6 +1841,7 @@
       parry: null, // ⚡ 2×4 填空完美反擊進行中狀態！
       mathTab: 'light', curMathQ: null,
       mathKindBag: [], mathLastKind: null, mathRecentSigs: [], synthRecentKeys: [],
+      mathReadGraceSec: 0, mathWrongOpts: [], mathClearSinceReroll: 0,
       synthPuzzle: null, synthCards: [], synthSelIdx: null, synthOp: null, synthHistory: [],
       idiomMode: 'classic', idiomTiles: [], idiomActiveWords: [], idiomChains: [], idiomPicked: [],
       idiomBombTick: 0, idiomHintWord: null, idiomHintPath: null, idiomHintStep: 0, chainDragging: false,
@@ -2666,6 +2685,30 @@
     // ============================================================================
     // ⚡ MATH MAGIC UI & INTERACTIVE 24-POINT CARD MERGER
     // ============================================================================
+    function renderMathOptions() {
+      const q = rt.curMathQ;
+      if (!q) return;
+      const grid = document.getElementById('math-options-grid');
+      const frozenIdx = performance.now() < rt.freezeUntil ? rt.freezeIdx : -1;
+      const wrongSet = new Set(rt.mathWrongOpts || []);
+      grid.innerHTML = q.opts.map((opt, idx) => {
+        const isFro = idx === frozenIdx;
+        const isWrong = wrongSet.has(idx);
+        const disabled = isFro || isWrong;
+        const cls = isFro
+          ? 'bg-sky-200 text-sky-700'
+          : isWrong
+            ? 'bg-slate-200 text-slate-400 line-through border-slate-300 opacity-70'
+            : 'bg-gradient-to-b from-white to-amber-50 text-slate-900 hover:bg-amber-100';
+        return `<button data-mopt="${idx}" ${disabled ? 'disabled' : ''} class="joy-btn rounded-2xl ${cls} text-base sm:text-xl font-black px-2 py-2 flex items-center justify-center">
+          ${isFro ? '❄️ 凍結' : isWrong ? `❌ ${opt}` : opt}
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('[data-mopt]').forEach(btn => {
+        btn.onclick = () => onAnswerMathLight(Number(btn.dataset.mopt));
+      });
+    }
+
     function loadNextMathLight(forceShield = false) {
       let revItem = null;
       if (!forceShield && save.revengeMath.length > 0 && Math.random() < 0.25) {
@@ -2674,7 +2717,12 @@
       }
       const effTier = getEffectiveMathTier();
       rt.curMathQ = genMathLightQuestion(effTier, forceShield, revItem);
+      rt.mathWrongOpts = [];
       const q = rt.curMathQ;
+      // 較長或兩步以上題型給 4 秒「讀題慢速保護」(敵人蓄力 0.5×)，短題給 1.5 秒保護！
+      const longKinds = new Set(['ratio_geom', 'frac_pct', 'num_theory', 'clever_calc', 'scale']);
+      rt.mathReadGraceSec = (longKinds.has(q.kind) || q.text.length > 14) ? 4.0 : 1.5;
+
       document.getElementById('math-q-tag').textContent = q.tag;
       document.getElementById('math-q-tag').className = `inline-block rounded-full px-2.5 py-0.5 text-[10px] font-black text-white ${q.kind === 'shield' ? 'bg-amber-500' : q.isRevenge ? 'bg-rose-600' : 'bg-emerald-500'}`;
       const qTextEl = document.getElementById('math-q-text');
@@ -2682,23 +2730,15 @@
       qTextEl.className = q.text.length > 18
         ? 'mt-1.5 text-lg sm:text-2xl font-black text-slate-900 tracking-wide leading-snug'
         : 'mt-1.5 text-2xl sm:text-4xl font-black text-slate-900 tracking-wide';
-      document.getElementById('math-q-hint').textContent = q.hint;
-
-      const grid = document.getElementById('math-options-grid');
-      const frozenIdx = performance.now() < rt.freezeUntil ? rt.freezeIdx : -1;
-      grid.innerHTML = q.opts.map((opt, idx) => {
-        const isFro = idx === frozenIdx;
-        return `<button data-mopt="${idx}" ${isFro ? 'disabled' : ''} class="joy-btn rounded-2xl ${isFro ? 'bg-sky-200 text-sky-700' : 'bg-gradient-to-b from-white to-amber-50 text-slate-900 hover:bg-amber-100'} text-base sm:text-xl font-black px-2 py-2 flex items-center justify-center">
-          ${isFro ? '❄️ 凍結' : opt}
-        </button>`;
-      }).join('');
-      grid.querySelectorAll('[data-mopt]').forEach(btn => {
-        btn.onclick = () => onAnswerMathLight(Number(btn.dataset.mopt));
-      });
+      const hintEl = document.getElementById('math-q-hint');
+      hintEl.textContent = q.hint;
+      hintEl.className = 'mt-1 text-xs font-bold text-slate-500';
+      renderMathOptions();
     }
 
     function onAnswerMathLight(idx) {
       if (!rt.active || performance.now() < rt.stunUntil) return;
+      if (rt.mathWrongOpts && rt.mathWrongOpts.includes(idx)) return;
       sfx.unlock();
       const q = rt.curMathQ;
       const chosen = q.opts[idx];
@@ -2712,8 +2752,19 @@
           rt.ddaStreakOk++; rt.ddaStreakBad = 0;
           if (rt.ddaStreakOk >= 3) { rt.ddaLevel = Math.min(bounds.max, rt.ddaLevel + 1); rt.ddaStreakOk = 0; }
         }
+        // 連對 3 題自動補充 1 次「🌪️ 換題」（不會的題可光明正大換題，不用靠瞎猜！）
+        rt.mathClearSinceReroll++;
+        if (rt.mathClearSinceReroll >= 3) {
+          rt.mathClearSinceReroll = 0;
+          if (rt.rerolls < getMaxIdiomRerolls()) {
+            rt.rerolls++;
+            if (!q.isRevenge) showArenaAlert('🌪️ 連對 3 題充能！免費換題次數 +1！');
+          }
+        }
         const isShieldAtk = q.kind === 'shield';
         const baseDmg = isShieldAtk ? 185 : q.isRevenge ? 175 : 120;
+        // 認真算對大力擊退敵人蓄力 2.5 秒！
+        if (rt.mode !== 'pvp') rt.oppAtkT = Math.max(0, rt.oppAtkT - 2.5);
         executePlayerAttack(baseDmg, { isUlt: false, shieldBreakBonus: isShieldAtk, label: isShieldAtk ? '🛡️ 碎盾魔彈' : '⚡ 算術彈' });
         loadNextMathLight(rt.oppShield > 0 && Math.random() < 0.65);
       } else {
@@ -2726,7 +2777,17 @@
           rt.ddaStreakBad++; rt.ddaStreakOk = 0;
           if (rt.ddaStreakBad >= 2) { rt.ddaLevel = Math.max(bounds.min, rt.ddaLevel - 1); rt.ddaStreakBad = 0; }
         }
-        triggerWrongStun();
+        // 防盲猜：錯選項變灰鎖定＋凸顯解題提示＋敵人蓄力前進 1.5s＋1.8s 停頓！
+        rt.mathWrongOpts.push(idx);
+        rt.mathClearSinceReroll = 0;
+        const hintEl = document.getElementById('math-q-hint');
+        hintEl.textContent = `💡 再想想看：${q.hint}`;
+        hintEl.className = 'mt-1 text-xs font-black text-amber-700';
+        if (rt.mode !== 'pvp' && rt.oppAtkCd > 1) {
+          rt.oppAtkT = Math.min(rt.oppAtkCd - 0.3, rt.oppAtkT + 1.5);
+        }
+        renderMathOptions();
+        triggerWrongStun(1800);
       }
     }
 
@@ -2848,13 +2909,14 @@
       return Math.max(bounds.min, Math.min(bounds.max, stDiff));
     }
 
-    function triggerWrongStun() {
+    function triggerWrongStun(ms = 1000) {
       rt.combo = 0;
-      rt.stunUntil = performance.now() + 1000;
+      rt.stunUntil = performance.now() + ms;
       sfx.playWrong();
       const b = document.getElementById('stun-banner');
       b.classList.remove('hidden');
-      setTimeout(() => b.classList.add('hidden'), 1000);
+      clearTimeout(rt.stunTimer);
+      rt.stunTimer = setTimeout(() => b.classList.add('hidden'), ms);
       updateBattleHUD();
     }
 
@@ -3085,9 +3147,10 @@
     }
 
     function genMathParry(tier) {
+      const gifted = isGiftedMathActive(tier);
       const modePool = tier <= 1
         ? [0, 1, 2, 3]
-        : tier === 2
+        : !gifted
           ? [0, 1, 2, 4, 5]
           : [0, 2, 4, 5, 6, 7];
       for (let attempt = 0; attempt < 60; attempt++) {
@@ -3224,13 +3287,17 @@
 
     function startParryWindow(incomingDmg, fromLabel = '敵人攻擊', withInterf = false, isPvpCounterable = false) {
       if (!rt.active || rt.parry) return false;
-      const puzzle = rt.subject === 'idiom' ? genIdiomParry() : genMathParry(getEffectiveMathTier());
+      const effTier = getEffectiveMathTier();
+      const puzzle = rt.subject === 'idiom' ? genIdiomParry() : genMathParry(effTier);
       const parryBonus = rt.mode === 'pvp' ? 0 : (getRankInfo().cur.parryAdd || 0);
-      const maxTime = +(7.0 + parryBonus).toFixed(1);
+      const baseTime = rt.subject === 'math' ? (isGiftedMathActive(effTier) ? 16.5 : 15.0) : 10.0;
+      const perfectSec = rt.subject === 'math' ? 8.0 : 5.0;
+      const maxTime = +(baseTime + parryBonus).toFixed(1);
       rt.parry = {
         ...puzzle,
         maxTime,
         timeLeft: maxTime,
+        perfectSec,
         picked: [],
         incomingDmg,
         fromLabel,
@@ -3239,6 +3306,11 @@
         resolving: false
       };
       sfx.playParryAlert();
+      document.getElementById('parry-timer-bar').style.width = '100%';
+      document.getElementById('parry-timer-txt').textContent = `${maxTime.toFixed(1)}s`;
+      const zBadge = document.getElementById('parry-zone-badge');
+      zBadge.textContent = `👑 ${perfectSec}秒內神速 1.6×反彈`;
+      zBadge.className = 'rounded-full bg-amber-300 border border-amber-700 px-2 py-0.5 text-[10px] sm:text-xs font-black text-[#451a03]';
       document.getElementById('parry-result-flash').classList.add('hidden');
       document.getElementById('parry-overlay').classList.remove('hidden');
       renderParryPanel();
@@ -3294,7 +3366,7 @@
         const ok = p.check(v1, v2);
         if (ok) {
           const elapsed = p.maxTime - p.timeLeft;
-          finishParry(true, elapsed <= 3.5);
+          finishParry(true, elapsed <= (p.perfectSec || 6.0));
         } else {
           finishParry(false, false, 'wrong');
         }
@@ -3518,10 +3590,13 @@
         rt.myHp = rt.myMaxHp;
         rt.rerolls = rt.mage.freeRerolls + (rankPerk.rerollAdd || 0);
         rt.idiomClearSinceReroll = 0;
+        rt.mathClearSinceReroll = 0;
       } else {
         rt.myHp = Math.min(rt.myMaxHp, rt.myHp + Math.round(rt.myMaxHp * 0.25));
       }
       resetIdiomStuckState();
+      rt.mathReadGraceSec = 0;
+      rt.mathWrongOpts = [];
       if (mode === 'pvp') {
         if (!keepBo3) { rt.bo3My = 0; rt.bo3Opp = 0; rt.pvpRoundId = 1; }
         else { rt.pvpRoundId = rt.bo3My + rt.bo3Opp + 1; }
@@ -3544,7 +3619,9 @@
         rt.oppName = subject === 'math' ? '👑 合作終極・算術魔龍皇' : '👑 合作終極・文曲古書魔王';
         rt.oppImg = subject === 'math' ? 'assets/magic/boss_dragon.svg' : 'assets/magic/boss_book.svg';
         rt.oppMaxHp = 3800; rt.oppHp = 3800; rt.oppShield = 480; rt.oppShieldMax = 480;
-        rt.oppAtk = 125; rt.oppAtkCd = 5.5; rt.oppAtkT = 0;
+        rt.oppAtk = 125;
+        rt.oppAtkCd = subject === 'math' ? +(11.5 + getMathGradeTimeBonus()).toFixed(1) : 6.0;
+        rt.oppAtkT = 0;
         rt.coopRole = mp.role === 'host' ? 'attacker' : 'breaker';
         rt.coopRoleTimer = 22;
         sfx.setBgm('boss');
@@ -3556,7 +3633,11 @@
         rt.oppMaxHp = Math.round(520 * Math.pow(1.18, rt.endlessFloor - 1) * (isBossF ? 1.45 : 1));
         rt.oppHp = rt.oppMaxHp;
         rt.oppShield = isBossF ? Math.round(rt.oppMaxHp * 0.25) : 0; rt.oppShieldMax = rt.oppShield || 260;
-        rt.oppAtk = Math.round(80 + rt.endlessFloor * 11); rt.oppAtkCd = Math.max(3.8, 6.6 - rt.endlessFloor * 0.18); rt.oppAtkT = 0;
+        rt.oppAtk = Math.round(80 + rt.endlessFloor * 11);
+        rt.oppAtkCd = subject === 'math'
+          ? +(Math.max(9.0, 13.0 - rt.endlessFloor * 0.25) + getMathGradeTimeBonus()).toFixed(1)
+          : Math.max(3.8, 6.6 - rt.endlessFloor * 0.18);
+        rt.oppAtkT = 0;
         sfx.setBgm(isBossF ? 'boss' : 'battle');
         sfx.speak(isBossF ? 'boss' : 'battle_go');
       } else {
@@ -3628,9 +3709,10 @@
           document.getElementById('parry-timer-bar').style.width = `${pct}%`;
           document.getElementById('parry-timer-txt').textContent = `${rt.parry.timeLeft.toFixed(1)}s`;
           const elapsed = rt.parry.maxTime - rt.parry.timeLeft;
+          const perfLim = rt.parry.perfectSec || 8.0;
           const zBadge = document.getElementById('parry-zone-badge');
-          if (elapsed <= 3.5) {
-            zBadge.textContent = '👑 神速區 1.6× 反彈！';
+          if (elapsed <= perfLim) {
+            zBadge.textContent = `👑 ${perfLim}秒內神速 1.6× 反彈！`;
             zBadge.className = 'rounded-full bg-amber-300 border border-amber-700 px-2 py-0.5 text-[10px] sm:text-xs font-black text-[#451a03]';
           } else {
             zBadge.textContent = '🛡️ 格擋區 1.0× 反彈';
@@ -3643,7 +3725,16 @@
 
       // 1. Single / Endless / Co-op Enemy Attack Countdown
       if (rt.mode !== 'pvp') {
-        rt.oppAtkT += dt;
+        // 讀題保護（前 4 秒 0.5×）＋ 24 點合成大招慢速保護（0.6×），不打斷思考！
+        let atkPace = 1.0;
+        if (rt.subject === 'math') {
+          if (rt.mathTab === 'ult') atkPace = Math.min(atkPace, 0.6);
+          if (rt.mathTab === 'light' && rt.mathReadGraceSec > 0) {
+            rt.mathReadGraceSec = Math.max(0, +(rt.mathReadGraceSec - dt).toFixed(2));
+            atkPace = Math.min(atkPace, 0.5);
+          }
+        }
+        rt.oppAtkT += dt * atkPace;
         document.getElementById('p2-atk-bar').style.width = `${Math.min(100, (rt.oppAtkT / rt.oppAtkCd) * 100)}%`;
         if (rt.oppAtkT >= rt.oppAtkCd) {
           rt.oppAtkT = 0;
