@@ -1047,6 +1047,7 @@
       synthPuzzle: null, synthCards: [], synthSelIdx: null, synthOp: null, synthHistory: [],
       idiomMode: 'classic', idiomTiles: [], idiomActiveWords: [], idiomChains: [], idiomPicked: [],
       idiomBombTick: 0, idiomHintWord: null, idiomHintPath: null, idiomHintStep: 0, chainDragging: false,
+      idiomStuckSec: 0, idiomWrongStreak: 0, idiomAutoClueGiven: false, idiomClearSinceReroll: 0,
       matchReview: { mathAlts: [], idiomsDone: [], creativeCount: 0, parryCount: 0, totalHits: 0 }
     };
 
@@ -1058,6 +1059,14 @@
       return pool.length ? pool : ALL_IDIOMS;
     }
 
+    function markIdiomSeen(w) {
+      if (!w) return;
+      if (!save.seenIdioms.includes(w)) {
+        save.seenIdioms.push(w);
+        if (save.seenIdioms.length >= ALL_IDIOMS.length) save.seenIdioms = [w];
+      }
+    }
+
     function pickFreshIdioms(count, excludeWords = new Set()) {
       const pool = getActiveIdiomPool().filter(x => !excludeWords.has(x.w));
       const unseen = pool.filter(x => !save.seenIdioms.includes(x.w));
@@ -1067,13 +1076,58 @@
       for (const it of copy) {
         if (picked.length >= count) break;
         picked.push(it);
-        if (!save.seenIdioms.includes(it.w)) {
-          save.seenIdioms.push(it.w);
-          if (save.seenIdioms.length >= ALL_IDIOMS.length) save.seenIdioms = [it.w];
-        }
+        markIdiomSeen(it.w);
       }
       persistSave();
       return picked;
+    }
+
+    function resetIdiomStuckState() {
+      rt.idiomStuckSec = 0;
+      rt.idiomWrongStreak = 0;
+      rt.idiomAutoClueGiven = false;
+    }
+
+    function getMaxIdiomRerolls() {
+      const rankPerk = rt.mode === 'pvp' ? { rerollAdd: 0 } : getRankInfo().cur;
+      const base = (rt.mage ? rt.mage.freeRerolls : 1) + (rankPerk.rerollAdd || 0) + (rt.buffs.reroll ? rt.buffs.reroll * 2 : 0);
+      return Math.max(2, base);
+    }
+
+    function recordHardestActiveIdiomToRevenge() {
+      if (!rt.idiomActiveWords || !rt.idiomActiveWords.length) return null;
+      const tierWeight = { challenge: 3, grade6: 2, basic: 1 };
+      const ranked = [...rt.idiomActiveWords]
+        .map(w => ({ w, info: ALL_IDIOMS_MAP.get(w) }))
+        .sort((a, b) => ((tierWeight[b.info && b.info.tier] || 0) - (tierWeight[a.info && a.info.tier] || 0)));
+      const target = ranked.find(x => !save.revengeIdiom.includes(x.w)) || ranked[0];
+      if (!target) return null;
+      if (!save.revengeIdiom.includes(target.w)) {
+        save.revengeIdiom.unshift(target.w);
+        if (save.revengeIdiom.length > 15) save.revengeIdiom = save.revengeIdiom.slice(0, 15);
+        persistSave();
+        updateHeaderBadges();
+      }
+      return target.w;
+    }
+
+    function giveFreeIdiomClue(trigger = 'time') {
+      if (!rt.active || rt.subject !== 'idiom' || rt.idiomAutoClueGiven || !rt.idiomActiveWords.length) return;
+      rt.idiomAutoClueGiven = true;
+      // 若玩家已花 MP 開啟付費提示，保留付費提示文字不被覆蓋
+      if (rt.idiomHintWord && rt.idiomHintStep >= 1 && rt.idiomActiveWords.includes(rt.idiomHintWord)) return;
+      const tierOrder = { basic: 1, grade6: 2, challenge: 3 };
+      const sorted = [...rt.idiomActiveWords]
+        .map(w => ALL_IDIOMS_MAP.get(w))
+        .filter(info => info && info.d)
+        .sort((a, b) => (tierOrder[a.tier] || 2) - (tierOrder[b.tier] || 2));
+      const info = sorted[0];
+      if (!info) return;
+      const clueEl = document.getElementById('idiom-clue-bar');
+      if (clueEl) {
+        const tag = trigger === 'wrong' ? '連錯提醒' : '思考救場';
+        clueEl.innerHTML = `🌟 <b class="text-amber-700">免費線索（${tag}）</b>：場上藏有一句意思是「<b>${info.d}</b>」的成語喔！`;
+      }
     }
 
     // ============================================================================
@@ -1093,8 +1147,8 @@
     }
 
     function findThreeDisjointPaths() {
-      // 在 4×4 盤面隨機找出 3 條互不重疊的 4 格上下左右相鄰路徑（支援轉彎！）
-      for (let attempt = 0; attempt < 30; attempt++) {
+      // 在 4×4 盤面隨機找出 3 條互不重疊的 4 格上下左右相鄰路徑（支援轉彎，避免純頂排橫掃！）
+      for (let attempt = 0; attempt < 40; attempt++) {
         const used = new Set();
         const paths = [];
         let okAll = true;
@@ -1104,7 +1158,12 @@
           for (const st of starts) {
             const cur = [st];
             const dfsPath = () => {
-              if (cur.length === 4) { foundPath = [...cur]; return true; }
+              if (cur.length === 4) {
+                // 拒絕整組剛好全落在最上面一排 [0,1,2,3]，引導多列轉彎消除
+                if (cur.every(i => i < 4)) return false;
+                foundPath = [...cur];
+                return true;
+              }
               const nbs = shuffle(orthoNeighbors(cur[cur.length - 1]).filter(n => !used.has(n) && !cur.includes(n)));
               for (const n of nbs) {
                 cur.push(n);
@@ -1121,13 +1180,12 @@
         }
         if (okAll && paths.length === 3) return paths;
       }
-      // 100% 保證成功的 4×4 轉彎連珠模板
+      // 100% 保證成功的 4×4 轉彎連珠模板（皆跨列轉彎）
       return [[0, 1, 5, 4], [2, 3, 7, 6], [8, 9, 13, 12]];
     }
 
-    function findChainableIdiomsOnBoard() {
+    function findChainableIdiomsOnGrid(tiles) {
       const found = new Map(); // word -> path[4]
-      const tiles = rt.idiomTiles;
       if (!tiles || tiles.length !== 16) return [];
       for (let s = 0; s < 16; s++) {
         if (!tiles[s] || tiles[s].stone || !tiles[s].ch) continue;
@@ -1148,6 +1206,64 @@
         dfs(tiles[s].ch);
       }
       return [...found.entries()].map(([w, path]) => ({ w, path }));
+    }
+
+    function findChainableIdiomsOnBoard() {
+      return findChainableIdiomsOnGrid(rt.idiomTiles);
+    }
+
+    function hasChainableIdiomPurelyInSet(tiles, subset) {
+      if (!subset || subset.size < 4) return false;
+      for (const s of subset) {
+        if (!tiles[s] || tiles[s].stone || !tiles[s].ch) continue;
+        const p = [s];
+        let hit = false;
+        const dfs = (str) => {
+          if (hit) return;
+          if (p.length === 4) {
+            if (ALL_IDIOMS_MAP.has(str)) hit = true;
+            return;
+          }
+          const last = p[p.length - 1];
+          for (const n of orthoNeighbors(last)) {
+            if (!subset.has(n) || p.includes(n) || !tiles[n] || tiles[n].stone || !tiles[n].ch) continue;
+            p.push(n);
+            dfs(str + tiles[n].ch);
+            p.pop();
+          }
+        };
+        dfs(tiles[s].ch);
+        if (hit) return true;
+      }
+      return false;
+    }
+
+    function findMixedCrossPaths(emptySet, reusableOldSet) {
+      const allowed = new Set([...emptySet, ...reusableOldSet]);
+      const paths = [];
+      for (const st of allowed) {
+        const cur = [st];
+        const dfs = () => {
+          if (cur.length === 4) {
+            const emptyCnt = cur.filter(i => emptySet.has(i)).length;
+            const oldCnt = 4 - emptyCnt;
+            // 嚴格禁止 4 格全落在剛清空的新空位，也禁止全在舊格
+            if (emptyCnt >= 1 && oldCnt >= 1) {
+              paths.push({ path: [...cur], emptyCnt, oldCnt });
+            }
+            return;
+          }
+          const last = cur[cur.length - 1];
+          for (const n of orthoNeighbors(last)) {
+            if (!allowed.has(n) || cur.includes(n)) continue;
+            cur.push(n);
+            dfs();
+            cur.pop();
+          }
+        };
+        dfs();
+      }
+      return paths;
     }
 
     function buildChainIdiomBoard(animateDrop = false, keepStoneCount = 0) {
@@ -1196,9 +1312,10 @@
       rt.idiomHintWord = null;
       rt.idiomHintPath = null;
       rt.idiomHintStep = 0;
+      resetIdiomStuckState();
       const clueEl = document.getElementById('idiom-clue-bar');
       if (clueEl && !animateDrop) {
-        clueEl.innerHTML = '🔗 <b>成語連珠模式</b>：上下左右相鄰「<b>一筆滑動</b>」或「<b>依序點擊</b>」連 4 字成語，消除後重力掉落！';
+        clueEl.innerHTML = '🔗 <b>成語連珠模式</b>：上下左右相鄰一筆連 4 字！新字會與舊字跨界組詞，消 3 詞補 1 次洗牌！';
       }
       renderIdiomBoard();
     }
@@ -1242,48 +1359,118 @@
         }
       }
 
-      // 3) 若上方空位能形成 4 格相鄰路徑，直接掉落 1 組全新連珠成語！
-      const existingWords = new Set(newBoard.filter(t => t && t.word).map(t => t.word));
+      // 3) 辨識重力後依然完整可連的成語（保護格）與可復用的舊字格（干擾字／被重力拆散的殘字）
+      const survivingChains = findChainableIdiomsOnGrid(newBoard);
+      const protectedSet = new Set();
+      const existingWords = new Set();
+      survivingChains.forEach(item => {
+        existingWords.add(item.w);
+        item.path.forEach(i => protectedSet.add(i));
+      });
+
+      const reusableOldSet = new Set();
+      for (let i = 0; i < 16; i++) {
+        const t = newBoard[i];
+        if (t && !t.stone && !protectedSet.has(i)) {
+          // 清理被重力拆散的殘字標籤與殘留炸彈，避免無法消除的幽靈炸彈！
+          t.word = null; t.isGold = false; t.bombT = 0; t.isRevenge = false;
+          reusableOldSet.add(i);
+        }
+      }
+
+      const emptySet = new Set(emptySlots);
       const usedChars = new Set(newBoard.filter(t => t && t.ch && !t.stone).map(t => t.ch));
       const stageCfg = getStageDef('idiom', rt.stageLv);
       const spawnBomb = (rt.mode === 'pvp' || rt.mode === 'coop' || rt.mode === 'endless' || Math.random() < (stageCfg ? stageCfg.bombRate : 0.25));
 
-      let placedPath = null;
-      if (emptySlots.length >= 4) {
-        const emptySet = new Set(emptySlots);
-        for (const st of shuffle([...emptySlots])) {
-          const cur = [st];
-          const dfsE = () => {
-            if (cur.length === 4) { placedPath = [...cur]; return true; }
-            for (const n of shuffle(orthoNeighbors(cur[cur.length - 1]).filter(x => emptySet.has(x) && !cur.includes(x)))) {
-              cur.push(n);
-              if (dfsE()) return true;
-              cur.pop();
+      // 4) 跨界補詞引擎（嚴禁 4 字全塞進剛清空的 emptySlots！）
+      //    優先 A：借用 1~2 個相鄰舊字與新空位合組跨界成語（舊字不動、新空位只補缺字＋干擾字）
+      //    次選 B：若無相符詞，從「新空位 ∪ 舊干擾格」找跨界路徑（至少 1~2 格落在舊干擾格）
+      const mixedPaths = findMixedCrossPaths(emptySet, reusableOldSet);
+      let spawnedCross = false;
+
+      if (mixedPaths.length > 0) {
+        const borrowCandidates = shuffle(mixedPaths.filter(m => m.oldCnt === 1 || m.oldCnt === 2));
+        const activePool = getActiveIdiomPool().filter(x => !existingWords.has(x.w));
+        const unseenFirst = [
+          ...shuffle(activePool.filter(x => !save.seenIdioms.includes(x.w))),
+          ...shuffle(activePool.filter(x => save.seenIdioms.includes(x.w)))
+        ];
+
+        // 優先 A：借用場上現有舊字組成跨界成語！
+        for (const cand of borrowCandidates) {
+          const constraints = [];
+          cand.path.forEach((cellIdx, pos) => {
+            if (reusableOldSet.has(cellIdx) && newBoard[cellIdx] && newBoard[cellIdx].ch) {
+              constraints.push({ pos, ch: newBoard[cellIdx].ch });
             }
-            return false;
-          };
-          if (dfsE()) break;
+          });
+          if (!constraints.length) continue;
+          const matched = unseenFirst.find(it => {
+            const chars = [...it.w];
+            return constraints.every(c => chars[c.pos] === c.ch);
+          });
+          if (matched) {
+            markIdiomSeen(matched.w);
+            persistSave();
+            existingWords.add(matched.w);
+            const isGoldW = Math.random() < (rt.buffs.gold2x ? 0.7 : 0.35);
+            const bombPos = spawnBomb && Math.random() < 0.38 ? Math.floor(Math.random() * 4) : -1;
+            [...matched.w].forEach((ch, ci) => {
+              const idx = cand.path[ci];
+              usedChars.add(ch);
+              const isNewCell = emptySet.has(idx);
+              newBoard[idx] = {
+                id: idx, ch, word: matched.w,
+                isGold: isGoldW && ci === 0,
+                bombT: ci === bombPos ? 14 : 0,
+                stone: false,
+                dropped: isNewCell ? true : Boolean(newBoard[idx] && newBoard[idx].dropped)
+              };
+            });
+            spawnedCross = true;
+            break;
+          }
+        }
+
+        // 次選 B：跨舊干擾格翻牌（新空位 1~3 格 ＋ 舊干擾格 1~3 格）
+        if (!spawnedCross) {
+          const prefer12 = shuffle(mixedPaths.filter(m => m.oldCnt === 1 || m.oldCnt === 2));
+          const chosen = prefer12[0] || shuffle(mixedPaths)[0];
+          const [fresh] = pickFreshIdioms(1, existingWords);
+          if (chosen && fresh) {
+            existingWords.add(fresh.w);
+            const isGoldW = Math.random() < (rt.buffs.gold2x ? 0.7 : 0.35);
+            const bombPos = spawnBomb && Math.random() < 0.38 ? Math.floor(Math.random() * 4) : -1;
+            [...fresh.w].forEach((ch, ci) => {
+              const idx = chosen.path[ci];
+              usedChars.add(ch);
+              newBoard[idx] = {
+                id: idx, ch, word: fresh.w,
+                isGold: isGoldW && ci === 0,
+                bombT: ci === bombPos ? 14 : 0,
+                stone: false,
+                dropped: true
+              };
+            });
+            spawnedCross = true;
+          }
         }
       }
 
-      if (placedPath) {
-        const [fresh] = pickFreshIdioms(1, existingWords);
-        existingWords.add(fresh.w);
-        const isGoldW = Math.random() < (rt.buffs.gold2x ? 0.7 : 0.35);
-        const bombPos = spawnBomb && Math.random() < 0.38 ? Math.floor(Math.random() * 4) : -1;
-        [...fresh.w].forEach((ch, ci) => {
-          const idx = placedPath[ci];
-          usedChars.add(ch);
-          newBoard[idx] = { id: idx, ch, word: fresh.w, isGold: isGoldW && ci === 0, bombT: ci === bombPos ? 14 : 0, stone: false, dropped: true };
-        });
+      // 5) 剩餘空位補安全干擾字，並嚴格驗證「純新空位」內絕不會意外拼出任何完整成語！
+      const fillerEmptySlots = emptySlots.filter(idx => !newBoard[idx]);
+      for (const idx of fillerEmptySlots) {
+        const ch = pickSafeFillerChar(usedChars, existingWords);
+        usedChars.add(ch);
+        newBoard[idx] = { id: idx, ch, word: null, isGold: false, bombT: 0, stone: false, dropped: true };
       }
-
-      // 剩餘空位補自然干擾字
-      for (const idx of emptySlots) {
-        if (!newBoard[idx]) {
-          const ch = pickSafeFillerChar(usedChars, existingWords);
-          usedChars.add(ch);
-          newBoard[idx] = { id: idx, ch, word: null, isGold: false, bombT: 0, stone: false, dropped: true };
+      if (fillerEmptySlots.length > 0 && hasChainableIdiomPurelyInSet(newBoard, emptySet)) {
+        for (let guard = 0; guard < 12 && hasChainableIdiomPurelyInSet(newBoard, emptySet); guard++) {
+          const targetIdx = fillerEmptySlots[guard % fillerEmptySlots.length];
+          const altCh = pickSafeFillerChar(usedChars, existingWords);
+          usedChars.add(altCh);
+          newBoard[targetIdx].ch = altCh;
         }
       }
 
@@ -1291,8 +1478,8 @@
       rt.idiomChains = findChainableIdiomsOnBoard();
       rt.idiomActiveWords = rt.idiomChains.map(x => x.w);
 
-      // 4) 防卡死保底：若掉落後場上可相鄰連成的成語 < 2 組，立刻觸發重力重整（保底 3 組相鄰成語！）
-      if (rt.idiomChains.length < 2) {
+      // 6) 防卡死保底：若掉落後場上可相鄰連成的成語 < 2 組（或純新空位仍意外成詞），立刻觸發重力重整（保底 3 組！）
+      if (rt.idiomChains.length < 2 || hasChainableIdiomPurelyInSet(rt.idiomTiles, emptySet)) {
         const stoneCnt = rt.idiomTiles.filter(t => t.stone).length;
         buildChainIdiomBoard(true, stoneCnt);
         showArenaAlert('✨ 重力重整！3 組全新連珠成語降落！');
@@ -1334,19 +1521,20 @@
       rt.idiomHintWord = null;
       rt.idiomHintPath = null;
       rt.idiomHintStep = 0;
+      resetIdiomStuckState();
       const clueEl = document.getElementById('idiom-clue-bar');
       if (clueEl) {
-        clueEl.innerHTML = '✨ 場上隨時藏 <b>3 組正確成語</b>＋4 干擾格（消掉立刻補新字）· <b>⭐×2</b>＝雙倍傷 · 按「💡提示」會標 <b>💡①/💡②</b>！';
+        clueEl.innerHTML = '✨ 場上隨時藏 <b>3 組正確成語</b>＋4 干擾格（新詞會打散到全盤面）· 消 3 詞補 1 次洗牌！';
       }
       renderIdiomBoard();
     }
 
     function refillClearedIdiomSlots(clearedIndices) {
-      // 每次消除 4 格：1) 隨機打亂填回位置（避免重複點原 4 格就能連續通關！）
-      // 2) 偵測並清理因共用字被拆散的殘字，確保場上至少存在 2 組完整成語！
+      // 每次消除 4 格：1) 將新成語打散至「原 4 格＋舊干擾格（共 8 格）」，禁止 4 字全落回剛點過的 4 格！
+      // 2) 偵測並清理因共用字被拆散的殘字，確保場上隨時至少存在 2 組完整成語！
       const clearedSet = new Set(clearedIndices);
       // 先暫時把本次被清除的 4 格清空，統計剩餘完整成語與殘字
-      clearedIndices.forEach(idx => { rt.idiomTiles[idx] = { id: idx, ch: '', word: null, isGold: false, bombT: 0, stone: false }; });
+      clearedIndices.forEach(idx => { rt.idiomTiles[idx] = { id: idx, ch: '', word: null, isGold: false, bombT: 0, stone: false, dropped: true }; });
 
       const wordCounts = {};
       rt.idiomTiles.forEach(t => { if (t.word && !t.stone) wordCounts[t.word] = (wordCounts[t.word] || 0) + 1; });
@@ -1360,37 +1548,59 @@
         }
       });
 
+      // 先震碎 1 顆干擾石，讓該格也可參與混合分配
+      const st = rt.idiomTiles.find(t => t.stone);
+      if (st) { st.stone = false; st.ch = ''; st.word = null; }
+
       const intactWords = new Set(Object.entries(wordCounts).filter(([, c]) => c === 4).map(([w]) => w));
       // 決定需要補進幾組新成語（平常補 1 組；若有殘字導致完整成語 < 2 組則補到至少 2 組）
       const needWords = Math.max(1, 2 - intactWords.size);
       const stageCfg = getStageDef('idiom', rt.stageLv);
 
-      // 第一組新成語放入打亂後的 4 格（並嚴格確認：照原 4 格順序重複點擊絕不會拼出任何合法成語！）
+      // 收集盤面上原本的「舊干擾格／殘字格」（不含剛清空的 4 格）
+      const oldFillerSlots = [];
+      rt.idiomTiles.forEach((t, idx) => {
+        if (!clearedSet.has(idx) && !t.word && !t.stone) oldFillerSlots.push(idx);
+      });
+
+      // 第一組新成語：強制至少 2 個字分散到舊干擾格（若舊干擾格夠多），打破「盯原 4 格」盲點！
       const [fresh1] = pickFreshIdioms(1, intactWords);
       intactWords.add(fresh1.w);
       const freshChars = [...fresh1.w];
-      let shuffledCleared = shuffle([...clearedIndices]);
-      for (let tries = 0; tries < 24; tries++) {
-        const mapped = new Map(shuffledCleared.map((tileIdx, ci) => [tileIdx, freshChars[ci]]));
-        const repeatStr = clearedIndices.map(idx => mapped.get(idx)).join('');
-        if (!ALL_IDIOMS_MAP.has(repeatStr)) break;
-        shuffledCleared = tries < 20 ? shuffle([...clearedIndices]) : [...shuffledCleared.slice(1), shuffledCleared[0]];
+      let targetSlots;
+      if (oldFillerSlots.length >= 2) {
+        const takeOld = Math.min(oldFillerSlots.length, Math.random() < 0.5 ? 2 : 3);
+        const pickedOld = shuffle([...oldFillerSlots]).slice(0, takeOld);
+        const pickedCleared = shuffle([...clearedIndices]).slice(0, 4 - takeOld);
+        targetSlots = shuffle([...pickedOld, ...pickedCleared]);
+      } else if (oldFillerSlots.length === 1) {
+        targetSlots = shuffle([oldFillerSlots[0], ...shuffle([...clearedIndices]).slice(0, 3)]);
+      } else {
+        targetSlots = shuffle([...clearedIndices]);
+        for (let tries = 0; tries < 24; tries++) {
+          const mapped = new Map(targetSlots.map((tileIdx, ci) => [tileIdx, freshChars[ci]]));
+          const repeatStr = clearedIndices.map(idx => mapped.get(idx)).join('');
+          if (!ALL_IDIOMS_MAP.has(repeatStr)) break;
+          targetSlots = tries < 20 ? shuffle([...clearedIndices]) : [...targetSlots.slice(1), targetSlots[0]];
+        }
       }
+
       const isGold1 = Math.random() < (rt.buffs.gold2x ? 0.7 : 0.35);
       const spawnBomb = (rt.mode === 'pvp' || rt.mode === 'coop' || rt.mode === 'endless' || Math.random() < (stageCfg ? stageCfg.bombRate : 0.25));
       const bombPos = spawnBomb && Math.random() < 0.42 ? Math.floor(Math.random() * 4) : -1;
-      shuffledCleared.forEach((tileIdx, ci) => {
+      targetSlots.forEach((tileIdx, ci) => {
         rt.idiomTiles[tileIdx] = {
           id: tileIdx,
           ch: freshChars[ci],
           word: fresh1.w,
           isGold: isGold1 && ci === 0,
           bombT: ci === bombPos ? 14 : 0,
-          stone: false
+          stone: false,
+          dropped: true
         };
       });
 
-      // 若還有殘字且完整成語不足 2 組，從「非完整成語格（殘字＋普通干擾格）」補進新成語！
+      // 若還有殘字且完整成語不足 2 組，從剩餘非完整成語格補進第 2 組新成語！
       if (needWords >= 2) {
         const freeSlots = [];
         rt.idiomTiles.forEach((t, idx) => { if (!t.word && !t.stone) freeSlots.push(idx); });
@@ -1399,19 +1609,17 @@
           const [fresh2] = pickFreshIdioms(1, intactWords);
           intactWords.add(fresh2.w);
           target4.forEach((tileIdx, ci) => {
-            rt.idiomTiles[tileIdx] = { id: tileIdx, ch: [...fresh2.w][ci], word: fresh2.w, isGold: false, bombT: 0, stone: false };
+            rt.idiomTiles[tileIdx] = { id: tileIdx, ch: [...fresh2.w][ci], word: fresh2.w, isGold: false, bombT: 0, stone: false, dropped: true };
           });
         }
       }
 
-      // 震碎 1 顆干擾石，並為剩餘干擾格（含未被重填的殘字）換上安全干擾字！
-      const st = rt.idiomTiles.find(t => t.stone);
-      if (st) { st.stone = false; st.ch = ''; }
-
-      const usedChars = new Set(rt.idiomTiles.filter(t => t.word).map(t => t.ch));
+      // 為剩餘空白格（包含剛剛清空但未放入新成語的格子，與殘字格）補上安全干擾字並一同播放彈跳動畫
+      const usedChars = new Set(rt.idiomTiles.filter(t => t.word || (!t.word && !t.stone && t.ch && !orphanedSlots.includes(t.id) && !clearedSet.has(t.id))).map(t => t.ch));
       rt.idiomTiles.forEach(t => {
-        if (!t.word && !t.stone && (!t.ch || orphanedSlots.includes(t.id))) {
+        if (!t.word && !t.stone && (!t.ch || orphanedSlots.includes(t.id) || clearedSet.has(t.id))) {
           t.ch = pickSafeFillerChar(usedChars, intactWords);
+          t.dropped = true;
           usedChars.add(t.ch);
         }
       });
@@ -1642,14 +1850,37 @@
         rt.idiomHintWord = null;
         rt.idiomHintPath = null;
         rt.idiomHintStep = 0;
+        resetIdiomStuckState();
+        rt.idiomClearSinceReroll++;
+        if (rt.idiomClearSinceReroll >= 3) {
+          rt.idiomClearSinceReroll = 0;
+          if (rt.rerolls < getMaxIdiomRerolls()) {
+            rt.rerolls++;
+            if (!wasRevenge) showArenaAlert('🌪️ 連消 3 詞充能！免費洗牌次數 +1！');
+          }
+        }
         if (rt.idiomMode === 'chain') refillChainIdiomSlots(cleared);
         else refillClearedIdiomSlots(cleared);
         executePlayerAttack(dmg, { isUlt: usedGold || defusedBomb, label: `📜 ${word}`, sendInterference: true });
       } else {
-        // 答錯 1 秒小停頓＋斷連擊（防亂點，絕不扣血！）
+        // 答錯 1 秒小停頓＋斷連擊（防亂點，絕不扣血！連錯 2 次給免費線索，連錯 3 次自動換盤並收錄復仇！）
         rt.idiomPicked = [];
-        renderIdiomBoard();
-        triggerWrongStun();
+        rt.idiomWrongStreak++;
+        if (rt.idiomWrongStreak >= 3) {
+          const savedW = recordHardestActiveIdiomToRevenge();
+          const stoneCnt = rt.idiomTiles.filter(t => t.stone).length;
+          resetIdiomStuckState();
+          if (rt.idiomMode === 'chain') buildChainIdiomBoard(true, stoneCnt);
+          else initIdiomBoard();
+          showArenaAlert(savedW
+            ? `🌪️ 連錯 3 次自動魔力重整！「${savedW}」已收錄進👾復仇名單！`
+            : '🌪️ 連錯 3 次！已自動為你魔力重整盤面！');
+          triggerWrongStun();
+        } else {
+          renderIdiomBoard();
+          if (rt.idiomWrongStreak === 2 && !rt.idiomAutoClueGiven) giveFreeIdiomClue('wrong');
+          triggerWrongStun();
+        }
       }
     }
 
@@ -2436,9 +2667,11 @@
         if (mode === 'pvp' && rt.handicapSide === 'me') rt.myMaxHp = Math.round(rt.myMaxHp * 1.25);
         rt.myHp = rt.myMaxHp;
         rt.rerolls = rt.mage.freeRerolls + (rankPerk.rerollAdd || 0);
+        rt.idiomClearSinceReroll = 0;
       } else {
         rt.myHp = Math.min(rt.myMaxHp, rt.myHp + Math.round(rt.myMaxHp * 0.25));
       }
+      resetIdiomStuckState();
       if (mode === 'pvp') {
         if (!keepBo3) { rt.bo3My = 0; rt.bo3Opp = 0; rt.pvpRoundId = 1; }
         else { rt.pvpRoundId = rt.bo3My + rt.bo3Opp + 1; }
@@ -2595,8 +2828,12 @@
         }
       }
 
-      // 3. Idiom Bomb Countdown（只更新倒數文字，不重建盤面 DOM，絕不吃掉點擊！）
+      // 3. Idiom Bomb Countdown & 12秒卡關免費白話線索（只更新倒數文字，不重建盤面 DOM，絕不吃掉點擊！）
       if (rt.subject === 'idiom') {
+        rt.idiomStuckSec += dt;
+        if (rt.idiomStuckSec >= 12 && !rt.idiomAutoClueGiven) {
+          giveFreeIdiomClue('time');
+        }
         let dirty = false;
         for (let idx = 0; idx < rt.idiomTiles.length; idx++) {
           const t = rt.idiomTiles[idx];
@@ -3117,6 +3354,10 @@
       document.getElementById('idiom-clear-btn').onclick = () => { rt.idiomPicked = []; renderIdiomBoard(); };
       document.getElementById('idiom-shuffle-btn').onclick = () => {
         if (rt.rerolls <= 0 || !rt.active) return;
+        if (rt.idiomWrongStreak >= 1 || rt.idiomStuckSec >= 8) {
+          const savedW = recordHardestActiveIdiomToRevenge();
+          if (savedW) showArenaAlert(`🌪️ 洗牌換新盤！「${savedW}」已收錄進👾復仇名單`);
+        }
         rt.rerolls--; sfx.playCast(); initIdiomBoard(); updateBattleHUD();
       };
       document.getElementById('idiom-hint-btn').onclick = () => {
