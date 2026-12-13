@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="slG" cx="42%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#bef264"/><stop offset="55%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="100" cy="176" rx="64" ry="12" fill="rgba(21,128,61,0.24)"/>
+  <!-- Q彈果凍史萊姆身體 -->
+  <path d="M32,146 C26,96 52,52 100,52 C148,52 174,96 168,146 C165,168 142,174 100,174 C58,174 35,168 32,146 Z" fill="url(#slG)" stroke="#14532d" stroke-width="4.5"/>
+  <!-- 晶瑩果凍反光 -->
+  <ellipse cx="68" cy="84" rx="18" ry="10" transform="rotate(-24 68 84)" fill="rgba(255,255,255,0.62)"/>
+  <circle cx="52" cy="102" r="5" fill="rgba(255,255,255,0.55)"/>
+  <!-- 頭頂可愛魔法小算術帽 -->
+  <polygon points="74,56 104,16 130,56" fill="#7c3aed" stroke="#4c1d95" stroke-width="3.6" stroke-linejoin="round"/>
+  <ellipse cx="100" cy="56" rx="38" ry="9" fill="#a855f7" stroke="#4c1d95" stroke-width="3.2"/>
+  <text x="102" y="47" text-anchor="middle" font-size="16" font-weight="900" fill="#fde047">+</text>
+  <!-- 圓滾滾可愛大眼與腮紅 -->
+  <ellipse cx="58" cy="136" rx="12" ry="7" fill="#fb7185" opacity="0.55"/>
+  <ellipse cx="142" cy="136" rx="12" ry="7" fill="#fb7185" opacity="0.55"/>
+  <circle cx="76" cy="118" r="11" fill="#0f172a"/><circle cx="72" cy="113" r="4" fill="#ffffff"/>
+  <circle cx="124" cy="118" r="11" fill="#0f172a"/><circle cx="120" cy="113" r="4" fill="#ffffff"/>
+  <path d="M88,134 Q100,148 112,134" fill="none" stroke="#14532d" stroke-width="4" stroke-linecap="round"/>
+</svg>

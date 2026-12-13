@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220">
+  <defs>
+    <linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9333ea"/><stop offset="100%" stop-color="#3b0764"/></linearGradient>
+    <linearGradient id="dw" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient>
+  </defs>
+  <ellipse cx="110" cy="204" rx="64" ry="11" fill="rgba(59,7,100,0.28)"/>
+  <!-- 巨大魔龍羽翼 -->
+  <path d="M72,112 L14,48 L28,118 L66,144 Z" fill="url(#dw)" stroke="#4a2511" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M148,112 L206,48 L192,118 L154,144 Z" fill="url(#dw)" stroke="#4a2511" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- 算術魔龍皇本體 -->
+  <path d="M68,118 C58,154 66,192 84,198 L136,198 C154,192 162,154 152,118 Z" fill="url(#dg)" stroke="#4a2511" stroke-width="3.4"/>
+  <ellipse cx="110" cy="158" rx="28" ry="30" fill="#fef08a" stroke="#4a2511" stroke-width="2.4"/>
+  <text x="110" y="166" text-anchor="middle" font-size="22" font-weight="900" fill="#7c2d12">24</text>
+  <!-- 龍頭＋金色皇冠角 -->
+  <polygon points="74,48 52,12 88,36" fill="#facc15" stroke="#4a2511" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="146,48 168,12 132,36" fill="#facc15" stroke="#4a2511" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M58,82 C58,42 80,28 110,28 C140,28 162,42 162,82 C162,112 140,124 110,124 C80,124 58,112 58,82 Z" fill="url(#dg)" stroke="#4a2511" stroke-width="3.6"/>
+  <polygon points="84,32 90,10 110,24 130,10 136,32" fill="#facc15" stroke="#4a2511" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- 發光龍眼與霸氣笑嘴 -->
+  <polygon points="74,72 98,79 84,92" fill="#fde047" stroke="#4a2511" stroke-width="2.4"/>
+  <polygon points="146,72 122,79 136,92" fill="#fde047" stroke="#4a2511" stroke-width="2.4"/>
+  <path d="M82,104 Q110,120 138,104 Q110,110 82,104 Z" fill="#ffffff" stroke="#4a2511" stroke-width="2.6"/>
+</svg>

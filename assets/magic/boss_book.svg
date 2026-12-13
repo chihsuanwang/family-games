@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220">
+  <defs>
+    <linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#9a3412"/></linearGradient>
+  </defs>
+  <ellipse cx="110" cy="204" rx="62" ry="11" fill="rgba(120,53,15,0.25)"/>
+  <!-- 漂浮古書靈翼 -->
+  <path d="M60,96 L16,58 L30,130 L64,136 Z" fill="#fef3c7" stroke="#4a2511" stroke-width="3"/>
+  <path d="M160,96 L204,58 L190,130 L156,136 Z" fill="#fef3c7" stroke="#4a2511" stroke-width="3"/>
+  <!-- 巨型文曲古書精靈 -->
+  <rect x="46" y="42" width="128" height="146" rx="18" fill="url(#bk)" stroke="#4a2511" stroke-width="3.8"/>
+  <rect x="60" y="56" width="100" height="118" rx="10" fill="#fffbeb" stroke="#4a2511" stroke-width="2.6"/>
+  <polygon points="82,42 88,16 110,32 132,16 138,42" fill="#facc15" stroke="#4a2511" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- 霸氣墨鏡書眼與毛筆鬍 -->
+  <ellipse cx="88" cy="100" rx="13" ry="14" fill="#1e293b"/>
+  <ellipse cx="132" cy="100" rx="13" ry="14" fill="#1e293b"/>
+  <circle cx="84" cy="95" r="4.5" fill="#38bdf8"/><circle cx="128" cy="95" r="4.5" fill="#38bdf8"/>
+  <path d="M84,134 Q110,150 136,134" fill="none" stroke="#4a2511" stroke-width="4" stroke-linecap="round"/>
+  <text x="110" y="80" text-anchor="middle" font-size="18" font-weight="900" fill="#b45309">文曲秘典</text>
+</svg>

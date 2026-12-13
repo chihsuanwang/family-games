@@ -782,8 +782,8 @@
       ch2:  { name:'第2章·熔岩', waves:4, hpM:1.38, dmgM:1.18, spdM:1.04, rewM:1.35, bossType:'magma',  bossCount:1, trophies:18 },
       ch3:  { name:'第3章·堡壘', waves:5, hpM:1.72, dmgM:1.36, spdM:1.08, rewM:1.7,  bossType:'wither', bossCount:1, trophies:24 },
       ch4:  { name:'第4章·終界', waves:5, hpM:2.12, dmgM:1.54, spdM:1.13, rewM:2.1,  bossType:'dragon', bossCount:1, trophies:30 },
-      ch5:  { name:'第5章·神殿', waves:5, hpM:2.45, dmgM:1.72, spdM:1.18, rewM:2.6,  bossType:'dual',   bossCount:2, trophies:40 },
-      hell: { name:'地獄無盡',   waves:99,hpM:1.68, dmgM:1.40, spdM:1.12, rewM:1.8,  bossType:'random', bossCount:1, trophies:24 }
+      ch5:  { name:'第5章·神殿', waves:5, hpM:2.45, dmgM:1.72, spdM:1.18, rewM:2.6,  bossType:'warden', bossCount:1, trophies:40 },
+      hell: { name:'地獄無盡',   waves:99,hpM:1.68, dmgM:1.40, spdM:1.12, rewM:1.8,  bossType:'cycle',  bossCount:1, trophies:24 }
     };
 
     // -------------------- 9 MINECRAFT GEAR ENCHANTS + 3 HERO TALENTS + STAR FUSION --------------------
@@ -818,10 +818,10 @@
 
     // -------------------- 🐾 4 MINECRAFT BATTLE PET COMPANIONS --------------------
     const PETS = [
-      { id:'wolf',        name:'忠誠方塊狼',   rar:'R',   icon:'🐺', col:'#e2e8f0', accent:'#ef4444', dmg:95,  cd:0.85, range:210, spd:255, style:'bite',   craftMat:'redstone', craftNeed:0,  gold:0,   desc:'【免費夥伴】自動飛撲撕咬近身敵人與木箱，最忠心的戰友！' },
-      { id:'snow_golem',  name:'雪傀儡小弟',   rar:'SR',  icon:'⛄', col:'#f8fafc', accent:'#f97316', dmg:75,  cd:0.78, range:310, spd:195, style:'snow',   craftMat:'redstone', craftNeed:8,  gold:220, desc:'【控場冰球】快速連丟冰霜雪球，讓追擊你的敵人集體緩速！' },
-      { id:'drone',       name:'紅石無人機',   rar:'SSR', icon:'🤖', col:'#38bdf8', accent:'#ef4444', dmg:115, cd:0.55, range:340, spd:270, style:'laser',  craftMat:'lapis',    craftNeed:8,  gold:360, desc:'【浮空掃射＋磁吸】飛行自動補槍，並將附近金幣／能量磁吸範圍加倍！' },
-      { id:'mini_dragon', name:'迷你終界龍',   rar:'UR',  icon:'🐉', col:'#7e22ce', accent:'#e879f9', dmg:195, cd:1.15, range:380, spd:260, style:'dragon', craftMat:'bossCore', craftNeed:2,  gold:550, desc:'【終極空中龍息】無視障礙飛行，狂吐紫色範圍爆炸龍息火球！' }
+      { id:'wolf',        name:'忠誠方塊狼',   rar:'R',   icon:'🐺', col:'#e2e8f0', accent:'#ef4444', dmg:115, cd:0.75, range:410, spd:320, style:'bite',   craftMat:'redstone', craftNeed:0,  gold:0,   desc:'【免費夥伴】主動飛撲撕咬 410px 內敵人、木箱與空投箱，自帶跨障飛撲與金色爪痕斬！' },
+      { id:'snow_golem',  name:'雪傀儡小弟',   rar:'SR',  icon:'⛄', col:'#f8fafc', accent:'#f97316', dmg:95,  cd:0.72, range:430, spd:225, style:'snow',   craftMat:'redstone', craftNeed:8,  gold:220, desc:'【控場冰球】遠距連丟大顆冰霜雪球，命中爆冰晶並讓敵人緩速 2 秒！' },
+      { id:'drone',       name:'紅石無人機',   rar:'SSR', icon:'🤖', col:'#38bdf8', accent:'#ef4444', dmg:125, cd:0.52, range:460, spd:295, style:'laser',  craftMat:'lapis',    craftNeed:8,  gold:360, desc:'【浮空雙聯雷射＋磁吸】飛行自動雙發亮藍雷射補槍，並加倍金幣／能量磁吸範圍！' },
+      { id:'mini_dragon', name:'迷你終界龍',   rar:'UR',  icon:'🐉', col:'#7e22ce', accent:'#e879f9', dmg:220, cd:1.05, range:490, spd:285, style:'dragon', craftMat:'bossCore', craftNeed:2,  gold:550, desc:'【終極空中龍息】無視障礙飛行，狂吐超大型紫色範圍爆炸龍息火球！' }
     ];
 
     // -------------------- SEASON 3 FRESH PERSISTENT SAVE --------------------
@@ -1789,12 +1789,26 @@
         c.strokeRect(-15.5 * s, -8.5 * s + byOff, 4.5 * s, 11 * s);
         c.strokeRect(11 * s, -8.5 * s + byOff, 4.5 * s, 11 * s);
 
-        // Chest Armor / Hero Emblem / Magma Core!
+        // Chest Armor / Hero Emblem / Boss Signature Cores!
         if (!flashWhite) {
           if (enemyKind === 'magma') {
             const glow = 0.65 + 0.35 * Math.sin(now * 0.01);
             c.fillStyle = `rgba(251,146,60,${glow})`; c.fillRect(-7 * s, -6 * s + byOff, 14 * s, 10 * s);
             c.fillStyle = '#fef08a'; c.fillRect(-4 * s, -3 * s + byOff, 8 * s, 4.5 * s);
+          } else if (enemyKind === 'warden') {
+            // Minecraft Warden Pulsing Sculk Ribcage Sonic Heart!
+            const pulse = 0.55 + 0.45 * Math.sin(now * 0.012);
+            c.fillStyle = '#082f49'; c.fillRect(-8.5 * s, -7.5 * s + byOff, 17 * s, 12.5 * s);
+            c.fillStyle = `rgba(34,211,238,${pulse})`; c.fillRect(-6.5 * s, -6 * s + byOff, 13 * s, 9.5 * s);
+            c.fillStyle = '#e0f2fe'; c.fillRect(-3.5 * s, -3.5 * s + byOff, 7 * s, 4.5 * s);
+            // Dark bone rib bars across glowing sonic heart
+            c.fillStyle = '#0f2933';
+            c.fillRect(-8.5 * s, -4.5 * s + byOff, 17 * s, 1.8 * s);
+            c.fillRect(-8.5 * s, -0.5 * s + byOff, 17 * s, 1.8 * s);
+          } else if (enemyKind === 'golem') {
+            // Iron Golem Mossy Vine Strip + Heavy Chest Plate
+            c.fillStyle = '#22c55e'; c.fillRect(-9 * s, -8 * s + byOff, 4 * s, 12 * s);
+            c.fillStyle = '#15803d'; c.fillRect(-5 * s, -5 * s + byOff, 3.5 * s, 6 * s);
           } else if (armor) {
             c.fillStyle = armor.accent;
             c.fillRect(-7 * s, -6.5 * s + byOff, 14 * s, 4.5 * s);
@@ -1842,11 +1856,25 @@
         c.strokeRect(-11.5 * s, -30.5 * s + byOff, 23 * s, 21 * s);
 
         if (!flashWhite) {
-          // Boss Side Mini-Heads (Wither) or Giant Horns (Dragon / Magma)!
+          // Boss Side Mini-Heads (Wither), Sculk Acoustic Antlers (Warden), or Giant Horns (Dragon / Magma)!
           if (enemyKind === 'wither') {
             c.fillStyle = '#0f172a'; c.strokeStyle = '#38bdf8'; c.lineWidth = 1.6;
             c.fillRect(-22 * s, -25 * s + byOff, 10 * s, 10 * s); c.strokeRect(-22 * s, -25 * s + byOff, 10 * s, 10 * s);
             c.fillRect(12 * s,  -25 * s + byOff, 10 * s, 10 * s); c.strokeRect(12 * s,  -25 * s + byOff, 10 * s, 10 * s);
+            c.fillStyle = '#38bdf8';
+            c.fillRect(-19.5 * s, -22 * s + byOff, 2 * s, 2 * s); c.fillRect(-15 * s, -22 * s + byOff, 2 * s, 2 * s);
+            c.fillRect(14.5 * s,  -22 * s + byOff, 2 * s, 2 * s); c.fillRect(19 * s,  -22 * s + byOff, 2 * s, 2 * s);
+          } else if (enemyKind === 'warden') {
+            // Iconic Glowing Cyan Acoustic Tendril Antlers!
+            const wGlow = 0.6 + 0.4 * Math.sin(now * 0.014);
+            c.fillStyle = `rgba(34,211,238,${wGlow})`; c.strokeStyle = '#083344'; c.lineWidth = 1.8;
+            c.fillRect(-19 * s, -35 * s + byOff, 7.5 * s, 11 * s); c.strokeRect(-19 * s, -35 * s + byOff, 7.5 * s, 11 * s);
+            c.fillRect(11.5 * s, -35 * s + byOff, 7.5 * s, 11 * s); c.strokeRect(11.5 * s, -35 * s + byOff, 7.5 * s, 11 * s);
+            c.fillStyle = '#0f2933';
+            c.fillRect(-17 * s, -32 * s + byOff, 3.5 * s, 5 * s); c.fillRect(13.5 * s, -32 * s + byOff, 3.5 * s, 5 * s);
+            // Blind sculpted gaping acoustic mouth
+            c.fillStyle = '#020617'; c.fillRect(-7.5 * s, -20 * s + byOff, 15 * s, 7.5 * s);
+            c.fillStyle = '#22d3ee'; c.fillRect(-5.5 * s, -18 * s + byOff, 11 * s, 3 * s);
           } else if (enemyKind === 'dragon' || enemyKind === 'magma') {
             c.fillStyle = enemyKind === 'magma' ? '#f97316' : '#facc15';
             c.fillRect(-13 * s, -38 * s + byOff, 4.5 * s, 8 * s);
@@ -1994,9 +2022,11 @@
 
     // -------------------- 🐾 2.5D MINECRAFT VOXEL PET RENDERER (WOLF / SNOW GOLEM / DRONE / MINI DRAGON!) --------------------
     function drawVoxelPet(c, x, y, petId, opts = {}) {
-      const { scale = 1, now = performance.now(), walkPhase = 0, aimAng = 0, isEnemy = false } = opts;
+      const { scale = 1, now = performance.now(), walkPhase = 0, aimAng = 0, isEnemy = false, lungeT = 0, atkFlash = 0 } = opts;
       const s = scale;
       const bob = Math.sin(now * 0.008 + x * 0.03) * 3 * s;
+      const faceFlip = (petId === 'wolf' && Math.cos(aimAng) < -0.15) ? -1 : 1;
+      const lungeLift = lungeT > 0 ? Math.sin(Math.min(1, lungeT / 0.22) * Math.PI) * 14 * s : 0;
       c.save(); c.translate(x, y);
       // Soft ground shadow
       c.fillStyle = 'rgba(0,0,0,0.30)';
@@ -2004,7 +2034,14 @@
       if (isEnemy) {
         c.strokeStyle = 'rgba(239,68,68,0.85)'; c.lineWidth = 2;
         c.beginPath(); c.ellipse(0, 11 * s, 14 * s, 6 * s, 0, 0, Math.PI * 2); c.stroke();
+      } else if (atkFlash > 0) {
+        // Bright glowing attack aura ring when pet attacks!
+        c.strokeStyle = petId === 'wolf' ? '#fde047' : petId === 'snow_golem' ? '#bae6fd' : petId === 'mini_dragon' ? '#e879f9' : '#38bdf8';
+        c.lineWidth = 2.6;
+        c.beginPath(); c.ellipse(0, 8 * s, (14 + atkFlash * 16) * s, (6.5 + atkFlash * 6) * s, 0, 0, Math.PI * 2); c.stroke();
       }
+      c.translate(0, -lungeLift);
+      if (faceFlip < 0) c.scale(-1, 1);
       c.strokeStyle = '#09090b'; c.lineWidth = Math.max(1.2, 1.5 * s);
       if (petId === 'wolf') {
         const wag = Math.sin(now * 0.02) * 4.5 * s;
@@ -3231,11 +3268,19 @@
     };
 
     const BOSS_TEMPLATES = {
-      golem:  { name:'巨型鐵魔像王', hp:3800, dmg:190, spd:96,  rad:34, bossScale:2.0,  skin:'#cbd5e1', shirt:'#94a3b8', pants:'#475569', hair:'#22c55e', cd:2.05 },
-      magma:  { name:'岩漿泰坦巨王', hp:4900, dmg:205, spd:104, rad:35, bossScale:2.08, skin:'#7c2d12', shirt:'#451a03', pants:'#1c1917', hair:'#f97316', cd:1.85 },
-      wither: { name:'凋零砲台王',   hp:5800, dmg:220, spd:108, rad:35, bossScale:2.12, skin:'#1e293b', shirt:'#0f172a', pants:'#020617', hair:'#38bdf8', cd:1.62 },
-      dragon: { name:'終界方塊龍王', hp:6800, dmg:240, spd:120, rad:36, bossScale:2.2,  skin:'#2e1065', shirt:'#4c1d95', pants:'#09090b', hair:'#e879f9', cd:1.48 }
+      golem:  { name:'巨型鐵魔像王', hp:3800, dmg:190, spd:98,  rad:34, bossScale:2.0,  skin:'#cbd5e1', shirt:'#94a3b8', pants:'#475569', hair:'#22c55e', cd:2.05, flying:false },
+      magma:  { name:'岩漿泰坦巨王', hp:4900, dmg:205, spd:104, rad:35, bossScale:2.08, skin:'#7c2d12', shirt:'#451a03', pants:'#1c1917', hair:'#f97316', cd:1.85, flying:false },
+      wither: { name:'凋零砲台王',   hp:5800, dmg:220, spd:108, rad:35, bossScale:2.12, skin:'#1e293b', shirt:'#0f172a', pants:'#020617', hair:'#38bdf8', cd:1.68, flying:false },
+      dragon: { name:'終界方塊龍王', hp:6800, dmg:240, spd:122, rad:36, bossScale:2.20, skin:'#2e1065', shirt:'#4c1d95', pants:'#09090b', hair:'#e879f9', cd:1.52, flying:true  },
+      warden: { name:'深淵伏守者王', hp:7600, dmg:255, spd:112, rad:36, bossScale:2.28, skin:'#0f2933', shirt:'#115e59', pants:'#042f2e', hair:'#22d3ee', cd:1.55, flying:false }
     };
+
+    const BOSS_AFFIXES = [
+      { id:'swift',  tag:'⚡極速狂暴', spdM:1.22, cdM:0.82 },
+      { id:'frost',  tag:'❄️寒冰領域', spdM:1.0,  cdM:0.95 },
+      { id:'flame',  tag:'🔥烈焰護甲', spdM:1.05, cdM:0.95 },
+      { id:'swarm',  tag:'👥幻影軍團', spdM:1.0,  cdM:0.90 }
+    ];
 
     function spawnCampaignEnemy(kind, scaleM = 1) {
       const tpl = ENEMY_TEMPLATES[kind] || ENEMY_TEMPLATES.zombie;
@@ -3255,28 +3300,53 @@
     }
 
     function spawnBoss(bossKind, waveBoost = 1) {
-      const keys = ['golem', 'magma', 'wither', 'dragon'];
-      const toSpawn = bossKind === 'dual' ? ['magma', 'dragon']
-        : [bossKind === 'random' ? keys[Math.floor(Math.random() * keys.length)] : bossKind];
+      const keys = ['golem', 'magma', 'wither', 'dragon', 'warden'];
+      let toSpawn = [];
+      if (bossKind === 'dual') {
+        toSpawn = ['magma', 'warden'];
+      } else if (bossKind === 'cycle' || bossKind === 'random') {
+        // 地獄無盡：依序輪替 5 大不同魔王（絕不連兩波重複！），第 9/15/21... 波升級雙王狂潮！
+        const bossRound = Math.max(0, Math.floor((game.wave || 3) / 3) - 1);
+        const primary = keys[bossRound % keys.length];
+        if ((game.wave || 0) >= 9 && (game.wave % 6 === 3)) {
+          const secondary = keys[(bossRound + 2) % keys.length];
+          toSpawn = [primary, secondary];
+        } else {
+          toSpawn = [primary];
+        }
+      } else {
+        toSpawn = [bossKind];
+      }
+
       const d = DIFF_CFG[game.diff] || DIFF_CFG.ch1;
+      // 無盡模式第 6 波起賦予魔王隨機變異詞綴，越打越有新鮮感！
+      const affix = (game.diff === 'hell' && (game.wave || 0) >= 6)
+        ? BOSS_AFFIXES[(Math.floor(game.wave / 3) + Math.floor(Math.random() * BOSS_AFFIXES.length)) % BOSS_AFFIXES.length]
+        : null;
 
       toSpawn.forEach((bk, idx) => {
         const tpl = BOSS_TEMPLATES[bk] || BOSS_TEMPLATES.golem;
         const pos = findSafeSpawn(360, tpl.rad + 4);
         const dualMult = toSpawn.length > 1 ? 0.62 : 1.0;
         const hp = Math.round(tpl.hp * d.hpM * waveBoost * dualMult);
+        const displayName = affix ? `${affix.tag}・${tpl.name}` : tpl.name;
         const boss = {
-          id: 'boss_' + Date.now() + '_' + idx, kind: bk, name: tpl.name, isBoss: true, isBot: false, team: 'red',
+          id: 'boss_' + Date.now() + '_' + idx, kind: bk, name: displayName, isBoss: true, isBot: false, team: 'red',
+          flying: Boolean(tpl.flying), affix: affix ? affix.id : null,
           x: pos.x, y: pos.y, rad: tpl.rad, bossScale: tpl.bossScale, hp, maxHp: hp,
-          dmg: Math.round(tpl.dmg * d.dmgM * waveBoost), spd: tpl.spd * d.spdM,
+          dmg: Math.round(tpl.dmg * d.dmgM * waveBoost),
+          spd: tpl.spd * d.spdM * (affix ? affix.spdM : 1),
           skin: tpl.skin, shirt: tpl.shirt, pants: tpl.pants, hair: tpl.hair,
-          cd: tpl.cd, atkCd: 1.2 + idx * 0.4, specialCd: 3.5 + idx * 1.1,
+          cd: tpl.cd * (affix ? affix.cdM : 1), atkCd: 1.2 + idx * 0.4, specialCd: 3.4 + idx * 1.1,
+          bossAct: null, bossActT: 0, bossActAng: 0, bossHitPlayer: false, bossTrailT: 0,
+          splitDone: false, affixCd: 3.2,
           aimAng: 0, walkPhase: 0, flashT: 0, slowT: 0, frozenT: 0, lastCombatAt: 0, dead: false
         };
         game.enemies.push(boss);
         if (idx === 0) game.bossRef = boss;
       });
-      showKillBanner(toSpawn.length > 1 ? '👑 終極雙王來襲！岩漿泰坦＋終界龍王！' : `👑 警告！${game.bossRef.name} 來襲！`, 'boss_warning');
+      const bNames = toSpawn.map(bk => (BOSS_TEMPLATES[bk] || BOSS_TEMPLATES.golem).name).join(' ＋ ');
+      showKillBanner(toSpawn.length > 1 ? `👑 終極雙王來襲！${bNames}！` : `👑 警告！${game.bossRef.name} 來襲！`, 'boss_warning');
     }
 
     function createBotBrawler(id, name, heroIdx, wpnIdx, x, y, team) {
@@ -3400,9 +3470,32 @@
       game.pets.push({
         id: 'pet_' + owner.id, owner, ownerTag: owner === game.remotePlayer ? 'remote' : 'player',
         petId: pd.id, def: pd, lv: owner.petLv || 1,
-        x: owner.x - 28, y: owner.y + 16, aimAng: 0, walkPhase: 0, atkCd: 0.4,
+        x: owner.x - 28, y: owner.y + 16, aimAng: 0, walkPhase: 0, atkCd: 0.35,
+        lungeT: 0, atkFlash: 0, leapCd: 0,
         flying: pd.id === 'drone' || pd.id === 'mini_dragon'
       });
+    }
+
+    function findNearestCrateOrDrop(cx, cy, maxDist = 270) {
+      let best = null, bestD = maxDist;
+      for (const ad of game.airdrops) {
+        if (ad.fallT > 0) continue;
+        const d = Math.hypot(ad.x - cx, ad.y - cy);
+        if (d < bestD) { bestD = d; best = { kind: 'airdrop', ref: ad, x: ad.x, y: ad.y, rad: 28 }; }
+      }
+      const c0 = Math.max(1, Math.floor((cx - maxDist) / TILE));
+      const c1 = Math.min(MAP_COLS - 2, Math.floor((cx + maxDist) / TILE));
+      const r0 = Math.max(1, Math.floor((cy - maxDist) / TILE));
+      const r1 = Math.min(MAP_ROWS - 2, Math.floor((cy + maxDist) / TILE));
+      for (let rr = r0; rr <= r1; rr++) {
+        for (let cc = c0; cc <= c1; cc++) {
+          if (tileAt(cc, rr) !== 5) continue;
+          const tx = (cc + 0.5) * TILE, ty = (rr + 0.5) * TILE;
+          const d = Math.hypot(tx - cx, ty - cy);
+          if (d < bestD) { bestD = d; best = { kind: 'crate', c: cc, r: rr, x: tx, y: ty, rad: 26 }; }
+        }
+      }
+      return best;
     }
 
     function stepPets(dt, now) {
@@ -3410,52 +3503,143 @@
         const own = pet.owner;
         if (!own || own.dead) continue;
         pet.atkCd = Math.max(0, pet.atkCd - dt);
+        pet.lungeT = Math.max(0, (pet.lungeT || 0) - dt);
+        pet.atkFlash = Math.max(0, (pet.atkFlash || 0) - dt);
+        pet.leapCd = Math.max(0, (pet.leapCd || 0) - dt);
+
         const tgts = (game.mode === 'pvp1v1' || (game.mode === 'brawlball' && Boolean(game.remotePlayer)))
           ? [own === game.player ? game.remotePlayer : game.player].filter(Boolean)
           : game.enemies;
-        let near = null, nd = pet.def.range + 90;
+
+        // 1. 優先索敵範圍大幅提升（410~490px 內主動出擊，不再傻站發呆！）
+        let target = null, nd = pet.def.range + 70;
         for (const e of tgts) {
           if (!e || e.dead) continue;
-          const d = Math.hypot(e.x - own.x, e.y - own.y);
-          if (d < nd) { nd = d; near = e; }
+          const dOwn = Math.hypot(e.x - own.x, e.y - own.y);
+          const dPet = Math.hypot(e.x - pet.x, e.y - pet.y);
+          const d = Math.min(dOwn, dPet);
+          if (d < nd && dOwn <= pet.def.range + 120) {
+            nd = d;
+            target = { kind: 'enemy', ref: e, x: e.x, y: e.y, rad: e.rad || 16 };
+          }
         }
-        const goalX = (pet.def.style === 'bite' && near && Math.hypot(near.x - own.x, near.y - own.y) < 260) ? near.x : (own.x - Math.cos(own.aimAng) * 34);
-        const goalY = (pet.def.style === 'bite' && near && Math.hypot(near.x - own.x, near.y - own.y) < 260) ? near.y : (own.y - Math.sin(own.aimAng) * 34 + 14);
+        // 2. 附近沒敵人時，主動去拆木箱與空投箱！（補齊原本漏寫的打木箱功能！）
+        if (!target) {
+          target = findNearestCrateOrDrop(own.x, own.y, pet.def.style === 'bite' ? 270 : 320);
+        }
+
+        const isChasing = Boolean(pet.def.style === 'bite' && target && Math.hypot(target.x - own.x, target.y - own.y) <= pet.def.range);
+        const goalX = isChasing ? target.x : (own.x - Math.cos(own.aimAng) * 36);
+        const goalY = isChasing ? target.y : (own.y - Math.sin(own.aimAng) * 36 + 14);
         const distG = Math.hypot(goalX - pet.x, goalY - pet.y);
-        if (distG > 380) { pet.x = own.x - 24; pet.y = own.y + 12; }
-        else if (distG > 14) {
+
+        if (Math.hypot(own.x - pet.x, own.y - pet.y) > 540) {
+          pet.x = own.x - 24; pet.y = own.y + 12;
+        } else if (distG > 14) {
           const a = Math.atan2(goalY - pet.y, goalX - pet.x);
           pet.aimAng = a;
-          const spd = pet.def.spd * (distG > 140 ? 1.35 : 1);
-          if (pet.flying) { pet.x += Math.cos(a) * spd * dt; pet.y += Math.sin(a) * spd * dt; }
-          else {
+          const spd = pet.def.spd * (isChasing ? 1.38 : (distG > 130 ? 1.35 : 1));
+          if (pet.flying) {
+            pet.x += Math.cos(a) * spd * dt; pet.y += Math.sin(a) * spd * dt;
+          } else {
+            const ox = pet.x, oy = pet.y;
             const tmp = { x: pet.x, y: pet.y, rad: 10, flying: false };
             moveWithCollide(tmp, Math.cos(a) * spd * dt, Math.sin(a) * spd * dt);
-            pet.x = tmp.x; pet.y = tmp.y;
+            const moved = Math.hypot(tmp.x - ox, tmp.y - oy);
+            if (moved < spd * dt * 0.35 && isChasing) {
+              // 🐺 遇障礙物自動「跨障飛撲」或側繞，徹底根治卡牆！
+              if (pet.def.style === 'bite' && pet.leapCd <= 0) {
+                pet.lungeT = 0.24; pet.leapCd = 0.55;
+                pet.x = Math.max(TILE * 1.1, Math.min(WORLD_W - TILE * 1.1, pet.x + Math.cos(a) * Math.min(distG, 56)));
+                pet.y = Math.max(TILE * 1.1, Math.min(WORLD_H - TILE * 1.1, pet.y + Math.sin(a) * Math.min(distG, 56)));
+                spawnVoxels(ox, oy, '#f8fafc', 5, 110);
+              } else {
+                const sideA = a + Math.PI * 0.45;
+                moveWithCollide(tmp, Math.cos(sideA) * spd * dt, Math.sin(sideA) * spd * dt);
+                pet.x = tmp.x; pet.y = tmp.y;
+              }
+            } else {
+              pet.x = tmp.x; pet.y = tmp.y;
+            }
           }
-          pet.walkPhase += dt * 15;
+          pet.walkPhase += dt * 16;
         }
-        if (near && pet.atkCd <= 0) {
-          const dToE = Math.hypot(near.x - pet.x, near.y - pet.y);
+
+        // 3. 寵物攻擊判定＋明顯視覺＆音效回饋！
+        if (target && pet.atkCd <= 0) {
+          const dToT = Math.hypot(target.x - pet.x, target.y - pet.y);
           const pDmg = Math.round(pet.def.dmg * lvMult(pet.lv) * (game.mode === 'pvp1v1' ? 0.55 : 1));
-          if (pet.def.style === 'bite' && dToE < 46) {
+          const isLocalOwner = (own === getLocalPlayer());
+
+          if (pet.def.style === 'bite') {
+            // 動態咬擊距離：含目標半徑，打巨型魔王(rad=36)或木箱必中！
+            const biteReach = Math.max(50, (target.rad || 16) + 34);
+            if (dToT <= biteReach) {
+              pet.atkCd = pet.def.cd;
+              pet.lungeT = 0.22;
+              pet.atkFlash = 0.26;
+              const ba = Math.atan2(target.y - pet.y, target.x - pet.x);
+              pet.aimAng = ba;
+              // 明顯金色爪痕斬擊特效＋白霧粒子＋咬擊音效＋🐾跳字！
+              game.hazards.push({ type: 'slash_arc', x: target.x, y: target.y, r: 34, ang: ba, life: 0.18, maxLife: 0.18, col: '#fde047' });
+              spawnVoxels(target.x, target.y, '#fef08a', 9, 180);
+              if (isLocalOwner) audio.tone(380, 150, 0.085, 'triangle', 0.11);
+              if (target.kind === 'enemy') {
+                damageEntity(target.ref, pDmg, pet.ownerTag, false, pet.x, pet.y);
+                spawnFloat(target.x, target.y - 34, `🐺-${pDmg}`, '#fde047');
+              } else if (target.kind === 'crate') {
+                damageTile(target.c, target.r, pDmg * 1.35, pet.ownerTag);
+                spawnFloat(target.x, target.y - 24, `🐺-${Math.round(pDmg * 1.35)}`, '#fde047');
+              } else if (target.kind === 'airdrop') {
+                target.ref.hp -= pDmg;
+                spawnFloat(target.x, target.y - 26, `🐺-${pDmg}`, '#fde047');
+                if (target.ref.hp <= 0) {
+                  const idxA = game.airdrops.indexOf(target.ref);
+                  if (idxA >= 0) { game.airdrops.splice(idxA, 1); openAirDropChest(target.ref); }
+                }
+              }
+            }
+          } else if (dToT <= pet.def.range) {
             pet.atkCd = pet.def.cd;
-            damageEntity(near, pDmg, pet.ownerTag, false, pet.x, pet.y);
-            spawnVoxels(near.x, near.y, '#f8fafc', 6, 150);
-          } else if (pet.def.style !== 'bite' && dToE <= pet.def.range) {
-            pet.atkCd = pet.def.cd;
-            const a = Math.atan2(near.y - pet.y, near.x - pet.x);
+            pet.atkFlash = 0.22;
+            const a = Math.atan2(target.y - pet.y, target.x - pet.x);
             pet.aimAng = a;
-            game.bullets.push({
-              x: pet.x, y: pet.y - 6, px: pet.x, py: pet.y - 6,
-              vx: Math.cos(a) * (pet.def.style === 'laser' ? 760 : 540),
-              vy: Math.sin(a) * (pet.def.style === 'laser' ? 760 : 540),
-              dmg: pDmg, crit: false, owner: pet.ownerTag,
-              col: pet.def.style === 'snow' ? '#bae6fd' : pet.def.style === 'dragon' ? '#e879f9' : '#38bdf8',
-              vfx: pet.def.style === 'snow' ? 'frost' : pet.def.style === 'dragon' ? 'flame' : 'bullet',
-              rad: pet.def.style === 'dragon' ? 7 : 5, life: 0.72, pierce: 1, hitSet: new Set(),
-              splash: pet.def.style === 'dragon' ? 68 : 0, slow: pet.def.style === 'snow' ? 1.5 : 0, chain: 0, breaksWall: false
-            });
+            if (pet.def.style === 'laser') {
+              // 🤖 紅石無人機：超明顯雙聯亮藍雷射補槍！
+              const perpX = -Math.sin(a) * 5, perpY = Math.cos(a) * 5;
+              const halfDmg = Math.round(pDmg * 0.58);
+              [-1, 1].forEach(side => {
+                game.bullets.push({
+                  x: pet.x + perpX * side, y: pet.y - 10 + perpY * side,
+                  px: pet.x + perpX * side, py: pet.y - 10 + perpY * side,
+                  vx: Math.cos(a) * 820, vy: Math.sin(a) * 820,
+                  dmg: halfDmg, crit: false, owner: pet.ownerTag, isPet: true,
+                  col: '#38bdf8', vfx: 'bullet', rad: 5.5, life: 0.72, pierce: 1, hitSet: new Set(),
+                  splash: 0, slow: 0, chain: 0, breaksWall: false
+                });
+              });
+              if (isLocalOwner) audio.tone(920, 620, 0.055, 'sine', 0.07);
+            } else if (pet.def.style === 'snow') {
+              // ⛄ 雪傀儡小弟：大顆冰霜雪球＋爆冰緩速 2 秒！
+              game.bullets.push({
+                x: pet.x, y: pet.y - 8, px: pet.x, py: pet.y - 8,
+                vx: Math.cos(a) * 560, vy: Math.sin(a) * 560,
+                dmg: pDmg, crit: false, owner: pet.ownerTag, isPet: true,
+                col: '#7dd3fc', vfx: 'frost', rad: 7.5, life: 0.85, pierce: 1, hitSet: new Set(),
+                splash: 38, slow: 2.0, chain: 0, breaksWall: false
+              });
+              if (isLocalOwner) audio.tone(540, 740, 0.06, 'sine', 0.07);
+            } else if (pet.def.style === 'dragon') {
+              // 🐉 迷你終界龍：超大型紫焰爆炸龍息火球！
+              game.bullets.push({
+                x: pet.x, y: pet.y - 12, px: pet.x, py: pet.y - 12,
+                vx: Math.cos(a) * 580, vy: Math.sin(a) * 580,
+                dmg: pDmg, crit: false, owner: pet.ownerTag, isPet: true,
+                col: '#e879f9', vfx: 'flame', rad: 10, life: 0.9, pierce: 1, hitSet: new Set(),
+                splash: 82, slow: 0, chain: 0, breaksWall: false
+              });
+              if (isLocalOwner) audio.tone(300, 140, 0.11, 'triangle', 0.09);
+            }
           }
         }
       }
@@ -4400,32 +4584,215 @@
         let triedWalk = false;
 
         if (e.isBoss) {
-          const rage = e.hp < e.maxHp * 0.5 ? 1.25 : 1.0;
+          // 👑 5 大魔王專屬招式 AI ＋ 無盡詞綴強化（每隻魔王打法完全不同！）
+          const rage = e.hp < e.maxHp * 0.5 ? 1.22 : 1.0;
           e.enraged = rage > 1;
-          if (dist > 155 || !hasLOS) {
-            const bossAng = hasLOS ? ang : pathAng;
-            moveWithCollide(e, Math.cos(bossAng) * effSpd * rage * dt, Math.sin(bossAng) * effSpd * rage * dt);
-            e.walkPhase += dt * 8; triedWalk = true;
-          }
           e.atkCd -= dt; e.specialCd -= dt;
-          if (e.atkCd <= 0 && !tgt.dead) {
-            e.atkCd = e.cd / rage;
-            const spreadN = e.kind === 'dragon' ? 5 : e.kind === 'magma' ? 4 : e.kind === 'wither' ? 3 : 4;
-            for (let k = 0; k < spreadN; k++) {
-              const ba = ang + ((k / (spreadN - 1)) - 0.5) * 0.72;
-              const bCol = e.kind === 'dragon' ? '#e879f9' : e.kind === 'magma' ? '#ef4444' : e.kind === 'wither' ? '#38bdf8' : '#f97316';
-              game.bullets.push({ x:e.x, y:e.y, px:e.x, py:e.y, vx:Math.cos(ba)*420, vy:Math.sin(ba)*420, dmg:e.dmg, crit:false, owner:'enemy', col: bCol, rad:9, life:1.7, pierce:1, hitSet:new Set(), splash: e.kind === 'magma' ? 45 : 0, slow:0, chain:0, breaksWall:false });
+
+          // 無盡魔王詞綴被動效果（火焰留火池／寒冰落霜池）
+          if (e.affix === 'flame' || e.affix === 'frost') {
+            e.affixCd = (e.affixCd || 2.8) - dt;
+            if (e.affixCd <= 0) {
+              e.affixCd = e.affix === 'flame' ? 2.4 : 3.2;
+              if (e.affix === 'flame') {
+                game.hazards.push({ type:'fire_patch', x:e.x, y:e.y, r:52, life:3.6, tick:0.15, dmg:Math.round(e.dmg * 0.36), owner:'enemy' });
+              } else {
+                game.hazards.push({ type:'ice_patch', x:tgt.x + (Math.random()-0.5)*90, y:tgt.y + (Math.random()-0.5)*90, r:68, life:4.0, owner:'enemy' });
+              }
             }
-            audio.playGun('rocket');
           }
-          if (e.specialCd <= 0 && !tgt.dead) {
-            e.specialCd = 4.6 / rage;
-            for (let m = 0; m < (rage > 1 ? 3 : 2); m++) {
-              game.hazards.push({ type:'boss_zone', x: tgt.x + (Math.random()-0.5)*140, y: tgt.y + (Math.random()-0.5)*140, r: 85, t: 1.05, dmg: Math.round(e.dmg * 1.35), owner:'enemy' });
+
+          // 進行中的招牌蓄力／衝鋒動作處理！
+          if (e.bossAct) {
+            e.bossActT -= dt;
+            if (e.bossAct === 'golem_windup') {
+              // 鐵魔像衝鋒前原地蓄力紅光預警
+              if (e.bossActT <= 0) {
+                e.bossAct = 'golem_charge'; e.bossActT = 0.56; e.bossHitPlayer = false;
+                audio.playDash(); spawnVoxels(e.x, e.y, '#f97316', 14, 210);
+              }
+            } else if (e.bossAct === 'golem_charge') {
+              moveWithCollide(e, Math.cos(e.bossActAng) * 470 * rage * dt, Math.sin(e.bossActAng) * 470 * rage * dt);
+              e.walkPhase += dt * 18; triedWalk = true;
+              if (!e.bossHitPlayer && !tgt.dead && Math.hypot(tgt.x - e.x, tgt.y - e.y) < e.rad + tgt.rad + 14) {
+                e.bossHitPlayer = true;
+                damageEntity(tgt, Math.round(e.dmg * 1.35), 'enemy', false, e.x, e.y);
+                moveWithCollide(tgt, Math.cos(e.bossActAng) * 62, Math.sin(e.bossActAng) * 62);
+              }
+              if (e.bossActT <= 0) {
+                // 落地觸發 360° 巨型地震衝擊波！
+                e.bossAct = null;
+                game.hazards.push({ type:'slam_ring', x:e.x, y:e.y, r:155, life:0.44, maxLife:0.44 });
+                explodeAt(e.x, e.y, 150, Math.round(e.dmg * 1.15), 'enemy', true);
+                game.shake = Math.max(game.shake, 11);
+              }
+            } else if (e.bossAct === 'wither_charge') {
+              // 凋零砲台王蓄力完畢 ➔ 三道死亡青色雷射橫掃！
+              if (e.bossActT <= 0) {
+                e.bossAct = null;
+                [-0.26, 0, 0.26].forEach(off => {
+                  const la = e.bossActAng + off;
+                  const bx2 = e.x + Math.cos(la) * 490, by2 = e.y + Math.sin(la) * 490;
+                  game.hazards.push({ type:'beam_ray', x1:e.x, y1:e.y - 10, x2:bx2, y2:by2, life:0.28, maxLife:0.28, hue:195 });
+                  for (const ht of humanTargets) {
+                    const vx = bx2 - e.x, vy = by2 - e.y, len2 = vx*vx + vy*vy;
+                    const tProj = Math.max(0, Math.min(1, ((ht.x - e.x)*vx + (ht.y - e.y)*vy) / len2));
+                    const dRay = Math.hypot(ht.x - (e.x + vx*tProj), ht.y - (e.y + vy*tProj));
+                    if (dRay <= (ht.rad || 16) + 18) damageEntity(ht, Math.round(e.dmg * 1.1), 'enemy', false, e.x, e.y);
+                  }
+                });
+                audio.playGun('rail'); game.shake = Math.max(game.shake, 8);
+              }
+            } else if (e.bossAct === 'dragon_swoop') {
+              // 終界龍王真正無視地形高速飛天俯衝＋沿路留紫焰龍息毒池！
+              e.x = Math.max(TILE * 1.3, Math.min(WORLD_W - TILE * 1.3, e.x + Math.cos(e.bossActAng) * 510 * rage * dt));
+              e.y = Math.max(TILE * 1.3, Math.min(WORLD_H - TILE * 1.3, e.y + Math.sin(e.bossActAng) * 510 * rage * dt));
+              e.bossTrailT = (e.bossTrailT || 0) - dt;
+              if (e.bossTrailT <= 0) {
+                e.bossTrailT = 0.16;
+                game.hazards.push({ type:'poison_pool', x:e.x, y:e.y, r:64, life:4.4, maxLife:4.4, tick:0.15, dmg:Math.round(e.dmg * 0.36), slow:0.9, owner:'enemy', col:'#c084fc' });
+              }
+              if (!e.bossHitPlayer && !tgt.dead && Math.hypot(tgt.x - e.x, tgt.y - e.y) < e.rad + tgt.rad + 14) {
+                e.bossHitPlayer = true;
+                damageEntity(tgt, Math.round(e.dmg * 1.25), 'enemy', false, e.x, e.y);
+              }
+              if (e.bossActT <= 0) { e.bossAct = null; spawnVoxels(e.x, e.y, '#e879f9', 16, 220); }
+            } else if (e.bossAct === 'warden_sonic') {
+              // 👁️ 深淵伏守者王：蓄力 0.85s ➔ 轟出超粗穿牆青光「深淵音波炮 Sonic Boom」！
+              if (e.bossActT <= 0) {
+                e.bossAct = null;
+                const la = e.bossActAng;
+                const bx2 = e.x + Math.cos(la) * 580, by2 = e.y + Math.sin(la) * 580;
+                game.hazards.push({ type:'beam_ray', x1:e.x, y1:e.y - 12, x2:bx2, y2:by2, life:0.36, maxLife:0.36, hue:185 });
+                for (let step = 1; step <= 4; step++) {
+                  game.hazards.push({ type:'blast_ring', x:e.x + Math.cos(la)*step*120, y:e.y + Math.sin(la)*step*120, r:46, life:0.34, maxLife:0.34, col:'#22d3ee' });
+                }
+                for (const ht of humanTargets) {
+                  const vx = bx2 - e.x, vy = by2 - e.y, len2 = vx*vx + vy*vy;
+                  const tProj = Math.max(0, Math.min(1, ((ht.x - e.x)*vx + (ht.y - e.y)*vy) / len2));
+                  const dRay = Math.hypot(ht.x - (e.x + vx*tProj), ht.y - (e.y + vy*tProj));
+                  if (dRay <= (ht.rad || 16) + 28) {
+                    damageEntity(ht, Math.round(e.dmg * 1.45), 'enemy', false, e.x, e.y);
+                    ht.slowT = Math.max(ht.slowT || 0, 1.4);
+                  }
+                }
+                audio.playSuper(); game.shake = Math.max(game.shake, 12);
+              }
             }
-            if (game.enemies.filter(x => !x.dead).length < 7) {
-              const summonKind = e.kind === 'magma' ? 'slime' : e.kind === 'wither' ? 'creeper' : e.kind === 'dragon' ? 'ender' : 'spider';
-              spawnCampaignEnemy(summonKind, 0.85);
+          } else {
+            // 正常追蹤移動（龍王直接飛躍地形，其他王智慧繞路或破牆推進！）
+            if (dist > 155 || !hasLOS) {
+              const bossAng = (e.flying || hasLOS) ? ang : pathAng;
+              if (e.flying) {
+                e.x = Math.max(TILE * 1.3, Math.min(WORLD_W - TILE * 1.3, e.x + Math.cos(bossAng) * effSpd * rage * dt));
+                e.y = Math.max(TILE * 1.3, Math.min(WORLD_H - TILE * 1.3, e.y + Math.sin(bossAng) * effSpd * rage * dt));
+              } else {
+                moveWithCollide(e, Math.cos(bossAng) * effSpd * rage * dt, Math.sin(bossAng) * effSpd * rage * dt);
+              }
+              e.walkPhase += dt * 8; triedWalk = true;
+            }
+
+            // 岩漿泰坦專屬：血量低於 50% 觸發一次「核心裂解」分裂 3 隻史萊姆＋熔岩震爆！
+            if (e.kind === 'magma' && !e.splitDone && e.hp < e.maxHp * 0.5) {
+              e.splitDone = true;
+              spawnFloat(e.x, e.y - 44, '🔥 熔岩核心裂解！', '#f97316', true);
+              game.hazards.push({ type:'slam_ring', x:e.x, y:e.y, r:160, life:0.46, maxLife:0.46 });
+              explodeAt(e.x, e.y, 145, Math.round(e.dmg * 0.9), 'enemy', false);
+              for (let s = 0; s < 3; s++) spawnCampaignEnemy('slime', 0.85);
+            }
+
+            // 各自專屬普通攻擊！
+            if (e.atkCd <= 0 && !tgt.dead) {
+              e.atkCd = e.cd / rage;
+              const extraN = e.affix === 'swarm' ? 1 : 0;
+              if (e.kind === 'golem') {
+                // 鐵魔像：丟出 3 顆巨型滾石巨塊彈
+                for (let k = -1; k <= 1; k++) {
+                  const ba = ang + k * 0.24;
+                  game.bullets.push({ x:e.x, y:e.y, px:e.x, py:e.y, vx:Math.cos(ba)*390, vy:Math.sin(ba)*390, dmg:e.dmg, crit:false, owner:'enemy', col:'#cbd5e1', rad:12, life:1.6, pierce:1, hitSet:new Set(), splash:32, slow:0, chain:0, breaksWall:false });
+                }
+                audio.playGun('shotgun');
+              } else if (e.kind === 'magma') {
+                // 岩漿泰坦：4 發爆炸熔岩火球
+                const n = 4 + extraN;
+                for (let k = 0; k < n; k++) {
+                  const ba = ang + ((k / (n - 1)) - 0.5) * 0.72;
+                  game.bullets.push({ x:e.x, y:e.y, px:e.x, py:e.y, vx:Math.cos(ba)*400, vy:Math.sin(ba)*400, dmg:e.dmg, crit:false, owner:'enemy', col:'#f97316', vfx:'flame', rad:10, life:1.65, pierce:1, hitSet:new Set(), splash:52, slow:0, chain:0, breaksWall:false });
+                }
+                audio.playGun('rocket');
+              } else if (e.kind === 'wither') {
+                // 凋零砲台王：3 顆追蹤凋零黑頭骨（會輕微轉彎追玩家！）
+                const n = 3 + extraN;
+                for (let k = 0; k < n; k++) {
+                  const ba = ang + ((k / (n - 1)) - 0.5) * 0.65;
+                  game.bullets.push({ x:e.x, y:e.y, px:e.x, py:e.y, vx:Math.cos(ba)*340, vy:Math.sin(ba)*340, dmg:Math.round(e.dmg*0.95), crit:false, owner:'enemy', col:'#38bdf8', rad:10, life:2.1, pierce:1, hitSet:new Set(), splash:36, slow:0, chain:0, homing:true, breaksWall:false });
+                }
+                audio.playGun('plasma');
+              } else if (e.kind === 'dragon') {
+                // 終界龍王：5 發高速紫焰龍彈
+                const n = 5 + extraN;
+                for (let k = 0; k < n; k++) {
+                  const ba = ang + ((k / (n - 1)) - 0.5) * 0.85;
+                  game.bullets.push({ x:e.x, y:e.y, px:e.x, py:e.y, vx:Math.cos(ba)*460, vy:Math.sin(ba)*460, dmg:e.dmg, crit:false, owner:'enemy', col:'#e879f9', vfx:'flame', rad:9, life:1.7, pierce:1, hitSet:new Set(), splash:28, slow:0, chain:0, breaksWall:false });
+                }
+                audio.playGun('plasma');
+              } else if (e.kind === 'warden') {
+                // 👁️ 深淵伏守者王：4 發青藍深淵音波環彈（帶緩速！）
+                const n = 4 + extraN;
+                for (let k = 0; k < n; k++) {
+                  const ba = ang + ((k / (n - 1)) - 0.5) * 0.68;
+                  game.bullets.push({ x:e.x, y:e.y, px:e.x, py:e.y, vx:Math.cos(ba)*440, vy:Math.sin(ba)*440, dmg:e.dmg, crit:false, owner:'enemy', col:'#22d3ee', vfx:'frost', rad:11, life:1.75, pierce:2, hitSet:new Set(), splash:0, slow:1.0, chain:0, breaksWall:false });
+                }
+                audio.playGun('rail');
+              }
+            }
+
+            // 各自專屬大招技能！
+            if (e.specialCd <= 0 && !tgt.dead) {
+              e.specialCd = (e.kind === 'warden' ? 4.4 : 4.8) / rage;
+              if (e.kind === 'golem') {
+                // 🪨 鐵魔像招牌大招：預警衝鋒 ➔ 地震衝擊波！
+                e.bossAct = 'golem_windup'; e.bossActT = 0.55; e.bossActAng = ang;
+                spawnFloat(e.x, e.y - 42, '🪨 泰坦重裝衝鋒！', '#facc15', true);
+              } else if (e.kind === 'magma') {
+                // 🔥 岩漿泰坦招牌大招：三處滾燙持續燃燒熔岩火池！
+                spawnFloat(e.x, e.y - 42, '🔥 熔岩火海噴發！', '#f97316', true);
+                for (let m = 0; m < (rage > 1 ? 4 : 3); m++) {
+                  const tx = tgt.x + (Math.random() - 0.5) * 190, ty = tgt.y + (Math.random() - 0.5) * 190;
+                  game.hazards.push({ type:'boss_zone', x:tx, y:ty, r:74, t:0.85, dmg:Math.round(e.dmg * 1.0), owner:'enemy', spawnFire:true });
+                }
+              } else if (e.kind === 'wither') {
+                // 💀 凋零砲台王招牌大招：三連死亡青色雷射掃射！
+                e.bossAct = 'wither_charge'; e.bossActT = 0.68; e.bossActAng = ang;
+                spawnFloat(e.x, e.y - 42, '💀 凋零死光充能！', '#38bdf8', true);
+              } else if (e.kind === 'dragon') {
+                // 🐉 終界龍王招牌大招：飛天高速俯衝＋紫焰龍息毒霧！
+                e.bossAct = 'dragon_swoop'; e.bossActT = 0.72; e.bossActAng = ang; e.bossHitPlayer = false; e.bossTrailT = 0;
+                spawnFloat(e.x, e.y - 42, '🐉 終界龍息俯衝！', '#e879f9', true);
+                audio.playDash();
+              } else if (e.kind === 'warden') {
+                // 👁️ 深淵伏守者王：輪流施放「穿牆音波炮」與「深淵地裂震盪環」！
+                if (Math.random() < 0.62) {
+                  e.bossAct = 'warden_sonic'; e.bossActT = 0.85; e.bossActAng = ang;
+                  spawnFloat(e.x, e.y - 44, '👁️ 深淵音波炮充能！快閃！', '#22d3ee', true);
+                } else {
+                  spawnFloat(e.x, e.y - 44, '🌊 深淵震盪衝擊環！', '#22d3ee', true);
+                  game.hazards.push({ type:'blast_ring', x:e.x, y:e.y, r:195, life:0.5, maxLife:0.5, col:'#22d3ee' });
+                  for (const ht of humanTargets) {
+                    if (Math.hypot(ht.x - e.x, ht.y - e.y) < 195) {
+                      damageEntity(ht, Math.round(e.dmg * 1.15), 'enemy', false, e.x, e.y);
+                      ht.slowT = Math.max(ht.slowT || 0, 1.5);
+                    }
+                  }
+                  game.hazards.push({ type:'boss_zone', x:tgt.x, y:tgt.y, r:88, t:0.95, dmg:Math.round(e.dmg * 1.2), owner:'enemy' });
+                  audio.playSuper(); game.shake = Math.max(game.shake, 9);
+                }
+              }
+              const maxMob = e.affix === 'swarm' ? 9 : 7;
+              if (game.enemies.filter(x => !x.dead).length < maxMob) {
+                const summonKind = e.kind === 'magma' ? 'slime' : e.kind === 'wither' ? 'creeper' : e.kind === 'dragon' ? 'ender' : e.kind === 'warden' ? 'laser_bot' : 'spider';
+                spawnCampaignEnemy(summonKind, 0.85);
+              }
             }
           }
         } else if (e.kind === 'creeper') {
@@ -4561,6 +4928,14 @@
             const newA = curA + Math.max(-5.2 * dt, Math.min(5.2 * dt, diff));
             b.vx = Math.cos(newA) * spd; b.vy = Math.sin(newA) * spd;
           }
+        } else if (b.homing && b.owner === 'enemy' && p && !p.dead) {
+          // 凋零頭骨輕微追蹤轉彎（玩家可透過走位或翻滾閃開！）
+          const spd = Math.hypot(b.vx, b.vy);
+          const curA = Math.atan2(b.vy, b.vx);
+          const tgtA = Math.atan2(p.y - b.y, p.x - b.x);
+          const diff = Math.atan2(Math.sin(tgtA - curA), Math.cos(tgtA - curA));
+          const newA = curA + Math.max(-1.85 * dt, Math.min(1.85 * dt, diff));
+          b.vx = Math.cos(newA) * spd; b.vy = Math.sin(newA) * spd;
         }
         b.px = b.x; b.py = b.y;
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
@@ -4594,13 +4969,14 @@
           const hitUpper = ent.isBoss && Math.hypot(ent.x - b.x, (ent.y - 26 * ((ent.bossScale || 2) / 2)) - b.y) <= hitR;
           if (hitLower || hitUpper) {
             b.hitSet.add(ent.id || 'p');
+            if (b.slow > 0) ent.slowT = Math.max(ent.slowT || 0, b.slow);
+            if (b.isPet) spawnFloat(ent.x, ent.y - 34, `🐾-${b.dmg}`, b.col || '#38bdf8');
             if (b.splash > 0) {
               explodeAt(b.x, b.y, b.splash, b.dmg, b.owner, b.breaksWall);
               consumed = true; break;
             } else {
               damageEntity(ent, b.dmg, b.owner, b.crit, b.x - b.vx, b.y - b.vy);
               if (b.owner === 'player') audio.playHit();
-              if (b.slow > 0) ent.slowT = Math.max(ent.slowT || 0, b.slow);
               if (b.chain > 0 && b.owner === 'player') {
                 let prev = ent, left = b.chain; const shocked = new Set([ent.id]);
                 while (left > 0) {
@@ -4670,12 +5046,18 @@
           if (h.life <= 0) game.hazards.splice(i, 1);
         } else if (h.type === 'airstrike' || h.type === 'boss_zone') {
           h.t -= dt;
-          if (h.t <= 0) { explodeAt(h.x, h.y, h.r, h.dmg, h.owner, h.type === 'airstrike'); game.hazards.splice(i, 1); }
+          if (h.t <= 0) {
+            explodeAt(h.x, h.y, h.r, h.dmg, h.owner, h.type === 'airstrike');
+            if (h.spawnFire) {
+              game.hazards.push({ type:'fire_patch', x:h.x, y:h.y, r:Math.round(h.r * 0.85), life:4.0, tick:0.18, dmg:Math.round(h.dmg * 0.34), owner:h.owner || 'enemy' });
+            }
+            game.hazards.splice(i, 1);
+          }
         } else if (h.type === 'ice_patch') {
           h.life -= dt;
-          const tgts = isPvp2P()
-            ? [h.owner === 'remote' ? p : game.remotePlayer].filter(Boolean)
-            : game.enemies;
+          const tgts = h.owner === 'enemy'
+            ? [p, game.remotePlayer, ...game.allies].filter(Boolean)
+            : isPvp2P() ? [h.owner === 'remote' ? p : game.remotePlayer].filter(Boolean) : game.enemies;
           for (const e of tgts) {
             if (!e.dead && Math.hypot(e.x - h.x, e.y - h.y) < h.r + (e.rad || 16)) e.slowT = Math.max(e.slowT || 0, 0.9);
           }
@@ -4684,8 +5066,11 @@
           h.life -= dt; h.tick -= dt;
           if (h.tick <= 0) {
             h.tick = 0.4;
-            for (const e of game.enemies) {
-              if (!e.dead && Math.hypot(e.x - h.x, e.y - h.y) < h.r + e.rad) damageEntity(e, h.dmg, 'player', false, h.x, h.y);
+            const tgts = h.owner === 'enemy'
+              ? [p, game.remotePlayer, ...game.allies].filter(Boolean)
+              : game.enemies;
+            for (const e of tgts) {
+              if (!e.dead && Math.hypot(e.x - h.x, e.y - h.y) < h.r + (e.rad || 16)) damageEntity(e, h.dmg, h.owner || 'player', false, h.x, h.y);
             }
           }
           if (h.life <= 0) game.hazards.splice(i, 1);
@@ -4986,14 +5371,16 @@
       // 3. Hazards Ground Telegraphs + Fire/Ice/Poison Patches + Volcanic Slam Cracks!
       for (const h of game.hazards) {
         if (h.type === 'poison_pool') {
+          const isDragon = h.col === '#c084fc';
           ctx.save(); ctx.globalAlpha = Math.min(0.75, h.life * 0.45);
-          ctx.fillStyle = 'rgba(22, 163, 74, 0.55)'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = isDragon ? 'rgba(147, 51, 234, 0.52)' : 'rgba(22, 163, 74, 0.55)';
+          ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = isDragon ? '#e879f9' : '#4ade80'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.stroke(); ctx.setLineDash([]);
           for (let b = 0; b < 5; b++) {
             const ba = b * 1.3 + now * 0.002;
             const br = (h.r * 0.62) * ((Math.sin(now * 0.005 + b * 2) + 1) * 0.5);
             const sz = 4 + Math.sin(now * 0.012 + b) * 3;
-            ctx.fillStyle = '#86efac';
+            ctx.fillStyle = isDragon ? '#f0abfc' : '#86efac';
             ctx.beginPath(); ctx.arc(h.x + Math.cos(ba) * br, h.y + Math.sin(ba) * br, Math.max(2, sz), 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
@@ -5211,10 +5598,33 @@
           });
         }});
       }
+      // 👑 Boss Charge / Wither Laser / Warden Sonic Boom Warning Telegraph Lanes!
+      for (const e of game.enemies) {
+        if (!e.isBoss || e.dead || !e.bossAct) continue;
+        if (e.bossAct === 'golem_windup' || e.bossAct === 'wither_charge' || e.bossAct === 'warden_sonic') {
+          const isSonic = e.bossAct === 'warden_sonic';
+          const isWither = e.bossAct === 'wither_charge';
+          const col = isSonic ? '#22d3ee' : isWither ? '#38bdf8' : '#ef4444';
+          const len = isSonic ? 580 : isWither ? 490 : 320;
+          const angles = isWither ? [-0.26, 0, 0.26] : [0];
+          const pulse = 0.5 + 0.5 * Math.sin(now * 0.035);
+          ctx.save();
+          ctx.strokeStyle = col; ctx.globalAlpha = 0.42 + pulse * 0.45;
+          ctx.lineWidth = isSonic ? 22 : isWither ? 10 : 28;
+          ctx.setLineDash([18, 12]);
+          angles.forEach(off => {
+            const a = e.bossActAng + off;
+            ctx.beginPath(); ctx.moveTo(e.x, e.y - 10); ctx.lineTo(e.x + Math.cos(a) * len, e.y - 10 + Math.sin(a) * len); ctx.stroke();
+          });
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+      }
+
       // 🐾 Draw Active Minecraft Battle Pets!
       for (const pet of game.pets) {
         if (pet.owner && pet.owner.dead) continue;
-        drawList.push({ y: pet.y, fn: () => drawVoxelPet(ctx, pet.x, pet.y, pet.petId, { now, walkPhase: pet.walkPhase || 0, aimAng: pet.aimAng || 0, isEnemy: (game.mode === 'pvp1v1' || game.mode === 'brawlball') && ((mp.role === 'guest' && pet.ownerTag === 'player') || (mp.role !== 'guest' && pet.ownerTag === 'remote')) }) });
+        drawList.push({ y: pet.y, fn: () => drawVoxelPet(ctx, pet.x, pet.y, pet.petId, { now, walkPhase: pet.walkPhase || 0, aimAng: pet.aimAng || 0, lungeT: pet.lungeT || 0, atkFlash: pet.atkFlash || 0, isEnemy: (game.mode === 'pvp1v1' || game.mode === 'brawlball') && ((mp.role === 'guest' && pet.ownerTag === 'player') || (mp.role !== 'guest' && pet.ownerTag === 'remote')) }) });
       }
 
       for (const al of game.allies) {

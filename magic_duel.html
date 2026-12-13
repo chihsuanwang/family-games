@@ -1,0 +1,3174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>⚔️ 魔法學園大對決：算術 × 成語 | 線上房間碼益智競技場</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100vw; height: 100dvh; overflow: hidden;
+      font-family: 'Noto Sans TC', system-ui, sans-serif;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #fef9c3 100%);
+      color: #1e293b;
+    }
+    .joy-panel {
+      background: #fffdf6;
+      border: 3px solid #5b21b6;
+      box-shadow: 0 5px 0 #5b21b6, 0 12px 26px rgba(49, 46, 129, 0.22);
+    }
+    .joy-btn {
+      border: 2.5px solid #5b21b6;
+      box-shadow: 0 4px 0 #5b21b6;
+      transition: transform .08s ease, box-shadow .08s ease, filter .12s ease;
+    }
+    .joy-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #5b21b6; }
+    .joy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .arena-bg {
+      background: radial-gradient(circle at 50% 18%, rgba(254, 240, 138, 0.65), transparent 55%),
+                  linear-gradient(180deg, #7dd3fc 0%, #c4b5fd 58%, #86efac 58.5%, #4ade80 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.86) translateY(10px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes floatBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes hitShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px) rotate(-4deg); } 50% { transform: translateX(8px) rotate(4deg); } 80% { transform: translateX(-4px); } }
+    @keyframes spellRight { 0% { left: 16%; opacity: 1; transform: scale(0.8); } 85% { left: 78%; opacity: 1; transform: scale(1.4); } 100% { left: 82%; opacity: 0; transform: scale(2); } }
+    @keyframes spellLeft { 0% { left: 78%; opacity: 1; transform: scale(0.8); } 85% { left: 16%; opacity: 1; transform: scale(1.4); } 100% { left: 12%; opacity: 0; transform: scale(2); } }
+    @keyframes floatDamage { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); } 25% { opacity: 1; transform: translate(-50%, -18px) scale(1.12); } 100% { opacity: 0; transform: translate(-50%, -48px) scale(0.95); } }
+    @keyframes goldGlow { 0%,100% { box-shadow: 0 4px 0 #be185d, 0 0 0 2px #fda4af; } 50% { box-shadow: 0 4px 0 #be185d, 0 0 12px 3px #fb7185; } }
+    @keyframes hintGlow { 0%,100% { box-shadow: 0 4px 0 #4c1d95, 0 0 0 3px #c084fc; transform: scale(1); } 50% { box-shadow: 0 4px 0 #4c1d95, 0 0 18px 5px #a855f7; transform: scale(1.04); } }
+    @keyframes parryBorder { 0%,100% { box-shadow: 0 0 0 3px #facc15, 0 10px 26px rgba(245,158,11,0.35); } 50% { box-shadow: 0 0 0 6px #fb923c, 0 10px 30px rgba(239,68,68,0.45); } }
+    @keyframes tileDrop { 0% { transform: translateY(-22px) scale(.92); opacity: .55; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+    .pop-in { animation: popIn .22s cubic-bezier(.22,1,.36,1) both; }
+    .tile-drop { animation: tileDrop .26s cubic-bezier(.22,1,.36,1) both; }
+    .float-bob { animation: floatBob 2.4s ease-in-out infinite; }
+    .hit-shake { animation: hitShake .38s ease-in-out; }
+    .spell-r { animation: spellRight .44s cubic-bezier(.2,.8,.3,1) forwards; }
+    .spell-l { animation: spellLeft .44s cubic-bezier(.2,.8,.3,1) forwards; }
+    .dmg-float { animation: floatDamage .95s ease-out forwards; }
+    .gold-tile { animation: goldGlow 1.5s ease-in-out infinite; }
+    .hint-tile { animation: hintGlow 1.15s ease-in-out infinite; }
+    .parry-glow { animation: parryBorder .85s ease-in-out infinite; }
+    .stun-overlay { pointer-events: none; }
+  </style>
+</head>
+<body class="flex flex-col overflow-hidden">
+  <!-- ================= TOP BAR ================= -->
+  <header class="shrink-0 w-full px-2 sm:px-3 py-1.5 flex items-center justify-between gap-1.5 bg-gradient-to-r from-violet-200 via-amber-200 to-sky-200 border-b-[3px] border-[#5b21b6] shadow z-20">
+    <div class="flex items-center gap-1.5 min-w-0">
+      <a id="home-link" href="index.html" class="joy-btn rounded-xl bg-white px-2 sm:px-2.5 py-1 text-xs font-black text-[#4c1d95] no-underline shrink-0 whitespace-nowrap">🏠 大廳</a>
+      <div class="hidden sm:block min-w-0">
+        <div class="text-sm sm:text-base font-black text-[#4c1d95] truncate">⚔️ 魔法學園大對決：算術 × 成語</div>
+        <div id="hud-sub-txt" class="text-[11px] font-bold text-[#6d28d9] truncate">3章60關 · 10階學院段位 · 2×4完美反擊 · 房間碼連線</div>
+      </div>
+    </div>
+
+    <div id="hud-mode-pill" class="rounded-full bg-white border-2 border-[#5b21b6] px-2.5 py-0.5 text-[11px] sm:text-xs font-black text-[#4c1d95] whitespace-nowrap shadow-sm">
+      🔮 準備出戰
+    </div>
+
+    <div class="flex items-center gap-1 shrink-0">
+      <button id="open-codex-btn" class="joy-btn rounded-xl bg-amber-100 px-2 py-1 text-[11px] sm:text-xs font-black text-[#78350f] whitespace-nowrap" title="300成語收藏圖鑑">
+        📖 <span id="codex-cnt-txt">0/300</span>
+      </button>
+      <button id="open-revenge-btn" class="joy-btn rounded-xl bg-rose-100 px-2 py-1 text-[11px] sm:text-xs font-black text-rose-900 whitespace-nowrap" title="錯題復仇名單">
+        👾 <span id="revenge-cnt-txt">0</span>
+      </button>
+      <button id="bgm-btn" class="joy-btn rounded-xl bg-violet-100 px-2 py-1 text-xs font-black text-violet-900" title="背景音樂開關">🎵</button>
+      <button id="mute-btn" class="joy-btn rounded-xl bg-white px-2 py-1 text-xs font-black text-slate-900" title="語音與音效開關">🔊</button>
+      <button id="open-lobby-btn" class="joy-btn rounded-xl bg-violet-400 px-2.5 py-1 text-xs font-black text-white whitespace-nowrap">🎮<span class="hidden sm:inline ml-0.5">選單</span></button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN BATTLE WORKSPACE ================= -->
+  <main class="flex-1 min-h-0 w-full max-w-5xl mx-auto flex flex-col p-1.5 sm:p-2.5 gap-1.5 sm:gap-2 overflow-hidden">
+    <!-- UPPER MAGIC ARENA (~34% height) -->
+    <section id="arena-stage" class="relative shrink-0 h-[31dvh] min-h-[175px] max-h-[250px] rounded-[24px] arena-bg border-[3px] border-[#5b21b6] shadow-lg overflow-hidden flex items-end justify-between px-3 sm:px-7 pb-2.5">
+      <!-- Floating Clouds & Sun Deco -->
+      <div class="pointer-events-none absolute top-2 left-8 text-2xl opacity-80">☁️</div>
+      <div class="pointer-events-none absolute top-3 right-12 text-2xl opacity-80">☀️</div>
+
+      <!-- Center Top Arena Banners (BO3 / Co-op Role / Shield Warning / Revenge Alert) -->
+      <div class="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-1 w-[92%] max-w-md">
+        <div id="arena-top-pill" class="rounded-full bg-white/95 border-2 border-[#5b21b6] px-3 py-0.5 text-[11px] sm:text-xs font-black text-[#4c1d95] shadow">
+          ⚡ 數學魔法戰 · 第 1 關
+        </div>
+        <div id="arena-alert-pill" class="hidden rounded-full bg-rose-500 border-2 border-yellow-300 px-3 py-0.5 text-[11px] font-black text-white shadow animate-pulse"></div>
+        <div id="coop-role-pill" class="hidden rounded-full bg-amber-300 border-2 border-[#78350f] px-3 py-0.5 text-[11px] font-black text-[#451a03] shadow"></div>
+      </div>
+
+      <!-- Flying Spell Projectile & Floating Damage Layer -->
+      <div id="vfx-layer" class="pointer-events-none absolute inset-0 z-30 overflow-hidden"></div>
+
+      <!-- Emote Bubbles -->
+      <div id="emote-left" class="hidden pointer-events-none absolute top-10 left-3 z-30 rounded-2xl bg-white border-2 border-[#5b21b6] px-2.5 py-1 text-xs font-black text-[#4c1d95] shadow-md pop-in"></div>
+      <div id="emote-right" class="hidden pointer-events-none absolute top-10 right-3 z-30 rounded-2xl bg-white border-2 border-rose-500 px-2.5 py-1 text-xs font-black text-rose-700 shadow-md pop-in"></div>
+
+      <!-- LEFT: YOUR MAGE -->
+      <div class="relative z-10 flex flex-col items-center w-[42%] max-w-[215px]">
+        <div class="relative flex items-center justify-center">
+          <div id="p1-shield-aura" class="hidden absolute inset-0 rounded-full border-4 border-cyan-300 bg-cyan-300/20 scale-110"></div>
+          <img id="p1-avatar" src="assets/magic/mage_fire.svg" alt="我方法師" class="w-16 h-[72px] sm:w-24 sm:h-[104px] object-contain float-bob drop-shadow-md" />
+        </div>
+        <div class="w-full rounded-2xl bg-white/95 border-2 border-[#5b21b6] p-1.5 shadow">
+          <div class="flex items-center justify-between text-[10px] sm:text-xs font-black text-[#4c1d95]">
+            <span id="p1-name" class="truncate">🔥 烈焰法師</span>
+            <span id="p1-combo" class="text-amber-600 shrink-0">連擊×0</span>
+          </div>
+          <div class="mt-0.5 h-3 w-full rounded-full bg-slate-200 border border-slate-400 overflow-hidden relative">
+            <div id="p1-hp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-green-500 transition-all duration-200" style="width:100%"></div>
+            <span id="p1-hp-txt" class="absolute inset-0 text-[9px] font-black text-slate-900 flex items-center justify-center">1000 / 1000</span>
+          </div>
+          <div class="mt-0.5 flex items-center gap-1">
+            <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div id="p1-mp-bar" class="h-full bg-gradient-to-r from-sky-400 to-violet-500 transition-all duration-200" style="width:30%"></div>
+            </div>
+            <span id="p1-mp-txt" class="text-[9px] font-black text-violet-700 w-10 text-right">MP 30</span>
+          </div>
+          <div id="p1-status-row" class="mt-0.5 flex items-center gap-1 flex-wrap text-[9px] font-black"></div>
+        </div>
+      </div>
+
+      <!-- CENTER MINI EMOTES (for Online 1v1 / Co-op) & Partner Mini Badge -->
+      <div class="relative z-20 flex flex-col items-center gap-1 mb-1">
+        <div id="coop-partner-card" class="hidden rounded-xl bg-sky-50/95 border-2 border-sky-500 px-2 py-1 text-[10px] font-black text-sky-900 text-center shadow">
+          🤝 夥伴連線中
+        </div>
+        <div id="online-emotes-bar" class="hidden flex items-center gap-1 bg-white/90 border-2 border-[#5b21b6] rounded-full px-1.5 py-0.5 shadow">
+          <button data-emote="😎 太簡單啦！" class="text-sm hover:scale-125 transition" title="太簡單啦">😎</button>
+          <button data-emote="😱 等我一下！" class="text-sm hover:scale-125 transition" title="等一下">😱</button>
+          <button data-emote="🔥 接招吧！" class="text-sm hover:scale-125 transition" title="接招吧">🔥</button>
+          <button data-emote="👏 好厲害！" class="text-sm hover:scale-125 transition" title="好厲害">👏</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: OPPONENT MAGE OR BOSS/MONSTER -->
+      <div class="relative z-10 flex flex-col items-center w-[42%] max-w-[215px]">
+        <div class="relative flex items-center justify-center">
+          <div id="p2-shield-aura" class="hidden absolute inset-0 rounded-full border-4 border-amber-300 bg-amber-300/25 scale-110"></div>
+          <img id="p2-avatar" src="assets/magic/boss_dragon.svg" alt="對手" class="w-16 h-[72px] sm:w-24 sm:h-[104px] object-contain float-bob drop-shadow-md" style="animation-delay:.5s" />
+        </div>
+        <div class="w-full rounded-2xl bg-white/95 border-2 border-rose-600 p-1.5 shadow">
+          <div class="flex items-center justify-between text-[10px] sm:text-xs font-black text-rose-900">
+            <span id="p2-name" class="truncate">👾 算術史萊姆</span>
+            <span id="p2-shield-txt" class="text-amber-700 shrink-0"></span>
+          </div>
+          <div class="mt-0.5 h-3 w-full rounded-full bg-slate-200 border border-slate-400 overflow-hidden relative">
+            <div id="p2-hp-bar" class="h-full bg-gradient-to-r from-rose-400 to-red-500 transition-all duration-200" style="width:100%"></div>
+            <span id="p2-hp-txt" class="absolute inset-0 text-[9px] font-black text-slate-900 flex items-center justify-center">800 / 800</span>
+          </div>
+          <div class="mt-0.5 flex items-center gap-1">
+            <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div id="p2-atk-bar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-100" style="width:0%"></div>
+            </div>
+            <span id="p2-atk-lbl" class="text-[9px] font-black text-rose-700 w-10 text-right">蓄力</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOWER INTERACTIVE MAGIC SPELL DECK -->
+    <section id="spell-deck-panel" class="relative flex-1 min-h-0 rounded-[24px] joy-panel p-2.5 sm:p-3 flex flex-col gap-2 overflow-hidden">
+      <!-- Wrong-Click 1s Tempo Stun Banner -->
+      <div id="stun-banner" class="hidden absolute inset-0 z-30 bg-rose-500/20 backdrop-blur-[1px] flex items-center justify-center rounded-[20px]">
+        <div class="rounded-2xl bg-white border-[3px] border-rose-500 px-4 py-2 text-sm sm:text-base font-black text-rose-700 shadow-xl pop-in">
+          ❌ 詠唱失誤！連擊中斷（停頓 1 秒）
+        </div>
+      </div>
+
+      <!-- ⚡ 2×4 填空「完美反擊 (PARRY / COUNTER)」快閃面板！ -->
+      <div id="parry-overlay" class="hidden absolute inset-0 z-40 rounded-[20px] bg-gradient-to-b from-amber-50 via-yellow-50 to-orange-100 p-2.5 sm:p-3.5 flex flex-col justify-between gap-2 parry-glow pop-in">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-black text-white animate-pulse">⚡ 完美反擊時刻！</span>
+            <span id="parry-zone-badge" class="rounded-full bg-amber-300 border border-amber-700 px-2 py-0.5 text-[10px] sm:text-xs font-black text-[#451a03]">👑 3.5秒內神速 1.6×反彈</span>
+          </div>
+          <span id="parry-timer-txt" class="text-sm sm:text-base font-black text-rose-600 tabular-nums">7.0s</span>
+        </div>
+        <div class="h-2.5 w-full rounded-full bg-slate-200 border border-amber-700 overflow-hidden">
+          <div id="parry-timer-bar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-all duration-100" style="width:100%"></div>
+        </div>
+        <div class="rounded-2xl bg-white border-2 border-amber-500 px-3 py-2 text-center shadow-inner">
+          <div id="parry-prompt-row" class="flex items-center justify-center gap-1.5 sm:gap-2 text-2xl sm:text-3xl font-black text-[#4c1d95] flex-wrap"></div>
+          <div id="parry-clue" class="mt-1 text-[11px] sm:text-xs font-bold text-amber-900">依序點擊下方 2×4 字塊，填滿兩個空格即可 0 傷反擊！</div>
+        </div>
+        <!-- 2×4 = 8 顆發光反擊候選方塊 -->
+        <div id="parry-grid" class="grid grid-cols-4 gap-2 flex-1 max-h-[155px]"></div>
+        <div id="parry-result-flash" class="hidden rounded-xl bg-rose-100 border-2 border-rose-400 py-1 text-center text-xs sm:text-sm font-black text-rose-800"></div>
+      </div>
+
+      <!-- Freeze Interference Lock Notice -->
+      <div id="freeze-notice" class="hidden rounded-xl bg-sky-100 border-2 border-sky-400 px-2.5 py-1 text-[11px] font-black text-sky-900 text-center">
+        ❄️ 對手施放寒冰干擾！1 張牌暫時凍結 4 秒（之後享 8 秒免疫保護！）
+      </div>
+
+      <!-- ==================== ⚡ MATH MAGIC DECK ==================== -->
+      <div id="math-deck" class="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+        <!-- Tactical Bar: Light Spell vs 24-Point Ultimate + MP Skills -->
+        <div class="flex items-center justify-between gap-1.5 flex-wrap shrink-0">
+          <div class="flex items-center gap-1.5">
+            <button id="tab-math-light" class="joy-btn rounded-xl bg-emerald-300 px-2.5 py-1 text-xs font-black text-emerald-950">🟢 輕魔法快算</button>
+            <button id="tab-math-ult" class="joy-btn rounded-xl bg-white px-2.5 py-1 text-xs font-black text-[#4c1d95]">🔥 目標數合成大招</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="skill-shield-btn" class="joy-btn rounded-xl bg-cyan-200 px-2 py-1 text-[11px] font-black text-cyan-950" title="消耗 40 MP 展開護盾">🛡️ 盾(40)</button>
+            <button id="skill-over-btn" class="joy-btn rounded-xl bg-amber-300 px-2 py-1 text-[11px] font-black text-amber-950" title="消耗 60 MP 8秒傷害×1.8">⚡ 過載(60)</button>
+            <button id="skill-reroll-btn" class="joy-btn rounded-xl bg-emerald-100 px-2 py-1 text-[11px] font-black text-emerald-900" title="換題/洗牌">🌪️ 換題(<span id="reroll-cnt">1</span>)</button>
+          </div>
+        </div>
+
+        <!-- LIGHT SPELL / SHIELD BREAKER VIEW -->
+        <div id="math-light-view" class="flex-1 min-h-0 flex flex-col justify-center gap-3 sm:gap-4">
+          <div class="rounded-2xl bg-gradient-to-r from-sky-50 via-white to-violet-50 border-2 border-[#5b21b6] p-4 sm:p-5 text-center shadow-inner">
+            <div id="math-q-tag" class="inline-block rounded-full bg-emerald-500 px-2.5 py-0.5 text-[10px] font-black text-white">⚡ 四則快算 · 輕魔法</div>
+            <div id="math-q-text" class="mt-1.5 text-2xl sm:text-4xl font-black text-slate-900 tracking-wide">7 × 8 = ?</div>
+            <div id="math-q-hint" class="mt-1 text-xs font-bold text-slate-500">答對累積魔力並發射魔法彈！</div>
+          </div>
+          <div id="math-options-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 h-24 sm:h-28"></div>
+        </div>
+
+        <!-- 🔥 24-POINT / TARGET SYNTHESIS ULTIMATE VIEW -->
+        <div id="math-ult-view" class="hidden flex-1 min-h-0 flex flex-col justify-center gap-3 sm:gap-5">
+          <div class="rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-50 to-orange-100 border-2 border-amber-500 px-3 py-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-black text-amber-900">📌 規則：必須用完所有數字卡，兩兩合併湊出目標數！</div>
+              <div id="synth-expr-preview" class="text-xs font-bold text-rose-700 mt-0.5">點擊一張數字牌 ➔ 選運算符號 ➔ 點第二張牌合併！</div>
+            </div>
+            <div class="rounded-2xl bg-rose-500 border-2 border-[#78350f] px-3 py-1 text-center text-white shrink-0 shadow">
+              <div class="text-[9px] font-bold leading-none">目標數</div>
+              <div id="synth-target-val" class="text-xl sm:text-2xl font-black leading-tight">24</div>
+            </div>
+          </div>
+
+          <!-- Interactive Number Cards -->
+          <div id="synth-cards-row" class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap py-1"></div>
+
+          <!-- Operator Buttons + Undo/Reset -->
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <button data-op="+" class="synth-op-btn joy-btn w-12 h-11 sm:w-14 sm:h-12 rounded-2xl bg-sky-200 text-2xl font-black text-sky-950">＋</button>
+            <button data-op="-" class="synth-op-btn joy-btn w-12 h-11 sm:w-14 sm:h-12 rounded-2xl bg-rose-200 text-2xl font-black text-rose-950">－</button>
+            <button data-op="*" class="synth-op-btn joy-btn w-12 h-11 sm:w-14 sm:h-12 rounded-2xl bg-amber-200 text-2xl font-black text-amber-950">×</button>
+            <button data-op="/" class="synth-op-btn joy-btn w-12 h-11 sm:w-14 sm:h-12 rounded-2xl bg-violet-200 text-2xl font-black text-violet-950">÷</button>
+            <button id="synth-undo-btn" class="joy-btn rounded-xl bg-slate-100 px-3 py-2 text-xs font-black text-slate-800">↩️ 退回</button>
+            <button id="synth-reset-btn" class="joy-btn rounded-xl bg-white px-3 py-2 text-xs font-black text-slate-800">🔄 重來</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 📜 IDIOM BLOCKS DECK ==================== -->
+      <div id="idiom-deck" class="hidden flex-1 min-h-0 flex flex-col gap-1.5 overflow-hidden">
+        <!-- Selected 4-char Tray + Skills -->
+        <div class="flex items-center justify-between gap-1.5 flex-wrap shrink-0">
+          <div class="flex items-center gap-1.5">
+            <div id="idiom-slots" class="flex items-center gap-1"></div>
+            <button id="idiom-clear-btn" class="joy-btn rounded-xl bg-slate-100 px-2 py-1 text-xs font-black text-slate-800">⌫</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="idiom-hint-btn" class="joy-btn rounded-xl bg-amber-300 px-2 py-1 text-[11px] font-black text-amber-950">💡 提示(25)</button>
+            <button id="idiom-shield-btn" class="joy-btn rounded-xl bg-cyan-200 px-2 py-1 text-[11px] font-black text-cyan-950">🛡️ 盾(40)</button>
+            <button id="idiom-shuffle-btn" class="joy-btn rounded-xl bg-emerald-100 px-2 py-1 text-[11px] font-black text-emerald-900">🌪️ 洗牌(<span id="idiom-reroll-cnt">1</span>)</button>
+          </div>
+        </div>
+
+        <!-- Wenquxing Plain-Language Hint Strip -->
+        <div id="idiom-clue-bar" class="rounded-xl bg-amber-50 border-2 border-amber-300 px-2.5 py-1 text-[11px] sm:text-xs font-bold text-[#78350f] truncate shrink-0">
+          ✨ 場上隨時藏 <b>3 組正確成語</b>＋4 干擾格（消掉立刻補新字）· <b>⭐×2</b>＝雙倍傷 · 按「💡提示」會標 <b>💡①/💡②</b>！
+        </div>
+
+        <!-- 4x4 Glowing Chinese Tile Grid (Equal 4 Rows + Chain Connector SVG Layer) -->
+        <div id="idiom-grid-wrap" class="relative flex-1 min-h-0">
+          <svg id="idiom-chain-svg" class="pointer-events-none absolute inset-0 z-20 w-full h-full" viewBox="0 0 400 400" preserveAspectRatio="none"></svg>
+          <div id="idiom-grid" class="w-full h-full grid grid-cols-4 grid-rows-4 gap-1.5 sm:gap-2 touch-none select-none"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= START LOBBY MODAL ================= -->
+  <div id="lobby-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-indigo-950/60 p-2.5 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-3xl max-h-[95dvh] overflow-y-auto no-scrollbar rounded-[30px] bg-gradient-to-b from-[#fffef8] via-[#fef9c3] to-[#ede9fe] p-4 sm:p-5 joy-panel">
+      <div class="text-center">
+        <div class="inline-block rounded-full bg-gradient-to-r from-violet-600 to-rose-500 px-3.5 py-0.5 text-[11px] font-black text-white border-2 border-[#4c1d95]">
+          🔮 24點創意合成 × 300教育部標準成語 × 4位房間碼線上對戰！
+        </div>
+        <h1 class="mt-1 text-2xl sm:text-3xl font-black text-[#4c1d95]">⚔️ 魔法學園大對決：算術 × 成語</h1>
+      </div>
+
+      <!-- 0. 🎓 10-Tier Magic Academy Rank Progression Bar -->
+      <div id="lobby-rank-banner" class="mt-2 rounded-2xl bg-gradient-to-r from-violet-100 via-amber-100 to-emerald-100 border-2 border-[#5b21b6] px-3 py-1.5 flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5">
+          <span id="rank-badge-lbl" class="rounded-full bg-violet-600 px-2.5 py-0.5 text-xs font-black text-white">🌱 見習學徒</span>
+          <span id="rank-perk-lbl" class="text-[11px] font-black text-[#4c1d95]">被動：起始頭銜</span>
+        </div>
+        <div class="flex items-center gap-1.5 flex-1 max-w-[200px]">
+          <div class="flex-1 h-2.5 rounded-full bg-white border border-violet-400 overflow-hidden">
+            <div id="rank-xp-bar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all" style="width:0%"></div>
+          </div>
+          <span id="rank-xp-txt" class="text-[10px] font-black text-violet-900 whitespace-nowrap">0/40 pt</span>
+        </div>
+      </div>
+
+      <!-- 1. Subject Selector -->
+      <div class="mt-2.5 grid grid-cols-2 gap-2.5">
+        <button data-subj="math" class="subj-btn joy-btn rounded-2xl p-2.5 sm:p-3 text-left bg-gradient-to-br from-sky-400 to-indigo-500 text-white ring-4 ring-amber-400">
+          <div class="text-sm sm:text-base font-black">⚡ 數學魔法戰</div>
+          <div class="text-[10px] sm:text-[11px] font-bold text-sky-50 leading-snug mt-0.5">無限 5 玩法＋24 點創意合成＋質數破盾！</div>
+        </button>
+        <button data-subj="idiom" class="subj-btn joy-btn rounded-2xl p-2.5 sm:p-3 text-left bg-gradient-to-br from-amber-400 to-rose-500 text-white opacity-80">
+          <div class="text-sm sm:text-base font-black">📜 成語方塊戰</div>
+          <div class="text-[10px] sm:text-[11px] font-bold text-amber-50 leading-snug mt-0.5">300 教育部成語・複選分級詞庫・4×4 連爆！</div>
+        </button>
+      </div>
+
+      <!-- 2. Multi-Select Idiom Decks + Idiom Gameplay Mode Switcher (shown when Idiom selected!) -->
+      <div id="idiom-deck-selector" class="hidden mt-2.5 rounded-2xl bg-white border-2 border-amber-400 p-2.5 space-y-2">
+        <div>
+          <div class="flex items-center justify-between flex-wrap gap-1.5">
+            <span class="text-xs font-black text-[#78350f]">🎮 選擇成語玩法模式：</span>
+            <span class="text-[10px] font-bold text-violet-700">兩種模式共用 300 詞庫、60 關與 2×4 反擊！</span>
+          </div>
+          <div class="mt-1.5 grid grid-cols-2 gap-1.5">
+            <button data-imode="classic" class="idiom-mode-btn joy-btn rounded-xl px-2.5 py-1.5 text-left bg-amber-200 text-[#451a03] ring-2 ring-amber-500">
+              <div class="text-xs font-black">🎯 經典任點 4×4</div>
+              <div class="text-[10px] font-bold opacity-85">16格隨處快點組詞，節奏明快</div>
+            </button>
+            <button data-imode="chain" class="idiom-mode-btn joy-btn rounded-xl px-2.5 py-1.5 text-left bg-slate-100 text-slate-700">
+              <div class="text-xs font-black">🔗 成語連珠（掉落）</div>
+              <div class="text-[10px] font-bold opacity-85">相鄰一筆滑連＋重力掉落補字！</div>
+            </button>
+          </div>
+        </div>
+        <div class="border-t border-amber-200 pt-2">
+          <div class="flex items-center justify-between flex-wrap gap-1.5">
+            <span class="text-xs font-black text-[#78350f]">📚 複選成語詞庫（至少選 1 個）：<b id="deck-total-badge" class="text-rose-600">目前 200 句</b></span>
+            <button id="select-all-decks-btn" class="rounded-lg bg-amber-200 border border-amber-500 px-2 py-0.5 text-[10px] font-black text-[#451a03]">🌈 全選 300 句</button>
+          </div>
+          <div class="mt-1.5 grid grid-cols-3 gap-1.5">
+            <button data-deck="basic" class="deck-chk-btn joy-btn rounded-xl px-2 py-1.5 text-[11px] sm:text-xs font-black bg-emerald-200 text-emerald-950">✅ 🟢 基礎 100</button>
+            <button data-deck="grade6" class="deck-chk-btn joy-btn rounded-xl px-2 py-1.5 text-[11px] sm:text-xs font-black bg-amber-200 text-amber-950">✅ 🟡 小六 100</button>
+            <button data-deck="challenge" class="deck-chk-btn joy-btn rounded-xl px-2 py-1.5 text-[11px] sm:text-xs font-black bg-slate-100 text-slate-700">⬜ 🔴 典故 100</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Mage Class Picker (3 Distinct Classes!) -->
+      <div class="mt-2.5 rounded-2xl bg-white border-2 border-[#5b21b6] p-2.5">
+        <div class="flex items-center justify-between flex-wrap gap-1">
+          <span class="text-xs font-black text-[#4c1d95]">🧙‍♂️ 選擇你的專屬魔法師</span>
+          <div class="flex items-center gap-2 text-[11px] font-black text-slate-700">
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input id="dda-toggle" type="checkbox" checked class="accent-violet-600 w-3.5 h-3.5" />
+              <span>📈 單人動態難度</span>
+            </label>
+            <input id="nick-input" type="text" maxlength="8" placeholder="輸入暱稱" class="w-24 rounded-lg border-2 border-violet-300 px-2 py-0.5 text-xs font-black text-[#4c1d95] outline-none" />
+          </div>
+        </div>
+        <div id="mage-picker-grid" class="mt-2 grid grid-cols-3 gap-2"></div>
+      </div>
+
+      <!-- 4. 3 Chapters × 10 Stages = 30 Stages per Subject (60 Total!) + Endless + Online -->
+      <div class="mt-2.5 rounded-2xl bg-amber-50 border-2 border-amber-400 p-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1 flex-wrap">
+            <button data-chap="1" class="chap-tab-btn joy-btn rounded-xl px-2 py-0.5 text-[11px] font-black bg-emerald-300 text-emerald-950">🌿 1章(1-10)</button>
+            <button data-chap="2" class="chap-tab-btn joy-btn rounded-xl px-2 py-0.5 text-[11px] font-black bg-white text-slate-700">🌋 2章(11-20)</button>
+            <button data-chap="3" class="chap-tab-btn joy-btn rounded-xl px-2 py-0.5 text-[11px] font-black bg-white text-slate-700">🌌 3章(21-30)</button>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-black">
+            <span class="text-[#78350f]">⭐ <span id="lobby-stars-txt">0/90</span></span>
+            <span id="lobby-endless-best" class="text-violet-700">♾️ 無盡：第 0 層</span>
+          </div>
+        </div>
+        <div id="stage-grid" class="mt-1.5 grid grid-cols-5 sm:grid-cols-10 gap-1"></div>
+      </div>
+
+      <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button id="play-stage-btn" class="joy-btn rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 py-2.5 text-sm font-black text-white">🏰 挑戰第 <span id="sel-stage-num">1</span> 關！</button>
+        <button id="play-endless-btn" class="joy-btn rounded-2xl bg-gradient-to-r from-violet-500 to-fuchsia-500 py-2.5 text-sm font-black text-white">♾️ 無盡魔塔爬層</button>
+        <button id="open-mp-btn" class="joy-btn rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 py-2.5 text-sm font-black text-white">🌐 房間碼線上對戰</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 🌐 ONLINE P2P ROOM CODE MODAL (PeerJS WebRTC!) ================= -->
+  <div id="mp-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-indigo-950/65 p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-lg rounded-[30px] bg-gradient-to-b from-[#fffef8] to-[#e0f2fe] p-4 sm:p-5 joy-panel">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-violet-200">
+        <h2 class="text-lg font-black text-[#4c1d95]">🌐 好友線上房間碼連線（免伺服器秒連！）</h2>
+        <button id="close-mp-btn" class="joy-btn rounded-xl bg-white px-2.5 py-1 text-xs font-black text-slate-800">✕</button>
+      </div>
+
+      <!-- Mode & Handicap Config -->
+      <div class="mt-2.5 grid grid-cols-2 gap-2">
+        <button data-mpmode="coop" class="mpmode-btn joy-btn rounded-2xl p-2.5 text-left bg-emerald-300 text-emerald-950 ring-2 ring-amber-400">
+          <div class="text-xs sm:text-sm font-black">🤝 2P 合作打大魔王</div>
+          <div class="text-[10px] font-bold">主攻手⚔️ × 破盾手🛡️ 輪換分工！</div>
+        </button>
+        <button data-mpmode="pvp" class="mpmode-btn joy-btn rounded-2xl p-2.5 text-left bg-white text-slate-800">
+          <div class="text-xs sm:text-sm font-black">⚔️ 1v1 好友單挑 BO3</div>
+          <div class="text-[10px] font-bold">三戰兩勝＋親子公平讓分！</div>
+        </button>
+      </div>
+
+      <div id="mp-handicap-row" class="hidden mt-2 rounded-xl bg-amber-50 border-2 border-amber-300 p-2 flex items-center justify-between gap-2 text-xs font-black text-[#78350f]">
+        <span>⚖️ 親子公平讓分（受讓方+25%血＆集氣快）：</span>
+        <select id="mp-handicap-sel" class="rounded-lg border-2 border-amber-400 bg-white px-2 py-0.5 text-xs font-black text-[#451a03]">
+          <option value="none">關閉（公平）</option>
+          <option value="guest" selected>讓給訪客 (2P 小孩)</option>
+          <option value="host">讓給房主 (1P 小孩)</option>
+        </select>
+      </div>
+
+      <!-- Create or Join Room -->
+      <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="rounded-2xl bg-white border-2 border-violet-300 p-3 text-center">
+          <div class="text-xs font-black text-violet-900">👑 當房主建房</div>
+          <button id="mp-create-btn" class="joy-btn mt-2 w-full rounded-xl bg-violet-500 py-2 text-xs font-black text-white">✨ 建立 4 位數房間碼</button>
+          <div id="mp-room-display" class="hidden mt-2 rounded-xl bg-amber-100 border-2 border-amber-400 py-1.5">
+            <div class="text-[10px] font-bold text-amber-800">把這組房間碼告訴對方：</div>
+            <div id="mp-code-big" class="text-2xl font-black tracking-widest text-rose-600">----</div>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-white border-2 border-sky-300 p-3 text-center">
+          <div class="text-xs font-black text-sky-900">🚀 輸入房間碼加入</div>
+          <input id="mp-join-input" type="tel" maxlength="4" placeholder="輸入 4 位碼" class="mt-2 w-full rounded-xl border-2 border-sky-400 py-1.5 text-center text-lg font-black tracking-widest text-sky-900 outline-none" />
+          <button id="mp-join-btn" class="joy-btn mt-2 w-full rounded-xl bg-sky-400 py-2 text-xs font-black text-slate-950">🔗 立刻加入房間</button>
+        </div>
+      </div>
+
+      <div id="mp-status-box" class="mt-2.5 rounded-xl bg-slate-100 border border-slate-300 px-3 py-2 text-xs font-black text-slate-700 text-center">
+        請選擇「建立房間碼」或輸入對方的 4 位數代碼！
+      </div>
+      <button id="mp-launch-btn" class="hidden joy-btn mt-2.5 w-full rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 py-2.5 text-sm font-black text-white">🚀 夥伴已就緒！全員開戰！</button>
+    </div>
+  </div>
+
+  <!-- ================= ♾️ ENDLESS 3-PICK ROGUELIKE BUFF MODAL ================= -->
+  <div id="buff-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-indigo-950/70 p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-lg rounded-[30px] bg-gradient-to-b from-[#fffef5] to-[#ede9fe] p-5 text-center joy-panel">
+      <div class="text-4xl">✨</div>
+      <h2 id="buff-title" class="mt-1 text-xl font-black text-[#4c1d95]">第 1 層過關！挑選 1 張魔法天賦卡</h2>
+      <p class="mt-0.5 text-xs font-bold text-violet-700">強化效果會一路帶到無盡魔塔更高層！</p>
+      <div id="buff-cards-grid" class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ================= 🏆 MATCH RESULT + LEARNING REVIEW MODAL ================= -->
+  <div id="result-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-indigo-950/70 p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-xl max-h-[92dvh] flex flex-col rounded-[30px] bg-gradient-to-b from-[#fffef8] to-[#fef9c3] p-4 sm:p-5 joy-panel overflow-hidden">
+      <div class="text-center shrink-0">
+        <div id="res-icon" class="text-5xl">🏆</div>
+        <h2 id="res-title" class="mt-1 text-xl sm:text-2xl font-black text-[#4c1d95]">大獲全勝！</h2>
+        <div id="res-stars" class="mt-0.5 text-2xl">⭐⭐⭐</div>
+        <div id="res-rankup-banner" class="hidden mt-1 inline-block rounded-full bg-gradient-to-r from-violet-600 to-rose-500 px-3 py-0.5 text-xs font-black text-white shadow pop-in"></div>
+        <p id="res-sub" class="text-xs font-bold text-slate-600 mt-0.5"></p>
+      </div>
+      <!-- Post-match Learning Review: Alternative 24-pt Solutions & Newly Mastered Idioms! -->
+      <div id="res-review-box" class="flex-1 min-h-0 overflow-y-auto mt-3 rounded-2xl bg-white border-2 border-amber-300 p-3 space-y-2 text-xs"></div>
+      <div id="res-actions" class="mt-3 grid grid-cols-2 gap-2 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- ================= 📖 300 IDIOM CODEX MODAL ================= -->
+  <div id="codex-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-indigo-950/65 p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-[30px] bg-[#fffef8] p-4 sm:p-5 joy-panel overflow-hidden">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-amber-300 shrink-0">
+        <h2 class="text-lg font-black text-[#78350f]">📖 教育部 300 成語收藏圖鑑</h2>
+        <button id="close-codex-btn" class="joy-btn rounded-xl bg-white px-2.5 py-1 text-xs font-black">✕</button>
+      </div>
+      <div class="mt-2 flex items-center gap-1.5 flex-wrap shrink-0">
+        <button data-ctab="basic" class="codex-tab-btn joy-btn rounded-xl bg-emerald-200 px-2.5 py-1 text-xs font-black text-emerald-950">🟢 基礎 (<span id="ct-basic">0/100</span>)</button>
+        <button data-ctab="grade6" class="codex-tab-btn joy-btn rounded-xl bg-white px-2.5 py-1 text-xs font-black text-slate-700">🟡 小六 (<span id="ct-grade6">0/100</span>)</button>
+        <button data-ctab="challenge" class="codex-tab-btn joy-btn rounded-xl bg-white px-2.5 py-1 text-xs font-black text-slate-700">🔴 典故 (<span id="ct-challenge">0/100</span>)</button>
+      </div>
+      <div id="codex-grid" class="flex-1 min-h-0 overflow-y-auto mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ================= 👾 REVENGE WRONG-ANSWER LIST MODAL ================= -->
+  <div id="revenge-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-indigo-950/65 p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-lg max-h-[88dvh] flex flex-col rounded-[30px] bg-[#fffef8] p-4 sm:p-5 joy-panel overflow-hidden">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-rose-200 shrink-0">
+        <h2 class="text-lg font-black text-rose-800">👾 錯題復仇小怪名單</h2>
+        <button id="close-revenge-btn" class="joy-btn rounded-xl bg-white px-2.5 py-1 text-xs font-black">✕</button>
+      </div>
+      <p class="mt-1.5 text-xs font-bold text-slate-600 shrink-0">你答錯的算式或超時成語會記在這裡，之後在戰鬥裡化身復仇小怪殺回來，打贏就自動消滅！</p>
+      <div id="revenge-list" class="flex-1 min-h-0 overflow-y-auto mt-2.5 space-y-2 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ================= ⚠️ ONLINE DISCONNECT / PARTNER LEFT MODAL ================= -->
+  <div id="disconnect-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-indigo-950/75 p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-md rounded-[30px] bg-gradient-to-b from-[#fffef8] to-[#fee2e2] p-5 text-center joy-panel">
+      <div class="text-4xl">📡</div>
+      <h2 id="dc-title" class="mt-1 text-xl font-black text-rose-800">連線中斷，對戰已暫停</h2>
+      <p id="dc-desc" class="mt-1.5 text-xs font-bold text-slate-700 leading-relaxed">與好友的連線暫時中斷，你可以嘗試重新連線或返回主選單。</p>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <button id="dc-reconnect-btn" class="joy-btn rounded-2xl bg-sky-400 py-2.5 text-sm font-black text-slate-950">🔄 重新連線</button>
+        <button id="dc-lobby-btn" class="joy-btn rounded-2xl bg-amber-300 py-2.5 text-sm font-black text-[#451a03]">🏠 返回大廳</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load 300 Verified Taiwan MOE Idioms -->
+  <script src="data/idioms_tw.js"></script>
+  <script>
+    // ============================================================================
+    // ⚔️ 魔法學園大對決：算術 × 成語 v1.5 (60關3章 + 10階學院段位 + 2×4完美反擊 + 3段奇幻BGM)
+    // ============================================================================
+    const SAVE_KEY = 'fg_magic_duel_v1';
+
+    const MAGES = [
+      { id:'fire', name:'烈焰法師・亞炎', short:'🔥 烈焰法師', icon:'🔥', img:'assets/magic/mage_fire.svg', hp:1000, ultMult:1.22, startShield:0, mpGainMult:1.0, freeRerolls:1, desc:'大招(24點/高分連擊)傷害 +22%' },
+      { id:'ice',  name:'寒冰法師・雪莉', short:'❄️ 寒冰法師', icon:'❄️', img:'assets/magic/mage_ice.svg',  hp:1060, ultMult:1.0,  startShield:220, mpGainMult:1.22, freeRerolls:1, desc:'開局護盾220＋集氣 +22%' },
+      { id:'wind', name:'疾風法師・小風', short:'🌪️ 疾風法師', icon:'🌪️', img:'assets/magic/mage_wind.svg', hp:1000, ultMult:1.08, startShield:80,  mpGainMult:1.05, freeRerolls:3, desc:'每場免費 3 次換題／洗牌！' }
+    ];
+
+    const STAGES_MATH = [
+      { lv:1, name:'史萊姆算數怪', icon:'🟢', img:'assets/magic/mob_slime.svg', hp:520,  atk:75,  cd:7.0, diff:1, hasShield:false, desc:'輕鬆熱身四則快算！' },
+      { lv:2, name:'森林貓頭鷹',   icon:'🦉', img:'assets/magic/mage_ice.svg',  hp:640,  atk:85,  cd:6.5, diff:1, hasShield:false, desc:'小心空格推理題！' },
+      { lv:3, name:'見習火焰巫師', icon:'🔥', img:'assets/magic/mage_fire.svg', hp:760,  atk:95,  cd:6.2, diff:2, hasShield:false, desc:'試試 3 牌目標數大招！' },
+      { lv:4, name:'質數守衛騎士', icon:'🛡️', img:'assets/magic/mage_ice.svg',  hp:880,  atk:105, cd:6.0, diff:2, hasShield:true,  desc:'會舉質數／倍數護盾！' },
+      { lv:5, name:'天秤審判官',   icon:'⚖️', img:'assets/magic/mage_wind.svg', hp:980,  atk:112, cd:5.8, diff:2, hasShield:true,  desc:'分數小數比大小來襲！' },
+      { lv:6, name:'冰霜算術領主', icon:'❄️', img:'assets/magic/mage_ice.svg',  hp:1120, atk:120, cd:5.6, diff:3, hasShield:true,  desc:'進階 4 牌 24 點大考驗！' },
+      { lv:7, name:'烈焰煉金術士', icon:'🧪', img:'assets/magic/mage_fire.svg', hp:1260, atk:128, cd:5.4, diff:3, hasShield:true,  desc:'半血會發動護盾反擊！' },
+      { lv:8, name:'疾風時空法師', icon:'⏳', img:'assets/magic/mage_wind.svg', hp:1400, atk:135, cd:5.1, diff:4, hasShield:true,  desc:'攻擊節奏超快，善用護盾！' },
+      { lv:9, name:'黑曜魔導隊長', icon:'🔮', img:'assets/magic/boss_dragon.svg', hp:1560, atk:142, cd:4.9, diff:4, hasShield:true, desc:'準魔王試煉！' },
+      { lv:10,name:'👑 算術魔龍皇', icon:'🐉', img:'assets/magic/boss_dragon.svg', hp:1950, atk:155, cd:4.6, diff:4, hasShield:true, isBoss:true, desc:'終極魔王！用 24 點創意爆擊擊倒牠！' }
+    ];
+
+    const STAGES_IDIOM = [
+      { lv:1, name:'迷糊小書童',   icon:'📒', img:'assets/magic/mage_wind.svg', hp:520,  atk:72,  cd:7.4, hasShield:false, stoneRate:0,    bombRate:0,    desc:'輕鬆拼出 4 字成語熱身！' },
+      { lv:2, name:'墨水史萊姆',   icon:'🖋️', img:'assets/magic/mob_slime.svg', hp:640,  atk:82,  cd:7.0, hasShield:false, stoneRate:0,    bombRate:0.15, desc:'小心場上的炸彈字！' },
+      { lv:3, name:'竹簡學徒',     icon:'🎋', img:'assets/magic/mage_fire.svg', hp:760,  atk:92,  cd:6.6, hasShield:false, stoneRate:0.18, bombRate:0.2,  desc:'會丟小石塊干擾盤面！' },
+      { lv:4, name:'成語守門神',   icon:'🛡️', img:'assets/magic/mage_ice.svg',  hp:880,  atk:100, cd:6.3, hasShield:true,  stoneRate:0.25, bombRate:0.25, desc:'會展開文字護盾！' },
+      { lv:5, name:'燈謎狐仙',     icon:'🦊', img:'assets/magic/mage_fire.svg', hp:980,  atk:108, cd:6.0, hasShield:true,  stoneRate:0.3,  bombRate:0.3,  desc:'連消 2 組威力倍增！' },
+      { lv:6, name:'翰林冰法師',   icon:'❄️', img:'assets/magic/mage_ice.svg',  hp:1120, atk:116, cd:5.8, hasShield:true,  stoneRate:0.35, bombRate:0.35, desc:'善用文曲星白話提示！' },
+      { lv:7, name:'疾風詩劍客',   icon:'🌪️', img:'assets/magic/mage_wind.svg', hp:1260, atk:124, cd:5.6, hasShield:true,  stoneRate:0.4,  bombRate:0.4,  desc:'優先拆除倒數炸彈字！' },
+      { lv:8, name:'青銅古碑靈',   icon:'🗿', img:'assets/magic/boss_book.svg', hp:1400, atk:132, cd:5.4, hasShield:true,  stoneRate:0.45, bombRate:0.45, desc:'石塊干擾加劇，穩住連消！' },
+      { lv:9, name:'藏經閣大祭司', icon:'📜', img:'assets/magic/boss_book.svg', hp:1560, atk:140, cd:5.1, hasShield:true,  stoneRate:0.5,  bombRate:0.5,  desc:'終極決戰前哨！' },
+      { lv:10,name:'👑 文曲古書魔王',icon:'👑',img:'assets/magic/boss_book.svg', hp:1950, atk:152, cd:4.8, hasShield:true,  stoneRate:0.55, bombRate:0.55, isBoss:true, desc:'終極大魔王！連續破盾解封古書！' }
+    ];
+
+    // 🎓 10 階魔法學院段位晉升系統（像《成語小秀才》一路升官並解鎖永久被動！）
+    const ACADEMY_RANKS = [
+      { pt:0,    title:'🌱 見習學徒',   perk:'起始頭銜',             mpBonus:0,  parryAdd:0,   dmgMult:1.0,  shieldAdd:0,   rerollAdd:0 },
+      { pt:40,   title:'🌿 森林法師',   perk:'開局 MP +10',          mpBonus:10, parryAdd:0,   dmgMult:1.0,  shieldAdd:0,   rerollAdd:0 },
+      { pt:100,  title:'📘 文曲書生',   perk:'反擊限時 +0.5 秒',     mpBonus:10, parryAdd:0.5, dmgMult:1.0,  shieldAdd:0,   rerollAdd:0 },
+      { pt:180,  title:'⚔️ 算術騎士',   perk:'全傷害 +5%',           mpBonus:10, parryAdd:0.5, dmgMult:1.05, shieldAdd:0,   rerollAdd:0 },
+      { pt:300,  title:'🔮 學院魔導士', perk:'開局護盾 +60',         mpBonus:10, parryAdd:0.5, dmgMult:1.05, shieldAdd:60,  rerollAdd:0 },
+      { pt:460,  title:'🌟 雙科賢者',   perk:'反擊限時 +1.0 秒',     mpBonus:10, parryAdd:1.0, dmgMult:1.05, shieldAdd:60,  rerollAdd:0 },
+      { pt:660,  title:'🏛️ 魔法學院長', perk:'免費換題／洗牌 +1',    mpBonus:10, parryAdd:1.0, dmgMult:1.05, shieldAdd:60,  rerollAdd:1 },
+      { pt:900,  title:'🌌 星界宗師',   perk:'全傷害 +10%',          mpBonus:15, parryAdd:1.0, dmgMult:1.10, shieldAdd:60,  rerollAdd:1 },
+      { pt:1200, title:'👑 傳說大法王', perk:'開局護盾 +120',        mpBonus:15, parryAdd:1.2, dmgMult:1.10, shieldAdd:120, rerollAdd:1 },
+      { pt:1600, title:'🏆 內湖知識神', perk:'全傷+15% · 反擊+1.5s', mpBonus:20, parryAdd:1.5, dmgMult:1.15, shieldAdd:150, rerollAdd:1 }
+    ];
+
+    const CHAPTER_META = {
+      1: { name:'🌿 新手森林', waves:1, hpScale:1.0,  atkScale:1.0,  diffAdd:0, prefix:'' },
+      2: { name:'🌋 熔岩高塔', waves:2, hpScale:1.32, atkScale:1.18, diffAdd:1, prefix:'熔岩・' },
+      3: { name:'🌌 星界聖殿', waves:2, hpScale:1.72, atkScale:1.35, diffAdd:1, prefix:'星界・' }
+    };
+
+    function getStageDef(subject, lv) {
+      const n = Math.max(1, Math.min(30, Number(lv) || 1));
+      const chap = Math.ceil(n / 10);
+      const idx = (n - 1) % 10;
+      const baseList = subject === 'math' ? STAGES_MATH : STAGES_IDIOM;
+      const base = baseList[idx];
+      const cm = CHAPTER_META[chap];
+      const isBoss = (idx === 9) || (chap >= 2 && idx === 4);
+      const name = chap === 1 ? base.name : (idx === 9 ? (subject === 'math' ? (chap === 2 ? '👑 熔岩算術巨龍' : '👑 星界24點帝王龍') : (chap === 2 ? '👑 熔岩典籍魔皇' : '👑 星界文曲創世神')) : `${cm.prefix}${base.name}`);
+      const img = isBoss ? (subject === 'math' ? 'assets/magic/boss_dragon.svg' : 'assets/magic/boss_book.svg') : base.img;
+      return {
+        ...base, lv: n, chap, name, img, isBoss,
+        waves: cm.waves,
+        hp: Math.round(base.hp * cm.hpScale * (isBoss && chap > 1 ? 1.15 : 1)),
+        atk: Math.round(base.atk * cm.atkScale),
+        cd: Math.max(4.0, +(base.cd - (chap - 1) * 0.4).toFixed(1)),
+        diff: Math.min(4, (base.diff || 2) + cm.diffAdd),
+        hasShield: base.hasShield || chap >= 2,
+        stoneRate: Math.min(0.65, (base.stoneRate || 0) + (chap - 1) * 0.14),
+        bombRate: Math.min(0.65, (base.bombRate || 0) + (chap - 1) * 0.14)
+      };
+    }
+
+    function getRankInfo() {
+      const mStars = Object.values(save.starsMath || {}).reduce((a, b) => a + b, 0);
+      const iStars = Object.values(save.starsIdiom || {}).reduce((a, b) => a + b, 0);
+      const pts = (mStars + iStars) * 15 + (save.collectedIdioms ? save.collectedIdioms.length : 0) * 2
+                + (save.wins || 0) * 10 + (save.perfectParries || 0) * 15
+                + Math.max(save.endlessBestMath || 0, save.endlessBestIdiom || 0) * 20;
+      let idx = 0;
+      for (let i = 0; i < ACADEMY_RANKS.length; i++) if (pts >= ACADEMY_RANKS[i].pt) idx = i;
+      const cur = ACADEMY_RANKS[idx], next = ACADEMY_RANKS[idx + 1] || null;
+      return { idx, pts, cur, next };
+    }
+
+    const ENDLESS_BUFFS = [
+      { id:'dmg20',   icon:'🔥', name:'魔力增幅',   desc:'所有攻擊傷害永久 +20%' },
+      { id:'heal12',  icon:'💚', name:'生命湧泉',   desc:'立刻回 35% 血，且每 3 連擊回 10% 血' },
+      { id:'mp30',    icon:'⚡', name:'魔泉爆發',   desc:'答對集氣速度 +30%' },
+      { id:'shield',  icon:'🛡️', name:'聖光結界',   desc:'每層開局自動獲贈 +220 護盾' },
+      { id:'gold2x',  icon:'⭐', name:'幸運星芒',   desc:'黃金字／創意解法出現與傷害加倍！' },
+      { id:'reroll',  icon:'🌪️', name:'疾風秘卷',   desc:'換題／洗牌次數 +2 且冷卻減半' }
+    ];
+
+    // Flatten 300 MOE idioms into lookup map
+    const IDIOM_BANKS = window.MAGIC_IDIOMS || { basic:[], grade6:[], challenge:[] };
+    const ALL_IDIOMS = [
+      ...IDIOM_BANKS.basic.map(x => ({ ...x, tier:'basic' })),
+      ...IDIOM_BANKS.grade6.map(x => ({ ...x, tier:'grade6' })),
+      ...IDIOM_BANKS.challenge.map(x => ({ ...x, tier:'challenge' }))
+    ];
+    const ALL_IDIOMS_MAP = new Map(ALL_IDIOMS.map(x => [x.w, x]));
+    const FILLER_CHARS = [...'天地玄黃宇宙洪荒日月盈昃辰宿列張寒來暑往秋收冬藏雲騰致雨露結為霜金生麗水玉出崑岡'];
+    // 從 300 句成語中萃取常用字作為自然干擾字（不再用冷僻千字文露出破綻！）
+    const IDIOM_COMMON_CHARS = (() => {
+      const freq = new Map();
+      ALL_IDIOMS.forEach(it => { for (const ch of [...it.w]) freq.set(ch, (freq.get(ch) || 0) + 1); });
+      return [...freq.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    })();
+
+    // -------------------- PERSISTENT SAVE --------------------
+    function defaultSave() {
+      return {
+        nick: 'Raffy', mageId: 'fire', subject: 'math', dda: true,
+        decks: { basic: true, grade6: true, challenge: false },
+        starsMath: {}, starsIdiom: {},
+        endlessBestMath: 0, endlessBestIdiom: 0,
+        collectedIdioms: [], seenIdioms: [],
+        revengeMath: [], revengeIdiom: [],
+        wins: 0, perfectParries: 0, lastRankIdx: 0, muted: false, bgmOff: false
+      };
+    }
+    let save = (() => {
+      try { const r = localStorage.getItem(SAVE_KEY); if (r) return { ...defaultSave(), ...JSON.parse(r) }; } catch (_) {}
+      return defaultSave();
+    })();
+    if (!save.decks || (!save.decks.basic && !save.decks.grade6 && !save.decks.challenge)) save.decks = { basic:true, grade6:true, challenge:false };
+    function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {} }
+
+    // -------------------- 🎵 3-STAGE MELODIC FANTASY BGM + LAYERED MAGIC SFX + SUNO MP3 SLOT! --------------------
+    // 未來若用 Suno 生成 MP3 放進 audio/magic/bgm_lobby.mp3、bgm_battle.mp3、bgm_boss.mp3，
+    // 只需把對應旗標設為 true 就會自動優先播放你的 Suno 音樂（預設播放內建溫暖奇幻交響旋律！）
+    const CUSTOM_SUNO_BGM = { lobby: false, battle: false, boss: false };
+
+    class MagicAudio {
+      constructor() {
+        this.ctx = null; this.voice = new Audio(); this.sunoBgm = new Audio();
+        this.sunoBgm.loop = true; this.sunoBgm.volume = 0.32;
+        this.bgmMode = 'lobby'; this.bgmStep = 0; this.bgmTimer = null;
+      }
+      unlock() {
+        if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        if (!this.bgmTimer) this.startBgmLoop();
+      }
+      setBgm(mode) {
+        if (this.bgmMode === mode && this.bgmTimer) return;
+        this.bgmMode = mode; this.bgmStep = 0;
+        this.sunoBgm.pause();
+        if (save.bgmOff || save.muted) return;
+        if (CUSTOM_SUNO_BGM[mode]) {
+          this.sunoBgm.src = `audio/magic/bgm_${mode}.mp3`;
+          const p = this.sunoBgm.play(); if (p && p.catch) p.catch(() => {});
+          return;
+        }
+        if (this.ctx && !this.bgmTimer) this.startBgmLoop();
+      }
+      startBgmLoop() {
+        if (this.bgmTimer) clearInterval(this.bgmTimer);
+        this.bgmTimer = setInterval(() => {
+          if (save.bgmOff || save.muted || !this.ctx || this.ctx.state !== 'running') return;
+          if (CUSTOM_SUNO_BGM[this.bgmMode]) return;
+          const m = this.bgmMode;
+          // 16-step warm fantasy melodies (Music-Box Lobby / Upbeat Battle / Heroic Boss!)
+          const mel = m === 'boss'
+            ? [587,0,659,698, 784,0,698,659, 587,659,698,880, 784,0,659,0]
+            : m === 'battle'
+            ? [523,0,659,784, 880,0,784,659, 698,0,659,587, 659,784,523,0]
+            : [523,0,659,0, 784,0,659,0, 698,0,880,0, 784,0,0,0];
+          const bass = m === 'boss'
+            ? [147,147,175,147, 131,131,165,131, 117,117,147,117, 131,147,165,131]
+            : m === 'battle'
+            ? [131,0,196,0, 196,0,247,0, 175,0,220,0, 196,0,131,0]
+            : [175,0,0,0, 131,0,0,0, 147,0,0,0, 196,0,0,0];
+          const i = this.bgmStep % 16;
+          this.bgmStep++;
+          if (mel[i]) this.note(mel[i], m === 'lobby' ? 0.34 : 0.18, 'sine', m === 'lobby' ? 0.032 : 0.038, 0, 2200);
+          if (bass[i]) this.note(bass[i], 0.22, 'triangle', 0.034, 0, 900);
+        }, 210);
+      }
+      syncMuteState() {
+        if (save.bgmOff || save.muted) this.sunoBgm.pause();
+        else if (CUSTOM_SUNO_BGM[this.bgmMode]) { const p = this.sunoBgm.play(); if (p && p.catch) p.catch(() => {}); }
+      }
+      speak(clipId) {
+        if (save.muted || !clipId) return;
+        try {
+          this.voice.pause(); this.voice.src = `audio/magic/${clipId}.mp3?v=1`;
+          this.voice.currentTime = 0; this.voice.volume = 1.0;
+          const p = this.voice.play(); if (p && p.catch) p.catch(() => {});
+        } catch (_) {}
+      }
+      note(freq, dur = 0.2, type = 'sine', vol = 0.1, delay = 0, lp = 2800, slideTo = null) {
+        if (save.muted || !this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, t);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        flt.type = 'lowpass'; flt.frequency.setValueAtTime(lp, t);
+        g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0015, t + dur);
+        osc.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + dur + 0.03);
+      }
+      chime(freq, dur = 0.2, vol = 0.1, delay = 0) {
+        this.note(freq, dur, 'sine', vol, delay);
+        this.note(freq * 2, dur * 0.5, 'sine', vol * 0.25, delay);
+      }
+      playCast()       { [523, 659, 784].forEach((f, i) => this.chime(f, 0.18, 0.1, i * 0.04)); }
+      playIdiomPop(cb) { const base = 523 + Math.min(8, cb) * 45; [base, base * 1.25, base * 1.5].forEach((f, i) => this.chime(f, 0.2, 0.11, i * 0.04)); }
+      playUlt()        { [523, 659, 784, 1046, 1319].forEach((f, i) => this.chime(f, 0.25, 0.12, i * 0.048)); this.note(220, 0.35, 'triangle', 0.11, 0, 1200, 90); }
+      playParryAlert() { this.chime(880, 0.14, 0.12, 0); this.chime(1174, 0.22, 0.12, 0.09); }
+      playParrySuccess(perf) {
+        this.chime(1046, 0.15, 0.13, 0);
+        this.chime(1319, 0.2, 0.13, 0.06);
+        this.chime(perf ? 1760 : 1568, 0.32, 0.14, 0.12);
+        this.note(260, 0.24, 'triangle', 0.12, 0.05, 1800, 520);
+      }
+      playShieldBreak(){ [1174, 988, 1319, 1568].forEach((f, i) => this.chime(f, 0.16, 0.11, i * 0.035)); }
+      playRankUp()     { [523, 659, 784, 1046, 988, 1319].forEach((f, i) => this.chime(f, 0.26, 0.12, i * 0.08)); }
+      playWrong()      { this.note(280, 0.18, 'triangle', 0.11, 0, 1400, 210); this.note(210, 0.24, 'sine', 0.11, 0.13, 1200, 150); }
+      playShield()     { this.chime(740, 0.22, 0.11, 0); this.chime(988, 0.28, 0.11, 0.08); }
+      playHit()        { this.note(220, 0.16, 'triangle', 0.13, 0, 1000, 85); }
+      playClick()      { this.note(680, 0.055, 'sine', 0.065, 0); }
+    }
+    const sfx = new MagicAudio();
+
+    // ============================================================================
+    // 🧮 EXACT RATIONAL 24-POINT / TARGET-NUMBER SOLVER & 5-MODE MATH GENERATOR
+    // ============================================================================
+    function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+    function mkF(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; }
+    function opF(a, b, op) {
+      if (op === '+') return mkF(a.n * b.d + b.n * a.d, a.d * b.d);
+      if (op === '-') return mkF(a.n * b.d - b.n * a.d, a.d * b.d);
+      if (op === '*') return mkF(a.n * b.n, a.d * b.d);
+      if (op === '/' && b.n !== 0) return mkF(a.n * b.d, a.d * b.n);
+      return null;
+    }
+    function fmtF(f) { return f.d === 1 ? String(f.n) : `${f.n}/${f.d}`; }
+
+    function canonCombine(op, ak, bk) {
+      if (op === '+' || op === '*') {
+        // 合併可交換且具結合律的加法／乘法，徹底去除交換順序重複解法！
+        const unpack = (k) => (k.startsWith(op + '(') && k.endsWith(')')) ? splitTopArgs(k.slice(2, -1)) : [k];
+        const parts = [...unpack(ak), ...unpack(bk)].sort();
+        return `${op}(${parts.join(',')})`;
+      }
+      return `${op}(${ak},${bk})`;
+    }
+    function splitTopArgs(str) {
+      const out = []; let depth = 0, start = 0;
+      for (let i = 0; i < str.length; i++) {
+        if (str[i] === '(') depth++;
+        else if (str[i] === ')') depth--;
+        else if (str[i] === ',' && depth === 0) { out.push(str.slice(start, i)); start = i + 1; }
+      }
+      out.push(str.slice(start));
+      return out;
+    }
+
+    function solveTargetCards(nums, target, intOnly = false) {
+      const solMap = new Map(); // canonicalKey -> display expression
+      const items = nums.map(v => ({ f: mkF(v), e: String(v), k: String(v) }));
+      function dfs(arr) {
+        if (solMap.size >= 10) return;
+        if (arr.length === 1) {
+          if (arr[0].f.d === 1 && arr[0].f.n === target && !solMap.has(arr[0].k)) {
+            solMap.set(arr[0].k, arr[0].e);
+          }
+          return;
+        }
+        for (let i = 0; i < arr.length; i++) {
+          for (let j = i + 1; j < arr.length; j++) {
+            const rest = arr.filter((_, k) => k !== i && k !== j);
+            const a = arr[i], b = arr[j];
+            const tries = [
+              ['+', a, b], ['*', a, b], ['-', a, b], ['-', b, a], ['/', a, b], ['/', b, a]
+            ];
+            for (const [op, x, y] of tries) {
+              const res = opF(x.f, y.f, op);
+              if (!res) continue;
+              if (intOnly && res.d !== 1) continue; // 1～2 階排除必須經過分數中間值的題目！
+              const sym = op === '*' ? '×' : op === '/' ? '÷' : op;
+              const expr = rest.length === 0 ? `${x.e} ${sym} ${y.e}` : `(${x.e} ${sym} ${y.e})`;
+              const ck = canonCombine(op, x.k, y.k);
+              dfs([...rest, { f: res, e: expr, k: ck }]);
+              if (solMap.size >= 10) return;
+            }
+          }
+        }
+      }
+      dfs(items);
+      return { sols: [...solMap.values()], canonKeys: [...solMap.keys()] };
+    }
+
+    function genSynthPuzzle(tier) {
+      const use4 = tier >= 2;
+      const intOnly = tier <= 2; // 1～2 階保證純整數解即可破關！
+      const targetPool = use4 ? [24, 24, 24, 18, 20, 30, 36] : [12, 15, 16, 18, 20, 24];
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const target = targetPool[Math.floor(Math.random() * targetPool.length)];
+        const maxN = tier >= 3 ? 10 : 9;
+        const nums = Array.from({ length: use4 ? 4 : 3 }, () => 1 + Math.floor(Math.random() * maxN));
+        const res = solveTargetCards(nums, target, intOnly);
+        if (res.sols.length >= 1) return { nums, target, sols: res.sols, canonKeys: res.canonKeys };
+      }
+      const fb = solveTargetCards([2, 3, 4, 6], 24, true);
+      return { nums: [2, 3, 4, 6], target: 24, sols: fb.sols, canonKeys: fb.canonKeys };
+    }
+
+    const PRIMES = new Set([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47]);
+    function genMathLightQuestion(tier, forceShieldBreak = false, revengeItem = null) {
+      if (revengeItem) {
+        return { ...revengeItem, isRevenge: true, tag: '👾 錯題復仇小怪！打敗清帳！' };
+      }
+      if (forceShieldBreak) {
+        const isPrimeMode = Math.random() < 0.5;
+        if (isPrimeMode) {
+          const poolP = [2,3,5,7,11,13,17,19,23,29,31,37];
+          const poolC = [4,6,8,9,10,12,14,15,16,18,20,21,22,24,25,27,28,33,35,39];
+          const ans = poolP[Math.floor(Math.random() * poolP.length)];
+          const opts = new Set([ans]);
+          while (opts.size < 4) opts.add(poolC[Math.floor(Math.random() * poolC.length)]);
+          return { kind:'shield', tag:'🛡️ 破盾特攻！點出「質數」碎盾！', text:'下列哪一個是【質數】？', hint:'質數只有 1 和自己兩個因數！', ans: String(ans), opts: shuffle([...opts].map(String)) };
+        } else {
+          const base = [4, 6, 7, 8, 9, 12][Math.floor(Math.random() * 6)];
+          const k = 2 + Math.floor(Math.random() * 7);
+          const ans = base * k;
+          const opts = new Set([ans]);
+          while (opts.size < 4) {
+            const fake = ans + [-5,-3,-2,-1,1,2,3,5][Math.floor(Math.random() * 8)];
+            if (fake > 1 && fake % base !== 0) opts.add(fake);
+          }
+          return { kind:'shield', tag:`🛡️ 破盾特攻！點出「${base} 的倍數」碎盾！`, text:`下列哪一個是【${base} 的倍數】？`, hint:`能被 ${base} 整除的數就能破盾！`, ans: String(ans), opts: shuffle([...opts].map(String)) };
+        }
+      }
+
+      const roll = Math.random();
+      // 1. 魔法天秤比大小 (22%，全程式動態隨機出題，絕不重複！)
+      if (roll < 0.22 && tier >= 2) {
+        return genRandomScaleQuestion(tier);
+      }
+      // 2. 神秘空格推理 / 數列找規律 (28%，全程式動態隨機數列！)
+      if (roll < 0.50) {
+        if (Math.random() < 0.45 && tier >= 2) {
+          return genRandomSeqQuestion(tier);
+        }
+        const a = 3 + Math.floor(Math.random() * (tier >= 3 ? 11 : 8));
+        const b = 4 + Math.floor(Math.random() * (tier >= 3 ? 12 : 9));
+        const prod = a * b;
+        return { kind:'blank', tag:'🔍 神秘空格反推', text:`( ? ) × ${a} = ${prod}`, hint:`用除法反推：${prod} ÷ ${a}`, ans: String(b), exp:`${b} × ${a} = ${prod}`, opts: makeNumOpts(b, [1, 2, 3]) };
+      }
+      // 3. 四則快算連發 (50%)
+      const type = Math.floor(Math.random() * (tier >= 3 ? 4 : 3));
+      let text, ans, exp;
+      if (type === 0) {
+        const a = 12 + Math.floor(Math.random() * (25 * tier));
+        const b = 8 + Math.floor(Math.random() * (20 * tier));
+        const isAdd = Math.random() < 0.55;
+        ans = isAdd ? a + b : Math.max(a, b) - Math.min(a, b);
+        text = isAdd ? `${a} + ${b} = ?` : `${Math.max(a, b)} - ${Math.min(a, b)} = ?`;
+        exp = `${text.replace('?', ans)}`;
+      } else if (type === 1) {
+        const a = 3 + Math.floor(Math.random() * (tier >= 3 ? 13 : 8));
+        const b = 4 + Math.floor(Math.random() * (tier >= 3 ? 11 : 8));
+        ans = a * b; text = `${a} × ${b} = ?`; exp = `${a} × ${b} = ${ans}`;
+      } else if (type === 2) {
+        const b = 3 + Math.floor(Math.random() * (tier >= 3 ? 11 : 7));
+        const ansV = 4 + Math.floor(Math.random() * (tier >= 3 ? 12 : 8));
+        ans = ansV; text = `${b * ansV} ÷ ${b} = ?`; exp = `${b * ansV} ÷ ${b} = ${ansV}`;
+      } else {
+        const a = 2 + Math.floor(Math.random() * 8), b = 3 + Math.floor(Math.random() * 8), c = 5 + Math.floor(Math.random() * 18);
+        ans = a * b + c; text = `${c} + ${a} × ${b} = ?`; exp = `先乘除後加減：${a}×${b}=${a*b}，再加 ${c} = ${ans}`;
+      }
+      return { kind:'arith', tag:'⚡ 四則快算 · 輕魔法', text, hint:'又快又準集滿魔力施放大招！', ans: String(ans), exp, opts: makeNumOpts(ans, [1, 2, 5, 10]) };
+    }
+
+    function genRandomScaleQuestion(tier) {
+      const kind = Math.floor(Math.random() * 5);
+      let L, R, lv, rv, exp;
+      if (kind === 0) {
+        // 分數 vs 小數（動態隨機）
+        const denoms = [2, 4, 5, 8, 10, 20];
+        const d = denoms[Math.floor(Math.random() * denoms.length)];
+        const n = 1 + Math.floor(Math.random() * (d - 1));
+        lv = n / d;
+        const delta = [-0.15, -0.1, -0.05, 0, 0, 0.05, 0.1, 0.15][Math.floor(Math.random() * 8)];
+        rv = Math.max(0.05, +(lv + delta).toFixed(2));
+        L = `${n}/${d}`; R = String(rv);
+        exp = `${n}/${d} = ${+lv.toFixed(3)}，右邊是 ${rv}`;
+      } else if (kind === 1) {
+        // 乘法 vs 乘法（接近數值更有挑戰性）
+        const a = 4 + Math.floor(Math.random() * (tier >= 3 ? 11 : 7));
+        const b = 4 + Math.floor(Math.random() * (tier >= 3 ? 11 : 7));
+        const c = Math.max(2, a + [-2, -1, 1, 2][Math.floor(Math.random() * 4)]);
+        const d = Math.max(2, b + [-2, -1, 1, 2][Math.floor(Math.random() * 4)]);
+        lv = a * b; rv = c * d;
+        L = `${a} × ${b}`; R = `${c} × ${d}`;
+        exp = `${a}×${b}=${lv}，${c}×${d}=${rv}`;
+      } else if (kind === 2) {
+        // 乘法 vs 鄰近整數
+        const a = 6 + Math.floor(Math.random() * (tier >= 3 ? 14 : 9));
+        const b = 5 + Math.floor(Math.random() * (tier >= 3 ? 11 : 7));
+        lv = a * b;
+        const delta = [-8, -5, -3, 0, 0, 3, 5, 8][Math.floor(Math.random() * 8)];
+        rv = lv + delta;
+        L = `${a} × ${b}`; R = String(rv);
+        exp = `${a} × ${b} = ${lv}`;
+      } else if (kind === 3) {
+        // 整除除法 vs 整數
+        const d = 4 + Math.floor(Math.random() * (tier >= 3 ? 11 : 8));
+        const q = 5 + Math.floor(Math.random() * (tier >= 3 ? 14 : 9));
+        lv = q;
+        const delta = [-3, -2, -1, 0, 0, 1, 2, 3][Math.floor(Math.random() * 8)];
+        rv = Math.max(1, q + delta);
+        L = `${d * q} ÷ ${d}`; R = String(rv);
+        exp = `${d * q} ÷ ${d} = ${lv}`;
+      } else {
+        // 簡單同分母／通分分數相加 vs 小數
+        const d = [4, 5, 10][Math.floor(Math.random() * 3)];
+        const n1 = 1 + Math.floor(Math.random() * (d - 1));
+        const n2 = 1 + Math.floor(Math.random() * (d - 1));
+        lv = (n1 + n2) / d;
+        const delta = [-0.2, -0.1, 0, 0, 0.1, 0.2][Math.floor(Math.random() * 6)];
+        rv = Math.max(0.1, +(lv + delta).toFixed(2));
+        L = `${n1}/${d} + ${n2}/${d}`; R = String(rv);
+        exp = `${n1}/${d}+${n2}/${d} = ${+lv.toFixed(2)}`;
+      }
+      const diff = lv - rv;
+      const ans = Math.abs(diff) < 1e-6 ? '一樣大' : diff > 0 ? '左邊比較大' : '右邊比較大';
+      return { kind:'scale', tag:'⚖️ 魔法天秤比大小', text:`【 ${L} 】  vs  【 ${R} 】`, hint:'快速判斷哪一邊數值比較大！', ans, exp, opts:['左邊比較大', '一樣大', '右邊比較大', '無法比較'] };
+    }
+
+    function genRandomSeqQuestion(tier) {
+      const kind = Math.floor(Math.random() * 5);
+      let arr = [], ans = 0, exp = '';
+      if (kind === 0) {
+        // 等差遞增
+        const start = 2 + Math.floor(Math.random() * 15);
+        const step = 3 + Math.floor(Math.random() * (tier >= 3 ? 12 : 8));
+        arr = [0, 1, 2, 3].map(i => start + i * step);
+        ans = start + 4 * step;
+        exp = `每項加 ${step}`;
+      } else if (kind === 1) {
+        // 等差遞減
+        const step = 4 + Math.floor(Math.random() * (tier >= 3 ? 12 : 8));
+        const start = 4 * step + 10 + Math.floor(Math.random() * 35);
+        arr = [0, 1, 2, 3].map(i => start - i * step);
+        ans = start - 4 * step;
+        exp = `每項減 ${step}`;
+      } else if (kind === 2) {
+        // 等比數列
+        const r = Math.random() < 0.7 ? 2 : 3;
+        const start = 1 + Math.floor(Math.random() * (r === 2 ? 6 : 3));
+        arr = [0, 1, 2, 3].map(i => start * Math.pow(r, i));
+        ans = start * Math.pow(r, 4);
+        exp = `每項乘 ${r}`;
+      } else if (kind === 3) {
+        // 二階遞增（差值每次多 +d，或平移平方數）
+        const a0 = 1 + Math.floor(Math.random() * 6);
+        const d0 = 2 + Math.floor(Math.random() * 4);
+        const inc = 2 + Math.floor(Math.random() * 3);
+        let cur = a0;
+        arr = [cur];
+        for (let i = 0; i < 3; i++) { cur += d0 + i * inc; arr.push(cur); }
+        ans = cur + d0 + 3 * inc;
+        exp = `相鄰差依序 +${d0}, +${d0 + inc}, +${d0 + 2 * inc}, +${d0 + 3 * inc}`;
+      } else {
+        // 隨機費氏數列（前兩項相加＝下一項）
+        const a = 1 + Math.floor(Math.random() * 5);
+        const b = 1 + Math.floor(Math.random() * 6);
+        arr = [a, b, a + b, a + 2 * b, 2 * a + 3 * b];
+        ans = arr[3] + arr[4];
+        exp = `前兩項相加：${arr[3]} + ${arr[4]} = ${ans}`;
+      }
+      return { kind:'seq', tag:'🔍 數列規律推理', text:`${arr.join(', ')}, ( ? )`, hint:'觀察相鄰數字之間的變化！', ans: String(ans), exp, opts: makeNumOpts(ans, [2, 3, 4, 6]) };
+    }
+
+    function makeNumOpts(ans, deltas) {
+      const s = new Set([ans]);
+      let guard = 0;
+      while (s.size < 4 && guard++ < 50) {
+        const d = deltas[Math.floor(Math.random() * deltas.length)] * (Math.random() < 0.5 ? 1 : -1);
+        const v = ans + d;
+        if (v >= 0 && v !== ans) s.add(v);
+      }
+      while (s.size < 4) s.add(ans + s.size + 1);
+      return shuffle([...s].map(String));
+    }
+    function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+    // ============================================================================
+    // RUNTIME GAME STATE & PEERJS P2P STATE
+    // ============================================================================
+    const lobby = {
+      selStage: 1, selChap: 1, mpMode: 'coop',
+      idiomMode: (() => { try { return localStorage.getItem('fg_magic_idiom_mode') === 'chain' ? 'chain' : 'classic'; } catch (_) { return 'classic'; } })()
+    };
+    const mp = {
+      peer: null, conn: null, role: null, roomCode: '', mode: 'coop',
+      partnerNick: '', partnerMage: 'ice', handicap: 'guest', ready: false
+    };
+    const rt = {
+      active: false, mode: 'stage', subject: 'math', stageLv: 1, stageWave: 1, stageTotalWaves: 1, endlessFloor: 1,
+      bo3My: 0, bo3Opp: 0, pvpRoundId: 1, nextRoundTimer: null, handicapSide: 'none',
+      mage: MAGES[0], myHp: 1000, myMaxHp: 1000, myShield: 0, myMp: 30, combo: 0, maxCombo: 0,
+      rerolls: 1, overloadUntil: 0, immuneUntil: 0, freezeUntil: 0, freezeIdx: -1, stunUntil: 0,
+      oppName: '', oppImg: '', oppHp: 600, oppMaxHp: 600, oppShield: 0, oppShieldMax: 0,
+      oppAtk: 80, oppAtkCd: 6, oppAtkT: 0, oppAtkCount: 0, isRevengeWave: false,
+      coopRole: 'attacker', coopRoleTimer: 22,
+      ddaLevel: 2, ddaStreakOk: 0, ddaStreakBad: 0,
+      buffs: {},
+      parry: null, // ⚡ 2×4 填空完美反擊進行中狀態！
+      mathTab: 'light', curMathQ: null,
+      synthPuzzle: null, synthCards: [], synthSelIdx: null, synthOp: null, synthHistory: [],
+      idiomMode: 'classic', idiomTiles: [], idiomActiveWords: [], idiomChains: [], idiomPicked: [],
+      idiomBombTick: 0, idiomHintWord: null, idiomHintPath: null, idiomHintStep: 0, chainDragging: false,
+      matchReview: { mathAlts: [], idiomsDone: [], creativeCount: 0, parryCount: 0, totalHits: 0 }
+    };
+
+    function getActiveIdiomPool() {
+      const pool = [];
+      if (save.decks.basic) pool.push(...IDIOM_BANKS.basic.map(x => ({ ...x, tier:'basic' })));
+      if (save.decks.grade6) pool.push(...IDIOM_BANKS.grade6.map(x => ({ ...x, tier:'grade6' })));
+      if (save.decks.challenge) pool.push(...IDIOM_BANKS.challenge.map(x => ({ ...x, tier:'challenge' })));
+      return pool.length ? pool : ALL_IDIOMS;
+    }
+
+    function pickFreshIdioms(count, excludeWords = new Set()) {
+      const pool = getActiveIdiomPool().filter(x => !excludeWords.has(x.w));
+      const unseen = pool.filter(x => !save.seenIdioms.includes(x.w));
+      const src = unseen.length >= count ? unseen : pool;
+      const picked = [];
+      const copy = shuffle([...src]);
+      for (const it of copy) {
+        if (picked.length >= count) break;
+        picked.push(it);
+        if (!save.seenIdioms.includes(it.w)) {
+          save.seenIdioms.push(it.w);
+          if (save.seenIdioms.length >= ALL_IDIOMS.length) save.seenIdioms = [it.w];
+        }
+      }
+      persistSave();
+      return picked;
+    }
+
+    // ============================================================================
+    // 📜 4×4 IDIOM BOARD ENGINE: 🎯 CLASSIC & 🔗 CHAIN-GRAVITY (ANTI-DEADLOCK!)
+    // ============================================================================
+    function isOrthoAdj(a, b) {
+      const r1 = Math.floor(a / 4), c1 = a % 4, r2 = Math.floor(b / 4), c2 = b % 4;
+      return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
+    }
+    function orthoNeighbors(idx) {
+      const r = Math.floor(idx / 4), c = idx % 4, out = [];
+      if (r > 0) out.push(idx - 4);
+      if (r < 3) out.push(idx + 4);
+      if (c > 0) out.push(idx - 1);
+      if (c < 3) out.push(idx + 1);
+      return out;
+    }
+
+    function findThreeDisjointPaths() {
+      // 在 4×4 盤面隨機找出 3 條互不重疊的 4 格上下左右相鄰路徑（支援轉彎！）
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const used = new Set();
+        const paths = [];
+        let okAll = true;
+        for (let p = 0; p < 3; p++) {
+          const starts = shuffle([...Array(16).keys()].filter(i => !used.has(i)));
+          let foundPath = null;
+          for (const st of starts) {
+            const cur = [st];
+            const dfsPath = () => {
+              if (cur.length === 4) { foundPath = [...cur]; return true; }
+              const nbs = shuffle(orthoNeighbors(cur[cur.length - 1]).filter(n => !used.has(n) && !cur.includes(n)));
+              for (const n of nbs) {
+                cur.push(n);
+                if (dfsPath()) return true;
+                cur.pop();
+              }
+              return false;
+            };
+            if (dfsPath()) break;
+          }
+          if (!foundPath) { okAll = false; break; }
+          foundPath.forEach(i => used.add(i));
+          paths.push(foundPath);
+        }
+        if (okAll && paths.length === 3) return paths;
+      }
+      // 100% 保證成功的 4×4 轉彎連珠模板
+      return [[0, 1, 5, 4], [2, 3, 7, 6], [8, 9, 13, 12]];
+    }
+
+    function findChainableIdiomsOnBoard() {
+      const found = new Map(); // word -> path[4]
+      const tiles = rt.idiomTiles;
+      if (!tiles || tiles.length !== 16) return [];
+      for (let s = 0; s < 16; s++) {
+        if (!tiles[s] || tiles[s].stone || !tiles[s].ch) continue;
+        const p = [s];
+        const dfs = (str) => {
+          if (p.length === 4) {
+            if (ALL_IDIOMS_MAP.has(str) && !found.has(str)) found.set(str, [...p]);
+            return;
+          }
+          const last = p[p.length - 1];
+          for (const n of orthoNeighbors(last)) {
+            if (p.includes(n) || !tiles[n] || tiles[n].stone || !tiles[n].ch) continue;
+            p.push(n);
+            dfs(str + tiles[n].ch);
+            p.pop();
+          }
+        };
+        dfs(tiles[s].ch);
+      }
+      return [...found.entries()].map(([w, path]) => ({ w, path }));
+    }
+
+    function buildChainIdiomBoard(animateDrop = false, keepStoneCount = 0) {
+      const picked = pickFreshIdioms(3);
+      if (save.revengeIdiom.length > 0 && Math.random() < 0.45) {
+        const revW = ALL_IDIOMS_MAP.get(save.revengeIdiom[0]);
+        if (revW && !picked.some(x => x.w === revW.w)) picked[0] = { ...revW, isRevenge: true };
+      }
+      const paths = findThreeDisjointPaths();
+      const board = Array.from({ length: 16 }, (_, id) => ({ id, ch: '', word: null, isGold: false, bombT: 0, stone: false, dropped: animateDrop }));
+      const usedChars = new Set();
+      const activeSet = new Set(picked.map(x => x.w));
+
+      picked.forEach((it, idx) => {
+        const path = paths[idx];
+        const isGoldWord = idx === 0 && Math.random() < (rt.buffs.gold2x ? 0.9 : 0.55);
+        [...it.w].forEach((ch, ci) => {
+          const cellIdx = path[ci];
+          usedChars.add(ch);
+          board[cellIdx] = {
+            id: cellIdx, ch, word: it.w,
+            isGold: isGoldWord && ci === 0,
+            bombT: 0, stone: false, isRevenge: Boolean(it.isRevenge),
+            dropped: animateDrop
+          };
+        });
+      });
+
+      let stonesLeft = Math.min(2, keepStoneCount);
+      for (let i = 0; i < 16; i++) {
+        if (!board[i].word) {
+          if (stonesLeft > 0) {
+            board[i].stone = true; board[i].ch = '🪨'; stonesLeft--;
+          } else {
+            const ch = pickSafeFillerChar(usedChars, activeSet);
+            usedChars.add(ch);
+            board[i].ch = ch;
+          }
+        }
+      }
+
+      rt.idiomTiles = board;
+      rt.idiomChains = findChainableIdiomsOnBoard();
+      rt.idiomActiveWords = rt.idiomChains.map(x => x.w);
+      rt.idiomPicked = [];
+      rt.idiomHintWord = null;
+      rt.idiomHintPath = null;
+      rt.idiomHintStep = 0;
+      const clueEl = document.getElementById('idiom-clue-bar');
+      if (clueEl && !animateDrop) {
+        clueEl.innerHTML = '🔗 <b>成語連珠模式</b>：上下左右相鄰「<b>一筆滑動</b>」或「<b>依序點擊</b>」連 4 字成語，消除後重力掉落！';
+      }
+      renderIdiomBoard();
+    }
+
+    function refillChainIdiomSlots(clearedIndices) {
+      const clearedSet = new Set(clearedIndices);
+      // 1) 鄰近消除震碎相鄰干擾石（若無相鄰石則也震碎場上 1 顆石頭避免卡板！）
+      let shatteredStone = false;
+      for (const ci of clearedIndices) {
+        for (const nb of orthoNeighbors(ci)) {
+          if (rt.idiomTiles[nb] && rt.idiomTiles[nb].stone) {
+            rt.idiomTiles[nb].stone = false; rt.idiomTiles[nb].ch = ''; rt.idiomTiles[nb].word = null;
+            clearedSet.add(nb); shatteredStone = true;
+          }
+        }
+      }
+      if (!shatteredStone) {
+        const anySt = rt.idiomTiles.find(t => t.stone);
+        if (anySt) { anySt.stone = false; anySt.ch = ''; anySt.word = null; clearedSet.add(anySt.id); }
+      }
+
+      // 2) 重力掉落：每一欄（col 0..3）未消除的字塊往下滑到底部！
+      const newBoard = Array(16).fill(null);
+      const emptySlots = [];
+      for (let c = 0; c < 4; c++) {
+        const survivors = [];
+        for (let r = 3; r >= 0; r--) {
+          const idx = r * 4 + c;
+          if (!clearedSet.has(idx) && rt.idiomTiles[idx] && rt.idiomTiles[idx].ch) {
+            survivors.push({ ...rt.idiomTiles[idx], oldRow: r });
+          }
+        }
+        let writeR = 3;
+        for (const s of survivors) {
+          const newIdx = writeR * 4 + c;
+          newBoard[newIdx] = { ...s, id: newIdx, dropped: s.oldRow !== writeR };
+          writeR--;
+        }
+        for (let r = writeR; r >= 0; r--) {
+          emptySlots.push(r * 4 + c);
+        }
+      }
+
+      // 3) 若上方空位能形成 4 格相鄰路徑，直接掉落 1 組全新連珠成語！
+      const existingWords = new Set(newBoard.filter(t => t && t.word).map(t => t.word));
+      const usedChars = new Set(newBoard.filter(t => t && t.ch && !t.stone).map(t => t.ch));
+      const stageCfg = getStageDef('idiom', rt.stageLv);
+      const spawnBomb = (rt.mode === 'pvp' || rt.mode === 'coop' || rt.mode === 'endless' || Math.random() < (stageCfg ? stageCfg.bombRate : 0.25));
+
+      let placedPath = null;
+      if (emptySlots.length >= 4) {
+        const emptySet = new Set(emptySlots);
+        for (const st of shuffle([...emptySlots])) {
+          const cur = [st];
+          const dfsE = () => {
+            if (cur.length === 4) { placedPath = [...cur]; return true; }
+            for (const n of shuffle(orthoNeighbors(cur[cur.length - 1]).filter(x => emptySet.has(x) && !cur.includes(x)))) {
+              cur.push(n);
+              if (dfsE()) return true;
+              cur.pop();
+            }
+            return false;
+          };
+          if (dfsE()) break;
+        }
+      }
+
+      if (placedPath) {
+        const [fresh] = pickFreshIdioms(1, existingWords);
+        existingWords.add(fresh.w);
+        const isGoldW = Math.random() < (rt.buffs.gold2x ? 0.7 : 0.35);
+        const bombPos = spawnBomb && Math.random() < 0.38 ? Math.floor(Math.random() * 4) : -1;
+        [...fresh.w].forEach((ch, ci) => {
+          const idx = placedPath[ci];
+          usedChars.add(ch);
+          newBoard[idx] = { id: idx, ch, word: fresh.w, isGold: isGoldW && ci === 0, bombT: ci === bombPos ? 14 : 0, stone: false, dropped: true };
+        });
+      }
+
+      // 剩餘空位補自然干擾字
+      for (const idx of emptySlots) {
+        if (!newBoard[idx]) {
+          const ch = pickSafeFillerChar(usedChars, existingWords);
+          usedChars.add(ch);
+          newBoard[idx] = { id: idx, ch, word: null, isGold: false, bombT: 0, stone: false, dropped: true };
+        }
+      }
+
+      rt.idiomTiles = newBoard;
+      rt.idiomChains = findChainableIdiomsOnBoard();
+      rt.idiomActiveWords = rt.idiomChains.map(x => x.w);
+
+      // 4) 防卡死保底：若掉落後場上可相鄰連成的成語 < 2 組，立刻觸發重力重整（保底 3 組相鄰成語！）
+      if (rt.idiomChains.length < 2) {
+        const stoneCnt = rt.idiomTiles.filter(t => t.stone).length;
+        buildChainIdiomBoard(true, stoneCnt);
+        showArenaAlert('✨ 重力重整！3 組全新連珠成語降落！');
+      } else {
+        renderIdiomBoard();
+      }
+    }
+
+    function initIdiomBoard() {
+      rt.idiomMode = lobby.idiomMode || 'classic';
+      rt.chainDragging = false;
+      if (rt.idiomMode === 'chain') {
+        buildChainIdiomBoard(false, 0);
+        return;
+      }
+      const picked = pickFreshIdioms(3);
+      // 偶爾插入 1 組「錯題復仇成語」讓孩子複習！
+      if (save.revengeIdiom.length > 0 && Math.random() < 0.45) {
+        const revW = ALL_IDIOMS_MAP.get(save.revengeIdiom[0]);
+        if (revW && !picked.some(x => x.w === revW.w)) picked[0] = { ...revW, isRevenge: true };
+      }
+      const chars = [];
+      picked.forEach((it, idx) => {
+        [...it.w].forEach((ch, ci) => {
+          chars.push({ ch, word: it.w, isGold: idx === 0 && ci === 0 && Math.random() < (rt.buffs.gold2x ? 0.9 : 0.55), bombT: 0, stone: false, isRevenge: Boolean(it.isRevenge) });
+        });
+      });
+      const usedChars = new Set(chars.map(x => x.ch));
+      const activeSet = new Set(picked.map(x => x.w));
+      for (let f = 0; f < 4; f++) {
+        const ch = pickSafeFillerChar(usedChars, activeSet);
+        usedChars.add(ch);
+        chars.push({ ch, word: null, isGold: false, bombT: 0, stone: false });
+      }
+      rt.idiomTiles = shuffle(chars).map((t, i) => ({ ...t, id: i }));
+      rt.idiomActiveWords = picked.map(x => x.w);
+      rt.idiomChains = [];
+      rt.idiomPicked = [];
+      rt.idiomHintWord = null;
+      rt.idiomHintPath = null;
+      rt.idiomHintStep = 0;
+      const clueEl = document.getElementById('idiom-clue-bar');
+      if (clueEl) {
+        clueEl.innerHTML = '✨ 場上隨時藏 <b>3 組正確成語</b>＋4 干擾格（消掉立刻補新字）· <b>⭐×2</b>＝雙倍傷 · 按「💡提示」會標 <b>💡①/💡②</b>！';
+      }
+      renderIdiomBoard();
+    }
+
+    function refillClearedIdiomSlots(clearedIndices) {
+      // 每次消除 4 格：1) 隨機打亂填回位置（避免重複點原 4 格就能連續通關！）
+      // 2) 偵測並清理因共用字被拆散的殘字，確保場上至少存在 2 組完整成語！
+      const clearedSet = new Set(clearedIndices);
+      // 先暫時把本次被清除的 4 格清空，統計剩餘完整成語與殘字
+      clearedIndices.forEach(idx => { rt.idiomTiles[idx] = { id: idx, ch: '', word: null, isGold: false, bombT: 0, stone: false }; });
+
+      const wordCounts = {};
+      rt.idiomTiles.forEach(t => { if (t.word && !t.stone) wordCounts[t.word] = (wordCounts[t.word] || 0) + 1; });
+
+      // 清理任何被拆散的殘字（不足 4 字的 word 轉回空白或干擾槽）
+      const orphanedSlots = [];
+      rt.idiomTiles.forEach((t, idx) => {
+        if (t.word && wordCounts[t.word] < 4) {
+          t.word = null; t.isGold = false; t.bombT = 0; t.isRevenge = false;
+          orphanedSlots.push(idx);
+        }
+      });
+
+      const intactWords = new Set(Object.entries(wordCounts).filter(([, c]) => c === 4).map(([w]) => w));
+      // 決定需要補進幾組新成語（平常補 1 組；若有殘字導致完整成語 < 2 組則補到至少 2 組）
+      const needWords = Math.max(1, 2 - intactWords.size);
+      const stageCfg = getStageDef('idiom', rt.stageLv);
+
+      // 第一組新成語放入打亂後的 4 格（並嚴格確認：照原 4 格順序重複點擊絕不會拼出任何合法成語！）
+      const [fresh1] = pickFreshIdioms(1, intactWords);
+      intactWords.add(fresh1.w);
+      const freshChars = [...fresh1.w];
+      let shuffledCleared = shuffle([...clearedIndices]);
+      for (let tries = 0; tries < 24; tries++) {
+        const mapped = new Map(shuffledCleared.map((tileIdx, ci) => [tileIdx, freshChars[ci]]));
+        const repeatStr = clearedIndices.map(idx => mapped.get(idx)).join('');
+        if (!ALL_IDIOMS_MAP.has(repeatStr)) break;
+        shuffledCleared = tries < 20 ? shuffle([...clearedIndices]) : [...shuffledCleared.slice(1), shuffledCleared[0]];
+      }
+      const isGold1 = Math.random() < (rt.buffs.gold2x ? 0.7 : 0.35);
+      const spawnBomb = (rt.mode === 'pvp' || rt.mode === 'coop' || rt.mode === 'endless' || Math.random() < (stageCfg ? stageCfg.bombRate : 0.25));
+      const bombPos = spawnBomb && Math.random() < 0.42 ? Math.floor(Math.random() * 4) : -1;
+      shuffledCleared.forEach((tileIdx, ci) => {
+        rt.idiomTiles[tileIdx] = {
+          id: tileIdx,
+          ch: freshChars[ci],
+          word: fresh1.w,
+          isGold: isGold1 && ci === 0,
+          bombT: ci === bombPos ? 14 : 0,
+          stone: false
+        };
+      });
+
+      // 若還有殘字且完整成語不足 2 組，從「非完整成語格（殘字＋普通干擾格）」補進新成語！
+      if (needWords >= 2) {
+        const freeSlots = [];
+        rt.idiomTiles.forEach((t, idx) => { if (!t.word && !t.stone) freeSlots.push(idx); });
+        if (freeSlots.length >= 4) {
+          const target4 = shuffle(freeSlots).slice(0, 4);
+          const [fresh2] = pickFreshIdioms(1, intactWords);
+          intactWords.add(fresh2.w);
+          target4.forEach((tileIdx, ci) => {
+            rt.idiomTiles[tileIdx] = { id: tileIdx, ch: [...fresh2.w][ci], word: fresh2.w, isGold: false, bombT: 0, stone: false };
+          });
+        }
+      }
+
+      // 震碎 1 顆干擾石，並為剩餘干擾格（含未被重填的殘字）換上安全干擾字！
+      const st = rt.idiomTiles.find(t => t.stone);
+      if (st) { st.stone = false; st.ch = ''; }
+
+      const usedChars = new Set(rt.idiomTiles.filter(t => t.word).map(t => t.ch));
+      rt.idiomTiles.forEach(t => {
+        if (!t.word && !t.stone && (!t.ch || orphanedSlots.includes(t.id))) {
+          t.ch = pickSafeFillerChar(usedChars, intactWords);
+          usedChars.add(t.ch);
+        }
+      });
+
+      // 最終盤面完整性檢查：確保場上至少存在 2 組完整成語！
+      const finalCounts = {};
+      rt.idiomTiles.forEach(t => { if (t.word && !t.stone) finalCounts[t.word] = (finalCounts[t.word] || 0) + 1; });
+      rt.idiomActiveWords = Object.entries(finalCounts).filter(([, c]) => c === 4).map(([w]) => w);
+      if (rt.idiomActiveWords.length < 2) initIdiomBoard();
+      else renderIdiomBoard();
+    }
+
+    function createsAccidentalIdiom(charSet, activeWordSet) {
+      for (let i = 0; i < ALL_IDIOMS.length; i++) {
+        const w = ALL_IDIOMS[i].w;
+        if (activeWordSet && activeWordSet.has(w)) continue;
+        const c = [...w];
+        if (charSet.has(c[0]) && charSet.has(c[1]) && charSet.has(c[2]) && charSet.has(c[3])) return true;
+      }
+      return false;
+    }
+
+    function pickSafeFillerChar(usedChars, activeWordSet = null) {
+      const pool = (typeof IDIOM_COMMON_CHARS !== 'undefined' && IDIOM_COMMON_CHARS.length) ? IDIOM_COMMON_CHARS : FILLER_CHARS;
+      const cands = shuffle(pool.filter(c => !usedChars.has(c)));
+      for (let i = 0; i < Math.min(cands.length, 45); i++) {
+        const ch = cands[i];
+        const testSet = new Set(usedChars);
+        testSet.add(ch);
+        if (!createsAccidentalIdiom(testSet, activeWordSet)) return ch;
+      }
+      return cands[0] || FILLER_CHARS[Math.floor(Math.random() * FILLER_CHARS.length)];
+    }
+
+    function dropStoneInterference() {
+      const now = performance.now();
+      if (now < rt.immuneUntil) return false;
+      const filler = rt.idiomTiles.find(t => !t.word && !t.stone && !rt.idiomPicked.includes(t.id));
+      if (!filler) return false;
+      filler.stone = true; filler.ch = '🪨';
+      if (rt.idiomMode === 'chain') {
+        rt.idiomChains = findChainableIdiomsOnBoard();
+        rt.idiomActiveWords = rt.idiomChains.map(x => x.w);
+      }
+      rt.immuneUntil = now + 8000; // 8 秒防連續干擾保護！
+      showArenaAlert(rt.idiomMode === 'chain'
+        ? '🪨 敵人投擲干擾石！在旁邊消掉成語即可震碎它（享8秒保護）'
+        : '🪨 敵人投擲干擾石！拼出任意成語即可震碎它（享8秒保護）');
+      renderIdiomBoard();
+      return true;
+    }
+
+    function renderIdiomChainSVG() {
+      const svg = document.getElementById('idiom-chain-svg');
+      if (!svg) return;
+      if (rt.idiomMode !== 'chain' || rt.idiomPicked.length < 2) { svg.innerHTML = ''; return; }
+      const pts = rt.idiomPicked.map(idx => {
+        const col = idx % 4, row = Math.floor(idx / 4);
+        return `${col * 100 + 50},${row * 100 + 50}`;
+      });
+      const dots = rt.idiomPicked.map(idx => {
+        const col = idx % 4, row = Math.floor(idx / 4);
+        return `<circle cx="${col * 100 + 50}" cy="${row * 100 + 50}" r="8" fill="#f59e0b" stroke="#ffffff" stroke-width="3" />`;
+      }).join('');
+      svg.innerHTML = `
+        <polyline points="${pts.join(' ')}" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.78" />
+        <polyline points="${pts.join(' ')}" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+        ${dots}
+      `;
+    }
+
+    function renderIdiomBoard() {
+      const slotsEl = document.getElementById('idiom-slots');
+      slotsEl.innerHTML = [0,1,2,3].map(i => {
+        const ti = rt.idiomPicked[i];
+        const ch = ti !== undefined ? rt.idiomTiles[ti].ch : '';
+        return `<div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 ${ch ? 'bg-amber-200 border-[#5b21b6] text-[#4c1d95]' : 'bg-white border-dashed border-violet-300 text-slate-300'} flex items-center justify-center text-lg sm:text-xl font-black shadow-inner">${ch || '？'}</div>`;
+      }).join('');
+
+      const grid = document.getElementById('idiom-grid');
+      const hwChars = rt.idiomHintWord ? [...rt.idiomHintWord] : null;
+      const isChain = rt.idiomMode === 'chain';
+      const lastPicked = rt.idiomPicked.length ? rt.idiomPicked[rt.idiomPicked.length - 1] : -1;
+
+      grid.innerHTML = rt.idiomTiles.map((t, idx) => {
+        const pickedPos = rt.idiomPicked.indexOf(idx);
+        const isPicked = pickedPos >= 0;
+        const isHint1 = isChain
+          ? (rt.idiomHintPath && rt.idiomHintStep >= 1 && rt.idiomHintPath[0] === idx && !isPicked)
+          : (hwChars && rt.idiomHintStep >= 1 && t.word === rt.idiomHintWord && t.ch === hwChars[0] && !isPicked);
+        const isHint2 = isChain
+          ? (rt.idiomHintPath && rt.idiomHintStep >= 2 && rt.idiomHintPath[1] === idx && !isPicked && !isHint1)
+          : (hwChars && rt.idiomHintStep >= 2 && t.word === rt.idiomHintWord && t.ch === hwChars[1] && !isPicked && !isHint1);
+        const isAdjCandidate = isChain && lastPicked >= 0 && !isPicked && !t.stone && isOrthoAdj(lastPicked, idx);
+        const dropCls = t.dropped ? 'tile-drop ' : '';
+
+        if (t.stone) {
+          return `<button disabled class="${dropCls}h-full min-h-0 overflow-hidden rounded-2xl bg-slate-500 border-2 border-slate-700 relative flex items-center justify-center opacity-90 shadow-inner" title="敵人投擲的干擾石！消除成語即可震碎它！">
+            <span class="text-xl sm:text-2xl leading-none">🪨</span>
+            <span class="absolute bottom-0.5 inset-x-1 text-center text-[8.5px] sm:text-[9.5px] font-black text-amber-100 leading-none truncate">${isChain ? '鄰消碎石' : '消成語碎石'}</span>
+          </button>`;
+        }
+        let cls = `${dropCls}joy-btn h-full min-h-0 overflow-hidden rounded-2xl flex items-center justify-center relative font-black transition `;
+        if (isPicked) cls += isChain ? 'bg-amber-300 text-[#451a03] scale-95 ring-[3px] ring-amber-500 border-amber-700' : 'bg-violet-600 text-white scale-95 ring-2 ring-yellow-300';
+        else if (isHint1 || isHint2) cls += 'bg-gradient-to-b from-violet-200 to-fuchsia-200 text-[#4c1d95] border-[#6d28d9] hint-tile';
+        else if (t.bombT > 0) cls += 'bg-gradient-to-b from-rose-200 to-rose-300 text-rose-950 border-rose-600';
+        else if (t.isGold) cls += 'bg-gradient-to-b from-pink-100 to-amber-100 text-[#881337] border-rose-400 gold-tile';
+        else if (isAdjCandidate) cls += 'bg-gradient-to-b from-amber-50 to-yellow-100 text-slate-900 ring-2 ring-amber-300';
+        else cls += 'bg-gradient-to-b from-white to-violet-50 text-slate-900 hover:bg-amber-50';
+        return `
+          <button data-itile="${idx}" class="${cls}">
+            ${isPicked ? `<span class="absolute top-0.5 left-1.5 text-[10px] font-black ${isChain ? 'text-rose-700' : 'text-yellow-200'}">${pickedPos + 1}</span>` : ''}
+            ${isHint1 ? `<span class="absolute top-0.5 left-1 rounded-md bg-violet-600 px-1 text-[9px] font-black text-white">💡①</span>` : ''}
+            ${isHint2 ? `<span class="absolute top-0.5 left-1 rounded-md bg-fuchsia-600 px-1 text-[9px] font-black text-white">💡②</span>` : ''}
+            ${t.isGold && !isHint1 && !isHint2 ? `<span class="absolute top-0.5 right-1 rounded bg-rose-500 px-1 text-[9px] font-black text-white">⭐×2</span>` : ''}
+            ${t.bombT > 0 ? `<span data-bomb-badge="${idx}" class="absolute top-0.5 right-1 text-[10px] text-rose-700 font-black">💣${Math.ceil(t.bombT)}</span>` : ''}
+            ${t.isRevenge ? `<span class="absolute bottom-0.5 right-1 text-[9px]">👾</span>` : ''}
+            <span class="text-xl sm:text-2xl leading-none">${t.ch}</span>
+          </button>`;
+      }).join('');
+
+      // 清除 dropped 動畫旗標（只播放一次掉落動畫）
+      rt.idiomTiles.forEach(t => { if (t.dropped) t.dropped = false; });
+
+      grid.querySelectorAll('[data-itile]').forEach(btn => {
+        const tileIdx = Number(btn.dataset.itile);
+        if (isChain) {
+          btn.onpointerdown = (e) => { e.preventDefault(); onChainPointerDown(tileIdx); };
+        } else {
+          btn.onclick = () => onTapIdiomTile(tileIdx);
+        }
+      });
+      renderIdiomChainSVG();
+      const hBtn = document.getElementById('idiom-hint-btn');
+      if (hBtn) hBtn.textContent = (rt.idiomHintWord && rt.idiomHintStep === 1) ? '💡 再提示②(15)' : '💡 提示①(25)';
+    }
+
+    function onChainPointerDown(idx) {
+      if (!rt.active || performance.now() < rt.stunUntil) return;
+      const t = rt.idiomTiles[idx];
+      if (!t || t.stone) return;
+      sfx.unlock(); sfx.playClick();
+      rt.chainDragging = true;
+
+      const len = rt.idiomPicked.length;
+      if (len === 0) {
+        rt.idiomPicked = [idx];
+      } else if (rt.idiomPicked[len - 1] === idx) {
+        // 點擊最後一格 ➔ 退回一步
+        rt.idiomPicked.pop();
+        rt.chainDragging = false;
+      } else if (!rt.idiomPicked.includes(idx) && isOrthoAdj(rt.idiomPicked[len - 1], idx)) {
+        // 點擊與末端上下左右相鄰的格子 ➔ 延續連線！
+        rt.idiomPicked.push(idx);
+      } else {
+        // 點擊不相鄰的格 ➔ 改從該格重新開始連！
+        rt.idiomPicked = [idx];
+      }
+      renderIdiomBoard();
+      if (rt.idiomPicked.length === 4) {
+        rt.chainDragging = false;
+        resolvePickedIdiom();
+      }
+    }
+
+    function onChainPointerMove(e) {
+      if (!rt.chainDragging || rt.idiomMode !== 'chain' || !rt.active || performance.now() < rt.stunUntil) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const btn = el ? el.closest('[data-itile]') : null;
+      if (!btn) return;
+      const idx = Number(btn.dataset.itile);
+      const len = rt.idiomPicked.length;
+      if (len === 0 || rt.idiomPicked[len - 1] === idx) return;
+      // 往回滑到倒數第二格 ➔ 流暢退回一格！
+      if (len >= 2 && rt.idiomPicked[len - 2] === idx) {
+        sfx.playClick();
+        rt.idiomPicked.pop();
+        renderIdiomBoard();
+        return;
+      }
+      if (!rt.idiomPicked.includes(idx) && isOrthoAdj(rt.idiomPicked[len - 1], idx) && len < 4) {
+        sfx.playClick();
+        rt.idiomPicked.push(idx);
+        renderIdiomBoard();
+        if (rt.idiomPicked.length === 4) {
+          rt.chainDragging = false;
+          resolvePickedIdiom();
+        }
+      }
+    }
+
+    function onTapIdiomTile(idx) {
+      if (!rt.active || performance.now() < rt.stunUntil) return;
+      sfx.unlock(); sfx.playClick();
+      const pos = rt.idiomPicked.indexOf(idx);
+      if (pos >= 0) {
+        rt.idiomPicked.splice(pos, 1);
+        renderIdiomBoard();
+        return;
+      }
+      if (rt.idiomPicked.length >= 4) return;
+      rt.idiomPicked.push(idx);
+      renderIdiomBoard();
+      if (rt.idiomPicked.length === 4) resolvePickedIdiom();
+    }
+
+    function resolvePickedIdiom() {
+      const word = rt.idiomPicked.map(i => rt.idiomTiles[i].ch).join('');
+      const found = ALL_IDIOMS_MAP.get(word);
+      if (found) {
+        const usedGold = rt.idiomPicked.some(i => rt.idiomTiles[i].isGold);
+        const defusedBomb = rt.idiomPicked.some(i => rt.idiomTiles[i].bombT > 0);
+        const wasRevenge = rt.idiomPicked.some(i => rt.idiomTiles[i].isRevenge) || save.revengeIdiom.includes(word);
+        if (!save.collectedIdioms.includes(word)) { save.collectedIdioms.push(word); persistSave(); }
+        if (wasRevenge) {
+          save.revengeIdiom = save.revengeIdiom.filter(w => w !== word); persistSave();
+          showArenaAlert(`👾 復仇成語「${word}」徹底收服！額外傷害 +35%！`);
+        }
+        rt.matchReview.idiomsDone.push(found);
+        document.getElementById('idiom-clue-bar').innerHTML = `✅ <b class="text-emerald-700">${found.w}</b>：${found.d}`;
+
+        let dmg = rt.idiomMode === 'chain' ? 185 : 165;
+        if (usedGold) dmg = Math.round(dmg * (rt.buffs.gold2x ? 2.1 : 1.75));
+        if (defusedBomb) dmg = Math.round(dmg * 1.3);
+        if (wasRevenge) dmg = Math.round(dmg * 1.35);
+        const cleared = [...rt.idiomPicked];
+        rt.idiomPicked = [];
+        rt.idiomHintWord = null;
+        rt.idiomHintPath = null;
+        rt.idiomHintStep = 0;
+        if (rt.idiomMode === 'chain') refillChainIdiomSlots(cleared);
+        else refillClearedIdiomSlots(cleared);
+        executePlayerAttack(dmg, { isUlt: usedGold || defusedBomb, label: `📜 ${word}`, sendInterference: true });
+      } else {
+        // 答錯 1 秒小停頓＋斷連擊（防亂點，絕不扣血！）
+        rt.idiomPicked = [];
+        renderIdiomBoard();
+        triggerWrongStun();
+      }
+    }
+
+    // ============================================================================
+    // ⚡ MATH MAGIC UI & INTERACTIVE 24-POINT CARD MERGER
+    // ============================================================================
+    function loadNextMathLight(forceShield = false) {
+      let revItem = null;
+      if (!forceShield && save.revengeMath.length > 0 && Math.random() < 0.25) {
+        revItem = save.revengeMath[0];
+        sfx.speak('revenge');
+      }
+      const effTier = getEffectiveMathTier();
+      rt.curMathQ = genMathLightQuestion(effTier, forceShield, revItem);
+      const q = rt.curMathQ;
+      document.getElementById('math-q-tag').textContent = q.tag;
+      document.getElementById('math-q-tag').className = `inline-block rounded-full px-2.5 py-0.5 text-[10px] font-black text-white ${q.kind === 'shield' ? 'bg-amber-500' : q.isRevenge ? 'bg-rose-600' : 'bg-emerald-500'}`;
+      document.getElementById('math-q-text').textContent = q.text;
+      document.getElementById('math-q-hint').textContent = q.hint;
+
+      const grid = document.getElementById('math-options-grid');
+      const frozenIdx = performance.now() < rt.freezeUntil ? rt.freezeIdx : -1;
+      grid.innerHTML = q.opts.map((opt, idx) => {
+        const isFro = idx === frozenIdx;
+        return `<button data-mopt="${idx}" ${isFro ? 'disabled' : ''} class="joy-btn rounded-2xl ${isFro ? 'bg-sky-200 text-sky-700' : 'bg-gradient-to-b from-white to-amber-50 text-slate-900 hover:bg-amber-100'} text-base sm:text-xl font-black px-2 py-2 flex items-center justify-center">
+          ${isFro ? '❄️ 凍結' : opt}
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('[data-mopt]').forEach(btn => {
+        btn.onclick = () => onAnswerMathLight(Number(btn.dataset.mopt));
+      });
+    }
+
+    function onAnswerMathLight(idx) {
+      if (!rt.active || performance.now() < rt.stunUntil) return;
+      sfx.unlock();
+      const q = rt.curMathQ;
+      const chosen = q.opts[idx];
+      if (chosen === q.ans) {
+        if (q.isRevenge) {
+          save.revengeMath.shift(); persistSave();
+          showArenaAlert('👾 錯題復仇小怪擊破！額外傷害 +40%！');
+        }
+        if (save.dda && rt.mode !== 'pvp') {
+          rt.ddaStreakOk++; rt.ddaStreakBad = 0;
+          if (rt.ddaStreakOk >= 3) { rt.ddaLevel = Math.min(4, rt.ddaLevel + 1); rt.ddaStreakOk = 0; }
+        }
+        const isShieldAtk = q.kind === 'shield';
+        const baseDmg = isShieldAtk ? 185 : q.isRevenge ? 175 : 120;
+        executePlayerAttack(baseDmg, { isUlt: false, shieldBreakBonus: isShieldAtk, label: isShieldAtk ? '🛡️ 碎盾魔彈' : '⚡ 算術彈' });
+        loadNextMathLight(rt.oppShield > 0 && Math.random() < 0.65);
+      } else {
+        if (!q.isRevenge && q.kind !== 'shield' && save.revengeMath.length < 15 && !save.revengeMath.some(x => x.text === q.text)) {
+          save.revengeMath.push({ kind: q.kind, text: q.text, hint: q.hint, ans: q.ans, exp: q.exp || '', opts: q.opts });
+          persistSave(); updateHeaderBadges();
+        }
+        if (save.dda && rt.mode !== 'pvp') {
+          rt.ddaStreakBad++; rt.ddaStreakOk = 0;
+          if (rt.ddaStreakBad >= 2) { rt.ddaLevel = Math.max(1, rt.ddaLevel - 1); rt.ddaStreakBad = 0; }
+        }
+        triggerWrongStun();
+      }
+    }
+
+    function loadNextSynthPuzzle() {
+      const effTier = getEffectiveMathTier();
+      rt.synthPuzzle = genSynthPuzzle(effTier);
+      rt.synthCards = rt.synthPuzzle.nums.map((v, i) => ({ id: i, f: mkF(v), expr: String(v), k: String(v) }));
+      rt.synthSelIdx = null; rt.synthOp = null; rt.synthHistory = [];
+      renderSynthBoard();
+    }
+
+    function renderSynthBoard() {
+      document.getElementById('synth-target-val').textContent = String(rt.synthPuzzle.target);
+      const row = document.getElementById('synth-cards-row');
+      row.innerHTML = rt.synthCards.map((c, idx) => {
+        const isSel = rt.synthSelIdx === idx;
+        return `<button data-scard="${idx}" class="joy-btn min-w-[78px] sm:min-w-[100px] h-20 sm:h-24 rounded-2xl px-3 flex flex-col items-center justify-center ${isSel ? 'bg-amber-300 ring-4 ring-rose-500 scale-105' : 'bg-white hover:bg-amber-50'}">
+          <span class="text-3xl sm:text-4xl font-black text-[#4c1d95]">${fmtF(c.f)}</span>
+          ${c.expr !== fmtF(c.f) ? `<span class="text-[10px] font-bold text-slate-500 truncate max-w-[88px]">${c.expr}</span>` : ''}
+        </button>`;
+      }).join('');
+      row.querySelectorAll('[data-scard]').forEach(b => b.onclick = () => onTapSynthCard(Number(b.dataset.scard)));
+
+      document.querySelectorAll('.synth-op-btn').forEach(b => {
+        const active = b.dataset.op === rt.synthOp;
+        b.classList.toggle('ring-4', active); b.classList.toggle('ring-rose-500', active);
+      });
+      const prev = document.getElementById('synth-expr-preview');
+      if (rt.synthSelIdx !== null && rt.synthOp) {
+        const sym = rt.synthOp === '*' ? '×' : rt.synthOp === '/' ? '÷' : rt.synthOp;
+        prev.textContent = `已選【${fmtF(rt.synthCards[rt.synthSelIdx].f)} ${sym} ？】— 請點第二張卡片合併！`;
+      } else if (rt.synthSelIdx !== null) {
+        prev.textContent = `已選【${fmtF(rt.synthCards[rt.synthSelIdx].f)}】— 請點下方的 ＋ － × ÷！`;
+      } else {
+        prev.textContent = `還剩 ${rt.synthCards.length} 張牌，必須全部合併成 ${rt.synthPuzzle.target}！`;
+      }
+    }
+
+    function onTapSynthCard(idx) {
+      if (!rt.active || performance.now() < rt.stunUntil) return;
+      sfx.unlock(); sfx.playClick();
+      if (rt.synthSelIdx === null) { rt.synthSelIdx = idx; renderSynthBoard(); return; }
+      if (rt.synthSelIdx === idx) { rt.synthSelIdx = null; rt.synthOp = null; renderSynthBoard(); return; }
+      if (!rt.synthOp) { rt.synthSelIdx = idx; renderSynthBoard(); return; }
+
+      const a = rt.synthCards[rt.synthSelIdx], b = rt.synthCards[idx];
+      const res = opF(a.f, b.f, rt.synthOp);
+      if (!res) { triggerWrongStun(); return; }
+      rt.synthHistory.push(rt.synthCards.map(x => ({ ...x })));
+      const sym = rt.synthOp === '*' ? '×' : rt.synthOp === '/' ? '÷' : rt.synthOp;
+      const newCard = {
+        id: Date.now(), f: res,
+        expr: rt.synthCards.length === 2 ? `${a.expr} ${sym} ${b.expr}` : `(${a.expr} ${sym} ${b.expr})`,
+        k: canonCombine(rt.synthOp, a.k || a.expr, b.k || b.expr)
+      };
+      rt.synthCards = rt.synthCards.filter((_, k) => k !== rt.synthSelIdx && k !== idx);
+      rt.synthCards.push(newCard);
+      rt.synthSelIdx = null; rt.synthOp = null;
+
+      if (rt.synthCards.length === 1) {
+        const finalC = rt.synthCards[0];
+        if (finalC.f.d === 1 && finalC.f.n === rt.synthPuzzle.target) {
+          // 依標準化鍵值（忽略加法／乘法交換律重複！）判斷是否為真正「✨ 創意解法」！
+          const canonKeys = rt.synthPuzzle.canonKeys || [];
+          const isCreative = (canonKeys.length >= 2 && finalC.k !== canonKeys[0])
+                          || (finalC.expr.includes('÷') && rt.synthPuzzle.sols[0] && !rt.synthPuzzle.sols[0].includes('÷'));
+          // 提高 24 點大招威力：3 張牌 380、4 張牌 600！
+          const baseUltDmg = rt.synthPuzzle.nums.length === 4 ? 600 : 380;
+          const dmg = Math.round(baseUltDmg * (isCreative ? (rt.buffs.gold2x ? 1.45 : 1.25) : 1.0));
+          rt.matchReview.mathAlts.push({
+            nums: rt.synthPuzzle.nums, target: rt.synthPuzzle.target,
+            mine: finalC.expr, mineKey: finalC.k,
+            sols: rt.synthPuzzle.sols, canonKeys
+          });
+          if (isCreative) {
+            rt.matchReview.creativeCount++;
+            sfx.speak('creative');
+            showArenaAlert(`✨ 創意解法【${finalC.expr}】！傷害 +25% 爆擊！`);
+          }
+          executePlayerAttack(dmg, { isUlt: true, shieldBreakBonus: true, label: isCreative ? '✨ 創意24點砲' : '🔥 合成大招' });
+          loadNextSynthPuzzle();
+          return;
+        } else {
+          // 剩最後一張但不等於目標 -> 自動重置這題＋1秒微停頓
+          triggerWrongStun();
+          rt.synthCards = rt.synthPuzzle.nums.map((v, i) => ({ id: i, f: mkF(v), expr: String(v), k: String(v) }));
+          rt.synthHistory = [];
+        }
+      }
+      renderSynthBoard();
+    }
+
+    // ============================================================================
+    // ⚔️ COMBAT RESOLUTION, ANTI-SNOWBALL, CO-OP ROLES & VISUAL EFFECTS
+    // ============================================================================
+    function getEffectiveMathTier() {
+      if (rt.mode === 'pvp' && rt.handicapSide === 'opp') return 3; // 讓分給對方 ➔ 自己打高階
+      if (rt.mode === 'pvp' && rt.handicapSide === 'me') return 1;  // 自己受讓 ➔ 溫和階
+      if (rt.mode === 'endless') return Math.min(4, 1 + Math.floor(rt.endlessFloor / 2));
+      if (save.dda && rt.mode === 'stage') return rt.ddaLevel;
+      const st = getStageDef('math', rt.stageLv);
+      return st ? st.diff : 2;
+    }
+
+    function triggerWrongStun() {
+      rt.combo = 0;
+      rt.stunUntil = performance.now() + 1000;
+      sfx.playWrong();
+      const b = document.getElementById('stun-banner');
+      b.classList.remove('hidden');
+      setTimeout(() => b.classList.add('hidden'), 1000);
+      updateBattleHUD();
+    }
+
+    function executePlayerAttack(rawDmg, opts = {}) {
+      const now = performance.now();
+      rt.combo++;
+      rt.maxCombo = Math.max(rt.maxCombo, rt.combo);
+      rt.matchReview.totalHits++;
+
+      // 角色特性＋學院段位被動（PvP 不套用段位加成，保持公平！）＋連擊＋過載＋肉鴿天賦＋Co-op 分工倍率！
+      const rankPerk = rt.mode === 'pvp' ? { dmgMult: 1 } : getRankInfo().cur;
+      let dmg = Math.round(rawDmg * (rankPerk.dmgMult || 1));
+      if (opts.isUlt) dmg = Math.round(dmg * rt.mage.ultMult);
+      if (rt.combo >= 3) dmg = Math.round(dmg * (1 + Math.min(0.5, (rt.combo - 2) * 0.12)));
+      if (now < rt.overloadUntil) dmg = Math.round(dmg * 1.75);
+      if (rt.buffs.dmg20) dmg = Math.round(dmg * (1 + 0.2 * rt.buffs.dmg20));
+      if (rt.buffs.heal12 && rt.combo % 3 === 0) {
+        rt.myHp = Math.min(rt.myMaxHp, rt.myHp + Math.round(rt.myMaxHp * 0.1));
+      }
+
+      // MP 集氣（含反滾雪球：落後對手 >= 15% 血自動獲得 +30% 逆轉集氣！）
+      const behindBoost = (rt.mode === 'pvp' && (rt.myHp / rt.myMaxHp) < (rt.oppHp / rt.oppMaxHp) - 0.15) ? 1.3 : 1.0;
+      const handicapMp = (rt.mode === 'pvp' && rt.handicapSide === 'me') ? 1.2 : 1.0;
+      const buffMp = rt.buffs.mp30 ? 1.3 : 1.0;
+      const mpGain = Math.round((opts.isUlt ? 28 : 18) * rt.mage.mpGainMult * behindBoost * handicapMp * buffMp);
+      rt.myMp = Math.min(100, rt.myMp + mpGain);
+
+      if (rt.combo === 3 || rt.combo === 6) sfx.speak('combo');
+      if (opts.isUlt) sfx.playUlt();
+      else if (rt.subject === 'idiom') sfx.playIdiomPop(rt.combo);
+      else sfx.playCast();
+
+      // 視覺飛行法術彈！
+      spawnSpellVFX('right', opts.isUlt ? '🔥💥' : rt.subject === 'math' ? '⚡' : '📜✨');
+
+      if (rt.mode === 'pvp') {
+        // 線上 1v1：附帶回合編號，絕不憑本機預估血量結束回合（以受擊方 pvp_hp / pvp_ko 為準！）
+        const sendInterf = (rt.combo > 0 && rt.combo % 3 === 0);
+        mpSend({ t: 'pvp_atk', roundId: rt.pvpRoundId, dmg, label: opts.label || '魔法', interf: sendInterf });
+        applyDamageToOppLocal(dmg, opts.shieldBreakBonus, opts.label);
+      } else if (rt.mode === 'coop') {
+        // 🤝 2P 合作打魔王：房主為魔王血盾唯一權威；訪客只送出攻擊，等房主廣播 coop_state！
+        let finalDmg = dmg;
+        let shieldDmg = dmg;
+        if (rt.coopRole === 'breaker' && rt.oppShield > 0) shieldDmg = Math.round(dmg * 2.8);
+        else if (rt.coopRole === 'attacker' && rt.oppShield <= 0) finalDmg = Math.round(dmg * 1.65);
+        if (mp.role === 'host') {
+          applyDamageToOppLocal(finalDmg, opts.shieldBreakBonus || (rt.coopRole === 'breaker'), opts.label, shieldDmg);
+          broadcastCoopState();
+        } else {
+          mpSend({ t: 'coop_atk', dmg: finalDmg, shieldDmg, nick: save.nick, label: opts.label || '魔法', isBreak: opts.shieldBreakBonus || (rt.coopRole === 'breaker') });
+          spawnDamageFloat('right', `${opts.label ? opts.label + ' ' : ''}-${finalDmg}`, '#f59e0b');
+          shakeEl('p2-avatar');
+        }
+      } else {
+        applyDamageToOppLocal(dmg, opts.shieldBreakBonus, opts.label);
+      }
+      updateBattleHUD();
+    }
+
+    function broadcastCoopState(alertTxt = '') {
+      if (rt.mode !== 'coop' || mp.role !== 'host') return;
+      mpSend({
+        t: 'coop_state',
+        hp: rt.oppHp, maxHp: rt.oppMaxHp,
+        sh: rt.oppShield, shMax: rt.oppShieldMax,
+        alert: alertTxt
+      });
+    }
+
+    function applyDamageToOppLocal(dmg, isShieldBreak = false, label = '', customShieldDmg = null) {
+      let rem = dmg;
+      if (rt.oppShield > 0) {
+        const sHit = customShieldDmg !== null ? customShieldDmg : (isShieldBreak ? Math.round(dmg * 2.6) : Math.round(dmg * 0.55));
+        rt.oppShield = Math.max(0, rt.oppShield - sHit);
+        spawnDamageFloat('right', `🛡️-${sHit}`, '#38bdf8');
+        if (rt.oppShield <= 0) {
+          sfx.playShieldBreak();
+          sfx.speak('shield_brk');
+          showArenaAlert('💥 護盾碎裂！快趁現在全力輸出！');
+        }
+        rem = Math.round(dmg * 0.25);
+      }
+      if (rt.mode === 'pvp') {
+        // PvP 僅作樂觀動畫預覽（最少保留 1 滴血），真正 KO 必由受擊方回傳 pvp_ko 結算！
+        rt.oppHp = Math.max(1, rt.oppHp - rem);
+      } else {
+        rt.oppHp = Math.max(0, rt.oppHp - rem);
+      }
+      spawnDamageFloat('right', `${label ? label + ' ' : ''}-${rem}`, '#ef4444');
+      shakeEl('p2-avatar');
+
+      if (rt.oppHp <= 0 && rt.active) {
+        if (rt.mode === 'pvp') {
+          return; // PvP 絕不在此結算，等待受擊方 pvp_ko！
+        } else if (rt.mode === 'coop') {
+          if (mp.role === 'host') {
+            broadcastCoopState();
+            mpSend({ t: 'coop_win' });
+            finishBattle(true, '🤝 你和夥伴默契滿分，聯手擊倒終極大魔王！');
+          }
+        } else if (rt.mode === 'endless') {
+          onEndlessFloorClear();
+        } else if (rt.mode === 'stage' && rt.stageWave < rt.stageTotalWaves) {
+          // 🔥 第 2～3 章雙波連戰：擊敗前鋒後迎戰本關主將！
+          rt.stageWave++;
+          const st = getStageDef(rt.subject, rt.stageLv);
+          rt.myHp = Math.min(rt.myMaxHp, rt.myHp + Math.round(rt.myMaxHp * 0.15));
+          rt.oppName = st.name; rt.oppImg = st.img;
+          rt.oppMaxHp = st.hp; rt.oppHp = st.hp;
+          rt.oppShield = st.hasShield ? Math.round(st.hp * 0.24) : 0; rt.oppShieldMax = rt.oppShield || 240;
+          rt.oppAtk = st.atk; rt.oppAtkCd = st.cd; rt.oppAtkT = 0;
+          sfx.setBgm(st.isBoss ? 'boss' : 'battle');
+          sfx.speak(st.isBoss ? 'boss' : 'battle_go');
+          showArenaAlert(`🔥 第 2/2 波強敵【${st.name}】降臨！（已自動回復 15% 魔力血量）`);
+          if (rt.subject === 'math' && rt.oppShield > 0) loadNextMathLight(true);
+          updateBattleHUD();
+        } else {
+          finishBattle(true, `🎉 成功擊敗【${rt.oppName}】！`);
+        }
+      }
+    }
+
+    function receiveDamageOnSelf(rawDmg, fromLabel = '敵人攻擊', withInterf = false) {
+      if (!rt.active) return;
+      let dmg = rawDmg;
+      if (rt.myShield > 0) {
+        const absorb = Math.min(rt.myShield, dmg);
+        rt.myShield -= absorb;
+        dmg -= absorb;
+        spawnDamageFloat('left', `🛡️格擋${absorb}`, '#38bdf8');
+        // 若敵人被護盾檔下，反彈 35% 傷害！（Co-op 訪客改送給房主處理）
+        if (absorb > 0 && rt.mode !== 'pvp') {
+          const refD = Math.round(absorb * 0.35);
+          if (rt.mode === 'coop' && mp.role === 'guest') {
+            mpSend({ t: 'coop_atk', dmg: refD, shieldDmg: refD, nick: save.nick, label: '🛡️護盾反彈', isBreak: false });
+          } else {
+            rt.oppHp = Math.max(1, rt.oppHp - refD);
+            if (rt.mode === 'coop' && mp.role === 'host') broadcastCoopState();
+          }
+          spawnDamageFloat('right', `反彈-${refD}`, '#06b6d4');
+        }
+      }
+      if (dmg > 0) {
+        rt.myHp = Math.max(0, rt.myHp - dmg);
+        spawnSpellVFX('left', '💥');
+        spawnDamageFloat('left', `-${dmg}`, '#f43f5e');
+        shakeEl('p1-avatar');
+        sfx.playHit();
+      }
+      // 溫和干擾（含 8 秒防連續干擾免疫保護！）
+      if (withInterf) {
+        if (rt.subject === 'idiom') {
+          dropStoneInterference();
+        } else if (performance.now() >= rt.freezeUntil && performance.now() >= rt.immuneUntil) {
+          rt.freezeUntil = performance.now() + 4000;
+          rt.immuneUntil = performance.now() + 12000;
+          rt.freezeIdx = Math.floor(Math.random() * 4);
+          document.getElementById('freeze-notice').classList.remove('hidden');
+          if (rt.curMathQ) loadNextMathLight(false);
+          setTimeout(() => { document.getElementById('freeze-notice').classList.add('hidden'); if (rt.active && rt.subject === 'math' && rt.curMathQ) loadNextMathLight(false); }, 4100);
+        }
+      }
+      if (rt.mode === 'pvp') mpSend({ t: 'pvp_hp', roundId: rt.pvpRoundId, hp: rt.myHp, maxHp: rt.myMaxHp, sh: rt.myShield });
+      updateBattleHUD();
+
+      if (rt.myHp <= 0 && rt.active) {
+        if (rt.mode === 'pvp') {
+          mpSend({ t: 'pvp_ko', roundId: rt.pvpRoundId });
+          finishPvpRound(false);
+        } else if (rt.mode === 'coop') {
+          if (mp.role === 'host') {
+            mpSend({ t: 'coop_lose', who: save.nick || '房主' });
+            finishBattle(false, `💔 房主【${save.nick || '房主'}】魔力耗盡！合作挑戰差一點就過關了！`);
+          } else {
+            rt.active = false;
+            closeParryOverlay();
+            mpSend({ t: 'coop_down', who: save.nick || '夥伴' });
+          }
+        } else {
+          finishBattle(false, '魔力耗盡囉！看看下方的解題秘笈再來挑戰吧！');
+        }
+      }
+    }
+
+    function finishPvpRound(iWon) {
+      if (!rt.active) return;
+      rt.active = false;
+      closeParryOverlay();
+      clearTimeout(rt.nextRoundTimer); rt.nextRoundTimer = null;
+      if (iWon) rt.bo3My++; else rt.bo3Opp++;
+      if (rt.bo3My >= 2 || rt.bo3Opp >= 2) {
+        finishBattle(rt.bo3My >= 2, `⚔️ 線上 BO3 對決最終比數 ${rt.bo3My} : ${rt.bo3Opp}！`);
+      } else {
+        showArenaAlert(`${iWon ? '🎉 拿下這回合！' : '😤 對手扳回一城！'} 目前 ${rt.bo3My} : ${rt.bo3Opp}，3秒後下一局！`);
+        rt.nextRoundTimer = setTimeout(() => {
+          rt.nextRoundTimer = null;
+          if (!mp.conn || !mp.conn.open) return;
+          startMatchCore({ mode:'pvp', subject: rt.subject, keepBo3: true });
+        }, 2600);
+      }
+    }
+
+    // ============================================================================
+    // ⚡ 2×4 FILL-IN-THE-BLANK「完美反擊 (PARRY / COUNTER)」SYSTEM!
+    // ============================================================================
+    function genIdiomParry() {
+      const pool = getActiveIdiomPool();
+      const it = pool[Math.floor(Math.random() * pool.length)] || ALL_IDIOMS[0];
+      const chars = [...it.w];
+      // Pick 2 distinct positions (prefer distinct chars so 8 tiles have zero ambiguity)
+      const pairs = [];
+      for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) if (chars[i] !== chars[j]) pairs.push([i, j]);
+      const [b1, b2] = pairs.length ? pairs[Math.floor(Math.random() * pairs.length)] : [0, 2];
+      const ans1 = chars[b1], ans2 = chars[b2];
+      const used = new Set(chars);
+      const fakes = shuffle(FILLER_CHARS.filter(c => !used.has(c))).slice(0, 6);
+      const tiles = shuffle([ans1, ans2, ...fakes]);
+      return {
+        kind: 'idiom',
+        word: it.w,
+        clue: `💡 意思：${it.d}`,
+        answerText: `${it.w}（${it.d}）`,
+        tiles,
+        tokens: chars.map((ch, i) => i === b1 ? { blank: 0 } : i === b2 ? { blank: 1 } : { text: ch }),
+        check: (v1, v2) => v1 === ans1 && v2 === ans2
+      };
+    }
+
+    function genMathParry(tier) {
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const mode = Math.floor(Math.random() * 4);
+        let a, b, tokens, answerText, check;
+        if (mode === 0) {
+          // [①] × [②] = product（嚴格保證 a !== b！）
+          a = 3 + Math.floor(Math.random() * (tier >= 3 ? 9 : 7));
+          b = 3 + Math.floor(Math.random() * (tier >= 3 ? 9 : 7));
+          if (a === b) b = a + 1;
+          const prod = a * b;
+          tokens = [{ blank: 0 }, { text: '×' }, { blank: 1 }, { text: `= ${prod}` }];
+          answerText = `${a} × ${b} = ${prod}`;
+          check = (v1, v2) => Number(v1) * Number(v2) === prod;
+        } else if (mode === 1) {
+          // k × [①] + [②] = res（嚴格保證 a !== b！）
+          const k = 2 + Math.floor(Math.random() * 4);
+          a = 3 + Math.floor(Math.random() * 7);
+          b = 2 + Math.floor(Math.random() * 9);
+          if (a === b) b = a + 1;
+          const res = k * a + b;
+          tokens = [{ text: `${k} ×` }, { blank: 0 }, { text: '＋' }, { blank: 1 }, { text: `= ${res}` }];
+          answerText = `${k} × ${a} + ${b} = ${res}`;
+          check = (v1, v2) => k * Number(v1) + Number(v2) === res;
+        } else if (mode === 2) {
+          // [①] ÷ [②] = q（a = b*q 且 q>=3，天然 a !== b！）
+          b = 3 + Math.floor(Math.random() * 7);
+          const q = 3 + Math.floor(Math.random() * 7);
+          a = b * q;
+          tokens = [{ blank: 0 }, { text: '÷' }, { blank: 1 }, { text: `= ${q}` }];
+          answerText = `${a} ÷ ${b} = ${q}`;
+          check = (v1, v2) => Number(v2) !== 0 && Number(v1) / Number(v2) === q;
+        } else {
+          // [①] ＋ [②] = sum（嚴格保證 a !== b！）
+          a = 12 + Math.floor(Math.random() * 35);
+          b = 11 + Math.floor(Math.random() * 32);
+          if (a === b) b = a + 3;
+          const sum = a + b;
+          tokens = [{ blank: 0 }, { text: '＋' }, { blank: 1 }, { text: `= ${sum}` }];
+          answerText = `${a} + ${b} = ${sum}`;
+          check = (v1, v2) => Number(v1) + Number(v2) === sum;
+        }
+        if (a === b) continue;
+        // Build 8 distinct numeric candidate tiles (2 answers + 6 plausible distractors)
+        const numSet = new Set([a, b]);
+        const basePool = [a, b];
+        let guard = 0;
+        while (numSet.size < 8 && guard < 120) {
+          guard++;
+          const ref = basePool[guard % 2];
+          const delta = [-7,-5,-4,-3,-2,-1,1,2,3,4,5,6,8][Math.floor(Math.random() * 13)];
+          const cand = ref + delta;
+          if (cand >= 2 && cand <= 99) numSet.add(cand);
+        }
+        let fallbackV = 2;
+        while (numSet.size < 8) { numSet.add(fallbackV); fallbackV++; }
+        const tiles = shuffle([...numSet].map(String));
+        // 生成後二次驗證：8 張不重複選項中必存在 (i !== j) 滿足 check！
+        let solvable = false;
+        for (let i = 0; i < tiles.length && !solvable; i++) {
+          for (let j = 0; j < tiles.length; j++) {
+            if (i !== j && check(tiles[i], tiles[j])) { solvable = true; break; }
+          }
+        }
+        if (solvable && tiles.length === 8) {
+          return {
+            kind: 'math', word: null,
+            clue: '⚡ 依序點選 2 個數字填入 ①②，讓算式成立即可 0 傷反擊！',
+            answerText, tiles, tokens, check
+          };
+        }
+      }
+      // 絕對安全保底題
+      const safeTiles = shuffle(['6', '7', '5', '8', '4', '9', '3', '12']);
+      return {
+        kind: 'math', word: null,
+        clue: '⚡ 依序點選 2 個數字填入 ①②，讓算式成立即可 0 傷反擊！',
+        answerText: '6 × 7 = 42', tiles: safeTiles,
+        tokens: [{ blank: 0 }, { text: '×' }, { blank: 1 }, { text: '= 42' }],
+        check: (v1, v2) => Number(v1) * Number(v2) === 42
+      };
+    }
+
+    function closeParryOverlay() {
+      rt.parry = null;
+      const ov = document.getElementById('parry-overlay');
+      if (ov) ov.classList.add('hidden');
+      const fl = document.getElementById('parry-result-flash');
+      if (fl) fl.classList.add('hidden');
+    }
+
+    function startParryWindow(incomingDmg, fromLabel = '敵人攻擊', withInterf = false, isPvpCounterable = false) {
+      if (!rt.active || rt.parry) return false;
+      const puzzle = rt.subject === 'idiom' ? genIdiomParry() : genMathParry(getEffectiveMathTier());
+      const parryBonus = rt.mode === 'pvp' ? 0 : (getRankInfo().cur.parryAdd || 0);
+      const maxTime = +(7.0 + parryBonus).toFixed(1);
+      rt.parry = {
+        ...puzzle,
+        maxTime,
+        timeLeft: maxTime,
+        picked: [],
+        incomingDmg,
+        fromLabel,
+        withInterf,
+        isPvpCounterable,
+        resolving: false
+      };
+      sfx.playParryAlert();
+      document.getElementById('parry-result-flash').classList.add('hidden');
+      document.getElementById('parry-overlay').classList.remove('hidden');
+      renderParryPanel();
+      return true;
+    }
+
+    function renderParryPanel() {
+      const p = rt.parry;
+      if (!p) return;
+      const promptEl = document.getElementById('parry-prompt-row');
+      promptEl.innerHTML = p.tokens.map(tok => {
+        if (tok.blank !== undefined) {
+          const tileIdx = p.picked[tok.blank];
+          const val = tileIdx !== undefined ? p.tiles[tileIdx] : (tok.blank === 0 ? '①' : '②');
+          const filled = tileIdx !== undefined;
+          return `<span class="inline-flex items-center justify-center min-w-[44px] sm:min-w-[52px] h-11 sm:h-12 px-2 rounded-xl border-[3px] ${filled ? 'bg-amber-300 border-rose-600 text-[#451a03] scale-105' : 'bg-violet-100 border-dashed border-violet-500 text-violet-600'} shadow-inner">${val}</span>`;
+        }
+        return `<span class="px-0.5">${tok.text}</span>`;
+      }).join('');
+
+      document.getElementById('parry-clue').textContent = p.clue;
+      const grid = document.getElementById('parry-grid');
+      grid.innerHTML = p.tiles.map((txt, idx) => {
+        const pos = p.picked.indexOf(idx);
+        const picked = pos >= 0;
+        return `<button data-ptile="${idx}" ${p.resolving ? 'disabled' : ''} class="joy-btn rounded-2xl relative flex items-center justify-center font-black text-xl sm:text-2xl ${picked ? 'bg-violet-600 text-white ring-2 ring-amber-300 scale-95' : 'bg-white hover:bg-amber-100 text-slate-900'}">
+          ${picked ? `<span class="absolute top-0.5 left-1.5 text-[10px] font-black text-amber-200">${pos === 0 ? '①' : '②'}</span>` : ''}
+          <span>${txt}</span>
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('[data-ptile]').forEach(btn => {
+        btn.onclick = () => onTapParryTile(Number(btn.dataset.ptile));
+      });
+    }
+
+    function onTapParryTile(idx) {
+      const p = rt.parry;
+      if (!rt.active || !p || p.resolving) return;
+      sfx.unlock(); sfx.playClick();
+      const pos = p.picked.indexOf(idx);
+      if (pos >= 0) {
+        p.picked.splice(pos, 1);
+        renderParryPanel();
+        return;
+      }
+      if (p.picked.length >= 2) return;
+      p.picked.push(idx);
+      renderParryPanel();
+
+      if (p.picked.length === 2) {
+        p.resolving = true;
+        const v1 = p.tiles[p.picked[0]], v2 = p.tiles[p.picked[1]];
+        const ok = p.check(v1, v2);
+        if (ok) {
+          const elapsed = p.maxTime - p.timeLeft;
+          finishParry(true, elapsed <= 3.5);
+        } else {
+          finishParry(false, false, 'wrong');
+        }
+      }
+    }
+
+    function finishParry(success, isPerfect, failReason = 'timeout') {
+      const p = rt.parry;
+      if (!p) return;
+      p.resolving = true;
+
+      if (success) {
+        const mult = isPerfect ? 1.6 : 1.0;
+        const rankDmgMult = rt.mode === 'pvp' ? 1 : (getRankInfo().cur.dmgMult || 1);
+        const reflectDmg = Math.max(130, Math.round(p.incomingDmg * mult * rankDmgMult));
+        rt.combo++;
+        rt.maxCombo = Math.max(rt.maxCombo, rt.combo);
+        rt.myMp = Math.min(100, rt.myMp + (isPerfect ? 26 : 16));
+        rt.matchReview.parryCount = (rt.matchReview.parryCount || 0) + 1;
+        if (isPerfect) {
+          save.perfectParries = (save.perfectParries || 0) + 1;
+          persistSave();
+          sfx.speak('parry_perfect');
+        }
+        if (p.kind === 'idiom' && p.word) {
+          if (!save.collectedIdioms.includes(p.word)) { save.collectedIdioms.push(p.word); persistSave(); }
+          const info = ALL_IDIOMS_MAP.get(p.word);
+          if (info) rt.matchReview.idiomsDone.push(info);
+        }
+        sfx.playParrySuccess(isPerfect);
+        closeParryOverlay();
+        spawnSpellVFX('right', isPerfect ? '👑⚡💥' : '🛡️⚡');
+        showArenaAlert(isPerfect ? `👑 神速完美反擊！0 傷害並反彈 ${reflectDmg} 爆擊！` : `🛡️ 格擋反擊成功！0 傷害並反彈 ${reflectDmg}！`);
+
+        if (p.isPvpCounterable && rt.mode === 'pvp') {
+          // 反擊 0 傷害：立刻回傳 pvp_hp 校正對方預估血條，並送出帶 roundId 的反擊傷害！
+          mpSend({ t: 'pvp_hp', roundId: rt.pvpRoundId, hp: rt.myHp, maxHp: rt.myMaxHp, sh: rt.myShield });
+          mpSend({ t: 'pvp_counter', roundId: rt.pvpRoundId, dmg: reflectDmg, perfect: isPerfect });
+          applyDamageToOppLocal(reflectDmg, true, isPerfect ? '👑神速反擊' : '🛡️反擊');
+        } else if (rt.mode === 'coop') {
+          if (mp.role === 'host') {
+            applyDamageToOppLocal(reflectDmg, true, isPerfect ? '👑神速反擊' : '🛡️反擊', Math.round(reflectDmg * 1.8));
+            broadcastCoopState();
+          } else {
+            mpSend({ t: 'coop_atk', dmg: reflectDmg, shieldDmg: Math.round(reflectDmg * 1.8), nick: save.nick, label: isPerfect ? '👑神速反擊' : '🛡️反擊', isBreak: true });
+            spawnDamageFloat('right', `${isPerfect ? '👑神速反擊' : '🛡️反擊'} -${reflectDmg}`, '#f59e0b');
+            shakeEl('p2-avatar');
+          }
+        } else {
+          applyDamageToOppLocal(reflectDmg, true, isPerfect ? '👑神速反擊' : '🛡️反擊');
+        }
+        updateBattleHUD();
+      } else {
+        sfx.playWrong();
+        if (p.kind === 'idiom' && p.word && !save.revengeIdiom.includes(p.word)) {
+          save.revengeIdiom.unshift(p.word); persistSave(); updateHeaderBadges();
+        }
+        const fl = document.getElementById('parry-result-flash');
+        fl.textContent = `${failReason === 'timeout' ? '⏱️ 時間到！' : '❌ 填錯囉！'}正確答案：${p.answerText}`;
+        fl.classList.remove('hidden');
+        renderParryPanel();
+        const dmg = p.incomingDmg, lbl = p.fromLabel, interf = p.withInterf;
+        setTimeout(() => {
+          closeParryOverlay();
+          if (rt.active) receiveDamageOnSelf(dmg, lbl, interf);
+        }, 1150);
+      }
+    }
+
+    // ============================================================================
+    // ♾️ ENDLESS ROGUELIKE 3-PICK BUFF SYSTEM
+    // ============================================================================
+    function onEndlessFloorClear() {
+      rt.active = false;
+      if (rt.subject === 'math' && rt.endlessFloor > save.endlessBestMath) save.endlessBestMath = rt.endlessFloor;
+      if (rt.subject === 'idiom' && rt.endlessFloor > save.endlessBestIdiom) save.endlessBestIdiom = rt.endlessFloor;
+      persistSave();
+      sfx.playUlt();
+
+      const choices = shuffle([...ENDLESS_BUFFS]).slice(0, 3);
+      document.getElementById('buff-title').textContent = `♾️ 第 ${rt.endlessFloor} 層突破！挑選 1 張魔法天賦卡`;
+      const grid = document.getElementById('buff-cards-grid');
+      grid.innerHTML = choices.map(b => `
+        <button data-buff="${b.id}" class="joy-btn rounded-2xl bg-white hover:bg-amber-50 p-3 flex flex-col items-center gap-1.5 text-center">
+          <span class="text-4xl">${b.icon}</span>
+          <span class="text-sm font-black text-[#4c1d95]">${b.name}</span>
+          <span class="text-[11px] font-bold text-slate-600 leading-snug">${b.desc}</span>
+        </button>`).join('');
+      grid.querySelectorAll('[data-buff]').forEach(btn => {
+        btn.onclick = () => {
+          const bid = btn.dataset.buff;
+          rt.buffs[bid] = (rt.buffs[bid] || 0) + 1;
+          if (bid === 'heal12') rt.myHp = Math.min(rt.myMaxHp, rt.myHp + Math.round(rt.myMaxHp * 0.35));
+          if (bid === 'reroll') rt.rerolls += 2;
+          document.getElementById('buff-modal').classList.add('hidden');
+          rt.endlessFloor++;
+          startMatchCore({ mode:'endless', subject: rt.subject, continueEndless: true });
+        };
+      });
+      document.getElementById('buff-modal').classList.remove('hidden');
+    }
+
+    // ============================================================================
+    // 🏆 MATCH FINISH & LEARNING REVIEW ("🔍 還有別的解法" + 新成語回顧！)
+    // ============================================================================
+    function finishBattle(won, subtitle) {
+      rt.active = false;
+      clearTimeout(rt.nextRoundTimer); rt.nextRoundTimer = null;
+      closeParryOverlay();
+      const prevRankIdx = save.lastRankIdx || 0;
+      if (won) {
+        save.wins++;
+        sfx.playUlt(); sfx.speak('victory');
+        if (rt.mode === 'stage') {
+          const stars = 1 + (rt.myHp / rt.myMaxHp >= 0.55 ? 1 : 0) + ((rt.maxCombo >= 4 || rt.matchReview.creativeCount >= 1 || rt.matchReview.parryCount >= 1) ? 1 : 0);
+          const map = rt.subject === 'math' ? save.starsMath : save.starsIdiom;
+          map[rt.stageLv] = Math.max(map[rt.stageLv] || 0, stars);
+        }
+        persistSave();
+      } else {
+        sfx.playWrong(); sfx.speak('defeat');
+      }
+
+      // 🎓 檢查是否觸發魔法學院段位晉升！
+      const rankAfter = getRankInfo();
+      const rankBanner = document.getElementById('res-rankup-banner');
+      if (rankAfter.idx > prevRankIdx) {
+        save.lastRankIdx = rankAfter.idx;
+        persistSave();
+        rankBanner.textContent = `🎉 段位晉升！【${rankAfter.cur.title}】解鎖：${rankAfter.cur.perk}`;
+        rankBanner.classList.remove('hidden');
+        setTimeout(() => { sfx.playRankUp(); sfx.speak('rank_up'); }, 950);
+      } else {
+        rankBanner.classList.add('hidden');
+      }
+
+      const starsShown = won ? (1 + (rt.myHp / rt.myMaxHp >= 0.55 ? 1 : 0) + ((rt.maxCombo >= 4 || rt.matchReview.creativeCount >= 1 || rt.matchReview.parryCount >= 1) ? 1 : 0)) : 0;
+      document.getElementById('res-icon').textContent = won ? '🏆' : '💪';
+      document.getElementById('res-title').textContent = won ? '魔法對決大勝利！' : '差一點就贏囉！';
+      document.getElementById('res-stars').textContent = won ? ('⭐'.repeat(starsShown) + '☆'.repeat(3 - starsShown)) : '繼續加油！';
+      const parryTxt = rt.matchReview.parryCount > 0 ? ` · ⚡反擊成功 ${rt.matchReview.parryCount} 次` : '';
+      document.getElementById('res-sub').textContent = `${subtitle} · 最高連擊 ×${rt.maxCombo}${parryTxt}`;
+
+      const rev = document.getElementById('res-review-box');
+      let html = '';
+      if (rt.matchReview.mathAlts.length > 0) {
+        html += `<div class="font-black text-violet-900">🔍 24點／目標數「還有別的解法」創意回顧：</div>`;
+        html += rt.matchReview.mathAlts.slice(0, 5).map(m => {
+          const keys = m.canonKeys || [];
+          const others = m.sols.filter((s, idx) => (keys[idx] ? keys[idx] !== m.mineKey : s !== m.mine)).slice(0, 3);
+          return `<div class="rounded-xl bg-amber-50 border border-amber-300 p-2">
+            <div class="font-black text-[#451a03]">牌組 [${m.nums.join(', ')}] ➔ 目標 ${m.target}</div>
+            <div class="text-emerald-700 font-bold">你的解法：${m.mine}</div>
+            ${others.length ? `<div class="text-violet-700 font-bold">其他解法：${others.join(' ｜ ')}</div>` : `<div class="text-slate-500">超強！這是唯一經典解法！</div>`}
+          </div>`;
+        }).join('');
+      }
+      if (rt.matchReview.idiomsDone.length > 0) {
+        const uniq = [...new Map(rt.matchReview.idiomsDone.map(x => [x.w, x])).values()].slice(0, 8);
+        html += `<div class="font-black text-amber-900 mt-1">📖 本場掌握成語回顧（已收入 300 成語圖鑑！）：</div>`;
+        html += uniq.map(x => `<div class="rounded-xl bg-amber-50 border border-amber-300 p-2"><b class="text-rose-700">${x.w}</b>：${x.d}</div>`).join('');
+      }
+      if (!html) {
+        html = `<div class="py-4 text-center font-bold text-slate-500">✨ 試試在數學戰切換「🔥 目標數合成大招」，戰後就能看到超酷的多種創意解法喔！</div>`;
+      }
+      rev.innerHTML = html;
+
+      const acts = document.getElementById('res-actions');
+      if (rt.mode === 'stage' && won && rt.stageLv < 30) {
+        const nextLv = rt.stageLv + 1;
+        acts.innerHTML = `<button id="res-next-btn" class="joy-btn rounded-2xl bg-emerald-400 py-2.5 text-sm font-black text-slate-950">▶ 挑戰第 ${nextLv} 關！</button>
+                          <button id="res-lobby-btn" class="joy-btn rounded-2xl bg-amber-300 py-2.5 text-sm font-black text-[#451a03]">🏠 回主選單</button>`;
+        document.getElementById('res-next-btn').onclick = () => {
+          document.getElementById('result-modal').classList.add('hidden');
+          lobby.selStage = nextLv;
+          lobby.selChap = Math.ceil(nextLv / 10);
+          startMatchCore({ mode:'stage', subject: rt.subject, stageLv: nextLv });
+        };
+      } else {
+        acts.innerHTML = `<button id="res-retry-btn" class="joy-btn rounded-2xl bg-emerald-400 py-2.5 text-sm font-black text-slate-950">🔄 再戰一場！</button>
+                          <button id="res-lobby-btn" class="joy-btn rounded-2xl bg-amber-300 py-2.5 text-sm font-black text-[#451a03]">🏠 回主選單</button>`;
+        document.getElementById('res-retry-btn').onclick = () => {
+          document.getElementById('result-modal').classList.add('hidden');
+          if (rt.mode === 'pvp' || rt.mode === 'coop') {
+            if (mp.role === 'host') launchOnlineMatch();
+            else showArenaAlert('等待房主按下再戰一場！');
+          } else {
+            startMatchCore({ mode: rt.mode, subject: rt.subject, stageLv: rt.stageLv });
+          }
+        };
+      }
+      document.getElementById('res-lobby-btn').onclick = () => {
+        document.getElementById('result-modal').classList.add('hidden');
+        openLobby();
+      };
+      document.getElementById('result-modal').classList.remove('hidden');
+      updateHeaderBadges();
+    }
+
+    // ============================================================================
+    // START MATCH & MAIN LOOP (Enemy Attack Timer, 2x4 Parry Bullet-Time, Bomb & Co-op)
+    // ============================================================================
+    function startMatchCore({ mode = 'stage', subject = save.subject, stageLv = 1, keepBo3 = false, continueEndless = false } = {}) {
+      sfx.unlock();
+      clearTimeout(rt.nextRoundTimer); rt.nextRoundTimer = null;
+      closeParryOverlay();
+      document.getElementById('result-modal').classList.add('hidden');
+      document.getElementById('disconnect-modal').classList.add('hidden');
+      document.getElementById('buff-modal').classList.add('hidden');
+      rt.active = true; rt.mode = mode; rt.subject = subject; rt.stageLv = stageLv;
+      rt.stageWave = 1; rt.stageTotalWaves = 1; rt.oppAtkCount = 0;
+      rt.mage = MAGES.find(m => m.id === save.mageId) || MAGES[0];
+      // PvP 不套用段位加成（僅套用明確的親子讓分），確保 1v1 公平競技！
+      const rankPerk = mode === 'pvp' ? { mpBonus: 0, shieldAdd: 0, rerollAdd: 0, dmgMult: 1, parryAdd: 0 } : getRankInfo().cur;
+
+      if (!continueEndless) {
+        rt.endlessFloor = 1; rt.buffs = {};
+        rt.matchReview = { mathAlts: [], idiomsDone: [], creativeCount: 0, parryCount: 0, totalHits: 0 };
+        rt.myMaxHp = rt.mage.hp;
+        if (mode === 'pvp' && rt.handicapSide === 'me') rt.myMaxHp = Math.round(rt.myMaxHp * 1.25);
+        rt.myHp = rt.myMaxHp;
+        rt.rerolls = rt.mage.freeRerolls + (rankPerk.rerollAdd || 0);
+      } else {
+        rt.myHp = Math.min(rt.myMaxHp, rt.myHp + Math.round(rt.myMaxHp * 0.25));
+      }
+      if (mode === 'pvp') {
+        if (!keepBo3) { rt.bo3My = 0; rt.bo3Opp = 0; rt.pvpRoundId = 1; }
+        else { rt.pvpRoundId = rt.bo3My + rt.bo3Opp + 1; }
+      }
+
+      rt.myShield = rt.mage.startShield + (rankPerk.shieldAdd || 0) + (rt.buffs.shield ? rt.buffs.shield * 220 : 0);
+      rt.myMp = Math.min(100, 35 + (rankPerk.mpBonus || 0));
+      rt.combo = 0; rt.overloadUntil = 0; rt.immuneUntil = 0; rt.freezeUntil = 0; rt.stunUntil = 0;
+
+      if (mode === 'pvp') {
+        const oppMage = MAGES.find(m => m.id === mp.partnerMage) || MAGES[1];
+        rt.oppName = mp.partnerNick || oppMage.short;
+        rt.oppImg = oppMage.img;
+        rt.oppMaxHp = oppMage.hp;
+        if (rt.handicapSide === 'opp') rt.oppMaxHp = Math.round(rt.oppMaxHp * 1.25);
+        rt.oppHp = rt.oppMaxHp; rt.oppShield = oppMage.startShield; rt.oppShieldMax = 300;
+        sfx.setBgm('battle');
+        sfx.speak('battle_go');
+      } else if (mode === 'coop') {
+        rt.oppName = subject === 'math' ? '👑 合作終極・算術魔龍皇' : '👑 合作終極・文曲古書魔王';
+        rt.oppImg = subject === 'math' ? 'assets/magic/boss_dragon.svg' : 'assets/magic/boss_book.svg';
+        rt.oppMaxHp = 3800; rt.oppHp = 3800; rt.oppShield = 480; rt.oppShieldMax = 480;
+        rt.oppAtk = 125; rt.oppAtkCd = 5.5; rt.oppAtkT = 0;
+        rt.coopRole = mp.role === 'host' ? 'attacker' : 'breaker';
+        rt.coopRoleTimer = 22;
+        sfx.setBgm('boss');
+        sfx.speak('boss');
+      } else if (mode === 'endless') {
+        const isBossF = rt.endlessFloor % 3 === 0;
+        rt.oppName = isBossF ? `👑 無盡第${rt.endlessFloor}層魔王` : `👾 魔塔第${rt.endlessFloor}層守衛`;
+        rt.oppImg = subject === 'math' ? 'assets/magic/boss_dragon.svg' : 'assets/magic/boss_book.svg';
+        rt.oppMaxHp = Math.round(520 * Math.pow(1.18, rt.endlessFloor - 1) * (isBossF ? 1.45 : 1));
+        rt.oppHp = rt.oppMaxHp;
+        rt.oppShield = isBossF ? Math.round(rt.oppMaxHp * 0.25) : 0; rt.oppShieldMax = rt.oppShield || 260;
+        rt.oppAtk = Math.round(80 + rt.endlessFloor * 11); rt.oppAtkCd = Math.max(3.8, 6.6 - rt.endlessFloor * 0.18); rt.oppAtkT = 0;
+        sfx.setBgm(isBossF ? 'boss' : 'battle');
+        sfx.speak(isBossF ? 'boss' : 'battle_go');
+      } else {
+        const st = getStageDef(subject, stageLv);
+        rt.stageTotalWaves = st.waves;
+        rt.stageWave = 1;
+        if (st.waves > 1) {
+          // 第 2～3 章第 1 波先鋒怪（60% 血量），擊倒後迎戰完整主將！
+          rt.oppName = `⚔️ 先鋒・${CHAPTER_META[st.chap].prefix}魔偶`;
+          rt.oppImg = 'assets/magic/mob_slime.svg';
+          rt.oppMaxHp = Math.round(st.hp * 0.58);
+          rt.oppHp = rt.oppMaxHp;
+          rt.oppShield = 0; rt.oppShieldMax = 220;
+          rt.oppAtk = Math.round(st.atk * 0.85); rt.oppAtkCd = +(st.cd + 0.6).toFixed(1); rt.oppAtkT = 0;
+          sfx.setBgm('battle');
+          sfx.speak('battle_go');
+        } else {
+          rt.oppName = st.name; rt.oppImg = st.img;
+          rt.oppMaxHp = st.hp; rt.oppHp = st.hp;
+          rt.oppShield = st.hasShield ? Math.round(st.hp * 0.22) : 0; rt.oppShieldMax = rt.oppShield || 220;
+          rt.oppAtk = st.atk; rt.oppAtkCd = st.cd; rt.oppAtkT = 0;
+          sfx.setBgm(st.isBoss ? 'boss' : 'battle');
+          sfx.speak(st.isBoss ? 'boss' : 'battle_go');
+        }
+        rt.ddaLevel = st.diff || 2;
+      }
+
+      document.getElementById('lobby-modal').classList.add('hidden');
+      document.getElementById('mp-modal').classList.add('hidden');
+      document.getElementById('math-deck').classList.toggle('hidden', subject !== 'math');
+      document.getElementById('idiom-deck').classList.toggle('hidden', subject !== 'idiom');
+      document.getElementById('online-emotes-bar').classList.toggle('hidden', mode !== 'pvp' && mode !== 'coop');
+      document.getElementById('coop-partner-card').classList.toggle('hidden', mode !== 'coop');
+      document.getElementById('coop-role-pill').classList.toggle('hidden', mode !== 'coop');
+
+      if (subject === 'math') {
+        switchMathTab('light');
+        loadNextMathLight(rt.oppShield > 0);
+        loadNextSynthPuzzle();
+      } else {
+        initIdiomBoard();
+      }
+      updateBattleHUD();
+    }
+
+    function switchMathTab(tab) {
+      rt.mathTab = tab;
+      document.getElementById('math-light-view').classList.toggle('hidden', tab !== 'light');
+      document.getElementById('math-ult-view').classList.toggle('hidden', tab !== 'ult');
+      document.getElementById('tab-math-light').className = `joy-btn rounded-xl px-2.5 py-1 text-xs font-black ${tab === 'light' ? 'bg-emerald-300 text-emerald-950' : 'bg-white text-slate-700'}`;
+      document.getElementById('tab-math-ult').className = `joy-btn rounded-xl px-2.5 py-1 text-xs font-black ${tab === 'ult' ? 'bg-gradient-to-r from-amber-300 to-rose-400 text-[#451a03]' : 'bg-white text-[#4c1d95]'}`;
+    }
+
+    // Main 100ms Tick for 2x4 Parry Bullet-Time, Enemy Attack Bar, Bomb Tiles & Co-op Role Swap
+    setInterval(() => {
+      if (!rt.active) return;
+      const dt = 0.1;
+
+      // 0. ⚡ 2×4 填空「完美反擊」子彈時間倒數（暫停敵人蓄力與炸彈！）
+      if (rt.parry) {
+        if (!rt.parry.resolving) {
+          rt.parry.timeLeft = Math.max(0, +(rt.parry.timeLeft - dt).toFixed(2));
+          const pct = Math.max(0, (rt.parry.timeLeft / rt.parry.maxTime) * 100);
+          document.getElementById('parry-timer-bar').style.width = `${pct}%`;
+          document.getElementById('parry-timer-txt').textContent = `${rt.parry.timeLeft.toFixed(1)}s`;
+          const elapsed = rt.parry.maxTime - rt.parry.timeLeft;
+          const zBadge = document.getElementById('parry-zone-badge');
+          if (elapsed <= 3.5) {
+            zBadge.textContent = '👑 神速區 1.6× 反彈！';
+            zBadge.className = 'rounded-full bg-amber-300 border border-amber-700 px-2 py-0.5 text-[10px] sm:text-xs font-black text-[#451a03]';
+          } else {
+            zBadge.textContent = '🛡️ 格擋區 1.0× 反彈';
+            zBadge.className = 'rounded-full bg-sky-200 border border-sky-700 px-2 py-0.5 text-[10px] sm:text-xs font-black text-sky-950';
+          }
+          if (rt.parry.timeLeft <= 0) finishParry(false, false, 'timeout');
+        }
+        return;
+      }
+
+      // 1. Single / Endless / Co-op Enemy Attack Countdown
+      if (rt.mode !== 'pvp') {
+        rt.oppAtkT += dt;
+        document.getElementById('p2-atk-bar').style.width = `${Math.min(100, (rt.oppAtkT / rt.oppAtkCd) * 100)}%`;
+        if (rt.oppAtkT >= rt.oppAtkCd) {
+          rt.oppAtkT = 0;
+          rt.oppAtkCount++;
+          const st = getStageDef(rt.subject, rt.stageLv);
+          const doInterf = rt.subject === 'idiom' && Math.random() < (rt.mode === 'stage' ? (st.stoneRate || 0) : 0.35);
+          // ⚡ 不定時觸發 2×4 填空反擊（每 2 擊必出 1 次，其餘 30% 機率，超有節奏感！）
+          const triggerParry = (rt.oppAtkCount % 2 === 0) || (rt.oppAtkCount > 1 && Math.random() < 0.3);
+          if (triggerParry) {
+            startParryWindow(rt.oppAtk, rt.oppName, doInterf, false);
+          } else {
+            receiveDamageOnSelf(rt.oppAtk, rt.oppName, doInterf);
+          }
+          // 魔王定期重開護盾！（Co-op 模式僅由房主決定並廣播給訪客！）
+          const canRegenShield = rt.mode === 'coop' ? (mp.role === 'host') : (st && st.hasShield);
+          if (!rt.parry && rt.oppShield <= 0 && canRegenShield && Math.random() < 0.35) {
+            rt.oppShield = rt.oppShieldMax;
+            const shMsg = rt.subject === 'math' ? '🛡️ 敵人舉起魔法護盾！快用質數／倍數破盾！' : '🛡️ 敵人舉起古書護盾！拼出成語震碎它！';
+            showArenaAlert(shMsg);
+            if (rt.mode === 'coop') broadcastCoopState(shMsg);
+            if (rt.subject === 'math') loadNextMathLight(true);
+            updateBattleHUD();
+          }
+        }
+      }
+
+      // 2. Co-op Boss Attacker / Shield-Breaker Role Swap (Host authoritative)
+      if (rt.mode === 'coop' && mp.role === 'host') {
+        rt.coopRoleTimer -= dt;
+        if (rt.coopRoleTimer <= 0) {
+          rt.coopRoleTimer = 22;
+          rt.coopRole = rt.coopRole === 'attacker' ? 'breaker' : 'attacker';
+          mpSend({ t: 'coop_role', guestRole: rt.coopRole === 'attacker' ? 'breaker' : 'attacker' });
+          sfx.speak('role_swap');
+          showArenaAlert('🔄 角色分工互換！快喊話互相配合！');
+          updateBattleHUD();
+        }
+      }
+
+      // 3. Idiom Bomb Countdown（只更新倒數文字，不重建盤面 DOM，絕不吃掉點擊！）
+      if (rt.subject === 'idiom') {
+        let dirty = false;
+        for (let idx = 0; idx < rt.idiomTiles.length; idx++) {
+          const t = rt.idiomTiles[idx];
+          if (t.bombT > 0) {
+            t.bombT -= dt;
+            if (t.bombT <= 0) {
+              t.bombT = 0;
+              if (t.word && !save.revengeIdiom.includes(t.word)) { save.revengeIdiom.unshift(t.word); persistSave(); updateHeaderBadges(); }
+              receiveDamageOnSelf(75, '💣 炸彈字引爆');
+              dirty = true;
+            }
+          }
+        }
+        rt.idiomBombTick++;
+        if (dirty) {
+          renderIdiomBoard();
+        } else if (rt.idiomBombTick % 5 === 0) {
+          for (let idx = 0; idx < rt.idiomTiles.length; idx++) {
+            const t = rt.idiomTiles[idx];
+            if (t.bombT > 0) {
+              const badge = document.querySelector(`[data-bomb-badge="${idx}"]`);
+              if (badge) badge.textContent = `💣${Math.ceil(t.bombT)}`;
+            }
+          }
+        }
+      }
+    }, 100);
+
+    // ============================================================================
+    // 🌐 PEERJS 4-DIGIT ROOM CODE ONLINE P2P ENGINE
+    // ============================================================================
+    function mpSend(obj) {
+      if (mp.conn && mp.conn.open) { try { mp.conn.send(obj); } catch (_) {} }
+    }
+    function setMpStatus(txt, ok = false) {
+      const box = document.getElementById('mp-status-box');
+      box.textContent = txt;
+      box.className = `mt-2.5 rounded-xl px-3 py-2 text-xs font-black text-center border-2 ${ok ? 'bg-emerald-100 border-emerald-400 text-emerald-900' : 'bg-slate-100 border-slate-300 text-slate-700'}`;
+    }
+
+    function handleOnlineDisconnect(title, desc) {
+      const inOnlineMatch = (rt.mode === 'pvp' || rt.mode === 'coop') && (rt.active || rt.nextRoundTimer !== null);
+      clearTimeout(rt.nextRoundTimer); rt.nextRoundTimer = null;
+      mp.ready = false;
+      setMpStatus(`⚠️ ${title}`, false);
+      document.getElementById('mp-launch-btn').classList.add('hidden');
+      if (inOnlineMatch) {
+        rt.active = false;
+        closeParryOverlay();
+        document.getElementById('dc-title').textContent = title;
+        document.getElementById('dc-desc').textContent = desc;
+        document.getElementById('disconnect-modal').classList.remove('hidden');
+      }
+    }
+
+    function wirePeerConn(conn) {
+      mp.conn = conn;
+      conn.on('open', () => {
+        mpSend({ t: 'hello', nick: save.nick, mageId: save.mageId });
+        setMpStatus('✅ 連線成功！等待雙方同步中…', true);
+      });
+      conn.on('data', msg => {
+        if (!msg || !msg.t) return;
+        if (msg.t === 'room_full') {
+          setMpStatus('⚠️ 該房間已有 2 人滿員，請改用其他房間碼！', false);
+          try { conn.close(); } catch (_) {}
+          return;
+        }
+        if (msg.t === 'leave') {
+          handleOnlineDisconnect('好友已離開對戰', `對方【${msg.nick || mp.partnerNick || '夥伴'}】已返回大廳，本場連線對戰結束。`);
+          return;
+        }
+        if (msg.t === 'hello') {
+          mp.partnerNick = msg.nick || '神秘夥伴';
+          mp.partnerMage = msg.mageId || 'ice';
+          mp.ready = true;
+          if (mp.role === 'host') {
+            setMpStatus(`🎉 好友【${mp.partnerNick}】已加入房間 ${mp.roomCode}！點擊下方開戰！`, true);
+            document.getElementById('mp-launch-btn').classList.remove('hidden');
+          } else {
+            setMpStatus(`🎉 已連上房主【${mp.partnerNick}】！等待房主點擊開始對戰…`, true);
+          }
+        } else if (msg.t === 'launch') {
+          save.subject = msg.subject;
+          save.decks = msg.decks;
+          if (msg.idiomMode) lobby.idiomMode = msg.idiomMode;
+          mp.mode = msg.mode;
+          rt.handicapSide = msg.handicap === 'guest' ? 'me' : msg.handicap === 'host' ? 'opp' : 'none';
+          startMatchCore({ mode: msg.mode, subject: msg.subject });
+        } else if (msg.t === 'pvp_atk') {
+          if (msg.roundId !== undefined && msg.roundId !== rt.pvpRoundId) return;
+          if (msg.dmg >= 190 && !rt.parry && Math.random() < 0.55) {
+            startParryWindow(msg.dmg, msg.label || '對手大招', msg.interf, true);
+          } else {
+            receiveDamageOnSelf(msg.dmg, msg.label, msg.interf);
+          }
+        } else if (msg.t === 'pvp_counter') {
+          if (msg.roundId !== undefined && msg.roundId !== rt.pvpRoundId) return;
+          showArenaAlert(msg.perfect ? '⚡ 對手發動神速反擊！小心接招！' : '🛡️ 對手格擋反擊！');
+          receiveDamageOnSelf(msg.dmg, msg.perfect ? '👑對手神速反擊' : '🛡️對手反擊', false);
+        } else if (msg.t === 'pvp_hp') {
+          if (msg.roundId !== undefined && msg.roundId !== rt.pvpRoundId) return;
+          rt.oppHp = msg.hp; rt.oppMaxHp = msg.maxHp; rt.oppShield = msg.sh;
+          updateBattleHUD();
+        } else if (msg.t === 'pvp_ko') {
+          if (msg.roundId !== undefined && msg.roundId !== rt.pvpRoundId) return;
+          rt.oppHp = 0; updateBattleHUD();
+          finishPvpRound(true);
+        } else if (msg.t === 'coop_atk') {
+          // 僅由房主計算魔王傷害並廣播權威狀態給訪客！
+          if (mp.role === 'host' && rt.active) {
+            applyDamageToOppLocal(msg.dmg, Boolean(msg.isBreak), `🤝${msg.nick}`, msg.shieldDmg);
+            document.getElementById('coop-partner-card').textContent = `🤝 ${msg.nick}：${msg.label} -${msg.dmg}!`;
+            broadcastCoopState();
+          }
+        } else if (msg.t === 'coop_state') {
+          // 訪客同步房主的權威魔王血量與護盾
+          if (mp.role === 'guest') {
+            const prevSh = rt.oppShield;
+            rt.oppHp = msg.hp; rt.oppMaxHp = msg.maxHp;
+            rt.oppShield = msg.sh; rt.oppShieldMax = msg.shMax;
+            if (prevSh > 0 && msg.sh <= 0) { sfx.playShieldBreak(); sfx.speak('shield_brk'); }
+            if (msg.alert) {
+              showArenaAlert(msg.alert);
+              if (rt.subject === 'math' && msg.sh > 0) loadNextMathLight(true);
+            }
+            updateBattleHUD();
+          }
+        } else if (msg.t === 'coop_role') {
+          rt.coopRole = msg.guestRole;
+          sfx.speak('role_swap');
+          showArenaAlert('🔄 角色分工互換！快喊話互相配合！');
+          updateBattleHUD();
+        } else if (msg.t === 'coop_down') {
+          // 訪客倒下 ➔ 房主統一廣播合作失敗，確保雙方結算一致！
+          if (mp.role === 'host' && rt.active) {
+            const who = msg.who || mp.partnerNick || '夥伴';
+            mpSend({ t: 'coop_lose', who });
+            finishBattle(false, `💔 夥伴【${who}】魔力耗盡！合作挑戰差一點就過關了！`);
+          }
+        } else if (msg.t === 'coop_win') {
+          rt.oppHp = 0; updateBattleHUD();
+          finishBattle(true, '🤝 你和夥伴默契滿分，聯手擊倒終極大魔王！');
+        } else if (msg.t === 'coop_lose') {
+          finishBattle(false, `💔 【${msg.who || '夥伴'}】魔力耗盡！合作挑戰差一點就過關了！`);
+        } else if (msg.t === 'emote') {
+          showEmoteBubble('right', msg.txt);
+        }
+      });
+      conn.on('close', () => {
+        if (mp.conn === conn) mp.conn = null;
+        handleOnlineDisconnect('連線已中斷，對戰暫停', '與對方的連線已斷開，你可以點擊「重新連線」回到連線視窗，或先返回主選單。');
+      });
+    }
+
+    function createOnlineRoom() {
+      if (typeof Peer === 'undefined') { setMpStatus('❌ 連線模組載入中，請稍候 2 秒再試！'); return; }
+      if (mp.peer) { try { mp.peer.destroy(); } catch (_) {} }
+      mp.conn = null; mp.ready = false;
+      mp.role = 'host';
+      mp.roomCode = String(1000 + Math.floor(Math.random() * 9000));
+      setMpStatus(`正在建立房間 ${mp.roomCode}…`);
+      mp.peer = new Peer(`fg-magic-duel-${mp.roomCode}`);
+      mp.peer.on('open', () => {
+        document.getElementById('mp-code-big').textContent = mp.roomCode;
+        document.getElementById('mp-room-display').classList.remove('hidden');
+        setMpStatus(`✅ 房間 ${mp.roomCode} 已開啟！等待對手輸入房間碼加入…`, true);
+      });
+      mp.peer.on('connection', conn => {
+        // 房主已有訪客時拒絕第三人加入！
+        if (mp.conn && mp.conn.open) {
+          conn.on('open', () => {
+            try { conn.send({ t: 'room_full' }); } catch (_) {}
+            setTimeout(() => { try { conn.close(); } catch (_) {} }, 150);
+          });
+          return;
+        }
+        wirePeerConn(conn);
+      });
+      mp.peer.on('error', err => setMpStatus(`連線異常：${err.type || err.message}，請再按一次建立！`));
+    }
+
+    function joinOnlineRoom() {
+      const code = document.getElementById('mp-join-input').value.trim();
+      if (!/^\d{4}$/.test(code)) { setMpStatus('請輸入正確的 4 位數字房間碼！'); return; }
+      if (typeof Peer === 'undefined') { setMpStatus('❌ 連線模組載入中，請稍候 2 秒再試！'); return; }
+      if (mp.peer) { try { mp.peer.destroy(); } catch (_) {} }
+      mp.role = 'guest'; mp.roomCode = code;
+      setMpStatus(`正在連線至房間 ${code}…`);
+      mp.peer = new Peer();
+      mp.peer.on('open', () => {
+        const conn = mp.peer.connect(`fg-magic-duel-${code}`, { reliable: true });
+        wirePeerConn(conn);
+      });
+      mp.peer.on('error', () => setMpStatus(`❌ 找不到房間 ${code}，請確認房主已建立！`));
+    }
+
+    function launchOnlineMatch() {
+      const hcap = document.getElementById('mp-handicap-sel').value;
+      rt.handicapSide = hcap === 'host' ? 'me' : hcap === 'guest' ? 'opp' : 'none';
+      mpSend({ t: 'launch', mode: lobby.mpMode, subject: save.subject, decks: save.decks, idiomMode: lobby.idiomMode, handicap: hcap });
+      startMatchCore({ mode: lobby.mpMode, subject: save.subject });
+    }
+
+    // ============================================================================
+    // HUD, VFX, CODEX, REVENGE LIST & LOBBY UI
+    // ============================================================================
+    function spawnSpellVFX(dir, emoji) {
+      const layer = document.getElementById('vfx-layer');
+      const el = document.createElement('div');
+      el.className = `absolute top-[42%] text-3xl sm:text-4xl drop-shadow-lg ${dir === 'right' ? 'spell-r' : 'spell-l'}`;
+      el.textContent = emoji;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 480);
+    }
+    function spawnDamageFloat(side, txt, col) {
+      const layer = document.getElementById('vfx-layer');
+      const el = document.createElement('div');
+      el.className = 'dmg-float absolute top-[26%] text-base sm:text-xl font-black drop-shadow';
+      el.style.left = side === 'right' ? '78%' : '22%';
+      el.style.color = col;
+      el.style.webkitTextStroke = '1px #451a03';
+      el.style.textShadow = '0 2px 0 #ffffff, 0 3px 8px rgba(15,23,42,0.45)';
+      el.textContent = txt;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 960);
+    }
+    function shakeEl(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hit-shake'); void el.offsetWidth; el.classList.add('hit-shake');
+    }
+    let alertTimer = null;
+    function showArenaAlert(txt) {
+      const el = document.getElementById('arena-alert-pill');
+      el.textContent = txt; el.classList.remove('hidden');
+      clearTimeout(alertTimer);
+      alertTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+    function showEmoteBubble(side, txt) {
+      const el = document.getElementById(side === 'left' ? 'emote-left' : 'emote-right');
+      el.textContent = txt; el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function updateHeaderBadges() {
+      document.getElementById('codex-cnt-txt').textContent = `${save.collectedIdioms.length}/${ALL_IDIOMS.length}`;
+      document.getElementById('revenge-cnt-txt').textContent = String(save.revengeMath.length + save.revengeIdiom.length);
+      document.getElementById('mute-btn').textContent = save.muted ? '🔇' : '🔊';
+      const bgmBtn = document.getElementById('bgm-btn');
+      if (bgmBtn) {
+        bgmBtn.textContent = (save.bgmOff || save.muted) ? '🎵✕' : '🎵';
+        bgmBtn.classList.toggle('opacity-50', Boolean(save.bgmOff || save.muted));
+      }
+    }
+
+    function updateBattleHUD() {
+      updateHeaderBadges();
+      document.getElementById('p1-avatar').src = rt.mage.img;
+      document.getElementById('p1-name').textContent = `${rt.mage.icon} ${save.nick || rt.mage.short}`;
+      document.getElementById('p1-combo').textContent = `連擊×${rt.combo}`;
+      document.getElementById('p1-hp-bar').style.width = `${Math.max(0, (rt.myHp / rt.myMaxHp) * 100)}%`;
+      document.getElementById('p1-hp-txt').textContent = `${rt.myHp}/${rt.myMaxHp}${rt.myShield > 0 ? ` (+🛡️${rt.myShield})` : ''}`;
+      document.getElementById('p1-mp-bar').style.width = `${rt.myMp}%`;
+      document.getElementById('p1-mp-txt').textContent = `MP ${rt.myMp}`;
+      document.getElementById('p1-shield-aura').classList.toggle('hidden', rt.myShield <= 0);
+
+      const stRow = document.getElementById('p1-status-row');
+      const tags = [];
+      if (performance.now() < rt.overloadUntil) tags.push('<span class="rounded bg-amber-300 px-1 text-amber-950">⚡×1.75</span>');
+      if (rt.mode === 'pvp' && (rt.myHp / rt.myMaxHp) < (rt.oppHp / rt.oppMaxHp) - 0.15) tags.push('<span class="rounded bg-rose-500 px-1 text-white">🔥逆轉+30%MP</span>');
+      if (rt.mode === 'stage' && save.dda) tags.push(`<span class="rounded bg-violet-100 px-1 text-violet-800">📈階${rt.ddaLevel}</span>`);
+      stRow.innerHTML = tags.join('');
+
+      document.getElementById('p2-avatar').src = rt.oppImg || 'assets/magic/boss_dragon.svg';
+      document.getElementById('p2-name').textContent = rt.oppName;
+      document.getElementById('p2-hp-bar').style.width = `${Math.max(0, (rt.oppHp / rt.oppMaxHp) * 100)}%`;
+      document.getElementById('p2-hp-txt').textContent = `${rt.oppHp}/${rt.oppMaxHp}`;
+      document.getElementById('p2-shield-txt').textContent = rt.oppShield > 0 ? `🛡️${rt.oppShield}` : '';
+      document.getElementById('p2-shield-aura').classList.toggle('hidden', rt.oppShield <= 0);
+      document.getElementById('p2-atk-lbl').textContent = rt.mode === 'pvp' ? '線上1v1' : '敵蓄力';
+
+      const subLbl = rt.subject === 'math' ? '⚡數學戰' : '📜成語戰';
+      const waveSuffix = (rt.mode === 'stage' && rt.stageTotalWaves > 1) ? ` (波${rt.stageWave}/${rt.stageTotalWaves})` : '';
+      const modeLbl = rt.mode === 'pvp' ? `⚔️ 線上BO3 (${rt.bo3My}:${rt.bo3Opp})` : rt.mode === 'coop' ? `🤝 2P合作打王` : rt.mode === 'endless' ? `♾️ 無盡第${rt.endlessFloor}層` : `🏰 第${rt.stageLv}關${waveSuffix}`;
+      document.getElementById('hud-mode-pill').textContent = `${subLbl} · ${modeLbl}`;
+      document.getElementById('arena-top-pill').textContent = `${subLbl} · ${modeLbl}`;
+
+      if (rt.mode === 'coop') {
+        const cr = document.getElementById('coop-role-pill');
+        cr.textContent = rt.coopRole === 'attacker' ? '⚔️ 你是【主攻手】！破盾後攻擊傷害 ×1.65！' : '🛡️ 你是【破盾手】！對魔王護盾傷害 ×2.8！';
+      }
+
+      document.getElementById('reroll-cnt').textContent = String(rt.rerolls);
+      document.getElementById('idiom-reroll-cnt').textContent = String(rt.rerolls);
+      document.getElementById('skill-shield-btn').disabled = rt.myMp < 40;
+      document.getElementById('skill-over-btn').disabled = rt.myMp < 60;
+      document.getElementById('skill-reroll-btn').disabled = rt.rerolls <= 0;
+      const hintCost = (rt.idiomHintWord && rt.idiomHintStep === 1) ? 15 : 25;
+      document.getElementById('idiom-hint-btn').disabled = rt.myMp < hintCost || (rt.idiomHintWord && rt.idiomHintStep >= 2);
+      document.getElementById('idiom-shield-btn').disabled = rt.myMp < 40;
+      document.getElementById('idiom-shuffle-btn').disabled = rt.rerolls <= 0;
+    }
+
+    function renderLobby() {
+      document.getElementById('nick-input').value = save.nick || 'Raffy';
+      document.getElementById('dda-toggle').checked = Boolean(save.dda);
+
+      // 🎓 10 階魔法學院段位條
+      const rk = getRankInfo();
+      document.getElementById('rank-badge-lbl').textContent = rk.cur.title;
+      document.getElementById('rank-perk-lbl').textContent = `被動：${rk.cur.perk}`;
+      if (rk.next) {
+        const span = Math.max(1, rk.next.pt - rk.cur.pt);
+        const pct = Math.min(100, Math.round(((rk.pts - rk.cur.pt) / span) * 100));
+        document.getElementById('rank-xp-bar').style.width = `${pct}%`;
+        document.getElementById('rank-xp-txt').textContent = `${rk.pts}/${rk.next.pt} pt`;
+      } else {
+        document.getElementById('rank-xp-bar').style.width = '100%';
+        document.getElementById('rank-xp-txt').textContent = `MAX ${rk.pts} pt`;
+      }
+
+      document.querySelectorAll('.subj-btn').forEach(b => {
+        const active = b.dataset.subj === save.subject;
+        b.classList.toggle('ring-4', active); b.classList.toggle('ring-amber-400', active); b.classList.toggle('opacity-75', !active);
+      });
+      document.getElementById('idiom-deck-selector').classList.toggle('hidden', save.subject !== 'idiom');
+      document.querySelectorAll('.idiom-mode-btn').forEach(b => {
+        const on = b.dataset.imode === lobby.idiomMode;
+        b.className = `idiom-mode-btn joy-btn rounded-xl px-2.5 py-1.5 text-left ${on ? 'bg-amber-200 text-[#451a03] ring-2 ring-amber-500' : 'bg-slate-100 text-slate-600'}`;
+      });
+
+      const dMap = { basic: ['🟢 基礎 100', 'bg-emerald-200 text-emerald-950'], grade6: ['🟡 小六 100', 'bg-amber-200 text-amber-950'], challenge: ['🔴 典故 100', 'bg-rose-200 text-rose-950'] };
+      let totalCnt = 0;
+      document.querySelectorAll('.deck-chk-btn').forEach(b => {
+        const k = b.dataset.deck, on = Boolean(save.decks[k]);
+        if (on) totalCnt += 100;
+        b.className = `deck-chk-btn joy-btn rounded-xl px-2 py-1.5 text-[11px] sm:text-xs font-black ${on ? dMap[k][1] : 'bg-slate-100 text-slate-500'}`;
+        b.textContent = `${on ? '✅' : '⬜'} ${dMap[k][0]}`;
+      });
+      document.getElementById('deck-total-badge').textContent = `目前 ${totalCnt} 句`;
+
+      const mg = document.getElementById('mage-picker-grid');
+      mg.innerHTML = MAGES.map(m => {
+        const sel = m.id === save.mageId;
+        return `<button data-mage="${m.id}" class="rounded-2xl p-2 border-2 flex flex-col items-center text-center transition ${sel ? 'bg-amber-100 border-rose-500 scale-[1.03] shadow' : 'bg-slate-50 border-violet-200 hover:bg-violet-50'}">
+          <img src="${m.img}" alt="${m.short}" class="w-14 h-16 object-contain" />
+          <div class="text-xs font-black text-[#4c1d95] mt-0.5">${m.short}</div>
+          <div class="text-[9.5px] font-bold text-slate-600 leading-tight mt-0.5">${m.desc}</div>
+        </button>`;
+      }).join('');
+      mg.querySelectorAll('[data-mage]').forEach(b => b.onclick = () => { save.mageId = b.dataset.mage; persistSave(); renderLobby(); });
+
+      // 🏰 3 章 × 10 關 = 單科 30 關（雙科共 60 關！）
+      const chapColors = { 1: 'bg-emerald-300 text-emerald-950 ring-2 ring-amber-400', 2: 'bg-orange-300 text-orange-950 ring-2 ring-amber-400', 3: 'bg-violet-300 text-violet-950 ring-2 ring-amber-400' };
+      document.querySelectorAll('.chap-tab-btn').forEach(b => {
+        const c = Number(b.dataset.chap);
+        const on = c === lobby.selChap;
+        b.className = `chap-tab-btn joy-btn rounded-xl px-2 py-0.5 text-[11px] font-black ${on ? chapColors[c] : 'bg-white text-slate-700'}`;
+      });
+
+      const starsMap = save.subject === 'math' ? save.starsMath : save.starsIdiom;
+      const totStars = Object.values(starsMap).reduce((a, b) => a + b, 0);
+      document.getElementById('lobby-stars-txt').textContent = `${totStars}/90`;
+      document.getElementById('lobby-endless-best').textContent = `♾️ 無盡：第 ${save.subject === 'math' ? save.endlessBestMath : save.endlessBestIdiom} 層`;
+      document.getElementById('sel-stage-num').textContent = String(lobby.selStage);
+
+      const startLv = (lobby.selChap - 1) * 10 + 1;
+      const sg = document.getElementById('stage-grid');
+      sg.innerHTML = Array.from({ length: 10 }, (_, i) => {
+        const lv = startLv + i, st = starsMap[lv] || 0, sel = lv === lobby.selStage;
+        const isBoss = (i === 9) || (lobby.selChap >= 2 && i === 4);
+        return `<button data-stlv="${lv}" class="rounded-xl py-1 border-2 flex flex-col items-center justify-center ${sel ? 'bg-amber-300 border-rose-500 font-black scale-105' : st > 0 ? 'bg-emerald-100 border-emerald-400' : 'bg-white border-amber-300'}">
+          <span class="text-xs font-black text-[#451a03]">${isBoss ? '👑' : ''}${lv}</span>
+          <span class="text-[9px] leading-none">${st > 0 ? '⭐'.repeat(st) : '·'}</span>
+        </button>`;
+      }).join('');
+      sg.querySelectorAll('[data-stlv]').forEach(b => b.onclick = () => { lobby.selStage = Number(b.dataset.stlv); renderLobby(); });
+      updateHeaderBadges();
+    }
+
+    function openLobby() {
+      const wasOnline = (rt.mode === 'pvp' || rt.mode === 'coop') && (rt.active || rt.nextRoundTimer !== null);
+      if (wasOnline && mp.conn && mp.conn.open) {
+        mpSend({ t: 'leave', nick: save.nick });
+      }
+      clearTimeout(rt.nextRoundTimer); rt.nextRoundTimer = null;
+      rt.active = false;
+      closeParryOverlay();
+      document.getElementById('disconnect-modal').classList.add('hidden');
+      document.getElementById('result-modal').classList.add('hidden');
+      sfx.setBgm('lobby');
+      renderLobby();
+      document.getElementById('lobby-modal').classList.remove('hidden');
+    }
+
+    function openCodex(tab = 'basic') {
+      document.getElementById('ct-basic').textContent = `${IDIOM_BANKS.basic.filter(x => save.collectedIdioms.includes(x.w)).length}/100`;
+      document.getElementById('ct-grade6').textContent = `${IDIOM_BANKS.grade6.filter(x => save.collectedIdioms.includes(x.w)).length}/100`;
+      document.getElementById('ct-challenge').textContent = `${IDIOM_BANKS.challenge.filter(x => save.collectedIdioms.includes(x.w)).length}/100`;
+      document.querySelectorAll('.codex-tab-btn').forEach(b => {
+        const on = b.dataset.ctab === tab;
+        b.className = `codex-tab-btn joy-btn rounded-xl px-2.5 py-1 text-xs font-black ${on ? 'bg-amber-300 text-[#451a03]' : 'bg-white text-slate-700'}`;
+      });
+      const list = IDIOM_BANKS[tab] || [];
+      document.getElementById('codex-grid').innerHTML = list.map(it => {
+        const got = save.collectedIdioms.includes(it.w);
+        return `<div class="rounded-xl p-2 border-2 ${got ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-200 opacity-75'}">
+          <div class="text-sm font-black ${got ? 'text-rose-700' : 'text-slate-500'}">${got ? '✅ ' : '🔒 '}${it.w}</div>
+          <div class="text-[11px] font-bold text-slate-600 mt-0.5">${it.d}</div>
+        </div>`;
+      }).join('');
+      document.getElementById('codex-modal').classList.remove('hidden');
+    }
+
+    function openRevengeModal() {
+      const list = document.getElementById('revenge-list');
+      const items = [
+        ...save.revengeMath.map(m => `<div class="rounded-xl bg-sky-50 border-2 border-sky-300 p-2.5"><div class="text-xs font-black text-sky-900">⚡ 算術復仇怪：${m.text}</div><div class="text-[11px] font-bold text-emerald-700 mt-0.5">✅ 正解：${m.ans}（${m.exp || m.hint}）</div></div>`),
+        ...save.revengeIdiom.map(w => { const it = ALL_IDIOMS_MAP.get(w); return `<div class="rounded-xl bg-amber-50 border-2 border-amber-300 p-2.5"><div class="text-xs font-black text-rose-700">📜 成語復仇怪：${w}</div><div class="text-[11px] font-bold text-slate-700 mt-0.5">💡 ${it ? it.d : ''}</div></div>`; })
+      ];
+      list.innerHTML = items.length ? items.join('') : `<div class="py-10 text-center text-sm font-black text-slate-500">🎉 太棒了！目前沒有待復仇的錯題小怪！</div>`;
+      document.getElementById('revenge-modal').classList.remove('hidden');
+    }
+
+    // ============================================================================
+    // BIND EVENTS & BOOT
+    // ============================================================================
+    function bindAllEvents() {
+      document.querySelectorAll('.subj-btn').forEach(b => b.onclick = () => { save.subject = b.dataset.subj; persistSave(); renderLobby(); });
+      document.querySelectorAll('.idiom-mode-btn').forEach(b => b.onclick = () => {
+        sfx.unlock(); sfx.playClick();
+        lobby.idiomMode = b.dataset.imode;
+        try { localStorage.setItem('fg_magic_idiom_mode', lobby.idiomMode); } catch (_) {}
+        renderLobby();
+      });
+      window.addEventListener('pointermove', onChainPointerMove);
+      window.addEventListener('pointerup', () => { rt.chainDragging = false; });
+      window.addEventListener('pointercancel', () => { rt.chainDragging = false; });
+      document.querySelectorAll('.deck-chk-btn').forEach(b => b.onclick = () => {
+        const k = b.dataset.deck;
+        const activeCnt = Object.values(save.decks).filter(Boolean).length;
+        if (save.decks[k] && activeCnt <= 1) return; // 至少保留 1 個詞庫
+        save.decks[k] = !save.decks[k]; persistSave(); renderLobby();
+      });
+      document.getElementById('select-all-decks-btn').onclick = () => { save.decks = { basic:true, grade6:true, challenge:true }; persistSave(); renderLobby(); };
+      document.getElementById('dda-toggle').onchange = e => { save.dda = e.target.checked; persistSave(); };
+      document.getElementById('nick-input').oninput = e => { save.nick = e.target.value.trim() || 'Raffy'; persistSave(); };
+
+      document.querySelectorAll('.chap-tab-btn').forEach(b => b.onclick = () => {
+        sfx.unlock(); sfx.playClick();
+        lobby.selChap = Number(b.dataset.chap);
+        lobby.selStage = (lobby.selChap - 1) * 10 + 1;
+        renderLobby();
+      });
+      document.getElementById('play-stage-btn').onclick = () => startMatchCore({ mode:'stage', subject: save.subject, stageLv: lobby.selStage });
+      document.getElementById('play-endless-btn').onclick = () => startMatchCore({ mode:'endless', subject: save.subject });
+      document.getElementById('open-mp-btn').onclick = () => document.getElementById('mp-modal').classList.remove('hidden');
+      document.getElementById('close-mp-btn').onclick = () => document.getElementById('mp-modal').classList.add('hidden');
+      document.getElementById('dc-reconnect-btn').onclick = () => {
+        document.getElementById('disconnect-modal').classList.add('hidden');
+        document.getElementById('mp-modal').classList.remove('hidden');
+        if (mp.role === 'guest' && mp.roomCode) {
+          document.getElementById('mp-join-input').value = mp.roomCode;
+          joinOnlineRoom();
+        } else if (mp.role === 'host') {
+          createOnlineRoom();
+        }
+      };
+      document.getElementById('dc-lobby-btn').onclick = openLobby;
+      document.getElementById('open-lobby-btn').onclick = openLobby;
+      document.getElementById('open-codex-btn').onclick = () => openCodex('basic');
+      document.getElementById('close-codex-btn').onclick = () => document.getElementById('codex-modal').classList.add('hidden');
+      document.querySelectorAll('.codex-tab-btn').forEach(b => b.onclick = () => openCodex(b.dataset.ctab));
+      document.getElementById('open-revenge-btn').onclick = openRevengeModal;
+      document.getElementById('close-revenge-btn').onclick = () => document.getElementById('revenge-modal').classList.add('hidden');
+      document.getElementById('mute-btn').onclick = () => { sfx.unlock(); save.muted = !save.muted; persistSave(); sfx.syncMuteState(); updateHeaderBadges(); };
+      document.getElementById('bgm-btn').onclick = () => { sfx.unlock(); save.bgmOff = !save.bgmOff; persistSave(); sfx.syncMuteState(); updateHeaderBadges(); };
+
+      // Math Deck Controls
+      document.getElementById('tab-math-light').onclick = () => switchMathTab('light');
+      document.getElementById('tab-math-ult').onclick = () => switchMathTab('ult');
+      document.querySelectorAll('.synth-op-btn').forEach(b => b.onclick = () => {
+        if (rt.synthSelIdx === null) return;
+        sfx.playClick(); rt.synthOp = b.dataset.op; renderSynthBoard();
+      });
+      document.getElementById('synth-undo-btn').onclick = () => {
+        if (!rt.synthHistory.length) return;
+        rt.synthCards = rt.synthHistory.pop(); rt.synthSelIdx = null; rt.synthOp = null; renderSynthBoard();
+      };
+      document.getElementById('synth-reset-btn').onclick = () => {
+        if (!rt.synthPuzzle) return;
+        rt.synthCards = rt.synthPuzzle.nums.map((v, i) => ({ id: i, f: mkF(v), expr: String(v), k: String(v) }));
+        rt.synthSelIdx = null; rt.synthOp = null; rt.synthHistory = []; renderSynthBoard();
+      };
+
+      // Shared Tactical Skills
+      const castShield = () => {
+        if (rt.myMp < 40 || !rt.active) return;
+        rt.myMp -= 40; rt.myShield += 240; sfx.playShield();
+        spawnDamageFloat('left', '🛡️+240護盾', '#06b6d4'); updateBattleHUD();
+      };
+      document.getElementById('skill-shield-btn').onclick = castShield;
+      document.getElementById('idiom-shield-btn').onclick = castShield;
+      document.getElementById('skill-over-btn').onclick = () => {
+        if (rt.myMp < 60 || !rt.active) return;
+        rt.myMp -= 60; rt.overloadUntil = performance.now() + 8000; sfx.playUlt();
+        showArenaAlert('⚡ 雙倍過載啟動！8 秒內全傷害 ×1.75！'); updateBattleHUD();
+      };
+      document.getElementById('skill-reroll-btn').onclick = () => {
+        if (rt.rerolls <= 0 || !rt.active) return;
+        rt.rerolls--; sfx.playCast();
+        if (rt.mathTab === 'ult') loadNextSynthPuzzle(); else loadNextMathLight(false);
+        updateBattleHUD();
+      };
+
+      // Idiom Deck Controls
+      document.getElementById('idiom-clear-btn').onclick = () => { rt.idiomPicked = []; renderIdiomBoard(); };
+      document.getElementById('idiom-shuffle-btn').onclick = () => {
+        if (rt.rerolls <= 0 || !rt.active) return;
+        rt.rerolls--; sfx.playCast(); initIdiomBoard(); updateBattleHUD();
+      };
+      document.getElementById('idiom-hint-btn').onclick = () => {
+        if (!rt.active || !rt.idiomActiveWords.length) return;
+        sfx.unlock();
+        if (rt.idiomHintWord && rt.idiomActiveWords.includes(rt.idiomHintWord) && rt.idiomHintStep === 1) {
+          // 第 2 段提示（15 MP）：再標出第 2 個字 💡②！
+          if (rt.myMp < 15) return;
+          rt.myMp -= 15; rt.idiomHintStep = 2; sfx.playShield();
+          const info = ALL_IDIOMS_MAP.get(rt.idiomHintWord);
+          document.getElementById('idiom-clue-bar').innerHTML = `💡 <b class="text-fuchsia-700">二段提示</b>（紫色標記 <b>💡① ➔ 💡②</b>）：${info ? info.d : ''}`;
+        } else {
+          // 第 1 段提示（25 MP）：紫色標記首字 💡① ＋ 白話意思！
+          if (rt.myMp < 25) return;
+          rt.myMp -= 25; sfx.playShield();
+          if (rt.idiomMode === 'chain' && rt.idiomChains.length > 0) {
+            rt.idiomHintWord = rt.idiomChains[0].w;
+            rt.idiomHintPath = rt.idiomChains[0].path;
+          } else {
+            rt.idiomHintWord = rt.idiomActiveWords[0];
+            rt.idiomHintPath = null;
+          }
+          const info = ALL_IDIOMS_MAP.get(rt.idiomHintWord);
+          rt.idiomHintStep = 1;
+          document.getElementById('idiom-clue-bar').innerHTML = `💡 <b class="text-violet-800">文曲星提示</b>（紫色 <b>💡①</b>＝第1個字）：${info ? info.d : ''}`;
+        }
+        renderIdiomBoard(); updateBattleHUD();
+      };
+
+      // Online MP Room Controls
+      document.querySelectorAll('.mpmode-btn').forEach(b => b.onclick = () => {
+        lobby.mpMode = b.dataset.mpmode;
+        document.querySelectorAll('.mpmode-btn').forEach(x => {
+          const on = x.dataset.mpmode === lobby.mpMode;
+          x.className = `mpmode-btn joy-btn rounded-2xl p-2.5 text-left ${on ? 'bg-emerald-300 text-emerald-950 ring-2 ring-amber-400' : 'bg-white text-slate-800'}`;
+        });
+        document.getElementById('mp-handicap-row').classList.toggle('hidden', lobby.mpMode !== 'pvp');
+      });
+      document.getElementById('mp-create-btn').onclick = createOnlineRoom;
+      document.getElementById('mp-join-btn').onclick = joinOnlineRoom;
+      document.getElementById('mp-launch-btn').onclick = launchOnlineMatch;
+
+      // Online Emote Bubbles
+      document.querySelectorAll('[data-emote]').forEach(b => b.onclick = () => {
+        const txt = b.dataset.emote;
+        showEmoteBubble('left', txt);
+        mpSend({ t: 'emote', txt });
+      });
+    }
+
+    bindAllEvents();
+    renderLobby();
+  </script>
+</body>
+</html>

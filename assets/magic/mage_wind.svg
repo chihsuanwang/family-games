@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" width="200" height="220">
+  <defs>
+    <radialGradient id="sk_w" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#fff4ea"/><stop offset="70%" stop-color="#ffe0c6"/><stop offset="100%" stop-color="#f5be96"/>
+    </radialGradient>
+    <linearGradient id="rb_w" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="ht_w" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="ey_w" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#059669"/><stop offset="65%" stop-color="#4ade80"/><stop offset="100%" stop-color="#fff7ed"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="100" cy="206" rx="46" ry="9" fill="rgba(74,37,17,0.2)"/>
+  <!-- 魔法法杖 -->
+  <g transform="translate(154,128) rotate(14)">
+    <rect x="-4" y="-44" width="8" height="114" rx="4" fill="#92400e" stroke="#4a2511" stroke-width="2.6"/>
+    <circle cx="0" cy="-50" r="16" fill="#fef08a" opacity="0.28"/>
+    <circle cx="0" cy="-50" r="11" fill="#fef08a" stroke="#4a2511" stroke-width="2.6"/>
+    <circle cx="-3.5" cy="-53.5" r="3.6" fill="#ffffff" opacity="0.9"/>
+  </g>
+  <!-- 寬大飄逸魔法袍 -->
+  <path d="M68,122 C54,145 48,182 54,198 L146,198 C152,182 146,145 132,122 Z" fill="url(#rb_w)" stroke="#4a2511" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M88,122 L112,122 L118,198 L82,198 Z" fill="#fffbeb" opacity="0.92" stroke="#4a2511" stroke-width="2.2"/>
+  <path d="M54,186 Q100,196 146,186 L146,198 Q100,206 54,198 Z" fill="#facc15" stroke="#4a2511" stroke-width="2.2"/>
+  <!-- 魔法披肩 -->
+  <path d="M64,120 Q100,142 136,120 L144,136 Q100,154 56,136 Z" fill="#4ade80" stroke="#4a2511" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="100" cy="138" r="7" fill="#fef08a" stroke="#4a2511" stroke-width="2.2"/>
+  <!-- 雙手 -->
+  <path d="M66,130 C48,136 45,152 58,158 C64,161 72,155 74,146" fill="url(#rb_w)" stroke="#4a2511" stroke-width="2.8"/>
+  <circle cx="58" cy="156" r="7" fill="url(#sk_w)" stroke="#4a2511" stroke-width="2.4"/>
+  <path d="M134,130 C148,132 155,142 150,152 C145,158 136,154 132,145" fill="url(#rb_w)" stroke="#4a2511" stroke-width="2.8"/>
+  <circle cx="147" cy="148" r="7.5" fill="url(#sk_w)" stroke="#4a2511" stroke-width="2.4"/>
+  <!-- 頭與柔順髮絲 -->
+  <path d="M49,82 C44,104 52,122 68,122 L132,122 C148,122 156,104 151,82 C149,48 128,36 100,36 C72,36 51,48 49,82 Z" fill="#14532d" stroke="#4a2511" stroke-width="3"/>
+  <path d="M54,82 C52,106 70,120 100,120 C130,120 148,106 146,82 C145,52 126,40 100,40 C74,40 55,52 54,82 Z" fill="url(#sk_w)" stroke="#4a2511" stroke-width="3.2"/>
+  <!-- 動漫瀏海 -->
+  <path d="M53,80 C55,56 72,44 100,44 C128,44 145,56 147,80 C139,65 130,60 120,58 C120,69 114,75 107,77 C105,65 98,58 90,57 C88,68 81,75 74,77 C71,67 63,65 53,80 Z" fill="#14532d" stroke="#4a2511" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- 水汪汪大眼 -->
+  <ellipse cx="67" cy="99" rx="10" ry="5.5" fill="#fb7185" opacity="0.45"/>
+  <ellipse cx="133" cy="99" rx="10" ry="5.5" fill="#fb7185" opacity="0.45"/>
+  <g>
+    <ellipse cx="80" cy="87" rx="9.5" ry="11" fill="#ffffff"/>
+    <ellipse cx="80" cy="88" rx="7.8" ry="9.5" fill="url(#ey_w)"/>
+    <ellipse cx="80" cy="88.5" rx="4" ry="5" fill="#1e1b4b"/>
+    <circle cx="77" cy="84" r="3" fill="#ffffff"/><circle cx="83" cy="90.5" r="1.5" fill="#ffffff"/>
+    <path d="M69.5,83.5 C73,75 87,75 90.5,83.5" fill="none" stroke="#4a2511" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g>
+    <ellipse cx="120" cy="87" rx="9.5" ry="11" fill="#ffffff"/>
+    <ellipse cx="120" cy="88" rx="7.8" ry="9.5" fill="url(#ey_w)"/>
+    <ellipse cx="120" cy="88.5" rx="4" ry="5" fill="#1e1b4b"/>
+    <circle cx="117" cy="84" r="3" fill="#ffffff"/><circle cx="123" cy="90.5" r="1.5" fill="#ffffff"/>
+    <path d="M109.5,83.5 C113,75 127,75 130.5,83.5" fill="none" stroke="#4a2511" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M92,104 Q100,112 108,104 Z" fill="#f43f5e" stroke="#4a2511" stroke-width="2"/>
+  <!-- 經典尖頂大魔法帽！ -->
+  <ellipse cx="100" cy="57" rx="64" ry="15" fill="url(#ht_w)" stroke="#4a2511" stroke-width="3.2"/>
+  <path d="M58,54 C64,26 84,8 118,8 C108,22 126,38 142,54 Q100,63 58,54 Z" fill="url(#ht_w)" stroke="#4a2511" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M62,51 Q100,60 138,51 L136,44 Q100,52 64,44 Z" fill="#facc15" stroke="#4a2511" stroke-width="2"/>
+  <text x="100" y="42" text-anchor="middle" font-size="18">🌪️</text>
+</svg>
