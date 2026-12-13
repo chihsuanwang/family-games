@@ -63,29 +63,29 @@
 </head>
 <body class="flex flex-col overflow-hidden">
   <!-- ================= TOP BAR ================= -->
-  <header class="shrink-0 w-full px-2 sm:px-3 py-1.5 flex items-center justify-between gap-1.5 bg-gradient-to-r from-violet-200 via-amber-200 to-sky-200 border-b-[3px] border-[#5b21b6] shadow z-20">
-    <div class="flex items-center gap-1.5 min-w-0">
-      <a id="home-link" href="index.html" class="joy-btn rounded-xl bg-white px-2 sm:px-2.5 py-1 text-xs font-black text-[#4c1d95] no-underline shrink-0 whitespace-nowrap">🏠 大廳</a>
+  <header class="shrink-0 w-full px-1.5 sm:px-3 py-1.5 flex items-center justify-between gap-1 sm:gap-2 bg-gradient-to-r from-violet-200 via-amber-200 to-sky-200 border-b-[3px] border-[#5b21b6] shadow z-20">
+    <div class="flex items-center gap-1.5 shrink-0 sm:shrink sm:min-w-0">
+      <a id="home-link" href="index.html" class="joy-btn rounded-xl bg-white px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-black text-[#4c1d95] no-underline shrink-0 whitespace-nowrap">🏠 大廳</a>
       <div class="hidden sm:block min-w-0">
         <div class="text-sm sm:text-base font-black text-[#4c1d95] truncate">⚔️ 魔法學園大對決：算術 × 成語</div>
         <div id="hud-sub-txt" class="text-[11px] font-bold text-[#6d28d9] truncate">3章60關 · 10階學院段位 · 2×4完美反擊 · 房間碼連線</div>
       </div>
     </div>
 
-    <div id="hud-mode-pill" class="rounded-full bg-white border-2 border-[#5b21b6] px-2.5 py-0.5 text-[11px] sm:text-xs font-black text-[#4c1d95] whitespace-nowrap shadow-sm">
+    <div id="hud-mode-pill" class="hidden lg:block rounded-full bg-white border-2 border-[#5b21b6] px-2.5 py-0.5 text-xs font-black text-[#4c1d95] whitespace-nowrap shadow-sm shrink-0">
       🔮 準備出戰
     </div>
 
     <div class="flex items-center gap-1 shrink-0">
-      <button id="open-codex-btn" class="joy-btn rounded-xl bg-amber-100 px-2 py-1 text-[11px] sm:text-xs font-black text-[#78350f] whitespace-nowrap" title="300成語收藏圖鑑">
+      <button id="open-codex-btn" class="joy-btn rounded-xl bg-amber-100 px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-black text-[#78350f] whitespace-nowrap" title="300成語收藏圖鑑">
         📖 <span id="codex-cnt-txt">0/300</span>
       </button>
-      <button id="open-revenge-btn" class="joy-btn rounded-xl bg-rose-100 px-2 py-1 text-[11px] sm:text-xs font-black text-rose-900 whitespace-nowrap" title="錯題復仇名單">
+      <button id="open-revenge-btn" class="joy-btn rounded-xl bg-rose-100 px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-black text-rose-900 whitespace-nowrap" title="錯題復仇名單">
         👾 <span id="revenge-cnt-txt">0</span>
       </button>
-      <button id="bgm-btn" class="joy-btn rounded-xl bg-violet-100 px-2 py-1 text-xs font-black text-violet-900" title="背景音樂開關">🎵</button>
-      <button id="mute-btn" class="joy-btn rounded-xl bg-white px-2 py-1 text-xs font-black text-slate-900" title="語音與音效開關">🔊</button>
-      <button id="open-lobby-btn" class="joy-btn rounded-xl bg-violet-400 px-2.5 py-1 text-xs font-black text-white whitespace-nowrap">🎮<span class="hidden sm:inline ml-0.5">選單</span></button>
+      <button id="bgm-btn" class="joy-btn rounded-xl bg-violet-100 px-1.5 sm:px-2 py-1 text-xs font-black text-violet-900" title="背景音樂開關">🎵</button>
+      <button id="mute-btn" class="joy-btn rounded-xl bg-white px-1.5 sm:px-2 py-1 text-xs font-black text-slate-900" title="語音與音效開關">🔊</button>
+      <button id="open-lobby-btn" class="joy-btn rounded-xl bg-violet-400 px-2 sm:px-2.5 py-1 text-xs font-black text-white whitespace-nowrap">🎮<span class="hidden sm:inline ml-0.5">選單</span></button>
     </div>
   </header>
 
