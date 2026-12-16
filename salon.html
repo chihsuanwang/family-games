@@ -247,7 +247,7 @@
 
     <!-- ================= 6-STEP STATION BAR ================= -->
     <nav id="station-bar" class="flex items-center gap-1.5 overflow-x-auto cute-scroll py-0.5 shrink-0" aria-label="沙龍步驟">
-      <button type="button" data-station="camera" class="station-pill active px-3 py-1.5 text-xs sm:text-sm">📸 1.拍照變身</button>
+      <button type="button" data-station="princess" class="station-pill active px-3 py-1.5 text-xs sm:text-sm">👧 1.選小公主</button>
       <button type="button" data-station="spa" class="station-pill px-3 py-1.5 text-xs sm:text-sm">🫧 2.護膚SPA</button>
       <button type="button" data-station="hair" class="station-pill px-3 py-1.5 text-xs sm:text-sm">💇‍♀️ 3.美髮沙龍</button>
       <button type="button" data-station="makeup" class="station-pill px-3 py-1.5 text-xs sm:text-sm">💄 4.魔法彩妝</button>
@@ -261,7 +261,6 @@
       <section id="mirror-column">
         <div id="mirror-frame">
           <canvas id="salon-canvas" width="600" height="720"></canvas>
-          <video id="cam-video" playsinline webkit-playsinline autoplay muted class="pointer-events-none absolute opacity-0 w-px h-px"></video>
 
           <!-- Floating Cute Voice / Hint Toast -->
           <div id="mirror-toast" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-white/95 border-2 border-[#6b5344] rounded-full px-3.5 py-1 text-xs sm:text-sm font-black text-[#6b5344] shadow-md whitespace-nowrap transition-opacity duration-300 opacity-0">
@@ -273,118 +272,40 @@
             <span id="active-mission-text">❄️ 冰雪舞會</span>
           </div>
 
-          <!-- Countdown Overlay -->
-          <div id="countdown-overlay" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-pink-950/15">
-            <div id="countdown-num" class="text-8xl sm:text-9xl font-black text-white drop-shadow-[0_8px_0_#ec4899] pop-bounce">3</div>
-            <div class="mt-2 bg-white/95 border-2 border-[#6b5344] rounded-full px-4 py-1 text-sm font-black text-[#ec4899]">擺好可愛表情喔～</div>
-          </div>
-
-          <!-- Camera Flash -->
+          <!-- Photo Booth Flash -->
           <div id="flash-overlay" class="pointer-events-none absolute inset-0 bg-white opacity-0 transition-opacity duration-300"></div>
-
-          <!-- AI Magic Painting Loading Overlay -->
-          <div id="ai-magic-overlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-pink-950/55 backdrop-blur-sm text-center p-4">
-            <div class="text-5xl animate-bounce">🪄</div>
-            <div id="ai-magic-title" class="mt-2 bg-white/95 border-2 border-[#6b5344] rounded-full px-4 py-1.5 text-sm font-black text-[#ec4899] shadow-lg">✨ 魔法畫筆正在畫迪士尼卡通臉...</div>
-            <div id="ai-magic-sub" class="mt-1.5 text-xs font-bold text-white drop-shadow">請稍等 5～8 秒，馬上就變身成功喔！</div>
-          </div>
-
-          <!-- Face Fine-Tune Overlay (Optional for custom photos) -->
-          <div id="align-popover" class="hidden absolute bottom-3 left-3 right-3 bg-white/95 border-2 border-[#6b5344] rounded-2xl p-2.5 shadow-lg text-xs space-y-1.5">
-            <div class="flex items-center justify-between font-black text-[#6b5344]">
-              <span>🔧 微調五官與飾品位置</span>
-              <button id="close-align-btn" type="button" class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 font-black">完成</button>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="w-12 font-bold">上下</span>
-              <input id="align-y" type="range" min="-80" max="80" value="0" class="flex-1 accent-pink-500" />
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="w-12 font-bold">大小</span>
-              <input id="align-scale" type="range" min="75" max="130" value="100" class="flex-1 accent-pink-500" />
-            </div>
-          </div>
-
-          <!-- Quick Align Button (shown when user took a custom photo) -->
-          <button id="open-align-btn" type="button" class="hidden absolute bottom-3 right-3 story-btn px-2.5 py-1 text-[11px] bg-white/95">🔧 微調五官</button>
         </div>
       </section>
 
       <!-- RIGHT / BOTTOM: COZY TOOL TRAY -->
       <aside id="tray-column" class="story-card p-3 sm:p-4 flex flex-col">
-        <!-- Station 1: CAMERA & CARTOONIZER -->
-        <div id="panel-camera" class="station-panel flex-1 min-h-0 overflow-y-auto cute-scroll space-y-3">
+        <!-- Station 1: CHOOSE PRINCESS -->
+        <div id="panel-princess" class="station-panel flex-1 min-h-0 overflow-y-auto cute-scroll space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-base sm:text-lg font-black text-[#4a3728] m-0">📸 魔法拍貼機</h2>
-            <div class="flex items-center gap-1 bg-pink-50 border-2 border-[#6b5344] rounded-full p-0.5">
-              <button type="button" data-timer="3" class="timer-btn story-btn-pink rounded-full px-2.5 py-0.5 text-xs font-black">⏱️ 3秒</button>
-              <button type="button" data-timer="5" class="timer-btn rounded-full px-2.5 py-0.5 text-xs font-black text-[#6b5344]">⏱️ 5秒</button>
-            </div>
+            <h2 class="text-base sm:text-lg font-black text-[#4a3728] m-0">👧 選一位小公主</h2>
+            <span class="text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-full px-2.5 py-0.5">🔒 不會使用相機</span>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <button id="start-cam-btn" type="button" class="story-btn story-btn-sky py-2.5 px-3 text-sm flex items-center justify-center gap-1.5">
-              <span>🎥</span><span>開啟鏡頭拍照</span>
-            </button>
-            <button id="shutter-btn" type="button" class="story-btn story-btn-pink py-2.5 px-3 text-sm flex items-center justify-center gap-1.5 opacity-60" disabled>
-              <span>📸</span><span id="shutter-label">倒數 3 秒拍照</span>
-            </button>
-          </div>
-
-          <div id="cam-status" class="text-xs font-bold text-[#7c604c] bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl px-3 py-2">
-            💡 點「開啟鏡頭拍照」把臉放進愛心框框，拍完自動去背變身卡通小公主！
-          </div>
-
-          <!-- AI Mode Status & Parent Gemini Key Trigger -->
-          <div class="flex items-center justify-between gap-2 bg-purple-50 border-2 border-purple-200 rounded-2xl px-2.5 py-1.5">
-            <div class="min-w-0">
-              <div id="ai-mode-badge" class="text-[11px] font-black text-purple-800 truncate">✨ 本機清晰去背＋大眼模式</div>
-              <div id="ai-mode-sub" class="text-[10px] font-bold text-purple-600 truncate">填 Gemini Key 可升級真 AI 迪士尼重繪</div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button id="repaint-ai-btn" type="button" class="hidden story-btn story-btn-pink px-2.5 py-1 text-[11px]">🪄 AI重繪</button>
-              <button id="open-ai-settings-btn" type="button" class="story-btn px-2.5 py-1 text-[11px]">⚙️ AI設定</button>
-            </div>
-          </div>
-
-          <!-- 3 Cartoon Art Filters -->
-          <div class="space-y-1.5">
-            <div class="text-xs font-black text-[#6b5344]">🎨 選擇卡通變身畫風（拍完隨時可切換）：</div>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-filter="storybook" class="filter-tile tool-tile active p-2 text-center">
-                <div class="text-xl">📖</div>
-                <div class="text-xs font-black">水彩繪本</div>
-              </button>
-              <button type="button" data-filter="pastel" class="filter-tile tool-tile p-2 text-center">
-                <div class="text-xl">🌸</div>
-                <div class="text-xs font-black">夢幻粉彩</div>
-              </button>
-              <button type="button" data-filter="anime" class="filter-tile tool-tile p-2 text-center">
-                <div class="text-xl">✨</div>
-                <div class="text-xs font-black">晶透公主</div>
-              </button>
-            </div>
-          </div>
+          <p class="text-xs font-bold text-[#7c604c] bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl px-3 py-2 m-0">
+            ✨ 本遊戲不會使用相機，選一位喜歡的小公主，馬上開始護膚 SPA、美髮與換裝吧！
+          </p>
 
           <!-- Built-in Princess Models -->
-          <div class="space-y-1.5">
-            <div class="text-xs font-black text-[#6b5344]">👧 或選內建可愛小公主馬上玩：</div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-model="peach" class="model-tile tool-tile active p-2 flex items-center gap-2">
-                <span class="text-2xl">🌸</span>
-                <div class="text-left">
-                  <div class="text-xs font-black">桃桃小公主</div>
-                  <div class="text-[10px] text-[#7c604c] font-bold">甜美暖粉風格</div>
-                </div>
-              </button>
-              <button type="button" data-model="lavender" class="model-tile tool-tile p-2 flex items-center gap-2">
-                <span class="text-2xl">🦋</span>
-                <div class="text-left">
-                  <div class="text-xs font-black">紫藤小公主</div>
-                  <div class="text-[10px] text-[#7c604c] font-bold">夢幻星光風格</div>
-                </div>
-              </button>
-            </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-model="peach" class="model-tile tool-tile active p-2.5 flex flex-col items-center text-center gap-1.5">
+              <canvas id="salon-preview-peach" width="180" height="195" class="w-24 h-[104px] sm:w-28 sm:h-[120px] rounded-2xl border-2 border-pink-200 block"></canvas>
+              <div>
+                <div class="text-sm font-black">🌸 桃桃小公主</div>
+                <div class="text-[11px] text-[#7c604c] font-bold">甜美暖粉風格</div>
+              </div>
+            </button>
+            <button type="button" data-model="lavender" class="model-tile tool-tile p-2.5 flex flex-col items-center text-center gap-1.5">
+              <canvas id="salon-preview-lavender" width="180" height="195" class="w-24 h-[104px] sm:w-28 sm:h-[120px] rounded-2xl border-2 border-purple-200 block"></canvas>
+              <div>
+                <div class="text-sm font-black">🦋 紫藤小公主</div>
+                <div class="text-[11px] text-[#7c604c] font-bold">夢幻星光風格</div>
+              </div>
+            </button>
           </div>
 
           <button type="button" data-next="spa" class="next-station-btn w-full story-btn story-btn-amber py-2.5 text-sm">下一步：🫧 去做公主護膚 SPA ▶</button>
@@ -497,7 +418,7 @@
               </button>
               <button type="button" data-hairstyle="natural" class="hairstyle-btn tool-tile p-1.5 text-center">
                 <div class="text-lg">👧</div>
-                <div class="text-[11px] font-black">原本真髮</div>
+                <div class="text-[11px] font-black">原本髮型</div>
               </button>
             </div>
           </div>
@@ -677,48 +598,34 @@
     </div>
   </div>
 
-  <!-- ================= PARENT GEMINI AI SETTINGS MODAL ================= -->
-  <div id="ai-settings-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="story-card w-full max-w-md p-4 sm:p-5 space-y-3">
-      <div class="flex items-center justify-between border-b-2 border-purple-200 pb-2">
-        <h3 class="text-base sm:text-lg font-black m-0">⚙️ 家長設定：真 AI 迪士尼卡通變身</h3>
-        <button id="close-ai-settings-btn" type="button" class="story-btn px-2.5 py-1 text-xs">✕</button>
-      </div>
-      <p class="text-xs font-bold text-[#6b5344] leading-relaxed m-0">
-        貼上你在 <b>Google AI Studio</b> 申請的 <b>Gemini API Key</b>（僅儲存在本機 iPad 瀏覽器，絕不會上傳到 GitHub），拍照後約 5～8 秒就能呼叫真 AI 把女兒畫成<b>迪士尼 2.5D 卡通小公主</b>並自動去背！<br>
-        <span class="text-purple-700">※ 若不填 Key 或沒網路，會自動使用「本機清晰美顏＋大眼＋自動去背」模式，完全免費離線可用。</span>
-      </p>
-      <div class="space-y-1.5">
-        <label for="gemini-key-input" class="block text-xs font-black text-[#4a3728]">🔑 Gemini API Key：</label>
-        <input id="gemini-key-input" type="password" placeholder="AIzaSy..." autocomplete="off" class="w-full bg-white border-2 border-[#6b5344] rounded-xl px-3 py-2 text-xs font-bold text-[#4a3728] focus:outline-none focus:border-pink-500" style="user-select:text;-webkit-user-select:text;" />
-      </div>
-      <div id="ai-key-msg" class="text-xs font-black text-emerald-700 min-h-[16px]"></div>
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button id="save-gemini-key-btn" type="button" class="story-btn story-btn-pink py-2 text-xs">💾 儲存並啟用真 AI</button>
-        <button id="clear-gemini-key-btn" type="button" class="story-btn py-2 text-xs text-[#7c604c]">🗑️ 清除改用本機</button>
-      </div>
-    </div>
-  </div>
-
   <script type="module">
+    import {
+      PRINCESS_MODEL_CW,
+      PRINCESS_MODEL_CH,
+      renderBuiltInModelCanvas,
+      drawPrincessAvatarToCanvas,
+      onPrincessSpritesReady
+    } from './princess-models.js';
+
     /**
      * ============================================================================
      * ✨ 小公主魔法變身沙龍 // Princess Magic Salon
-     * - 100% 離線本機卡通化（保護小朋友隱私不上傳照片）
-     * - 3秒/5秒倒數拍照 + MediaPipe 468點自動五官對齊 + 2款內建可愛小公主模特兒
-     * - 6大站點：拍照變身 → 護膚SPA → 美髮沙龍(洗/沖/吹/捲/髮型/染髮) → 聰明彩妝＋貼紙 → 皇冠禮服 → 夢幻拍立得
-     * - 4張派對邀請函小任務（解鎖隱藏皇冠）+ 本地造型相簿 + 32段可愛女童語音
+     * - 不會使用相機，直接挑選內建可愛小公主開始打扮！
+     * - 6大站點：選小公主 → 護膚SPA → 美髮沙龍(洗/沖/吹/捲/髮型/染髮) → 聰明彩妝＋貼紙 → 皇冠禮服 → 夢幻拍立得
+     * - 4張派對邀請函小任務（解鎖隱藏皇冠）+ 本地造型相簿 + 可愛女童語音
      * ============================================================================
      */
+
+    // 清除舊版曾存過的 Gemini API 金鑰
+    try { localStorage.removeItem('princess_salon_gemini_key_v1'); } catch (_) {}
 
     const SAVE_KEY = 'princess_salon_save_v1';
     const IDB_NAME = 'princess_salon_idb_v1';
     const IDB_STORE = 'salon_data';
-    const CW = 600, CH = 720;
+    const CW = PRINCESS_MODEL_CW, CH = PRINCESS_MODEL_CH;
 
     const canvas = document.getElementById('salon-canvas');
     const ctx = canvas.getContext('2d');
-    const videoEl = document.getElementById('cam-video');
 
     // ----------------------------------------------------------------------------
     // 1. 可愛女童語音 + 溫柔互動音效系統 (Web Audio + Pre-recorded MP3)
@@ -1009,11 +916,9 @@
     ];
 
     // ----------------------------------------------------------------------------
-    // 3B. 預載迪士尼童話厚塗插畫美術包（去背模特兒、絲滑假髮、雕花皇冠、泡泡袖禮服與夢幻場景）
+    // 3B. 預載迪士尼童話厚塗插畫美術包（絲滑假髮、雕花皇冠、泡泡袖禮服與夢幻場景）
     // ----------------------------------------------------------------------------
     const salonAssets = {
-      modelPeach: new Image(),
-      modelLavender: new Image(),
       hairWavy: new Image(),
       hairTwintails: new Image(),
       hairBraid: new Image(),
@@ -1026,8 +931,6 @@
       bgGarden: new Image()
     };
     const isAssetReady = (img) => !!(img && img.complete && img.naturalWidth > 0);
-    salonAssets.modelPeach.src = 'assets/salon/model_peach.png';
-    salonAssets.modelLavender.src = 'assets/salon/model_lavender.png';
     salonAssets.hairWavy.src = 'assets/salon/hair_wavy.png';
     salonAssets.hairTwintails.src = 'assets/salon/hair_twintails.png';
     salonAssets.hairBraid.src = 'assets/salon/hair_braid.png';
@@ -1038,9 +941,6 @@
     salonAssets.bgPinkSalon.src = 'assets/salon/bg_pink_salon.jpg';
     salonAssets.bgIceCastle.src = 'assets/salon/bg_ice_castle.jpg';
     salonAssets.bgGarden.src = 'assets/salon/bg_garden.jpg';
-    [salonAssets.modelPeach, salonAssets.modelLavender].forEach(img => {
-      img.onload = () => { if (typeof refreshBasePortrait === 'function') refreshBasePortrait(); };
-    });
 
     // 離屏彩虹漸層染色快取（保留所有絲滑繪本高光與髮絲細節！）
     const rainbowTintCache = new WeakMap();
@@ -1091,21 +991,10 @@
     });
 
     const state = {
-      station: 'camera',
-      sourceMode: 'model', // 'model' | 'camera_live' | 'photo'
+      station: 'princess',
       modelId: 'peach',
-      cartoonStyle: 'storybook', // 'storybook' | 'pastel' | 'anime'
-      timerSec: 3,
-      countingDown: false,
-      cameraStream: null,
-      rawPhotoCanvas: null,
-      personMaskCanvas: null,
-      photoHasAlpha: false,
-      aiPhotoCache: {},
       cartoonCanvas: null,
       landmarks: defaultLandmarks(),
-      alignOffsetY: 0,
-      alignScale: 1.0,
 
       // SPA state
       spaTool: 'soap', // 'soap' | 'rinse'
@@ -1159,34 +1048,9 @@
       lastPolaroidDataUrl: null
     };
 
-    // Helper: transformed landmarks with user fine-tune sliders
+    // Helper: current portrait landmarks
     function getLM() {
-      const b = state.landmarks;
-      const sc = state.alignScale;
-      const dy = state.alignOffsetY;
-      const tr = (p) => ({
-        x: b.cx + (p.x - b.cx) * sc,
-        y: b.cy + (p.y - b.cy) * sc + dy
-      });
-      return {
-        cx: b.cx,
-        cy: b.cy + dy,
-        faceW: b.faceW * sc,
-        faceH: b.faceH * sc,
-        leftEye: { ...tr(b.leftEye), w: b.leftEye.w * sc },
-        rightEye: { ...tr(b.rightEye), w: b.rightEye.w * sc },
-        leftCheek: tr(b.leftCheek),
-        rightCheek: tr(b.rightCheek),
-        mouthCenter: { ...tr(b.mouthCenter), w: b.mouthCenter.w * sc, h: b.mouthCenter.h * sc },
-        lipPoly: b.lipPoly.map(tr),
-        foreheadY: b.cy + (b.foreheadY - b.cy) * sc + dy,
-        chinY: b.cy + (b.chinY - b.cy) * sc + dy,
-        leftEar: tr(b.leftEar),
-        rightEar: tr(b.rightEar),
-        neckY: b.cy + (b.neckY - b.cy) * sc + dy,
-        shoulderY: b.cy + (b.shoulderY - b.cy) * sc + dy,
-        roll: b.roll || 0
-      };
+      return state.landmarks;
     }
 
     let toastTimer = null;
@@ -1211,784 +1075,22 @@
     }
 
     // ----------------------------------------------------------------------------
-    // 5. 迪士尼童話風內建小公主模特兒 + 100% 離線照片卡通化引擎
+    // 5. 內建可愛小公主立繪載入（引用共用模組 princess-models.js，不會使用相機）
     // ----------------------------------------------------------------------------
-    function renderBuiltInModelCanvas(modelId, style) {
-      const off = document.createElement('canvas');
-      off.width = CW; off.height = CH;
-      const g = off.getContext('2d');
-      const sprite = modelId === 'lavender' ? salonAssets.modelLavender : salonAssets.modelPeach;
-
-      if (isAssetReady(sprite)) {
-        const filterMap = {
-          storybook: 'none',
-          pastel:    'brightness(1.06) saturate(1.08) contrast(0.96)',
-          anime:     'contrast(1.08) saturate(1.16) brightness(1.02)'
-        };
-        g.filter = filterMap[style] || 'none';
-        g.drawImage(sprite, 0, 0, CW, CH);
-        g.filter = 'none';
-        return off;
-      }
-
-      // 靈圖載入前的極短暫柔和漸層備援
-      const isLav = modelId === 'lavender';
-      const skinHi = isLav ? '#fff4ee' : '#fff1e6';
-      const skinMid = isLav ? '#fde2d4' : '#fcd8c4';
-      const skinEdge = isLav ? '#f0bba5' : '#eab094';
-      const eyeCol = isLav ? '#7c3aed' : '#78350f';
-
-      // Soft neck & shoulders
-      const neckGrad = g.createLinearGradient(0, 480, 0, 680);
-      neckGrad.addColorStop(0, skinEdge); neckGrad.addColorStop(0.25, skinMid); neckGrad.addColorStop(1, skinHi);
-      g.fillStyle = neckGrad;
-      g.beginPath();
-      g.roundRect(262, 476, 76, 95, 28);
-      g.fill();
-      g.strokeStyle = '#8b6858'; g.lineWidth = 3; g.stroke();
-
-      // Default cute pastel blouse (covered when player picks a princess dress!)
-      const topGrad = g.createLinearGradient(140, 540, 460, 720);
-      topGrad.addColorStop(0, isLav ? '#e9d5ff' : '#fbcfe8');
-      topGrad.addColorStop(1, isLav ? '#c084fc' : '#f472b6');
-      g.fillStyle = topGrad;
-      g.beginPath();
-      g.moveTo(118, 720);
-      g.quadraticCurveTo(132, 576, 260, 546);
-      g.quadraticCurveTo(300, 568, 340, 546);
-      g.quadraticCurveTo(468, 576, 482, 720);
-      g.closePath();
-      g.fill();
-      g.strokeStyle = '#6b5344'; g.lineWidth = 3.5; g.stroke();
-      // Cute lace collar
-      g.fillStyle = '#ffffff';
-      g.beginPath();
-      g.moveTo(248, 550); g.quadraticCurveTo(275, 586, 300, 574); g.quadraticCurveTo(325, 586, 352, 550);
-      g.quadraticCurveTo(300, 565, 248, 550);
-      g.fill();
-
-      // Cute ears
-      [182, 418].forEach(ex => {
-        g.fillStyle = skinMid;
-        g.beginPath(); g.ellipse(ex, 368, 22, 30, 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = '#8b6858'; g.lineWidth = 3; g.stroke();
-        g.fillStyle = '#f8c4b4';
-        g.beginPath(); g.ellipse(ex, 370, 10, 15, 0, 0, Math.PI * 2); g.fill();
-      });
-
-      // Soft storybook face oval
-      const faceGrad = g.createRadialGradient(285, 330, 30, 300, 370, 155);
-      faceGrad.addColorStop(0, skinHi);
-      faceGrad.addColorStop(0.75, skinMid);
-      faceGrad.addColorStop(1, skinEdge);
-      g.fillStyle = faceGrad;
-      g.beginPath();
-      g.ellipse(300, 364, 118, 138, 0, 0, Math.PI * 2);
-      g.fill();
-      g.strokeStyle = style === 'anime' ? '#6b4c3e' : '#9c7866';
-      g.lineWidth = style === 'anime' ? 3.5 : 2.8;
-      g.stroke();
-
-      // Natural soft rosy cheeks
-      [224, 376].forEach(cx => {
-        const cg = g.createRadialGradient(cx, 394, 4, cx, 394, 32);
-        cg.addColorStop(0, 'rgba(251, 146, 168, 0.34)');
-        cg.addColorStop(1, 'rgba(251, 146, 168, 0)');
-        g.fillStyle = cg;
-        g.beginPath(); g.arc(cx, 394, 32, 0, Math.PI * 2); g.fill();
-      });
-
-      // Gentle eyebrows
-      g.strokeStyle = '#7c5643'; g.lineWidth = 4.5; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(222, 294); g.quadraticCurveTo(246, 282, 270, 292); g.stroke();
-      g.beginPath(); g.moveTo(330, 292); g.quadraticCurveTo(354, 282, 378, 294); g.stroke();
-
-      // Big expressive sparkling storybook eyes
-      [245, 355].forEach((ex, idx) => {
-        const dir = idx === 0 ? -1 : 1;
-        g.fillStyle = '#ffffff';
-        g.beginPath(); g.ellipse(ex, 336, 24, 21, 0, 0, Math.PI * 2); g.fill();
-
-        const ig = g.createRadialGradient(ex, 338, 3, ex, 336, 17);
-        ig.addColorStop(0, '#1f1629');
-        ig.addColorStop(0.55, eyeCol);
-        ig.addColorStop(1, isLav ? '#c084fc' : '#b45309');
-        g.fillStyle = ig;
-        g.beginPath(); g.arc(ex, 337, 15.5, 0, Math.PI * 2); g.fill();
-
-        g.fillStyle = '#181020';
-        g.beginPath(); g.arc(ex, 337, 8, 0, Math.PI * 2); g.fill();
-
-        // Catchlights
-        g.fillStyle = '#ffffff';
-        g.beginPath(); g.arc(ex - 5, 330, 5.2, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.arc(ex + 6, 343, 2.6, 0, Math.PI * 2); g.fill();
-
-        // Upper lash arc
-        g.strokeStyle = '#4a3028'; g.lineWidth = 4.5;
-        g.beginPath();
-        g.arc(ex, 340, 24, Math.PI * 1.12, Math.PI * 1.88);
-        g.stroke();
-        // Cute outer lash flick
-        g.lineWidth = 3;
-        g.beginPath();
-        g.moveTo(ex + dir * 21, 326); g.lineTo(ex + dir * 27, 320);
-        g.stroke();
-      });
-
-      // Tiny cute button nose
-      g.strokeStyle = '#c48d76'; g.lineWidth = 3; g.lineCap = 'round';
-      g.beginPath(); g.arc(300, 386, 6, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
-
-      // Sweet natural smile
-      g.fillStyle = '#f29ea6';
-      g.beginPath();
-      g.moveTo(268, 443);
-      g.quadraticCurveTo(285, 434, 300, 439);
-      g.quadraticCurveTo(315, 434, 332, 443);
-      g.quadraticCurveTo(300, 463, 268, 443);
-      g.fill();
-      g.strokeStyle = '#b4626c'; g.lineWidth = 2.4;
-      g.beginPath(); g.moveTo(268, 443); g.quadraticCurveTo(300, 456, 332, 443); g.stroke();
-
-      // Apply subtle style tint
-      if (style === 'pastel') {
-        g.fillStyle = 'rgba(255, 228, 242, 0.16)';
-        g.fillRect(0, 0, CW, CH);
-      } else if (style === 'anime') {
-        g.fillStyle = 'rgba(224, 242, 254, 0.10)';
-        g.fillRect(0, 0, CW, CH);
-      }
-      return off;
-    }
-
-    // ============================================================================
-    // 5B. 方案 1（真・Gemini AI 迪士尼重繪）＋ 方案 3（本機零模糊雙邊美肌＋大眼＋自動去背）
-    // ============================================================================
-    const GEMINI_KEY_STORAGE = 'princess_salon_gemini_key_v1';
-    function getGeminiApiKey() {
-      try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch (_) { return ''; }
-    }
-    function updateAIModeUI() {
-      const hasKey = !!getGeminiApiKey();
-      const badge = document.getElementById('ai-mode-badge');
-      const sub = document.getElementById('ai-mode-sub');
-      const repaintBtn = document.getElementById('repaint-ai-btn');
-      if (badge) badge.textContent = hasKey ? '🌟 真 AI 迪士尼變身：已啟用' : '✨ 本機清晰去背＋大眼模式';
-      if (sub) sub.textContent = hasKey ? '拍照將呼叫 Gemini 重繪迪士尼畫風（失敗自動退回本機）' : '填 Gemini Key 可升級真 AI 迪士尼重繪';
-      if (repaintBtn) repaintBtn.classList.toggle('hidden', !(hasKey && state.sourceMode === 'photo' && state.rawPhotoCanvas));
-    }
-
-    // 快速綠幕邊緣去背（把 Gemini 回傳的 #00FF00 綠幕背景精準摳成透明 PNG）
-    function chromaKeyGreenCanvas(imgEl) {
-      const out = document.createElement('canvas');
-      out.width = CW; out.height = CH;
-      const g = out.getContext('2d', { willReadFrequently: true });
-      const iw = imgEl.naturalWidth || imgEl.width || CW;
-      const ih = imgEl.naturalHeight || imgEl.height || CH;
-      const sc = Math.min(CW / iw, CH / ih);
-      const dw = Math.round(iw * sc), dh = Math.round(ih * sc);
-      g.drawImage(imgEl, Math.round((CW - dw) / 2), CH - dh, dw, dh);
-
-      const id = g.getImageData(0, 0, CW, CH);
-      const d = id.data;
-      const bg = new Uint8Array(CW * CH);
-      const vis = new Uint8Array(CW * CH);
-      const q = new Int32Array(CW * CH);
-      let head = 0, tail = 0;
-
-      const isGreen = (idx) => {
-        const p = idx * 4;
-        const r = d[p], gr = d[p + 1], b = d[p + 2];
-        return (gr - Math.max(r, b)) > 26 && gr > 85;
-      };
-      const seed = (x, y) => {
-        const idx = y * CW + x;
-        if (!vis[idx] && isGreen(idx)) { vis[idx] = 1; q[tail++] = idx; }
-      };
-      for (let x = 0; x < CW; x++) { seed(x, 0); seed(x, CH - 1); }
-      for (let y = 0; y < CH; y++) { seed(0, y); seed(CW - 1, y); }
-
-      while (head < tail) {
-        const idx = q[head++];
-        bg[idx] = 1;
-        const x = idx % CW, y = (idx / CW) | 0;
-        if (x > 0 && !vis[idx - 1] && isGreen(idx - 1)) { vis[idx - 1] = 1; q[tail++] = idx - 1; }
-        if (x < CW - 1 && !vis[idx + 1] && isGreen(idx + 1)) { vis[idx + 1] = 1; q[tail++] = idx + 1; }
-        if (y > 0 && !vis[idx - CW] && isGreen(idx - CW)) { vis[idx - CW] = 1; q[tail++] = idx - CW; }
-        if (y < CH - 1 && !vis[idx + CW] && isGreen(idx + CW)) { vis[idx + CW] = 1; q[tail++] = idx + CW; }
-      }
-
-      // Clear bg + soft 2px green spill removal
-      for (let idx = 0; idx < CW * CH; idx++) {
-        const p = idx * 4;
-        if (bg[idx]) { d[p + 3] = 0; continue; }
-        const x = idx % CW, y = (idx / CW) | 0;
-        const near = (x > 0 && bg[idx - 1]) || (x < CW - 1 && bg[idx + 1]) || (y > 0 && bg[idx - CW]) || (y < CH - 1 && bg[idx + CW]);
-        const r = d[p], gr = d[p + 1], b = d[p + 2];
-        const ex = gr - Math.max(r, b);
-        if (near && ex > 12) {
-          d[p + 1] = Math.min(gr, Math.max(r, b));
-          if (ex > 24) d[p + 3] = Math.max(0, Math.round(255 * (1 - (ex - 16) / 60)));
-        }
-      }
-      g.putImageData(id, 0, 0);
-      return out;
-    }
-
-    // 輔助：嚴格逾時保護，任何模型或網路請求都絕不會讓畫面無限卡死！
-    function withTimeout(promise, ms, fallbackVal = null) {
-      return new Promise((resolve) => {
-        let settled = false;
-        const t = setTimeout(() => { if (!settled) { settled = true; resolve(fallbackVal); } }, ms);
-        Promise.resolve(promise).then(
-          val => { if (!settled) { settled = true; clearTimeout(t); resolve(val); } },
-          ()  => { if (!settled) { settled = true; clearTimeout(t); resolve(fallbackVal); } }
-        );
-      });
-    }
-
-    // 方案 1：呼叫使用者本機設定的 Gemini API Key 進行真正迪士尼 2.5D 卡通重繪（附 22 秒逾時保護）！
-    async function transformPhotoWithGeminiAI(rawCanvas, style) {
-      const apiKey = getGeminiApiKey();
-      if (!apiKey) return null;
-      const stylePrompts = {
-        storybook: 'Disney Tangled and Pixar 2.5D storybook painterly illustration style with warm golden fairy lighting, silky airbrushed skin, and rosy cheeks',
-        pastel:    'dreamy pastel fairytale watercolor princess storybook illustration style with luminous macaron tones, soft rosy blush, and sparkling light',
-        anime:     'sparkling crystal fairy princess anime-Disney storybook illustration style with crisp painterly brushwork and big glittering eyes'
-      };
-      const promptText = `Transform the person in this portrait photo into an adorable cartoon princess in ${stylePrompts[style] || stylePrompts.storybook}. Strictly preserve the person's recognizable facial features, smile, expression, gender/age look, and front-facing symmetrical head-and-shoulders framing so they clearly look like a cute cartoon version of themselves! Give them expressive sparkling cartoon eyes, smooth painterly skin shading, rosy cheeks, neat natural hair, and simple plain cream neckline. Isolate the person cleanly on a completely flat uniform bright chroma-key neon green background (#00FF00), zero green spill, zero text, zero watermark.`;
-
-      const b64 = rawCanvas.toDataURL('image/jpeg', 0.85).split(',')[1];
-      const models = ['gemini-2.5-flash-image', 'gemini-3.1-flash-image-preview', 'gemini-2.0-flash-exp-image-generation'];
-
-      for (const model of models) {
-        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), 22000) : null;
-        try {
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: ctrl ? ctrl.signal : undefined,
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: promptText },
-                  { inline_data: { mime_type: 'image/jpeg', data: b64 } }
-                ]
-              }],
-              generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
-            })
-          });
-          if (timer) clearTimeout(timer);
-          if (!resp.ok) continue;
-          const json = await resp.json();
-          const parts = json?.candidates?.[0]?.content?.parts || [];
-          const imgPart = parts.find(p => (p.inlineData && p.inlineData.data) || (p.inline_data && p.inline_data.data));
-          if (!imgPart) continue;
-          const idata = imgPart.inlineData || imgPart.inline_data;
-          const mime = idata.mimeType || idata.mime_type || 'image/png';
-          const imgEl = await new Promise((res, rej) => {
-            const im = new Image();
-            im.onload = () => res(im);
-            im.onerror = rej;
-            im.src = `data:${mime};base64,${idata.data}`;
-          });
-          return chromaKeyGreenCanvas(imgEl);
-        } catch (_) {
-          if (timer) clearTimeout(timer);
-          continue;
-        }
-      }
-      return null;
-    }
-
-    // 預先建立快速指數查表（取代內層 Math.exp，iPad 速度提升 50 倍、完全不卡頓！）
-    const BILAT_LUT_LEN = 512;
-    const bilatLUTSoft = new Float32Array(BILAT_LUT_LEN);
-    const bilatLUTAnime = new Float32Array(BILAT_LUT_LEN);
-    for (let i = 0; i < BILAT_LUT_LEN; i++) {
-      bilatLUTSoft[i] = Math.exp(-(i * 18) / 1150);
-      bilatLUTAnime[i] = Math.exp(-(i * 18) / 1450);
-    }
-
-    // 方案 3（極速零當機升級版）：分離式邊緣保留雙邊美肌（< 40ms）＋AI 局部大眼＋迪士尼眼神光＋自動去背！
-    function buildCartoonFromRawPhoto(rawCanvas, style, lmArg = null, maskCanvas = null) {
-      const lm = lmArg || state.landmarks || defaultLandmarks();
-      const sw = 360, sh = 432; // 高清晰且 iPad 毫秒級瞬間完成！
-      const sxRatio = sw / CW, syRatio = sh / CH;
-
-      const work = document.createElement('canvas');
-      work.width = sw; work.height = sh;
-      const wg = work.getContext('2d', { willReadFrequently: true });
-      wg.drawImage(rawCanvas, 0, 0, sw, sh);
-
-      const srcData = wg.getImageData(0, 0, sw, sh);
-      const s = srcData.data;
-
-      // 1. 局部平滑大眼變形（只溫柔放大雙眼 +15%，不扭曲鼻子與臉型）
-      const warped = new Uint8ClampedArray(s);
-      const eyes = [
-        { x: lm.leftEye.x * sxRatio,  y: lm.leftEye.y * syRatio,  r: Math.max(18, lm.leftEye.w * sxRatio * 0.82) },
-        { x: lm.rightEye.x * sxRatio, y: lm.rightEye.y * syRatio, r: Math.max(18, lm.rightEye.w * sxRatio * 0.82) }
-      ];
-      const warpStrength = style === 'anime' ? 0.20 : 0.15;
-      eyes.forEach(eye => {
-        const x0 = Math.max(1, Math.floor(eye.x - eye.r));
-        const x1 = Math.min(sw - 2, Math.ceil(eye.x + eye.r));
-        const y0 = Math.max(1, Math.floor(eye.y - eye.r));
-        const y1 = Math.min(sh - 2, Math.ceil(eye.y + eye.r));
-        const r2 = eye.r * eye.r;
-        for (let y = y0; y <= y1; y++) {
-          const dy = y - eye.y;
-          for (let x = x0; x <= x1; x++) {
-            const dx = x - eye.x;
-            const d2 = dx * dx + dy * dy;
-            if (d2 >= r2 || d2 < 0.001) continue;
-            const t = 1 - d2 / r2;
-            const factor = 1 - warpStrength * t * t;
-            const ux = eye.x + dx * factor;
-            const uy = eye.y + dy * factor;
-            const ix = Math.floor(ux), iy = Math.floor(uy);
-            const fx = ux - ix, fy = uy - iy;
-            const p00 = (iy * sw + ix) * 4;
-            const p10 = p00 + 4;
-            const p01 = p00 + sw * 4;
-            const p11 = p01 + 4;
-            const dp = (y * sw + x) * 4;
-            for (let c = 0; c < 3; c++) {
-              const v0 = s[p00 + c] * (1 - fx) + s[p10 + c] * fx;
-              const v1 = s[p01 + c] * (1 - fx) + s[p11 + c] * fx;
-              warped[dp + c] = v0 * (1 - fy) + v1 * fy;
-            }
-          }
-        }
-      });
-
-      // 2. 極速分離式 1D 水平 + 1D 垂直「邊緣保留雙邊濾鏡」（查表計算，零卡頓！）
-      const lut = style === 'anime' ? bilatLUTAnime : bilatLUTSoft;
-      const horiz = new Uint8ClampedArray(warped.length);
-      const dst = new Uint8ClampedArray(warped.length);
-      const tapOff = [-3, -2, -1, 0, 1, 2, 3];
-      const tapW = [0.35, 0.62, 0.88, 1.0, 0.88, 0.62, 0.35];
-
-      // 水平 pass
-      for (let y = 0; y < sh; y++) {
-        const rowBase = y * sw;
-        for (let x = 0; x < sw; x++) {
-          const cIdx = (rowBase + x) * 4;
-          const cr = warped[cIdx], cg = warped[cIdx + 1], cb = warped[cIdx + 2];
-          let sr = 0, sg = 0, sb = 0, wSum = 0;
-          for (let k = 0; k < 7; k++) {
-            const nx = x + tapOff[k];
-            if (nx < 0 || nx >= sw) continue;
-            const p = (rowBase + nx) * 4;
-            const dr = warped[p] - cr, dg = warped[p + 1] - cg, db = warped[p + 2] - cb;
-            const bin = (dr * dr + dg * dg + db * db) / 18 | 0;
-            if (bin >= BILAT_LUT_LEN) continue;
-            const w = tapW[k] * lut[bin];
-            sr += warped[p] * w; sg += warped[p + 1] * w; sb += warped[p + 2] * w;
-            wSum += w;
-          }
-          horiz[cIdx] = sr / wSum; horiz[cIdx + 1] = sg / wSum; horiz[cIdx + 2] = sb / wSum; horiz[cIdx + 3] = 255;
-        }
-      }
-
-      // 垂直 pass + 細節銳化回混 + 繪本色調提亮
-      const detailBoost = style === 'anime' ? 0.34 : 0.24;
-      for (let y = 0; y < sh; y++) {
-        const rowBase = y * sw;
-        for (let x = 0; x < sw; x++) {
-          const cIdx = (rowBase + x) * 4;
-          const cr = horiz[cIdx], cg = horiz[cIdx + 1], cb = horiz[cIdx + 2];
-          let sr = 0, sg = 0, sb = 0, wSum = 0;
-          for (let k = 0; k < 7; k++) {
-            const ny = y + tapOff[k];
-            if (ny < 0 || ny >= sh) continue;
-            const p = (ny * sw + x) * 4;
-            const dr = horiz[p] - cr, dg = horiz[p + 1] - cg, db = horiz[p + 2] - cb;
-            const bin = (dr * dr + dg * dg + db * db) / 18 | 0;
-            if (bin >= BILAT_LUT_LEN) continue;
-            const w = tapW[k] * lut[bin];
-            sr += horiz[p] * w; sg += horiz[p + 1] * w; sb += horiz[p + 2] * w;
-            wSum += w;
-          }
-          let rr = sr / wSum, gg = sg / wSum, bb = sb / wSum;
-          // 銳利五官原圖細節回混（完全不糊！）
-          rr = Math.max(0, Math.min(255, rr + (warped[cIdx] - rr) * detailBoost));
-          gg = Math.max(0, Math.min(255, gg + (warped[cIdx + 1] - gg) * detailBoost));
-          bb = Math.max(0, Math.min(255, bb + (warped[cIdx + 2] - bb) * detailBoost));
-
-          if (style === 'pastel') {
-            rr = Math.min(255, rr * 0.94 + 20);
-            gg = Math.min(255, gg * 0.93 + 16);
-            bb = Math.min(255, bb * 0.95 + 22);
-          } else if (style === 'storybook') {
-            rr = Math.min(255, rr * 0.98 + 12);
-            gg = Math.min(255, gg * 0.97 + 8);
-            bb = Math.min(255, bb * 0.95 + 6);
-          } else {
-            rr = Math.max(0, Math.min(255, (rr - 128) * 1.12 + 136));
-            gg = Math.max(0, Math.min(255, (gg - 128) * 1.10 + 134));
-            bb = Math.max(0, Math.min(255, (bb - 128) * 1.12 + 136));
-          }
-          dst[cIdx] = rr; dst[cIdx + 1] = gg; dst[cIdx + 2] = bb; dst[cIdx + 3] = 255;
-        }
-      }
-
-      // 3. 僅在清晰五官輪廓加上極細緻溫暖繪本線條
-      const lum = new Float32Array(sw * sh);
-      for (let i = 0; i < sw * sh; i++) {
-        const p = i * 4;
-        lum[i] = 0.299 * dst[p] + 0.587 * dst[p + 1] + 0.114 * dst[p + 2];
-      }
-      const edgeThresh = style === 'anime' ? 54 : 68;
-      const edgeMax = style === 'anime' ? 0.36 : 0.20;
-      for (let y = 1; y < sh - 1; y++) {
-        for (let x = 1; x < sw - 1; x++) {
-          const i = y * sw + x;
-          const gx = -lum[i - sw - 1] + lum[i - sw + 1] - 2 * lum[i - 1] + 2 * lum[i + 1] - lum[i + sw - 1] + lum[i + sw + 1];
-          const gy = -lum[i - sw - 1] - 2 * lum[i - sw] - lum[i - sw + 1] + lum[i + sw - 1] + 2 * lum[i + sw] + lum[i + sw + 1];
-          const mag = Math.sqrt(gx * gx + gy * gy);
-          if (mag > edgeThresh) {
-            const k = Math.min(edgeMax, ((mag - edgeThresh) / 150) * edgeMax);
-            const p = i * 4;
-            dst[p]     = dst[p]     * (1 - k) + 92 * k;
-            dst[p + 1] = dst[p + 1] * (1 - k) + 62 * k;
-            dst[p + 2] = dst[p + 2] * (1 - k) + 52 * k;
-          }
-        }
-      }
-      srcData.data.set(dst);
-      wg.putImageData(srcData, 0, 0);
-
-      // 4. 輸出到 600x720 ＋ 迪士尼水潤眼神高光點
-      const out = document.createElement('canvas');
-      out.width = CW; out.height = CH;
-      const g = out.getContext('2d');
-      g.imageSmoothingEnabled = true;
-      g.imageSmoothingQuality = 'high';
-      g.drawImage(work, 0, 0, CW, CH);
-
-      [lm.leftEye, lm.rightEye].forEach(eye => {
-        g.save();
-        g.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        g.beginPath(); g.arc(eye.x - eye.w * 0.12, eye.y - eye.w * 0.10, Math.max(3.2, eye.w * 0.075), 0, Math.PI * 2); g.fill();
-        g.fillStyle = 'rgba(255, 255, 255, 0.72)';
-        g.beginPath(); g.arc(eye.x + eye.w * 0.14, eye.y + eye.w * 0.08, Math.max(1.8, eye.w * 0.04), 0, Math.PI * 2); g.fill();
-        g.restore();
-      });
-
-      // 5. 若有自動人物去背遮罩，把背景摳成透明直接站進迪士尼城堡！
-      if (maskCanvas) {
-        g.save();
-        g.globalCompositeOperation = 'destination-in';
-        g.drawImage(maskCanvas, 0, 0, CW, CH);
-        g.restore();
-      }
-
-      return out;
-    }
-
     function refreshBasePortrait() {
-      if (state.sourceMode === 'photo' && state.rawPhotoCanvas) {
-        if (state.aiPhotoCache[state.cartoonStyle]) {
-          state.cartoonCanvas = state.aiPhotoCache[state.cartoonStyle];
-          state.photoHasAlpha = true;
-        } else {
-          state.cartoonCanvas = buildCartoonFromRawPhoto(state.rawPhotoCanvas, state.cartoonStyle, state.landmarks, state.personMaskCanvas);
-          state.photoHasAlpha = !!state.personMaskCanvas;
-        }
-      } else {
-        state.cartoonCanvas = renderBuiltInModelCanvas(state.modelId, state.cartoonStyle);
-        state.landmarks = defaultLandmarks();
-        state.photoHasAlpha = true;
-      }
-      updateAIModeUI();
+      state.cartoonCanvas = renderBuiltInModelCanvas(state.modelId, 'storybook');
+      state.landmarks = defaultLandmarks();
     }
 
-    // ----------------------------------------------------------------------------
-    // 6. MediaPipe FaceLandmarker (468點五官) ＋ SelfieSegmenter (自動去背)
-    //    ※ 關鍵修正：循序載入 + iOS 使用 CPU delegate + 嚴格逾時保護，絕不搶 WebGL 導致 iPad 當機！
-    // ----------------------------------------------------------------------------
-    let faceLandmarker = null;
-    let selfieSegmenter = null;
-    let visionLoaderPromise = null;
-    const isAppleMobile = /iPad|iPhone|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-    async function ensureVisionModels() {
-      if (faceLandmarker || selfieSegmenter) return { faceLandmarker, selfieSegmenter };
-      if (visionLoaderPromise) return visionLoaderPromise;
-      visionLoaderPromise = withTimeout((async () => {
-        try {
-          const visionMod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
-          const fileset = await visionMod.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-          const delegate = isAppleMobile ? 'CPU' : 'GPU';
-          // 循序建立模型，避免 iPad Safari 同時開啟兩個 WASM/WebGL 上下文崩潰！
-          try {
-            faceLandmarker = await visionMod.FaceLandmarker.createFromOptions(fileset, {
-              baseOptions: {
-                modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-                delegate
-              },
-              runningMode: 'IMAGE',
-              numFaces: 1
-            });
-          } catch (_) { faceLandmarker = null; }
-          try {
-            selfieSegmenter = await visionMod.ImageSegmenter.createFromOptions(fileset, {
-              baseOptions: {
-                modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
-                delegate: 'CPU' // CPU 去背在單張靜態照片只需 ~60ms 且 100% 穩定絕不當機！
-              },
-              runningMode: 'IMAGE',
-              outputCategoryMask: false,
-              outputConfidenceMasks: true
-            });
-          } catch (_) { selfieSegmenter = null; }
-          return { faceLandmarker, selfieSegmenter };
-        } catch (_) {
-          return { faceLandmarker: null, selfieSegmenter: null };
-        }
-      })(), 8000, { faceLandmarker: null, selfieSegmenter: null });
-      return visionLoaderPromise;
+    function renderPrincessCardPreviews() {
+      drawPrincessAvatarToCanvas(document.getElementById('salon-preview-peach'), 'peach');
+      drawPrincessAvatarToCanvas(document.getElementById('salon-preview-lavender'), 'lavender');
     }
 
-    async function detectPersonMask(photoCanvas) {
-      const { selfieSegmenter: seg } = await ensureVisionModels();
-      if (!seg) return null;
-      try {
-        const res = seg.segment(photoCanvas);
-        const conf = res?.confidenceMasks?.[0];
-        if (!conf) return null;
-        const w = conf.width, h = conf.height;
-        const floats = conf.getAsFloat32Array();
-        const maskC = document.createElement('canvas');
-        maskC.width = w; maskC.height = h;
-        const mg = maskC.getContext('2d');
-        const id = mg.createImageData(w, h);
-        const md = id.data;
-        // selfie_segmenter confidence mask: check whether index 0 is background or person by checking center pixel
-        const centerVal = floats[(Math.floor(h * 0.5) * w) + Math.floor(w * 0.5)];
-        const cornerVal = (floats[0] + floats[w - 1]) * 0.5;
-        const invert = centerVal < cornerVal;
-        for (let i = 0; i < w * h; i++) {
-          let prob = invert ? (1 - floats[i]) : floats[i];
-          // Smooth S-curve feathering for clean hair edge
-          const alpha = Math.max(0, Math.min(255, Math.round(((prob - 0.32) / 0.36) * 255)));
-          const p = i * 4;
-          md[p] = 255; md[p + 1] = 255; md[p + 2] = 255; md[p + 3] = alpha;
-        }
-        mg.putImageData(id, 0, 0);
-        if (typeof res.close === 'function') res.close();
-        return maskC;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    async function detectLandmarksOnPhoto(photoCanvas) {
-      const { faceLandmarker: detector } = await ensureVisionModels();
-      if (!detector) return defaultLandmarks();
-      try {
-        const res = detector.detect(photoCanvas);
-        if (!res.faceLandmarks || !res.faceLandmarks.length) return defaultLandmarks();
-        const pts = res.faceLandmarks[0];
-        const pt = (i) => ({ x: pts[i].x * CW, y: pts[i].y * CH });
-
-        const top = pt(10), chin = pt(152), lEar = pt(234), rEar = pt(454);
-        const lEyeOut = pt(33), lEyeIn = pt(133), rEyeIn = pt(362), rEyeOut = pt(263);
-        const lEye = { x: (lEyeOut.x + lEyeIn.x) / 2, y: (lEyeOut.y + lEyeIn.y) / 2, w: Math.hypot(lEyeIn.x - lEyeOut.x, lEyeIn.y - lEyeOut.y) * 1.18 };
-        const rEye = { x: (rEyeOut.x + rEyeIn.x) / 2, y: (rEyeOut.y + rEyeIn.y) / 2, w: Math.hypot(rEyeOut.x - rEyeIn.x, rEyeOut.y - rEyeIn.y) * 1.18 };
-
-        const lipIdxs = [61, 40, 37, 0, 267, 270, 291, 321, 314, 17, 84, 91];
-        const lipPoly = lipIdxs.map(pt);
-        const lMouth = pt(61), rMouth = pt(291), uMouth = pt(0), dMouth = pt(17);
-        const faceW = Math.hypot(rEar.x - lEar.x, rEar.y - lEar.y);
-        const faceH = Math.hypot(chin.x - top.x, chin.y - top.y);
-        const cx = (lEar.x + rEar.x) / 2;
-        const cy = (top.y + chin.y) / 2;
-        const roll = Math.atan2(rEye.y - lEye.y, rEye.x - lEye.x);
-
-        return {
-          cx, cy, faceW, faceH,
-          leftEye: lEye,
-          rightEye: rEye,
-          leftCheek: pt(116),
-          rightCheek: pt(345),
-          mouthCenter: {
-            x: (lMouth.x + rMouth.x) / 2,
-            y: (uMouth.y + dMouth.y) / 2,
-            w: Math.hypot(rMouth.x - lMouth.x, rMouth.y - lMouth.y),
-            h: Math.max(16, Math.hypot(dMouth.x - uMouth.x, dMouth.y - uMouth.y))
-          },
-          lipPoly,
-          foreheadY: top.y,
-          chinY: chin.y,
-          leftEar: { x: lEar.x - faceW * 0.04, y: lEar.y + faceH * 0.05 },
-          rightEar: { x: rEar.x + faceW * 0.04, y: rEar.y + faceH * 0.05 },
-          neckY: chin.y + faceH * 0.14,
-          shoulderY: chin.y + faceH * 0.36,
-          roll
-        };
-      } catch (_) {
-        return defaultLandmarks();
-      }
-    }
-
-    // ----------------------------------------------------------------------------
-    // 7. 相機啟動 + 3秒/5秒倒數拍照 + 變身卡通臉
-    // ----------------------------------------------------------------------------
-    async function startCamera() {
-      audio.unlock();
-      if (state.cameraStream) {
-        state.sourceMode = 'camera_live';
-        showToast('💖 把臉放進愛心框框裡喔！');
-        audio.speak('cam_ready', true);
-        return;
-      }
-      const statusEl = document.getElementById('cam-status');
-      statusEl.textContent = '🎥 正在開啟前鏡頭，請允許相機權限...';
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 1280 } },
-          audio: false
-        });
-        state.cameraStream = stream;
-        videoEl.srcObject = stream;
-        await videoEl.play();
-        state.sourceMode = 'camera_live';
-        const shutterBtn = document.getElementById('shutter-btn');
-        shutterBtn.disabled = false;
-        shutterBtn.classList.remove('opacity-60');
-        statusEl.textContent = '✨ 鏡頭開啟成功！把臉對準愛心框框，按「倒數拍照」就會變身卡通小公主！';
-        showToast('💖 把臉放進愛心框框裡！');
-        audio.speak('cam_ready', true);
-        ensureVisionModels(); // 背景預載五官定位＋自動人物去背模型
-      } catch (_) {
-        statusEl.textContent = '💡 無法開啟相機（沒關係，可以先點下方「桃桃小公主」或「紫藤小公主」馬上玩喔！）';
-        showToast('先選可愛小模特兒一起玩吧！');
-      }
-    }
-
-    function stopCamera() {
-      if (state.cameraStream) {
-        state.cameraStream.getTracks().forEach(t => t.stop());
-        state.cameraStream = null;
-      }
-    }
-
-    async function startCountdownCapture() {
-      if (state.countingDown) return;
-      if (!state.cameraStream) {
-        await startCamera();
-        return;
-      }
-      audio.unlock();
-      state.countingDown = true;
-      const overlay = document.getElementById('countdown-overlay');
-      const numEl = document.getElementById('countdown-num');
-      const magicOv = document.getElementById('ai-magic-overlay');
-      const magicTitle = document.getElementById('ai-magic-title');
-      const magicSub = document.getElementById('ai-magic-sub');
-
-      try {
-        overlay.classList.remove('hidden');
-        for (let s = state.timerSec; s >= 1; s--) {
-          numEl.textContent = String(s);
-          numEl.classList.remove('pop-bounce');
-          void numEl.offsetWidth;
-          numEl.classList.add('pop-bounce');
-          audio.speak(`count_${s}`, true);
-          audio.playTone(s === 1 ? 880 : 587, 0.16, 'triangle', 0.14);
-          await new Promise(r => setTimeout(r, 1000));
-        }
-
-        overlay.classList.add('hidden');
-        const flash = document.getElementById('flash-overlay');
-        flash.style.opacity = '1';
-        audio.playShutter();
-        setTimeout(() => { flash.style.opacity = '0'; }, 180);
-
-        // Capture mirrored portrait crop from live video
-        const raw = document.createElement('canvas');
-        raw.width = CW; raw.height = CH;
-        const rg = raw.getContext('2d');
-        const vw = videoEl.videoWidth || 640, vh = videoEl.videoHeight || 480;
-        const targetAsp = CW / CH;
-        let sx = 0, sy = 0, sw = vw, sh = vh;
-        if (vw / vh > targetAsp) {
-          sw = vh * targetAsp; sx = (vw - sw) / 2;
-        } else {
-          sh = vw / targetAsp; sy = (vh - sh) / 2;
-        }
-        rg.save();
-        rg.translate(CW, 0); rg.scale(-1, 1);
-        rg.drawImage(videoEl, sx, sy, sw, sh, 0, 0, CW, CH);
-        rg.restore();
-
-        state.rawPhotoCanvas = raw;
-        state.aiPhotoCache = {};
-        state.personMaskCanvas = null;
-        state.sourceMode = 'photo';
-        state.alignOffsetY = 0;
-        state.alignScale = 1.0;
-        document.getElementById('align-y').value = '0';
-        document.getElementById('align-scale').value = '100';
-        document.getElementById('open-align-btn').classList.remove('hidden');
-        stopCamera();
-
-        const hasKey = !!getGeminiApiKey();
-        magicOv.classList.remove('hidden');
-        magicTitle.textContent = hasKey ? '🪄 魔法畫筆正在畫迪士尼卡通臉...' : '✨ 正在自動去背與魔法亮眼變身...';
-        magicSub.textContent = hasKey ? '真 AI 繪製中，請稍等約 5～8 秒喔！' : '1 秒內馬上完成！';
-        // 讓瀏覽器先畫出載入提示框，避免畫面看似凍結
-        await new Promise(r => setTimeout(r, 40));
-
-        // 循序執行五官偵測與自動去背（避免 iPad Safari 同時跑兩個 WASM 推論崩潰），並附逾時保護！
-        const lmRes = await withTimeout(detectLandmarksOnPhoto(raw), 5000, defaultLandmarks());
-        const maskRes = await withTimeout(detectPersonMask(raw), 5000, null);
-        state.landmarks = lmRes || defaultLandmarks();
-        state.personMaskCanvas = maskRes;
-        state.cartoonCanvas = buildCartoonFromRawPhoto(raw, state.cartoonStyle, state.landmarks, maskRes);
-        state.photoHasAlpha = !!maskRes;
-
-        let usedTrueAI = false;
-        if (hasKey) {
-          const aiCanvas = await transformPhotoWithGeminiAI(raw, state.cartoonStyle);
-          if (aiCanvas) {
-            state.aiPhotoCache[state.cartoonStyle] = aiCanvas;
-            state.cartoonCanvas = aiCanvas;
-            state.photoHasAlpha = true;
-            state.landmarks = await withTimeout(detectLandmarksOnPhoto(aiCanvas), 4000, state.landmarks);
-            usedTrueAI = true;
-          }
-        }
-
-        state.hairStyle = 'natural';
-        syncHairStyleUI();
-        updateAIModeUI();
-
-        spawnBurst(CW / 2, CH / 2, ['✨', '💖', '🌸', '⭐'], 18);
-        if (usedTrueAI) {
-          showToast('🌟 真 AI 迪士尼卡通變身成功！');
-          document.getElementById('cam-status').textContent = '🌟 真 AI 迪士尼變身完成！可直接套假髮、畫彩妝、戴皇冠，或換背景拍立得！';
-        } else {
-          showToast(hasKey ? '✨ 已改用本機清晰去背大眼變身！' : '✨ 清晰去背＋亮眼變身完成！');
-          document.getElementById('cam-status').textContent = hasKey
-            ? '⚠️ AI 連線逾時或 Key 額度不足，已自動切換為本機清晰去背＋亮眼模式！'
-            : '🎉 本機清晰去背＋大眼變身完成！想體驗真 AI 迪士尼重繪可點下方「⚙️ AI設定」。';
-        }
-        audio.speak('cartoon_done', true);
-        audio.playSparkle();
-      } catch (err) {
-        showToast('✨ 拍照完成，請試試看換髮型與化妝！');
-      } finally {
-        overlay.classList.add('hidden');
-        magicOv.classList.add('hidden');
-        state.countingDown = false;
-      }
-    }
+    onPrincessSpritesReady(() => {
+      refreshBasePortrait();
+      renderPrincessCardPreviews();
+    });
 
     // ----------------------------------------------------------------------------
     // 8. 繪製引擎：夢幻場景、立體美髮(含風吹動態)、SPA、智慧彩妝、皇冠禮服、拍立得
@@ -3027,54 +2129,15 @@
       g.clearRect(0, 0, CW, CH);
       drawDreamyBackdrop(g, now);
 
-      // Live Camera Preview Mode
-      if (state.sourceMode === 'camera_live' && state.cameraStream && videoEl.readyState >= 2) {
-        const vw = videoEl.videoWidth || 640, vh = videoEl.videoHeight || 480;
-        const targetAsp = CW / CH;
-        let sx = 0, sy = 0, sw = vw, sh = vh;
-        if (vw / vh > targetAsp) { sw = vh * targetAsp; sx = (vw - sw) / 2; }
-        else { sh = vw / targetAsp; sy = (vh - sh) / 2; }
-        g.save();
-        g.translate(CW, 0); g.scale(-1, 1);
-        g.drawImage(videoEl, sx, sy, sw, sh, 0, 0, CW, CH);
-        g.restore();
-
-        // Cute Heart & Crown Alignment Guide Overlay
-        g.save();
-        g.strokeStyle = 'rgba(255, 255, 255, 0.9)'; g.lineWidth = 4; g.setLineDash([12, 10]);
-        g.beginPath(); g.ellipse(CW / 2, 360, 145, 180, 0, 0, Math.PI * 2); g.stroke();
-        g.setLineDash([]);
-        g.font = '48px sans-serif'; g.textAlign = 'center';
-        g.fillText('👑', CW / 2, 162 + Math.sin(now * 0.005) * 6);
-        g.restore();
-        return;
-      }
-
       const lm = getLM();
 
       // 1. Fairy wings (behind shoulders) & back hair shadow
       drawFairyWingsBehind(g, lm, now);
       drawHairBack(g, lm, now);
 
-      // 2. Portrait (Built-in model, Gemini AI cutout, or Plan 3 auto-segmented zero-blur portrait)
+      // 2. Built-in Princess Portrait
       if (state.cartoonCanvas) {
-        if (state.sourceMode === 'photo' && !state.photoHasAlpha && state.backdrop !== 'studio') {
-          // 僅在完全離線無法載入去背模型時，才使用柔和橢圓邊框
-          g.save();
-          g.beginPath();
-          g.ellipse(lm.cx, lm.cy + 45, lm.faceW * 0.96, lm.faceH * 1.18, 0, 0, Math.PI * 2);
-          g.clip();
-          g.drawImage(state.cartoonCanvas, 0, 0, CW, CH);
-          g.restore();
-          g.save();
-          g.strokeStyle = 'rgba(255,255,255,0.68)'; g.lineWidth = 8;
-          g.beginPath();
-          g.ellipse(lm.cx, lm.cy + 45, lm.faceW * 0.96, lm.faceH * 1.18, 0, 0, Math.PI * 2);
-          g.stroke();
-          g.restore();
-        } else {
-          g.drawImage(state.cartoonCanvas, 0, 0, CW, CH);
-        }
+        g.drawImage(state.cartoonCanvas, 0, 0, CW, CH);
       }
 
       // 3. Princess Dress Collar over shoulders
@@ -3129,7 +2192,6 @@
     let lastFaceBubblePt = { x: -999, y: -999, t: 0 };
     let lastHairBubblePt = { x: -999, y: -999, t: 0 };
     function applyTouchAction(x, y, isTap = false) {
-      if (state.sourceMode === 'camera_live') return;
       const lm = getLM();
       const now = performance.now();
 
@@ -3379,11 +2441,6 @@
     function switchStation(stName) {
       audio.unlock();
       state.station = stName;
-      if (stName !== 'camera' && state.sourceMode === 'camera_live') {
-        stopCamera();
-        state.sourceMode = state.rawPhotoCanvas ? 'photo' : 'model';
-        refreshBasePortrait();
-      }
       document.querySelectorAll('.station-pill').forEach(b => b.classList.toggle('active', b.dataset.station === stName));
       document.querySelectorAll('.station-panel').forEach(p => p.classList.toggle('hidden', p.id !== `panel-${stName}`));
 
@@ -3639,47 +2696,17 @@
     document.querySelectorAll('.station-pill').forEach(b => b.addEventListener('click', () => switchStation(b.dataset.station)));
     document.querySelectorAll('.next-station-btn').forEach(b => b.addEventListener('click', () => switchStation(b.dataset.next)));
 
-    document.querySelectorAll('.timer-btn').forEach(b => b.addEventListener('click', () => {
-      state.timerSec = Number(b.dataset.timer);
-      document.querySelectorAll('.timer-btn').forEach(x => {
-        x.classList.toggle('story-btn-pink', x === b);
-        x.classList.toggle('text-[#6b5344]', x !== b);
-      });
-      document.getElementById('shutter-label').textContent = `倒數 ${state.timerSec} 秒拍照`;
-    }));
-
-    document.getElementById('start-cam-btn').addEventListener('click', startCamera);
-    document.getElementById('shutter-btn').addEventListener('click', startCountdownCapture);
-
-    document.querySelectorAll('.filter-tile').forEach(b => b.addEventListener('click', () => {
-      audio.unlock();
-      state.cartoonStyle = b.dataset.filter;
-      document.querySelectorAll('.filter-tile').forEach(x => x.classList.toggle('active', x === b));
-      refreshBasePortrait();
-      audio.playSparkle();
-      showToast(`🎨 切換成「${b.innerText.trim()}」畫風！`);
-    }));
-
     document.querySelectorAll('.model-tile').forEach(b => b.addEventListener('click', () => {
       audio.unlock();
-      stopCamera();
-      state.sourceMode = 'model';
-      state.modelId = b.dataset.model;
+      state.modelId = b.dataset.model === 'lavender' ? 'lavender' : 'peach';
       state.hairStyle = 'wavy';
-      state.alignOffsetY = 0; state.alignScale = 1.0;
-      document.getElementById('open-align-btn').classList.add('hidden');
       document.querySelectorAll('.model-tile').forEach(x => x.classList.toggle('active', x === b));
       syncHairStyleUI();
       refreshBasePortrait();
       audio.speak('model_pick', true);
       audio.playSparkle();
+      showToast(state.modelId === 'lavender' ? '🦋 換成紫藤小公主囉！' : '🌸 換成桃桃小公主囉！');
     }));
-
-    // Fine-tune alignment popover
-    document.getElementById('open-align-btn').addEventListener('click', () => document.getElementById('align-popover').classList.toggle('hidden'));
-    document.getElementById('close-align-btn').addEventListener('click', () => document.getElementById('align-popover').classList.add('hidden'));
-    document.getElementById('align-y').addEventListener('input', e => { state.alignOffsetY = Number(e.target.value); });
-    document.getElementById('align-scale').addEventListener('input', e => { state.alignScale = Number(e.target.value) / 100; });
 
     // SPA controls
     document.querySelectorAll('.spa-tool').forEach(b => b.addEventListener('click', () => {
@@ -3792,62 +2819,11 @@
       state.backdrop = 'studio';
       renderMakeupOptions(); renderAccOptions();
       document.querySelectorAll('.bg-btn').forEach(x => x.classList.toggle('active', x.dataset.bg === 'studio'));
-      switchStation('camera');
+      switchStation('princess');
       showToast('✨ 清空造型，重新變身吧！');
     });
 
-    // Header buttons & Parent Gemini AI Settings modal
-    document.getElementById('open-ai-settings-btn').addEventListener('click', () => {
-      document.getElementById('gemini-key-input').value = getGeminiApiKey();
-      document.getElementById('ai-key-msg').textContent = '';
-      document.getElementById('ai-settings-modal').classList.remove('hidden');
-    });
-    document.getElementById('close-ai-settings-btn').addEventListener('click', () => document.getElementById('ai-settings-modal').classList.add('hidden'));
-    document.getElementById('save-gemini-key-btn').addEventListener('click', () => {
-      const k = document.getElementById('gemini-key-input').value.trim();
-      const msg = document.getElementById('ai-key-msg');
-      if (!k) {
-        msg.textContent = '⚠️ 請先貼上 Gemini API Key（或按右側清除改用本機模式）。';
-        msg.className = 'text-xs font-black text-amber-700 min-h-[16px]';
-        return;
-      }
-      try { localStorage.setItem(GEMINI_KEY_STORAGE, k); } catch (_) {}
-      updateAIModeUI();
-      msg.textContent = '✅ 已儲存在本機！下次拍照（或按「🪄 AI重繪」）將啟用真 AI 迪士尼變身！';
-      msg.className = 'text-xs font-black text-emerald-700 min-h-[16px]';
-      audio.playSparkle();
-    });
-    document.getElementById('clear-gemini-key-btn').addEventListener('click', () => {
-      try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (_) {}
-      document.getElementById('gemini-key-input').value = '';
-      updateAIModeUI();
-      const msg = document.getElementById('ai-key-msg');
-      msg.textContent = '✨ 已清除 Key，現在會自動使用「本機清晰去背＋大眼模式」。';
-      msg.className = 'text-xs font-black text-purple-700 min-h-[16px]';
-    });
-    document.getElementById('repaint-ai-btn').addEventListener('click', async () => {
-      if (!(state.sourceMode === 'photo' && state.rawPhotoCanvas && getGeminiApiKey())) return;
-      audio.unlock();
-      const magicOv = document.getElementById('ai-magic-overlay');
-      document.getElementById('ai-magic-title').textContent = '🪄 魔法畫筆正在重新繪製迪士尼畫風...';
-      document.getElementById('ai-magic-sub').textContent = '請稍等約 5～8 秒喔！';
-      magicOv.classList.remove('hidden');
-      const aiCanvas = await transformPhotoWithGeminiAI(state.rawPhotoCanvas, state.cartoonStyle);
-      magicOv.classList.add('hidden');
-      if (aiCanvas) {
-        state.aiPhotoCache[state.cartoonStyle] = aiCanvas;
-        state.cartoonCanvas = aiCanvas;
-        state.photoHasAlpha = true;
-        state.landmarks = await detectLandmarksOnPhoto(aiCanvas);
-        spawnBurst(CW / 2, CH / 2, ['✨', '👑', '💖'], 16);
-        showToast('🌟 真 AI 迪士尼畫風重繪完成！');
-        audio.speak('cartoon_done', true);
-        audio.playSparkle();
-      } else {
-        showToast('⚠️ AI 重繪失敗（請檢查 Key 或額度），已保留目前畫面');
-      }
-    });
-
+    // Header buttons
     document.getElementById('open-mission-btn').addEventListener('click', openMissionModal);
     document.getElementById('close-mission-btn').addEventListener('click', () => document.getElementById('mission-modal').classList.add('hidden'));
     document.getElementById('open-album-btn').addEventListener('click', () => { renderAlbumGrid(); document.getElementById('album-modal').classList.remove('hidden'); });
@@ -3864,11 +2840,10 @@
     document.getElementById('home-link').addEventListener('click', (e) => {
       e.preventDefault();
       persistSalonSave();
-      stopCamera();
       audio.stopVoice();
       window.location.href = 'index.html';
     });
-    window.addEventListener('pagehide', () => { persistSalonSave(); stopCamera(); audio.stopVoice(); });
+    window.addEventListener('pagehide', () => { persistSalonSave(); audio.stopVoice(); });
 
     // ----------------------------------------------------------------------------
     // 12. 主渲染循環 (60 FPS)
@@ -3902,6 +2877,7 @@
 
     // 初始化
     refreshBasePortrait();
+    renderPrincessCardPreviews();
     renderHairColorSwatches();
     renderMakeupOptions();
     renderAccOptions();

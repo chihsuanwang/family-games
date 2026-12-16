@@ -143,6 +143,12 @@
       </div>
     </div>
 
+    <!-- Corner Selected Princess Pose Demonstration Card (Shown during announce & posing!) -->
+    <div id="pose-coach-card" class="hidden pointer-events-none fixed bottom-16 left-3 sm:left-4 z-20 rounded-2xl bg-[#fffdf8]/95 p-1.5 story-card backdrop-blur-sm">
+      <canvas id="pose-coach-canvas" width="220" height="250" class="w-[104px] h-[118px] sm:w-[132px] sm:h-[150px] rounded-xl border-2 border-[#e6d5c3] block"></canvas>
+      <div id="pose-coach-label" class="mt-1 text-center text-[11px] sm:text-xs font-black text-[#4a3728] leading-tight">🌸 桃桃示範</div>
+    </div>
+
     <!-- Gentle Bottom Status Pill (Auto-hides when clear!) -->
     <div id="bottom-guide" class="hidden pointer-events-none fixed bottom-4 inset-x-0 z-20 flex justify-center px-4">
       <div id="bottom-guide-pill" class="rounded-full bg-[#4a3728]/85 px-5 py-2 text-xs sm:text-sm font-black text-amber-100 backdrop-blur-sm border-2 border-amber-300 text-center">
@@ -173,17 +179,6 @@
             <div id="result-score-line" class="mt-1 text-base font-black text-[#4a3728]">總分：500 / 500 分</div>
             <div id="result-pose-list" class="mt-2 flex flex-wrap justify-center gap-1.5"></div>
           </div>
-
-          <!-- Local Polaroid Keepsake -->
-          <div id="polaroid-box" class="hidden rounded-2xl bg-white p-3 border-2 border-[#d6bfa9] text-center">
-            <div class="text-xs font-black text-rose-500 mb-2">📸 今日最美公主拍立得（僅存本機，不上傳網路）</div>
-            <img id="polaroid-img" alt="公主拍立得紀念照" class="mx-auto max-h-52 rounded-xl border-2 border-amber-300 shadow" />
-            <div class="mt-2.5 flex justify-center">
-              <button id="save-polaroid-btn" class="story-btn rounded-xl bg-rose-300 px-4 py-1.5 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-rose-200">
-                💾 儲存紀念照到相簿
-              </button>
-            </div>
-          </div>
         </div>
 
         <!-- Resume + Quick Sound Toggle (When paused mid-lesson) -->
@@ -197,7 +192,24 @@
         </div>
 
         <!-- Settings Controls -->
-        <div id="settings-panel" class="mt-4 space-y-3.5">
+        <div id="settings-panel" class="mt-3.5 space-y-3">
+          <!-- 0. Princess Character Picker -->
+          <div>
+            <label class="block text-xs sm:text-sm font-black text-[#4a3728] mb-1.5">👧 選一位陪妳上課的示範小公主：</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-princess="peach" class="princess-pick-btn story-btn flex flex-col items-center rounded-2xl bg-rose-50 p-2 text-[#4a3728] ring-4 ring-[#6b5344] scale-[1.02]">
+                <canvas id="preview-princess-peach" width="160" height="170" class="w-20 h-[86px] sm:w-24 sm:h-[102px] rounded-xl border-2 border-[#e6d5c3] block mb-1"></canvas>
+                <span class="text-xs sm:text-sm font-black">🌸 桃桃小公主</span>
+                <span class="text-[10px] font-bold text-[#7c604c]">甜美暖粉風格</span>
+              </button>
+              <button type="button" data-princess="lavender" class="princess-pick-btn story-btn flex flex-col items-center rounded-2xl bg-purple-50 p-2 text-[#4a3728]">
+                <canvas id="preview-princess-lavender" width="160" height="170" class="w-20 h-[86px] sm:w-24 sm:h-[102px] rounded-xl border-2 border-[#e6d5c3] block mb-1"></canvas>
+                <span class="text-xs sm:text-sm font-black">🦋 紫藤小公主</span>
+                <span class="text-[10px] font-bold text-[#7c604c]">夢幻星光風格</span>
+              </button>
+            </div>
+          </div>
+
           <!-- 1. Round Time -->
           <div>
             <label class="block text-xs sm:text-sm font-black text-[#4a3728] mb-1.5">1. 每題挑戰秒數（語音唸完才開始倒數！）：</label>
@@ -281,6 +293,12 @@
       FilesetResolver,
       PoseLandmarker
     } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+    import {
+      PRINCESS_MODELS,
+      onPrincessSpritesReady,
+      drawPrincessAvatarToCanvas,
+      drawPrincessPoseDemo
+    } from './princess-models.js';
 
     /**
      * ============================================================================
@@ -295,9 +313,19 @@
 
     const HOLD_REQUIRED_SEC = 0.8;
     const MATCH_THRESHOLD = 0.78;
-    const FEEDBACK_DURATION_SEC = 1.9;
+    const FEEDBACK_FALLBACK_SEC = 7.0;
+    const NO_PERSON_TIMEOUT_SEC = 10.0;
+    const SELECTED_PRINCESS_STORAGE = 'princess_academy_selected_princess_v1';
     const CROWN_STYLES = ['crown', 'bow', 'flower', 'unicorn'];
     const CROWN_ICONS = { crown: '👑', bow: '🎀', flower: '🌸', unicorn: '🦄' };
+
+    function loadSavedPrincess() {
+      try {
+        const saved = localStorage.getItem(SELECTED_PRINCESS_STORAGE);
+        if (saved === 'peach' || saved === 'lavender') return saved;
+      } catch (_) {}
+      return 'peach';
+    }
 
     const state = {
       phase: 'menu', // 'menu' | 'waiting_person' | 'announce' | 'posing' | 'feedback' | 'gameover'
@@ -306,6 +334,7 @@
       roundSeconds: 5,
       totalRounds: 5,
       crownStyle: 'crown',
+      selectedPrincess: loadSavedPrincess(),
       currentRoundIndex: 0,
       roundQueue: [],
       results: [],
@@ -321,14 +350,15 @@
       personSeenDuringRound: false,
       lastTickInt: -1,
       voiceFinished: false,
+      feedbackVoiceDone: false,
+      welcomeDone: false,
+      pendingStartRound0: false,
+      welcomeFallbackTimer: null,
+      readyGoFallbackTimer: null,
 
       // 動態站姿基準（每題唸題時同步微調，讓屈膝禮走動後依然精準）
       baselineShoulderY: null,
       baselineSamples: [],
-
-      // 拍立得（只在確實有偵測到人且達標時才拍攝）
-      bestPolaroidDataUrl: null,
-      bestPolaroidScore: -1,
 
       cameraReady: false,
       modelReady: false,
@@ -344,11 +374,20 @@
         this.voice = new Audio();
         this.voice.preload = 'auto';
         this.onVoiceDone = null;
+        this.onDurationReady = null;
 
+        this.voice.addEventListener('loadedmetadata', () => {
+          if (this.onDurationReady && Number.isFinite(this.voice.duration) && this.voice.duration > 0) {
+            const cb = this.onDurationReady;
+            this.onDurationReady = null;
+            cb(this.voice.duration);
+          }
+        });
         this.voice.addEventListener('ended', () => {
           if (this.onVoiceDone) {
             const cb = this.onVoiceDone;
             this.onVoiceDone = null;
+            this.onDurationReady = null;
             cb();
           }
         });
@@ -356,6 +395,7 @@
           if (this.onVoiceDone) {
             const cb = this.onVoiceDone;
             this.onVoiceDone = null;
+            this.onDurationReady = null;
             cb();
           }
         });
@@ -386,29 +426,37 @@
 
       stopVoice() {
         this.onVoiceDone = null;
+        this.onDurationReady = null;
         try {
           this.voice.pause();
           this.voice.currentTime = 0;
         } catch (_) {}
       }
 
-      playClip(clipId, onEnded = null) {
+      playClip(clipId, onEnded = null, onDuration = null) {
         this.stopVoice();
         if (state.muted) {
           if (onEnded) setTimeout(onEnded, 900);
           return;
         }
         this.onVoiceDone = onEnded;
+        this.onDurationReady = onDuration;
         this.voice.muted = false;
         this.voice.volume = 1.0;
         this.voice.src = `audio/princess/${clipId}.mp3`;
         this.voice.currentTime = 0;
+        if (onDuration && Number.isFinite(this.voice.duration) && this.voice.duration > 0) {
+          const cb = this.onDurationReady;
+          this.onDurationReady = null;
+          cb(this.voice.duration);
+        }
         const p = this.voice.play();
         if (p && p.catch) {
           p.catch(() => {
             if (this.onVoiceDone) {
               const cb = this.onVoiceDone;
               this.onVoiceDone = null;
+              this.onDurationReady = null;
               cb();
             }
           });
@@ -508,48 +556,63 @@
       if (val < goodMin) return clamp01(1 - (goodMin - val) / margin);
       return clamp01(1 - (val - goodMax) / margin);
     };
+    const jointAngleDeg = (a, b, c) => {
+      const v1x = a.x - b.x, v1y = a.y - b.y;
+      const v2x = c.x - b.x, v2y = c.y - b.y;
+      const len = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
+      if (len < 1e-6) return 180;
+      const cos = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / len));
+      return Math.acos(cos) * (180 / Math.PI);
+    };
 
-    // 嚴格驗證是否真的有人站在鏡頭前（杜絕背景椅子/沒人誤判！）
-    function extractBodyMetrics(lm) {
+    // 嚴格驗證是否真的有人站在鏡頭前（使用像素座標計算，直拿/橫拿比例完全一致！）
+    function extractBodyMetrics(lm, vw = (video.videoWidth || 1280), vh = (video.videoHeight || 720)) {
       if (!lm || lm.length < 25) return null;
-      const nose = lm[0];
-      const lEye = lm[2], rEye = lm[5];
-      const lShoulder = lm[11], rShoulder = lm[12];
-      const lElbow = lm[13], rElbow = lm[14];
-      const lWrist = lm[15], rWrist = lm[16];
-      const lHip = lm[23], rHip = lm[24];
+      const rawNose = lm[0];
+      const rawLEye = lm[2], rawREye = lm[5];
+      const rawLShoulder = lm[11], rawRShoulder = lm[12];
+      const rawLElbow = lm[13], rawRElbow = lm[14];
+      const rawLWrist = lm[15], rawRWrist = lm[16];
+      const rawLHip = lm[23], rawRHip = lm[24];
 
-      // 1. 頭、眼、雙肩必須清楚可見 (visibility >= 0.60)
+      // 1. 鼻子＋雙眼＋雙肩必須清楚可見 (visibility >= 0.60)，看不到才判定沒人
       const coreVis = Math.min(
-        nose.visibility ?? 0,
-        lEye.visibility ?? 0,
-        rEye.visibility ?? 0,
-        lShoulder.visibility ?? 0,
-        rShoulder.visibility ?? 0
+        rawNose.visibility ?? 0,
+        rawLEye.visibility ?? 0,
+        rawREye.visibility ?? 0,
+        rawLShoulder.visibility ?? 0,
+        rawRShoulder.visibility ?? 0
       );
       if (coreVis < 0.60) return null;
 
-      // 2. 雙手肘與雙手腕至少有一定可見度，避免 MediaPipe 憑空腦補假手臂
-      const armVis = Math.min(
-        lElbow.visibility ?? 0,
-        rElbow.visibility ?? 0,
-        lWrist.visibility ?? 0,
-        rWrist.visibility ?? 0
-      );
-      if (armVis < 0.42) return null;
+      // 2. 換算成像素座標，確保直拿 (720x1280) 與橫拿 (1280x720) 幾何比例一致
+      const toPx = (p) => ({ x: p.x * vw, y: p.y * vh, visibility: p.visibility ?? 0 });
+      const nose = toPx(rawNose);
+      const lEye = toPx(rawLEye), rEye = toPx(rawREye);
+      const lShoulder = toPx(rawLShoulder), rShoulder = toPx(rawRShoulder);
+      const lElbow = toPx(rawLElbow), rElbow = toPx(rawRElbow);
+      const lWrist = toPx(rawLWrist), rWrist = toPx(rawRWrist);
+      const lHip = toPx(rawLHip), rHip = toPx(rawRHip);
+
+      // 3. 手肘或手腕暫時看不到時，只標記該手為 missing，不當成「找不到小公主」
+      const leftArmMissing = Math.min(lElbow.visibility, lWrist.visibility) < 0.42;
+      const rightArmMissing = Math.min(rElbow.visibility, rWrist.visibility) < 0.42;
 
       const sMidX = (lShoulder.x + rShoulder.x) / 2;
       const sMidY = (lShoulder.y + rShoulder.y) / 2;
       const sw = Math.hypot(lShoulder.x - rShoulder.x, lShoulder.y - rShoulder.y);
       const eyeY = (lEye.y + rEye.y) / 2;
 
-      // 3. 人體幾何合理性檢查（排除非人類雜物）
-      if (sw < 0.07 || sw > 0.62) return null;
+      // 4. 人體幾何合理性檢查（排除非人類雜物）
+      const minDim = Math.min(vw, vh);
+      if (sw < minDim * 0.08 || sw > vw * 0.75) return null;
       if (eyeY >= sMidY - sw * 0.12) return null; // 頭必須在肩膀上面
       if (Math.abs(lShoulder.y - rShoulder.y) > sw * 0.55) return null; // 肩膀不能過度歪斜
-      if (sMidX < 0.08 || sMidX > 0.92 || sMidY < 0.12 || sMidY > 0.86) return null;
+      const sMidXNorm = sMidX / vw;
+      const sMidYNorm = sMidY / vh;
+      if (sMidXNorm < 0.08 || sMidXNorm > 0.92 || sMidYNorm < 0.12 || sMidYNorm > 0.86) return null;
 
-      const hipVis = Math.min(lHip.visibility ?? 0, rHip.visibility ?? 0);
+      const hipVis = Math.min(lHip.visibility, rHip.visibility);
       const hMidX = hipVis > 0.45 ? (lHip.x + rHip.x) / 2 : sMidX;
       const hMidY = hipVis > 0.45 ? (lHip.y + rHip.y) / 2 : sMidY + sw * 1.45;
       const torsoH = Math.max(sw * 0.95, hMidY - sMidY);
@@ -558,7 +621,14 @@
       return {
         nose, lEye, rEye,
         lShoulder, rShoulder, lElbow, rElbow, lWrist, rWrist, lHip, rHip,
-        sMidX, sMidY, sw, hMidX, hMidY, torsoH, eyeY, headTopY
+        sMidX, sMidY, sw, hMidX, hMidY, torsoH, eyeY, headTopY,
+        leftArmMissing, rightArmMissing,
+        raw: {
+          lEye: rawLEye, rEye: rawREye,
+          lShoulder: rawLShoulder, rShoulder: rawRShoulder,
+          lElbow: rawLElbow, rElbow: rawRElbow,
+          lWrist: rawLWrist, rWrist: rawRWrist
+        }
       };
     }
 
@@ -577,10 +647,10 @@
           deco: 'wings'
         },
         evaluate(m) {
-          const lWide = rangeScore(Math.abs(m.lWrist.x - m.sMidX) / m.sw, 1.15, 2.5, 0.45);
-          const rWide = rangeScore(Math.abs(m.rWrist.x - m.sMidX) / m.sw, 1.15, 2.5, 0.45);
-          const lLvl = rangeScore(Math.abs(m.lWrist.y - m.sMidY) / m.sw, 0, 0.42, 0.35);
-          const rLvl = rangeScore(Math.abs(m.rWrist.y - m.sMidY) / m.sw, 0, 0.42, 0.35);
+          const lWide = m.leftArmMissing ? 0 : rangeScore(Math.abs(m.lWrist.x - m.sMidX) / m.sw, 1.15, 2.5, 0.45);
+          const rWide = m.rightArmMissing ? 0 : rangeScore(Math.abs(m.rWrist.x - m.sMidX) / m.sw, 1.15, 2.5, 0.45);
+          const lLvl = m.leftArmMissing ? 0 : rangeScore(Math.abs(m.lWrist.y - m.sMidY) / m.sw, 0, 0.42, 0.35);
+          const rLvl = m.rightArmMissing ? 0 : rangeScore(Math.abs(m.rWrist.y - m.sMidY) / m.sw, 0, 0.42, 0.35);
           const lOk = lWide * lLvl;
           const rOk = rWide * rLvl;
           return { score: Math.sqrt(lOk * rOk), leftOk: lOk >= 0.75, rightOk: rOk >= 0.75 };
@@ -598,11 +668,14 @@
           deco: 'heart'
         },
         evaluate(m) {
+          if (m.leftArmMissing || m.rightArmMissing) {
+            return { score: 0, leftOk: false, rightOk: false };
+          }
           // 必須「雙手都高過頭頂」AND「雙手在頭頂靠攏」才得分！
-          const lHigh = rangeScore((m.headTopY - m.lWrist.y) / m.sw, 0.04, 1.7, 0.45);
-          const rHigh = rangeScore((m.headTopY - m.rWrist.y) / m.sw, 0.04, 1.7, 0.45);
+          const lHigh = rangeScore((m.headTopY - m.lWrist.y) / m.sw, 0.04, 1.7, 0.35);
+          const rHigh = rangeScore((m.headTopY - m.rWrist.y) / m.sw, 0.04, 1.7, 0.35);
           const gap = Math.hypot(m.lWrist.x - m.rWrist.x, m.lWrist.y - m.rWrist.y) / m.sw;
-          const close = rangeScore(gap, 0, 0.72, 0.48);
+          const close = rangeScore(gap, 0, 0.65, 0.35);
           const elbowOut = rangeScore(Math.abs(m.lElbow.x - m.rElbow.x) / m.sw, 1.05, 3.0, 0.45);
           const bothHigh = Math.min(lHigh, rHigh);
           const score = Math.pow(bothHigh * close, 0.5) * (0.8 + 0.2 * elbowOut);
@@ -617,19 +690,24 @@
         clip: 'pose_royal_wave',
         symmetricFlip: true,
         guide: {
-          leftElbow: [-0.82, -0.45], leftWrist: [-0.92, -1.18],
+          leftElbow: [-0.72, -0.58], leftWrist: [-0.88, -1.32],
           rightElbow: [0.68, 0.48], rightWrist: [0.58, 1.05],
           deco: 'wave'
         },
         evaluate(m) {
-          const check = (upW, downW) => {
-            const up = rangeScore((m.eyeY - upW.y) / m.sw, 0.12, 1.9, 0.45);
-            const down = rangeScore((downW.y - m.sMidY) / m.torsoH, 0.35, 1.5, 0.35);
-            return { s: Math.sqrt(up * down), upOk: up >= 0.78, downOk: down >= 0.72 };
+          const check = (upSh, upEl, upW, upMissing, downW, downMissing) => {
+            const up = upMissing ? 0 : rangeScore((m.headTopY - upW.y) / m.sw, 0.04, 1.85, 0.30);
+            const elbowAng = upMissing ? 0 : jointAngleDeg(upSh, upEl, upW);
+            const straight = upMissing ? 0 : rangeScore(elbowAng, 122, 180, 22);
+            const down = downMissing ? 0 : rangeScore((downW.y - m.sMidY) / m.torsoH, 0.35, 1.5, 0.35);
+            const upScore = Math.sqrt(up * straight);
+            const s = (upMissing || downMissing) ? 0 : Math.pow(up * straight * down, 1 / 3);
+            return { s, upScore, upOk: upScore >= 0.78, downOk: down >= 0.72 };
           };
-          const a = check(m.lWrist, m.rWrist);
-          const b = check(m.rWrist, m.lWrist);
-          if (a.s >= b.s) return { score: a.s, leftOk: a.upOk, rightOk: a.downOk, flipped: false };
+          const a = check(m.lShoulder, m.lElbow, m.lWrist, m.leftArmMissing, m.rWrist, m.rightArmMissing);
+          const b = check(m.rShoulder, m.rElbow, m.rWrist, m.rightArmMissing, m.lWrist, m.leftArmMissing);
+          const pickA = (a.s !== b.s) ? (a.s > b.s) : (a.upScore >= b.upScore);
+          if (pickA) return { score: a.s, leftOk: a.upOk, rightOk: a.downOk, flipped: false };
           return { score: b.s, leftOk: b.downOk, rightOk: b.upOk, flipped: true };
         }
       },
@@ -645,10 +723,13 @@
           deco: 'crown_hands'
         },
         evaluate(m) {
-          const lHigh = rangeScore((m.eyeY - m.lWrist.y) / m.sw, 0.0, 1.15, 0.42);
-          const rHigh = rangeScore((m.eyeY - m.rWrist.y) / m.sw, 0.0, 1.15, 0.42);
+          if (m.leftArmMissing || m.rightArmMissing) {
+            return { score: 0, leftOk: false, rightOk: false };
+          }
+          const lHigh = rangeScore((m.eyeY - m.lWrist.y) / m.sw, 0.22, 1.15, 0.30);
+          const rHigh = rangeScore((m.eyeY - m.rWrist.y) / m.sw, 0.22, 1.15, 0.30);
           const gap = Math.abs(m.lWrist.x - m.rWrist.x) / m.sw;
-          const width = rangeScore(gap, 0.75, 1.95, 0.42);
+          const width = rangeScore(gap, 0.82, 1.95, 0.32);
           const bent = (m.lElbow.y > m.lWrist.y && m.rElbow.y > m.rWrist.y) ? 1 : 0.45;
           const score = Math.sqrt(Math.min(lHigh, rHigh) * width) * (0.8 + 0.2 * bent);
           return { score, leftOk: lHigh >= 0.75 && width >= 0.65, rightOk: rHigh >= 0.75 && width >= 0.65 };
@@ -666,6 +747,9 @@
           deco: 'wish_star'
         },
         evaluate(m) {
+          if (m.leftArmMissing || m.rightArmMissing) {
+            return { score: 0, leftOk: false, rightOk: false };
+          }
           const dist = Math.hypot(m.lWrist.x - m.rWrist.x, m.lWrist.y - m.rWrist.y) / m.sw;
           const close = rangeScore(dist, 0, 0.48, 0.38);
           const avgY = (m.lWrist.y + m.rWrist.y) / 2;
@@ -688,13 +772,13 @@
           deco: 'hips'
         },
         evaluate(m) {
-          const lY = rangeScore((m.lWrist.y - m.sMidY) / m.torsoH, 0.58, 1.18, 0.32);
-          const rY = rangeScore((m.rWrist.y - m.sMidY) / m.torsoH, 0.58, 1.18, 0.32);
-          const lX = rangeScore(Math.abs(m.lWrist.x - m.sMidX) / m.sw, 0.20, 0.72, 0.28);
-          const rX = rangeScore(Math.abs(m.rWrist.x - m.sMidX) / m.sw, 0.20, 0.72, 0.28);
+          const lY = m.leftArmMissing ? 0 : rangeScore((m.lWrist.y - m.sMidY) / m.torsoH, 0.58, 1.18, 0.32);
+          const rY = m.rightArmMissing ? 0 : rangeScore((m.rWrist.y - m.sMidY) / m.torsoH, 0.58, 1.18, 0.32);
+          const lX = m.leftArmMissing ? 0 : rangeScore(Math.abs(m.lWrist.x - m.sMidX) / m.sw, 0.20, 0.72, 0.28);
+          const rX = m.rightArmMissing ? 0 : rangeScore(Math.abs(m.rWrist.x - m.sMidX) / m.sw, 0.20, 0.72, 0.28);
           // 核心特徵：手肘必須明顯比手腕更往外張開！
-          const lTri = rangeScore((Math.abs(m.lElbow.x - m.sMidX) - Math.abs(m.lWrist.x - m.sMidX)) / m.sw, 0.22, 1.2, 0.2);
-          const rTri = rangeScore((Math.abs(m.rElbow.x - m.sMidX) - Math.abs(m.rWrist.x - m.sMidX)) / m.sw, 0.22, 1.2, 0.2);
+          const lTri = m.leftArmMissing ? 0 : rangeScore((Math.abs(m.lElbow.x - m.sMidX) - Math.abs(m.lWrist.x - m.sMidX)) / m.sw, 0.22, 1.2, 0.2);
+          const rTri = m.rightArmMissing ? 0 : rangeScore((Math.abs(m.rElbow.x - m.sMidX) - Math.abs(m.rWrist.x - m.sMidX)) / m.sw, 0.22, 1.2, 0.2);
           const lOk = lY * lX * lTri;
           const rOk = rY * rX * rTri;
           return { score: Math.sqrt(lOk * rOk), leftOk: lOk >= 0.72, rightOk: rOk >= 0.72 };
@@ -712,10 +796,10 @@
           deco: 'cheeks'
         },
         evaluate(m) {
-          const lY = rangeScore(Math.abs(m.lWrist.y - m.nose.y) / m.sw, 0, 0.42, 0.35);
-          const rY = rangeScore(Math.abs(m.rWrist.y - m.nose.y) / m.sw, 0, 0.42, 0.35);
-          const lX = rangeScore(Math.abs(m.lWrist.x - m.nose.x) / m.sw, 0.14, 0.85, 0.35);
-          const rX = rangeScore(Math.abs(m.rWrist.x - m.nose.x) / m.sw, 0.14, 0.85, 0.35);
+          const lY = m.leftArmMissing ? 0 : rangeScore((m.lWrist.y - m.nose.y) / m.sw, -0.10, 0.42, 0.26);
+          const rY = m.rightArmMissing ? 0 : rangeScore((m.rWrist.y - m.nose.y) / m.sw, -0.10, 0.42, 0.26);
+          const lX = m.leftArmMissing ? 0 : rangeScore(Math.abs(m.lWrist.x - m.nose.x) / m.sw, 0.14, 0.72, 0.28);
+          const rX = m.rightArmMissing ? 0 : rangeScore(Math.abs(m.rWrist.x - m.nose.x) / m.sw, 0.14, 0.72, 0.28);
           const lOk = lY * lX;
           const rOk = rY * rX;
           return { score: Math.sqrt(lOk * rOk), leftOk: lOk >= 0.74, rightOk: rOk >= 0.74 };
@@ -729,20 +813,27 @@
         clip: 'pose_magic_wand',
         symmetricFlip: true,
         guide: {
-          leftElbow: [-0.95, -0.35], leftWrist: [-1.45, -1.02],
+          leftElbow: [-1.06, 0.06], leftWrist: [-0.92, -0.54],
           rightElbow: [0.95, 0.65], rightWrist: [0.54, 1.12],
           deco: 'wand'
         },
         evaluate(m) {
-          const check = (upW, downW) => {
-            const high = rangeScore((m.sMidY - upW.y) / m.sw, 0.42, 2.2, 0.45);
-            const diag = rangeScore(Math.abs(upW.x - m.sMidX) / m.sw, 0.72, 2.2, 0.42);
-            const down = rangeScore((downW.y - m.sMidY) / m.torsoH, 0.38, 1.45, 0.35);
-            return { s: Math.pow(high * diag * down, 1 / 3), upOk: high * diag >= 0.72, downOk: down >= 0.72 };
+          const headSpan = Math.max(1, m.sMidY - m.headTopY);
+          const check = (upSh, upEl, upW, upMissing, downW, downMissing) => {
+            const relH = (m.sMidY - upW.y) / headSpan;
+            const midHeight = upMissing ? 0 : rangeScore(relH, 0.08, 0.92, 0.24);
+            const elbowAng = upMissing ? 180 : jointAngleDeg(upSh, upEl, upW);
+            const bent = upMissing ? 0 : rangeScore(elbowAng, 25, 108, 20);
+            const sideOut = upMissing ? 0 : rangeScore(Math.abs(upW.x - m.sMidX) / m.sw, 0.35, 1.9, 0.32);
+            const down = downMissing ? 0 : rangeScore((downW.y - m.sMidY) / m.torsoH, 0.35, 1.5, 0.35);
+            const upScore = Math.pow(midHeight * bent * sideOut, 1 / 3);
+            const s = (upMissing || downMissing) ? 0 : Math.pow(midHeight * bent * sideOut * down, 1 / 4);
+            return { s, upScore, upOk: upScore >= 0.75, downOk: down >= 0.72 };
           };
-          const a = check(m.lWrist, m.rWrist);
-          const b = check(m.rWrist, m.lWrist);
-          if (a.s >= b.s) return { score: a.s, leftOk: a.upOk, rightOk: a.downOk, flipped: false };
+          const a = check(m.lShoulder, m.lElbow, m.lWrist, m.leftArmMissing, m.rWrist, m.rightArmMissing);
+          const b = check(m.rShoulder, m.rElbow, m.rWrist, m.rightArmMissing, m.lWrist, m.leftArmMissing);
+          const pickA = (a.s !== b.s) ? (a.s > b.s) : (a.upScore >= b.upScore);
+          if (pickA) return { score: a.s, leftOk: a.upOk, rightOk: a.downOk, flipped: false };
           return { score: b.s, leftOk: b.downOk, rightOk: b.upOk, flipped: true };
         }
       },
@@ -759,15 +850,17 @@
           deco: 'ballet'
         },
         evaluate(m) {
-          const check = (upW, sideW) => {
-            const up = rangeScore((m.eyeY - upW.y) / m.sw, 0.14, 2.1, 0.45);
-            const sLvl = rangeScore(Math.abs(sideW.y - m.sMidY) / m.sw, 0, 0.46, 0.38);
-            const sWide = rangeScore(Math.abs(sideW.x - m.sMidX) / m.sw, 1.05, 2.5, 0.45);
-            return { s: Math.pow(up * sLvl * sWide, 1 / 3), upOk: up >= 0.78, sideOk: sLvl * sWide >= 0.72 };
+          const check = (upW, upMissing, sideW, sideMissing) => {
+            const up = upMissing ? 0 : rangeScore((m.eyeY - upW.y) / m.sw, 0.14, 2.1, 0.45);
+            const sLvl = sideMissing ? 0 : rangeScore(Math.abs(sideW.y - m.sMidY) / m.sw, 0, 0.46, 0.38);
+            const sWide = sideMissing ? 0 : rangeScore(Math.abs(sideW.x - m.sMidX) / m.sw, 1.05, 2.5, 0.45);
+            const s = (upMissing || sideMissing) ? 0 : Math.pow(up * sLvl * sWide, 1 / 3);
+            return { s, upScore: up, upOk: up >= 0.78, sideOk: sLvl * sWide >= 0.72 };
           };
-          const a = check(m.lWrist, m.rWrist);
-          const b = check(m.rWrist, m.lWrist);
-          if (a.s >= b.s) return { score: a.s, leftOk: a.upOk, rightOk: a.sideOk, flipped: false };
+          const a = check(m.lWrist, m.leftArmMissing, m.rWrist, m.rightArmMissing);
+          const b = check(m.rWrist, m.rightArmMissing, m.lWrist, m.leftArmMissing);
+          const pickA = (a.s !== b.s) ? (a.s > b.s) : (a.upScore >= b.upScore);
+          if (pickA) return { score: a.s, leftOk: a.upOk, rightOk: a.sideOk, flipped: false };
           return { score: b.s, leftOk: b.sideOk, rightOk: b.upOk, flipped: true };
         }
       },
@@ -783,10 +876,10 @@
           deco: 'curtsy'
         },
         evaluate(m) {
-          const lOut = rangeScore(Math.abs(m.lWrist.x - m.sMidX) / m.sw, 0.88, 2.0, 0.32);
-          const rOut = rangeScore(Math.abs(m.rWrist.x - m.sMidX) / m.sw, 0.88, 2.0, 0.32);
-          const lLow = rangeScore((m.lWrist.y - m.sMidY) / m.torsoH, 0.45, 1.35, 0.35);
-          const rLow = rangeScore((m.rWrist.y - m.sMidY) / m.torsoH, 0.45, 1.35, 0.35);
+          const lOut = m.leftArmMissing ? 0 : rangeScore(Math.abs(m.lWrist.x - m.sMidX) / m.sw, 0.88, 2.0, 0.32);
+          const rOut = m.rightArmMissing ? 0 : rangeScore(Math.abs(m.rWrist.x - m.sMidX) / m.sw, 0.88, 2.0, 0.32);
+          const lLow = m.leftArmMissing ? 0 : rangeScore((m.lWrist.y - m.sMidY) / m.torsoH, 0.45, 1.35, 0.35);
+          const rLow = m.rightArmMissing ? 0 : rangeScore((m.rWrist.y - m.sMidY) / m.torsoH, 0.45, 1.35, 0.35);
           const skirtL = lOut * lLow;
           const skirtR = rOut * rLow;
           let dip = 0;
@@ -901,10 +994,10 @@
       const elR = toPt(g.rightElbow);
       const wrR = toPt(g.rightWrist);
 
-      // 注意：鏡像對映後，當 flipX = 1，guide.left 對應畫面左、right 對應畫面右
-      // 評分結果中 leftOk/rightOk 依賴解剖左右，這裡取對應側的亮燈狀態
-      const screenLeftLit = evalResult ? (flipX === 1 ? evalResult.rightOk : evalResult.leftOk) : false;
-      const screenRightLit = evalResult ? (flipX === 1 ? evalResult.leftOk : evalResult.rightOk) : false;
+      // 鏡頭鏡像後，MediaPipe 的左手 (leftOk) 在畫面左邊、右手 (rightOk) 在畫面右邊；
+      // 若 symmetricFlip 翻轉 (flipX === -1)，guide.left 已被鏡射到畫面右邊，需對應 rightOk！
+      const screenLeftLit = evalResult ? (flipX === 1 ? evalResult.leftOk : evalResult.rightOk) : false;
+      const screenRightLit = evalResult ? (flipX === 1 ? evalResult.rightOk : evalResult.leftOk) : false;
       const bothLit = evalResult && evalResult.score >= MATCH_THRESHOLD;
       const pulse = 1 + Math.sin(now * 0.009) * 0.1;
 
@@ -1234,7 +1327,14 @@
       } catch (err) {
         console.error(err);
         loadingEl.classList.add('hidden');
-        errorEl.textContent = `無法開啟鏡頭或載入魔法精靈：${err.message || '請允許相機權限並確認連線'}`;
+        const errName = (err && err.name) ? err.name : '';
+        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+          errorEl.textContent = '請允許使用相機：到 iPad 設定 > Safari > 相機，選「允許」，再重新整理';
+        } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+          errorEl.textContent = '找不到相機，請換有前鏡頭的裝置';
+        } else {
+          errorEl.textContent = '魔法精靈睡著了，請重新整理再試一次';
+        }
         errorEl.classList.remove('hidden');
         startBtn.disabled = false;
         state.isInitializing = false;
@@ -1252,46 +1352,7 @@
     }
 
     // ----------------------------------------------------------------------------
-    // 5. 本機拍立得紀念照（只在有拍到人且過關時才截圖）
-    // ----------------------------------------------------------------------------
-    function capturePolaroid(poseName) {
-      try {
-        const snap = document.createElement('canvas');
-        const pw = 640, ph = 760;
-        snap.width = pw; snap.height = ph;
-        const sctx = snap.getContext('2d');
-        sctx.fillStyle = '#fffdf8';
-        sctx.fillRect(0, 0, pw, ph);
-
-        const pad = 28, imgW = pw - pad * 2, imgH = 560;
-        const srcA = canvas.width / canvas.height, dstA = imgW / imgH;
-        let sx = 0, sy = 0, sw = canvas.width, sh = canvas.height;
-        if (srcA > dstA) { sw = canvas.height * dstA; sx = (canvas.width - sw) / 2; }
-        else { sh = canvas.width / dstA; sy = (canvas.height - sh) / 2; }
-        sctx.drawImage(canvas, sx, sy, sw, sh, pad, pad, imgW, imgH);
-
-        sctx.strokeStyle = '#6b5344';
-        sctx.lineWidth = 5;
-        sctx.strokeRect(pad, pad, imgW, imgH);
-
-        sctx.fillStyle = '#4a3728';
-        sctx.font = 'bold 34px "Noto Sans TC", sans-serif';
-        sctx.textAlign = 'center';
-        sctx.fillText(`👑 ${poseName} ✨`, pw / 2, pad + imgH + 66);
-
-        sctx.fillStyle = '#9b7e68';
-        sctx.font = 'bold 21px "Noto Sans TC", sans-serif';
-        const d = new Date();
-        sctx.fillText(`公主禮儀學院 · ${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`, pw / 2, pad + imgH + 112);
-
-        state.bestPolaroidDataUrl = snap.toDataURL('image/png');
-      } catch (e) {
-        console.warn('Polaroid capture skipped:', e);
-      }
-    }
-
-    // ----------------------------------------------------------------------------
-    // 6. 課程排程（由簡入難）與遊戲狀態機
+    // 5. 課程排程（由簡入難）與遊戲狀態機（鏡頭僅用於動作辨識，不儲存任何照片）
     // ----------------------------------------------------------------------------
     function shuffle(arr) {
       const a = [...arr];
@@ -1346,35 +1407,59 @@
       ring.style.stroke = holdRatio > 0.05 ? '#10b981' : '#f59e0b';
     }
 
+    function clearOpeningTimers() {
+      if (state.welcomeFallbackTimer) {
+        clearTimeout(state.welcomeFallbackTimer);
+        state.welcomeFallbackTimer = null;
+      }
+      if (state.readyGoFallbackTimer) {
+        clearTimeout(state.readyGoFallbackTimer);
+        state.readyGoFallbackTimer = null;
+      }
+    }
+
     function startLesson() {
+      clearOpeningTimers();
       state.roundQueue = buildProgressiveQueue(state.totalRounds);
       state.currentRoundIndex = 0;
       state.results = [];
       state.totalScore = 0;
       state.isPaused = false;
       state.standReadyTimer = 0;
+      state.welcomeDone = false;
+      state.pendingStartRound0 = false;
+      state.feedbackVoiceDone = false;
       state.baselineShoulderY = null;
       state.baselineSamples = [];
-      state.bestPolaroidDataUrl = null;
-      state.bestPolaroidScore = -1;
 
       document.getElementById('modal-overlay').classList.add('hidden');
+      document.getElementById('error-status').classList.add('hidden');
       document.getElementById('result-section').classList.add('hidden');
       document.getElementById('resume-wrap').classList.add('hidden');
       document.getElementById('pose-banner-wrap').classList.add('hidden');
+      document.getElementById('pose-coach-card').classList.add('hidden');
       document.getElementById('center-feedback').classList.add('hidden');
 
       updateHUD();
 
-      // 必須真的偵測到小公主站進魔法鏡才正式開課！
+      // 必須真的偵測到小公主站進魔法鏡，且開場歡迎語音播完才正式開課！
       state.phase = 'waiting_person';
       setBottomGuide('✨ 請站進畫面中央的發光輪廓裡，魔鏡看到妳就開始囉！');
       audio.playSparkleChime();
-      audio.playClip('welcome');
+      const markWelcomeDone = () => {
+        if (state.welcomeFallbackTimer) {
+          clearTimeout(state.welcomeFallbackTimer);
+          state.welcomeFallbackTimer = null;
+        }
+        state.welcomeDone = true;
+      };
+      audio.playClip('welcome', markWelcomeDone);
+      state.welcomeFallbackTimer = setTimeout(markWelcomeDone, 7000);
     }
 
     function startRound(idx) {
-      if (idx >= state.totalRounds) {
+      clearOpeningTimers();
+      if (idx >= state.totalRounds || !state.roundQueue[idx]) {
         finishLesson();
         return;
       }
@@ -1382,8 +1467,9 @@
       const pose = state.roundQueue[idx];
 
       state.phase = 'announce';
-      state.phaseTimer = 4.6; // 最長保護時間，實際等 MP3 唸完立刻進入 posing！
+      state.phaseTimer = 8.0; // 讀不到音檔長度時保底 8 秒，讀到後改為 duration + 1 秒！
       state.voiceFinished = false;
+      state.feedbackVoiceDone = false;
       state.holdProgress = 0;
       state.currentMatch = 0;
       state.bestMatchThisRound = 0;
@@ -1400,12 +1486,23 @@
       setBottomGuide(null);
       updateHoldRingUI('👂', 0, '聽小精靈說題目...');
 
-      // 播放真實擬真童聲 MP3，播完才正式啟動 5 秒倒數！
-      audio.playClip(pose.clip, () => {
-        if (state.phase === 'announce' && state.currentRoundIndex === idx) {
-          state.voiceFinished = true;
+      // 播放真實擬真童聲 MP3，唸完才正式啟動倒數；讀到語音長度時將保護上限設為 語音長度 + 1 秒
+      audio.playClip(
+        pose.clip,
+        () => {
+          if (state.phase === 'announce' && state.currentRoundIndex === idx) {
+            state.voiceFinished = true;
+          }
+        },
+        (dur) => {
+          if (state.phase === 'announce' && state.currentRoundIndex === idx && Number.isFinite(dur) && dur > 0) {
+            state.phaseTimer = dur + 1;
+          }
         }
-      });
+      );
+      if (Number.isFinite(audio.voice.duration) && audio.voice.duration > 0) {
+        state.phaseTimer = audio.voice.duration + 1;
+      }
     }
 
     function enterPosingPhase() {
@@ -1419,11 +1516,16 @@
       updateHoldRingUI(state.roundSeconds.toFixed(1), state.holdProgress / HOLD_REQUIRED_SEC, '把手放進發光線條裡！');
     }
 
-    function completeRound(earlyPerfect) {
-      const pose = state.roundQueue[state.currentRoundIndex];
+    function completeRound(earlyPerfect, forceZero = false) {
+      const roundIdx = state.currentRoundIndex;
+      const pose = state.roundQueue[roundIdx];
+      if (!pose) {
+        finishLesson();
+        return;
+      }
       let points, stars, emoji, title, sub, clipId;
 
-      if (earlyPerfect) {
+      if (earlyPerfect && !forceZero) {
         points = 100;
         stars = 3;
         emoji = '👑✨';
@@ -1432,7 +1534,7 @@
         clipId = `perfect_${Math.floor(Math.random() * 3)}`;
         audio.playSparkleChime();
         spawnParticles(canvas.width * 0.5, canvas.height * 0.35, 38, true);
-      } else if (state.personSeenDuringRound && state.bestMatchThisRound >= 0.62) {
+      } else if (!forceZero && state.personSeenDuringRound && state.bestMatchThisRound >= 0.62) {
         points = 80;
         stars = 2;
         emoji = '🌸⭐';
@@ -1452,12 +1554,6 @@
         audio.playSoftNotice();
       }
 
-      // 只在確實過關(>= 80分)且鏡頭有人時留存最美拍立得！
-      if (points >= 80 && points >= state.bestPolaroidScore && state.cameraReady) {
-        state.bestPolaroidScore = points;
-        capturePolaroid(pose.name);
-      }
-
       state.totalScore += points;
       state.results.push({ name: pose.name, emoji: pose.emoji, points, stars });
       updateHUD();
@@ -1473,14 +1569,22 @@
       bubble.classList.add('pop-in');
       setBottomGuide(null);
 
-      audio.playClip(clipId);
       state.phase = 'feedback';
-      state.phaseTimer = FEEDBACK_DURATION_SEC;
+      state.feedbackVoiceDone = false;
+      state.phaseTimer = FEEDBACK_FALLBACK_SEC; // 7 秒保底，正常等稱讚語音播完立刻換下一題
+      audio.playClip(clipId, () => {
+        if (state.phase === 'feedback' && state.currentRoundIndex === roundIdx) {
+          state.feedbackVoiceDone = true;
+        }
+      });
     }
 
     function finishLesson() {
+      clearOpeningTimers();
       state.phase = 'gameover';
+      document.getElementById('error-status').classList.add('hidden');
       document.getElementById('pose-banner-wrap').classList.add('hidden');
+      document.getElementById('pose-coach-card').classList.add('hidden');
       document.getElementById('center-feedback').classList.add('hidden');
       setBottomGuide(null);
 
@@ -1499,7 +1603,7 @@
       }
 
       document.getElementById('modal-title').textContent = '🎉 公主禮儀課畢業！';
-      document.getElementById('modal-subtitle').textContent = '看看今天的成績單與魔法拍立得吧！';
+      document.getElementById('modal-subtitle').textContent = '看看今天的成績單與星星吧！';
       document.getElementById('result-rank-badge').textContent = rankBadge;
       document.getElementById('result-score-line').textContent = `總分：${state.totalScore} / ${maxScore} 分`;
 
@@ -1511,14 +1615,6 @@
         chip.textContent = `${r.emoji} ${r.name} ${r.stars > 0 ? '⭐'.repeat(r.stars) : '🌷'}`;
         listEl.appendChild(chip);
       });
-
-      const polaroidBox = document.getElementById('polaroid-box');
-      if (state.bestPolaroidDataUrl) {
-        document.getElementById('polaroid-img').src = state.bestPolaroidDataUrl;
-        polaroidBox.classList.remove('hidden');
-      } else {
-        polaroidBox.classList.add('hidden');
-      }
 
       document.getElementById('result-section').classList.remove('hidden');
       document.getElementById('resume-wrap').classList.add('hidden');
@@ -1575,18 +1671,18 @@
           }
         }
 
-        // 3. 嚴格檢查是否為真實入鏡人體
+        // 3. 嚴格檢查是否為真實入鏡人體（像素座標）
         if (latestLandmarks) {
-          metrics = extractBodyMetrics(latestLandmarks);
+          metrics = extractBodyMetrics(latestLandmarks, layout.vw, layout.vh);
         }
 
         if (metrics) {
-          const lEyePt = lmToCanvas(metrics.lEye, layout);
-          const rEyePt = lmToCanvas(metrics.rEye, layout);
-          const lShPt = lmToCanvas(metrics.lShoulder, layout);
-          const rShPt = lmToCanvas(metrics.rShoulder, layout);
-          const lWrPt = lmToCanvas(metrics.lWrist, layout);
-          const rWrPt = lmToCanvas(metrics.rWrist, layout);
+          const lEyePt = lmToCanvas(metrics.raw.lEye, layout);
+          const rEyePt = lmToCanvas(metrics.raw.rEye, layout);
+          const lShPt = lmToCanvas(metrics.raw.lShoulder, layout);
+          const rShPt = lmToCanvas(metrics.raw.rShoulder, layout);
+          const lWrPt = !metrics.leftArmMissing ? lmToCanvas(metrics.raw.lWrist, layout) : null;
+          const rWrPt = !metrics.rightArmMissing ? lmToCanvas(metrics.raw.rWrist, layout) : null;
 
           // 平滑更新身體中心錨點（給 AR 姿勢引導線使用）
           const midX = (lShPt.x + rShPt.x) / 2;
@@ -1624,8 +1720,9 @@
           // 繪製 AR 頭飾
           drawARHeadpiece(smoothHead.x, smoothHead.y, smoothHead.width, smoothHead.angle, state.crownStyle);
 
-          // 雙手手腕魔法亮星（清楚知道自己的手在哪裡，方便放進發光目標圈！）
+          // 雙手手腕魔法亮星（只對畫面內可見的手繪製）
           [lWrPt, rWrPt].forEach(pt => {
+            if (!pt) return;
             ctx.save();
             ctx.fillStyle = 'rgba(253, 224, 71, 0.9)';
             ctx.shadowColor = '#f472b6';
@@ -1638,8 +1735,8 @@
           handSparkTimer -= dt;
           if (handSparkTimer <= 0 && (state.phase === 'posing' || state.phase === 'announce')) {
             handSparkTimer = 0.16;
-            spawnParticles(lWrPt.x, lWrPt.y, 1, false);
-            spawnParticles(rWrPt.x, rWrPt.y, 1, false);
+            if (lWrPt) spawnParticles(lWrPt.x, lWrPt.y, 1, false);
+            if (rWrPt) spawnParticles(rWrPt.x, rWrPt.y, 1, false);
           }
         } else {
           smoothHead.ready = false;
@@ -1668,28 +1765,54 @@
         ctx.fillRect(0, 0, cw, ch);
       }
 
+      // 6. 角落示範小公主（照著本題 pose.guide 擺動作！）
+      const coachCard = document.getElementById('pose-coach-card');
+      const coachCanvas = document.getElementById('pose-coach-canvas');
+      if (state.phase === 'announce' || state.phase === 'posing') {
+        const pose = state.roundQueue[state.currentRoundIndex];
+        if (pose && coachCard && coachCanvas) {
+          coachCard.classList.remove('hidden');
+          const coachCtx = coachCanvas.getContext('2d');
+          drawPrincessPoseDemo(coachCtx, coachCanvas.width, coachCanvas.height, state.selectedPrincess, pose, now);
+        }
+      } else if (coachCard) {
+        coachCard.classList.add('hidden');
+      }
+
       updateAndDrawParticles(dt);
     }
 
     function stepGameState(dt, metrics) {
       if (state.phase === 'waiting_person') {
+        if (state.standReadyTimer < 0) {
+          setBottomGuide('👑 準備開始囉！');
+          return null;
+        }
         if (metrics) {
           state.baselineSamples.push(metrics.sMidY);
           if (state.baselineSamples.length > 24) state.baselineSamples.shift();
           state.standReadyTimer += dt;
-          const left = Math.max(0.1, 1.3 - state.standReadyTimer);
-          setBottomGuide(`👑 看到小公主囉！保持站好 ${left.toFixed(1)} 秒就開始！`);
-          if (state.standReadyTimer >= 1.3) {
+          if (state.standReadyTimer < 1.3) {
+            const left = Math.max(0.1, 1.3 - state.standReadyTimer);
+            setBottomGuide(`👑 看到小公主囉！保持站好 ${left.toFixed(1)} 秒就開始！`);
+          } else if (!state.welcomeDone) {
+            setBottomGuide('👑 準備開始囉！');
+          } else {
             const sum = state.baselineSamples.reduce((a, b) => a + b, 0);
             state.baselineShoulderY = sum / state.baselineSamples.length;
-            audio.playClip('ready_go', () => {
-              if (state.phase === 'waiting_person') startRound(0);
-            });
-            // 若 2.4 秒內音檔沒回呼也自動進入第 1 題
-            setTimeout(() => {
-              if (state.phase === 'waiting_person') startRound(0);
-            }, 2400);
             state.standReadyTimer = -99; // 防止重複觸發
+            setBottomGuide('👑 準備開始囉！');
+            const beginFirstRound = () => {
+              clearOpeningTimers();
+              if (state.phase !== 'waiting_person') return;
+              if (state.isPaused) {
+                state.pendingStartRound0 = true;
+                return;
+              }
+              startRound(0);
+            };
+            audio.playClip('ready_go', beginFirstRound);
+            state.readyGoFallbackTimer = setTimeout(beginFirstRound, 7000);
           }
         } else {
           if (state.standReadyTimer > 0) state.standReadyTimer = Math.max(0, state.standReadyTimer - dt * 1.5);
@@ -1705,7 +1828,15 @@
         if (metrics) {
           state.personSeenDuringRound = true;
           state.baselineSamples.push(metrics.sMidY);
+          if (metrics.leftArmMissing || metrics.rightArmMissing) {
+            setBottomGuide('📏 往後退一點，讓手也在畫面裡喔！');
+          } else {
+            setBottomGuide(null);
+          }
           evalRes = pose.evaluate(metrics);
+          if (evalRes.score > state.bestMatchThisRound) {
+            state.bestMatchThisRound = evalRes.score;
+          }
           // 搶先擺對動作就直接啟動 0.8s 集氣！
           if (evalRes.score >= MATCH_THRESHOLD) {
             state.holdProgress = Math.min(HOLD_REQUIRED_SEC, state.holdProgress + dt);
@@ -1725,11 +1856,15 @@
       if (state.phase === 'posing') {
         const pose = state.roundQueue[state.currentRoundIndex];
 
-        // 嚴格防呆：鏡頭沒拍到人時「暫停倒數」並清零集氣，絕不空轉假過關！
+        // 嚴格防呆：鏡頭沒拍到人時暫停倒數，最多等 10 秒就跳過本題（0 分）避免無限卡住
         if (!metrics) {
           state.noPersonTimer += dt;
           state.holdProgress = Math.max(0, state.holdProgress - dt * 2.5);
           state.currentMatch = 0;
+          if (state.noPersonTimer >= NO_PERSON_TIMEOUT_SEC) {
+            completeRound(false, true);
+            return null;
+          }
           if (state.noPersonTimer > 0.55) {
             setBottomGuide('👀 魔法鏡看不到小公主喔！請站回中間吧～（已暫停倒數）');
             updateHoldRingUI('👀', 0, '找不到小公主...');
@@ -1741,10 +1876,14 @@
           return null;
         }
 
-        // 偵測到真實小公主 -> 正常倒數與嚴格評分
+        // 偵測到真實小公主 -> 正常倒數與嚴格評分（若單手超出畫面只顯示提示，不暫停倒數）
         state.noPersonTimer = 0;
         state.personSeenDuringRound = true;
-        setBottomGuide(null);
+        if (metrics.leftArmMissing || metrics.rightArmMissing) {
+          setBottomGuide('📏 往後退一點，讓手也在畫面裡喔！');
+        } else {
+          setBottomGuide(null);
+        }
 
         state.phaseTimer = Math.max(0, state.phaseTimer - dt);
         const secCeil = Math.ceil(state.phaseTimer);
@@ -1776,7 +1915,9 @@
           }
         } else {
           state.holdProgress = Math.max(0, state.holdProgress - dt * 1.4);
-          const hintTxt = state.currentMatch >= 0.52 ? '快對囉！再對準發光星星！' : '把手放進發光線條裡！';
+          const hintTxt = (metrics.leftArmMissing || metrics.rightArmMissing)
+            ? '往後退一點，讓手也在畫面裡喔！'
+            : (state.currentMatch >= 0.52 ? '快對囉！再對準發光星星！' : '把手放進發光線條裡！');
           updateHoldRingUI(state.phaseTimer.toFixed(1), state.holdProgress / HOLD_REQUIRED_SEC, hintTxt);
         }
 
@@ -1788,7 +1929,7 @@
 
       if (state.phase === 'feedback') {
         state.phaseTimer -= dt;
-        if (state.phaseTimer <= 0) {
+        if (state.feedbackVoiceDone || state.phaseTimer <= 0) {
           startRound(state.currentRoundIndex + 1);
         }
       }
@@ -1842,6 +1983,13 @@
     roundButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         audio.unlock();
+        const errorEl = document.getElementById('error-status');
+        if (state.phase !== 'menu' && state.phase !== 'gameover') {
+          errorEl.textContent = '這堂課上完才能改題數喔';
+          errorEl.classList.remove('hidden');
+          return;
+        }
+        errorEl.classList.add('hidden');
         roundButtons.forEach(b => {
           b.classList.remove('bg-amber-200', 'ring-2', 'ring-[#6b5344]');
           b.classList.add('bg-white');
@@ -1849,6 +1997,7 @@
         btn.classList.remove('bg-white');
         btn.classList.add('bg-amber-200', 'ring-2', 'ring-[#6b5344]');
         state.totalRounds = parseInt(btn.dataset.rounds, 10);
+        state.roundQueue = buildProgressiveQueue(state.totalRounds);
       });
     });
 
@@ -1878,6 +2027,11 @@
       if (state.phase !== 'menu' && state.phase !== 'gameover') {
         state.isPaused = true;
         audio.stopVoice();
+        if (state.phase === 'waiting_person') {
+          if (state.standReadyTimer < 0) state.pendingStartRound0 = true;
+          else state.welcomeDone = true;
+        }
+        document.getElementById('error-status').classList.add('hidden');
         document.getElementById('modal-title').textContent = '⏸️ 休息一下';
         document.getElementById('modal-subtitle').textContent = '可以換喜歡的頭飾、調秒數或靜音喔！';
         document.getElementById('result-section').classList.add('hidden');
@@ -1893,24 +2047,63 @@
       audio.unlock();
       state.isPaused = false;
       lastFrameTime = performance.now();
+      document.getElementById('error-status').classList.add('hidden');
       document.getElementById('modal-overlay').classList.add('hidden');
+      if (state.phase === 'waiting_person' && state.pendingStartRound0) {
+        state.pendingStartRound0 = false;
+        startRound(0);
+      } else if (state.phase === 'announce' && !state.voiceFinished) {
+        const idx = state.currentRoundIndex;
+        const pose = state.roundQueue[idx];
+        if (pose) {
+          audio.playClip(pose.clip, () => {
+            if (state.phase === 'announce' && state.currentRoundIndex === idx) {
+              state.voiceFinished = true;
+            }
+          });
+        } else {
+          state.voiceFinished = true;
+        }
+      } else if (state.phase === 'feedback' && !state.feedbackVoiceDone) {
+        state.feedbackVoiceDone = true;
+      }
     });
 
-    document.getElementById('save-polaroid-btn').addEventListener('click', () => {
-      if (!state.bestPolaroidDataUrl) return;
-      const a = document.createElement('a');
-      a.href = state.bestPolaroidDataUrl;
-      a.download = `princess-academy-${Date.now()}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+    // 選公主卡片預覽與儲存
+    const princessPickBtns = document.querySelectorAll('.princess-pick-btn');
+    function renderPrincessPickerPreviews() {
+      drawPrincessAvatarToCanvas(document.getElementById('preview-princess-peach'), 'peach');
+      drawPrincessAvatarToCanvas(document.getElementById('preview-princess-lavender'), 'lavender');
+    }
+    function syncPrincessPickerUI() {
+      princessPickBtns.forEach(b => {
+        const active = b.dataset.princess === state.selectedPrincess;
+        b.classList.toggle('ring-4', active);
+        b.classList.toggle('ring-[#6b5344]', active);
+        b.classList.toggle('scale-[1.02]', active);
+      });
+      const cfg = PRINCESS_MODELS[state.selectedPrincess] || PRINCESS_MODELS.peach;
+      const coachLabel = document.getElementById('pose-coach-label');
+      if (coachLabel) coachLabel.textContent = `${cfg.emoji} ${cfg.shortName}示範`;
+    }
+    princessPickBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        audio.unlock();
+        state.selectedPrincess = btn.dataset.princess === 'lavender' ? 'lavender' : 'peach';
+        try { localStorage.setItem(SELECTED_PRINCESS_STORAGE, state.selectedPrincess); } catch (_) {}
+        syncPrincessPickerUI();
+        audio.playHoldSpark(0.8);
+      });
     });
+    onPrincessSpritesReady(() => renderPrincessPickerPreviews());
 
     window.addEventListener('pagehide', () => {
       audio.stopVoice();
       stopCamera();
     });
 
+    renderPrincessPickerPreviews();
+    syncPrincessPickerUI();
     syncCrownUI();
     requestAnimationFrame(renderLoop);
   </script>
