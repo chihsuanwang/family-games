@@ -347,6 +347,29 @@
     </header>
 
     <section class="grid" aria-label="遊戲列表">
+      <!-- 新遊戲：點心合成罐 -->
+      <a href="sweets.html" class="card">
+        <div class="card-banner" style="background: url('assets/sweets/bg_kraft.webp') center/cover;">
+          <img src="assets/sweets/sweet_02_strawberry.webp" alt="" style="position:absolute; left:22px; bottom:10px; width:56px; height:56px; object-fit:contain; transform:rotate(-12deg);" />
+          <img src="assets/sweets/sweet_11_rainbow_cake.webp" alt="點心合成罐" style="height: 102px; width: 102px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(90,62,54,0.18));" />
+          <img src="assets/sweets/sweet_03_grape.webp" alt="" style="position:absolute; right:26px; top:12px; width:48px; height:48px; object-fit:contain; transform:rotate(10deg);" />
+          <span class="orient-pill">橫／直皆可</span>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="title">點心合成罐</h2>
+            <span class="play-chip">開始 ▶</span>
+          </div>
+          <p class="desc">日系水彩貼紙掉落合成！11 階甜點一路合成彩虹大蛋糕，支援單人衝分、同台 iPad 雙人對戰與不失敗妹妹模式！</p>
+          <div id="sweets-record" class="record-pill"></div>
+          <div class="tags">
+            <span class="tag tag-pink">11 階水彩甜點</span>
+            <span class="tag tag-amber">雙人同台對戰</span>
+            <span class="tag tag-mint">妹妹寬罐模式</span>
+          </div>
+        </div>
+      </a>
+
       <!-- 遊戲 1：森林動物乒乓大賽 -->
       <a href="pingpong.html" class="card">
         <div class="card-banner banner-pingpong">
@@ -697,6 +720,9 @@
 
     <footer class="ipad-tip">
       💡 <b>iPad 主畫面遊玩小撇步：</b>在 Safari 點選「<b>分享</b> ➔ <b>加入主畫面</b>」就能全螢幕玩；之後遊戲有更新時，只要直接點上方「<b>🔄 重新整理</b>」就能載入最新版，<b>千萬不要刪除重加圖示</b>，存檔紀錄才會永久保留！
+      <div style="margin-top: 8px;">
+        <a href="credits.html" style="color: #6b5344; font-weight: 900; text-decoration: underline;">素材與音樂製作名單 (credits.html)</a>
+      </div>
     </footer>
   </main>
 
@@ -737,6 +763,14 @@
 
     // 2. 溫馨顯示森林乒乓、機甲戰線、愛心廚房的本地存檔紀錄
     try {
+      const sweetsBest = parseInt(localStorage.getItem('sweets_jar_best_solo_v1') || '0', 10);
+      if (sweetsBest > 0) {
+        const swEl = document.getElementById('sweets-record');
+        if (swEl) {
+          swEl.textContent = `單人最高分：${sweetsBest.toLocaleString()} 分`;
+          swEl.style.display = 'inline-block';
+        }
+      }
       const bestRally = parseInt(localStorage.getItem('pingpong_best_rally') || '0', 10);
       if (bestRally > 0) {
         const el = document.getElementById('pingpong-record');

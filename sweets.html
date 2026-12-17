@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#EADBC4" />
+  <title>點心合成罐</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Huninn&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --kraft: #EADBC4;
+      --cream: #FBF6EC;
+      --cocoa: #5A3E36;
+      --berry: #E2546B;
+      --matcha: #9CC47A;
+      --mango: #F4B860;
+      --glass: #CFE6E3;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Huninn', sans-serif;
+      color: var(--cocoa);
+      background-color: var(--kraft);
+      background-image: url('assets/sweets/bg_kraft.webp');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      touch-action: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .num {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+    }
+
+    /* ================= SHARED PAPER UI PRIMITIVES (NO HARD SHADOW, >= 60px TOUCH) ================= */
+    .paper-icon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(90, 62, 54, 0.28);
+      background-color: var(--cream);
+      color: var(--cocoa);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(90, 62, 54, 0.08);
+      transition: transform 0.14s ease, opacity 0.14s ease, background-color 0.14s ease;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .paper-icon-btn::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 14px;
+      border: 1.3px dashed rgba(90, 62, 54, 0.34);
+      pointer-events: none;
+    }
+
+    .paper-icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .paper-icon-btn.is-off {
+      opacity: 0.54;
+      background-color: rgba(251, 246, 236, 0.7);
+    }
+
+    .paper-primary-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-width: 240px;
+      min-height: 68px;
+      padding: 14px 36px;
+      border: 2px solid rgba(90, 62, 54, 0.24);
+      border-radius: 24px;
+      background-color: var(--berry);
+      color: var(--cream);
+      font-family: 'Huninn', sans-serif;
+      font-size: 24px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(226, 84, 107, 0.24);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .paper-primary-btn::after {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 19px;
+      border: 1.5px dashed rgba(251, 246, 236, 0.56);
+      pointer-events: none;
+    }
+
+    .paper-primary-btn:active {
+      transform: scale(0.96, 1.03);
+    }
+
+    .paper-secondary-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 168px;
+      min-height: 62px;
+      padding: 12px 26px;
+      border: 1.5px solid rgba(90, 62, 54, 0.28);
+      border-radius: 20px;
+      background-color: var(--cream);
+      color: var(--cocoa);
+      font-family: 'Huninn', sans-serif;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(90, 62, 54, 0.08);
+      transition: transform 0.14s ease;
+    }
+
+    .paper-secondary-btn::after {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 15px;
+      border: 1.3px dashed rgba(90, 62, 54, 0.36);
+      pointer-events: none;
+    }
+
+    .paper-secondary-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ================= START SCREEN (STYLE PROOF LAYOUT — MINIMAL TEXT, 3 MODE OPTIONS) ================= */
+    #start-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .start-corner-bar {
+      position: absolute;
+      top: max(16px, env(safe-area-inset-top));
+      left: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .start-corner-bar > * {
+      pointer-events: auto;
+    }
+
+    .corner-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .start-stage {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      align-items: center;
+      gap: 36px;
+      padding: 76px 56px 32px;
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .hero-jar-zone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-jar-scene {
+      position: relative;
+      width: 450px;
+      height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .jar-shadow {
+      position: absolute;
+      bottom: 18px;
+      width: 300px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(90, 62, 54, 0.16) 0%, rgba(90, 62, 54, 0) 72%);
+      pointer-events: none;
+    }
+
+    .jar-back, .jar-front {
+      position: absolute;
+      width: 440px;
+      height: 440px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .jar-back {
+      opacity: 0.42;
+    }
+
+    .hero-sweet {
+      position: absolute;
+      object-fit: contain;
+      filter: drop-shadow(2px 4px 5px rgba(90, 62, 54, 0.12));
+    }
+
+    .hero-cake { width: 212px; height: 212px; left: 142px; bottom: 56px; transform: rotate(-3deg); }
+    .hero-strawberry { width: 98px; height: 98px; left: 108px; bottom: 108px; transform: rotate(-16deg); }
+    .hero-grape { width: 82px; height: 82px; left: 266px; bottom: 238px; transform: rotate(10deg); }
+    .hero-blueberry { width: 62px; height: 62px; left: 132px; bottom: 200px; transform: rotate(12deg); }
+
+    .start-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+    }
+
+    .game-title {
+      margin: 0;
+      font-weight: 400;
+      font-size: 56px;
+      line-height: 1.12;
+      letter-spacing: 0.04em;
+      color: var(--cocoa);
+    }
+
+    /* 3 Mode Options (Max 3 options per AGENTS.md, >= 60px touch height) */
+    .mode-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .mode-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex: 1 1 130px;
+      min-height: 82px;
+      padding: 12px 14px;
+      border-radius: 20px;
+      border: 1.8px solid rgba(90, 62, 54, 0.24);
+      background-color: rgba(251, 246, 236, 0.78);
+      color: var(--cocoa);
+      font-family: 'Huninn', sans-serif;
+      font-size: 19px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(90, 62, 54, 0.06);
+      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .mode-card::after {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 15px;
+      border: 1.4px dashed rgba(90, 62, 54, 0.3);
+      pointer-events: none;
+    }
+
+    .mode-card.active {
+      background-color: var(--cream);
+      border-color: var(--berry);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 16px rgba(226, 84, 107, 0.16);
+    }
+
+    .mode-card.active::after {
+      border-color: var(--berry);
+    }
+
+    .mode-card[data-mode="versus"].active {
+      border-color: var(--mango);
+      box-shadow: 0 7px 16px rgba(244, 184, 96, 0.22);
+    }
+
+    .mode-card[data-mode="versus"].active::after {
+      border-color: var(--mango);
+    }
+
+    .mode-card[data-mode="sister"].active {
+      border-color: var(--matcha);
+      box-shadow: 0 7px 16px rgba(156, 196, 122, 0.24);
+    }
+
+    .mode-card[data-mode="sister"].active::after {
+      border-color: var(--matcha);
+    }
+
+    .mode-sub {
+      font-size: 13px;
+      color: rgba(90, 62, 54, 0.7);
+    }
+
+    .start-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .best-tag {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--cream);
+      border-radius: 18px;
+      padding: 10px 20px;
+      box-shadow: 0 4px 14px rgba(90, 62, 54, 0.08);
+    }
+
+    .best-tag::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 13px;
+      border: 1.4px dashed rgba(90, 62, 54, 0.36);
+      pointer-events: none;
+    }
+
+    .best-label {
+      font-size: 14px;
+      color: rgba(90, 62, 54, 0.72);
+    }
+
+    .best-num {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 26px;
+      color: var(--berry);
+      line-height: 1;
+    }
+
+    .credits-link {
+      font-size: 14px;
+      color: rgba(90, 62, 54, 0.72);
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(90, 62, 54, 0.45);
+      padding-bottom: 2px;
+    }
+
+    /* ================= GAMEPLAY SCREEN ================= */
+    #game-screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: max(10px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom));
+      gap: 10px;
+    }
+
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 64px;
+      flex-shrink: 0;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mode-pill {
+      padding: 8px 20px;
+      border-radius: 999px;
+      background-color: rgba(251, 246, 236, 0.88);
+      border: 1.5px dashed rgba(90, 62, 54, 0.38);
+      font-size: 18px;
+      letter-spacing: 0.06em;
+    }
+
+    /* Single / Sister Layout (Landscape Primary 1180x820) */
+    #single-stage {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 18px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: center;
+    }
+
+    .jar-canvas-host {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas.jar-canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: 100%;
+      justify-content: center;
+    }
+
+    /* Stitched Score Tag (Exact Style Proof design) */
+    .score-tag {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background-color: var(--cream);
+      border-radius: 20px;
+      padding: 14px 22px;
+      box-shadow: 0 6px 18px rgba(90, 62, 54, 0.09);
+    }
+
+    .score-tag::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 14px;
+      border: 1.6px dashed rgba(90, 62, 54, 0.42);
+      pointer-events: none;
+    }
+
+    .tag-hole {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background-color: var(--kraft);
+      border: 1.5px solid rgba(90, 62, 54, 0.4);
+      flex-shrink: 0;
+    }
+
+    .score-meta {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .score-label {
+      font-size: 14px;
+      color: rgba(90, 62, 54, 0.72);
+    }
+
+    .score-value {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 38px;
+      line-height: 1.05;
+      color: var(--berry);
+    }
+
+    .sister-box-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background-color: rgba(156, 196, 122, 0.25);
+      border: 1.3px dashed rgba(90, 62, 54, 0.35);
+    }
+
+    .sister-box-label {
+      font-size: 12px;
+      color: rgba(90, 62, 54, 0.78);
+    }
+
+    .sister-box-num {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--cocoa);
+    }
+
+    /* Next Sweet Sticker Card */
+    .next-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--cream);
+      border-radius: 20px;
+      padding: 12px 20px;
+      box-shadow: 0 5px 14px rgba(90, 62, 54, 0.08);
+    }
+
+    .next-card::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 15px;
+      border: 1.5px dashed rgba(90, 62, 54, 0.36);
+      pointer-events: none;
+    }
+
+    .next-preview-img {
+      width: 66px;
+      height: 66px;
+      object-fit: contain;
+    }
+
+    /* Visual 11-tier Evolution Map (Zero long rules text!) */
+    .evo-card {
+      position: relative;
+      background-color: rgba(251, 246, 236, 0.86);
+      border-radius: 20px;
+      padding: 14px 14px 12px;
+      border: 1.5px dashed rgba(90, 62, 54, 0.34);
+    }
+
+    .evo-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px 4px;
+    }
+
+    .evo-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .evo-item img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    .evo-arrow {
+      color: rgba(90, 62, 54, 0.42);
+      flex-shrink: 0;
+    }
+
+    /* ================= VERSUS 2P STAGE ================= */
+    /* Landscape (1180x820): Side-by-side Left vs Right */
+    #versus-stage {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 2px 1fr;
+      gap: 12px;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .versus-divider {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(90, 62, 54, 0.34) 0px,
+        rgba(90, 62, 54, 0.34) 8px,
+        transparent 8px,
+        transparent 16px
+      );
+      border-radius: 2px;
+    }
+
+    .player-pane {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 4px 6px;
+    }
+
+    .player-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .player-badge {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--cream);
+      border-radius: 16px;
+      padding: 8px 16px;
+      box-shadow: 0 4px 10px rgba(90, 62, 54, 0.07);
+    }
+
+    .player-badge::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 12px;
+      border: 1.4px dashed rgba(90, 62, 54, 0.36);
+      pointer-events: none;
+    }
+
+    .player-tag-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .p1-dot { background-color: var(--berry); }
+    .p2-dot { background-color: var(--matcha); }
+
+    .player-score-num {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1;
+      color: var(--cocoa);
+    }
+
+    .mini-next {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--cream);
+      border-radius: 14px;
+      padding: 4px 10px;
+      border: 1.4px dashed rgba(90, 62, 54, 0.34);
+    }
+
+    .mini-next img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .incoming-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--mango);
+      color: var(--cocoa);
+      font-size: 13px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .incoming-pill.show {
+      opacity: 1;
+    }
+
+    .incoming-pill img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+
+    /* ================= RESULT OVERLAY (PAPER NOTEBOOK SHEET, NO BLURRED WHITE MODAL) ================= */
+    #result-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(90, 62, 54, 0.36);
+      padding: 24px;
+    }
+
+    .result-sheet {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--cream);
+      border-radius: 28px;
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(90, 62, 54, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .result-sheet::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border-radius: 21px;
+      border: 1.8px dashed rgba(90, 62, 54, 0.38);
+      pointer-events: none;
+    }
+
+    .result-title {
+      margin: 0;
+      font-weight: 400;
+      font-size: 34px;
+      color: var(--cocoa);
+    }
+
+    .result-best-img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+    }
+
+    .result-score-big {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 52px;
+      line-height: 1;
+      color: var(--berry);
+    }
+
+    .result-sub {
+      font-size: 17px;
+      color: rgba(90, 62, 54, 0.78);
+    }
+
+    .result-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    /* ================= PORTRAIT IPAD (820x1180) ================= */
+    @media (orientation: portrait), (max-width: 900px) {
+      .start-stage {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        justify-items: center;
+        align-content: center;
+        gap: 20px;
+        padding: 84px 28px 24px;
+      }
+
+      .hero-jar-scene {
+        width: 340px;
+        height: 360px;
+      }
+
+      .jar-back, .jar-front {
+        width: 330px;
+        height: 330px;
+      }
+
+      .hero-cake { width: 162px; height: 162px; left: 108px; bottom: 38px; }
+      .hero-strawberry { width: 74px; height: 74px; left: 82px; bottom: 78px; }
+      .hero-grape { width: 64px; height: 64px; left: 200px; bottom: 174px; }
+      .hero-blueberry { width: 48px; height: 48px; left: 98px; bottom: 146px; }
+
+      .start-controls {
+        align-items: center;
+        text-align: center;
+        width: 100%;
+        max-width: 520px;
+        gap: 18px;
+      }
+
+      .game-title {
+        font-size: 46px;
+      }
+
+      #single-stage {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 10px;
+      }
+
+      .side-column {
+        display: contents;
+      }
+
+      .single-top-row {
+        grid-row: 1;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .single-top-row .score-tag {
+        flex: 1;
+        max-width: 300px;
+        padding: 10px 16px;
+      }
+
+      .single-top-row .next-card {
+        padding: 8px 14px;
+        gap: 10px;
+      }
+
+      #single-jar-host {
+        grid-row: 2;
+      }
+
+      .evo-card {
+        grid-row: 3;
+        padding: 8px 10px;
+      }
+
+      .evo-item img {
+        width: 30px;
+        height: 30px;
+      }
+
+      /* Versus Portrait: Top (P2 rotated 180 deg) vs Bottom (P1 upright) */
+      #versus-stage {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr) 2px minmax(0, 1fr);
+        gap: 8px;
+      }
+
+      .versus-divider {
+        background: repeating-linear-gradient(
+          to right,
+          rgba(90, 62, 54, 0.34) 0px,
+          rgba(90, 62, 54, 0.34) 8px,
+          transparent 8px,
+          transparent 16px
+        );
+      }
+
+      /* Top player pane = P2 rotated 180 degrees for face-to-face iPad play! */
+      #pane-p2 {
+        order: 1;
+        transform: rotate(180deg);
+      }
+
+      .versus-divider {
+        order: 2;
+      }
+
+      #pane-p1 {
+        order: 3;
+      }
+    }
+
+    @media (orientation: landscape) and (min-width: 901px) {
+      .single-top-row {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= START SCREEN ================= -->
+  <section id="start-screen" aria-label="點心合成罐開始畫面">
+    <div class="start-corner-bar">
+      <div class="corner-group">
+        <a class="paper-icon-btn" href="index.html" aria-label="返回大廳" title="返回大廳">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5.5 9.5V20h13V9.5" />
+          </svg>
+        </a>
+      </div>
+      <div class="corner-group">
+        <button id="start-bgm-btn" class="paper-icon-btn" type="button" aria-label="背景音樂開關" title="背景音樂"></button>
+        <button id="start-sfx-btn" class="paper-icon-btn" type="button" aria-label="音效開關" title="音效"></button>
+      </div>
+    </div>
+
+    <div class="start-stage">
+      <div class="hero-jar-zone">
+        <div class="hero-jar-scene">
+          <div class="jar-shadow"></div>
+          <img class="jar-back" src="assets/sweets/jar.webp" alt="" aria-hidden="true" />
+          <img class="hero-sweet hero-cake" src="assets/sweets/sweet_11_rainbow_cake.webp" alt="彩虹大蛋糕" />
+          <img class="hero-sweet hero-strawberry" src="assets/sweets/sweet_02_strawberry.webp" alt="草莓" />
+          <img class="hero-sweet hero-grape" src="assets/sweets/sweet_03_grape.webp" alt="綠葡萄" />
+          <img class="hero-sweet hero-blueberry" src="assets/sweets/sweet_01_blueberry.webp" alt="藍莓" />
+          <img class="jar-front" src="assets/sweets/jar.webp" alt="玻璃點心罐" />
+        </div>
+      </div>
+
+      <div class="start-controls">
+        <h1 class="game-title">點心合成罐</h1>
+
+        <!-- Max 3 options per AGENTS.md -->
+        <div class="mode-options" role="radiogroup" aria-label="選擇遊戲模式">
+          <button type="button" class="mode-card active" data-mode="solo" role="radio" aria-checked="true">
+            <span>單人衝分</span>
+            <span class="mode-sub">挑戰彩虹蛋糕</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="versus" role="radio" aria-checked="false">
+            <span>雙人對戰</span>
+            <span class="mode-sub">同台對決</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="sister" role="radio" aria-checked="false">
+            <span>妹妹模式</span>
+            <span class="mode-sub">寬罐不失敗</span>
+          </button>
+        </div>
+
+        <div class="start-actions">
+          <button id="start-play-btn" class="paper-primary-btn" type="button">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="7 4 20 12 7 20 7 4" fill="currentColor" fill-opacity="0.24" />
+            </svg>
+            <span>開始玩</span>
+          </button>
+
+          <div id="start-best-tag" class="best-tag">
+            <span class="best-label">最高分</span>
+            <span id="start-best-num" class="best-num">0</span>
+          </div>
+        </div>
+
+        <a class="credits-link" href="credits.html">素材與音樂製作名單</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAMEPLAY SCREEN ================= -->
+  <section id="game-screen" class="hidden" aria-label="點心合成罐遊戲畫面">
+    <header class="hud-bar">
+      <div class="hud-group">
+        <button id="back-menu-btn" class="paper-icon-btn" type="button" aria-label="回到選單" title="回到選單">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <button id="restart-btn" class="paper-icon-btn" type="button" aria-label="重新開始" title="重新開始">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="hud-mode-pill" class="mode-pill">單人衝分</div>
+
+      <div class="hud-group">
+        <button id="hud-bgm-btn" class="paper-icon-btn" type="button" aria-label="背景音樂開關" title="背景音樂"></button>
+        <button id="hud-sfx-btn" class="paper-icon-btn" type="button" aria-label="音效開關" title="音效"></button>
+      </div>
+    </header>
+
+    <!-- Single / Sister Mode Stage -->
+    <main id="single-stage">
+      <div id="single-jar-host" class="jar-canvas-host">
+        <canvas id="canvas-single" class="jar-canvas"></canvas>
+      </div>
+
+      <aside class="side-column">
+        <div class="single-top-row">
+          <div class="score-tag">
+            <span class="tag-hole" aria-hidden="true"></span>
+            <div class="score-meta">
+              <span id="single-score-label" class="score-label">目前分數</span>
+              <span id="single-score-val" class="score-value">0</span>
+            </div>
+            <div id="sister-box-badge" class="sister-box-badge hidden">
+              <span class="sister-box-label">點心盒</span>
+              <span id="sister-box-num" class="sister-box-num">0</span>
+            </div>
+          </div>
+
+          <div class="next-card">
+            <span class="score-label">下一顆</span>
+            <img id="single-next-img" class="next-preview-img" src="assets/sweets/sweet_01_blueberry.webp" alt="下一顆點心" />
+          </div>
+        </div>
+
+        <div class="evo-card" aria-label="11階合成順序圖示">
+          <div id="evo-grid" class="evo-grid"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Versus 2P Mode Stage (Landscape: Side-by-side / Portrait: Top P2 180deg vs Bottom P1) -->
+    <main id="versus-stage" class="hidden">
+      <section id="pane-p1" class="player-pane" aria-label="玩家一">
+        <div class="player-hud">
+          <div class="player-badge">
+            <span class="player-tag-dot p1-dot"></span>
+            <span class="num">1P</span>
+            <span id="p1-score-val" class="player-score-num">0</span>
+          </div>
+          <div id="p1-incoming" class="incoming-pill">
+            <img src="assets/sweets/cookie_crumb.webp" alt="" />
+            <span id="p1-incoming-txt">餅乾屑</span>
+          </div>
+          <div class="mini-next">
+            <span class="score-label">下一顆</span>
+            <img id="p1-next-img" src="assets/sweets/sweet_01_blueberry.webp" alt="1P下一顆" />
+          </div>
+        </div>
+        <div id="p1-jar-host" class="jar-canvas-host">
+          <canvas id="canvas-p1" class="jar-canvas"></canvas>
+        </div>
+      </section>
+
+      <div class="versus-divider" aria-hidden="true"></div>
+
+      <section id="pane-p2" class="player-pane" aria-label="玩家二">
+        <div class="player-hud">
+          <div class="player-badge">
+            <span class="player-tag-dot p2-dot"></span>
+            <span class="num">2P</span>
+            <span id="p2-score-val" class="player-score-num">0</span>
+          </div>
+          <div id="p2-incoming" class="incoming-pill">
+            <img src="assets/sweets/cookie_crumb.webp" alt="" />
+            <span id="p2-incoming-txt">餅乾屑</span>
+          </div>
+          <div class="mini-next">
+            <span class="score-label">下一顆</span>
+            <img id="p2-next-img" src="assets/sweets/sweet_01_blueberry.webp" alt="2P下一顆" />
+          </div>
+        </div>
+        <div id="p2-jar-host" class="jar-canvas-host">
+          <canvas id="canvas-p2" class="jar-canvas"></canvas>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ================= RESULT OVERLAY ================= -->
+  <div id="result-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="result-sheet">
+      <h2 id="result-title" class="result-title">點心罐裝滿囉</h2>
+      <img id="result-best-img" class="result-best-img" src="assets/sweets/sweet_11_rainbow_cake.webp" alt="最大點心" />
+      <div id="result-score-big" class="result-score-big">0</div>
+      <div id="result-sub" class="result-sub">最高合成：藍莓</div>
+      <div class="result-btns">
+        <button id="result-again-btn" class="paper-primary-btn" type="button">再玩一次</button>
+        <button id="result-menu-btn" class="paper-secondary-btn" type="button">換模式</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { FamilyAudioEngine } from './audio-engine.js';
+
+    // ------------------------------------------------------------------------
+    // 1. 11 階水彩點心資料 + 餅乾屑定義（與 AGENTS.md 7 色色票對齊）
+    // ------------------------------------------------------------------------
+    const PALETTE = {
+      kraft: '#EADBC4',
+      cream: '#FBF6EC',
+      cocoa: '#5A3E36',
+      berry: '#E2546B',
+      matcha: '#9CC47A',
+      mango: '#F4B860',
+      glass: '#CFE6E3'
+    };
+
+    const SWEETS = [
+      { tier: 1,  name: '藍莓',       r: 19, score: 2,   img: 'assets/sweets/sweet_01_blueberry.webp' },
+      { tier: 2,  name: '草莓',       r: 25, score: 6,   img: 'assets/sweets/sweet_02_strawberry.webp' },
+      { tier: 3,  name: '綠葡萄',     r: 31, score: 12,  img: 'assets/sweets/sweet_03_grape.webp' },
+      { tier: 4,  name: '橘子',       r: 38, score: 24,  img: 'assets/sweets/sweet_04_orange.webp' },
+      { tier: 5,  name: '馬卡龍',     r: 45, score: 40,  img: 'assets/sweets/sweet_05_macaron.webp' },
+      { tier: 6,  name: '銅鑼燒',     r: 53, score: 65,  img: 'assets/sweets/sweet_06_dorayaki.webp' },
+      { tier: 7,  name: '布丁',       r: 61, score: 100, img: 'assets/sweets/sweet_07_pudding.webp' },
+      { tier: 8,  name: '杯子蛋糕',   r: 70, score: 150, img: 'assets/sweets/sweet_08_cupcake.webp' },
+      { tier: 9,  name: '鬆餅塔',     r: 79, score: 220, img: 'assets/sweets/sweet_09_pancake.webp' },
+      { tier: 10, name: '草莓蛋糕',   r: 88, score: 320, img: 'assets/sweets/sweet_10_shortcake.webp' },
+      { tier: 11, name: '彩虹大蛋糕', r: 98, score: 500, img: 'assets/sweets/sweet_11_rainbow_cake.webp' }
+    ];
+
+    const CRUMB_DEF = { name: '餅乾屑', r: 28, img: 'assets/sweets/cookie_crumb.webp' };
+    const DROP_WEIGHTS = [
+      { idx: 0, w: 30 },
+      { idx: 1, w: 28 },
+      { idx: 2, w: 20 },
+      { idx: 3, w: 13 },
+      { idx: 4, w: 9 }
+    ];
+
+    const BEST_SCORE_KEY = 'sweets_jar_best_solo_v1';
+    const CONFETTI_COLORS = [PALETTE.berry, PALETTE.matcha, PALETTE.mango, PALETTE.glass, PALETTE.cream];
+
+    // ------------------------------------------------------------------------
+    // 2. 共用聲音模組（Web Audio GainNode、無振盪器合成音、預載解碼、無縫循環 BGM）
+    // ------------------------------------------------------------------------
+    const audio = new FamilyAudioEngine({ bgmVolume: 0.4, sfxVolume: 0.8, duckVolume: 0.15 });
+    const AUDIO_MANIFEST = {
+      bgm: 'audio/sweets/bgm/bgm_main.m4a',
+      sfx: {
+        pop: 'audio/sweets/sfx/pop.m4a',
+        bounce: 'audio/sweets/sfx/bounce.m4a',
+        glass: 'audio/sweets/sfx/glass.m4a',
+        drop: 'audio/sweets/sfx/drop.m4a',
+        crumb: 'audio/sweets/sfx/crumb.m4a',
+        click: 'audio/sweets/sfx/click.m4a'
+      }
+    };
+    // 頁面開啟就先把音檔 ArrayBuffer 抓進快取，第一次點「開始」解鎖後瞬間解碼完成
+    const preloadPromise = audio.preload(AUDIO_MANIFEST);
+
+    // ------------------------------------------------------------------------
+    // 3. 預載圖片資產（全部 512x512 透明貼紙 + 1024x1024 透明玻璃罐）
+    // ------------------------------------------------------------------------
+    const imgCache = {
+      jar: new Image(),
+      crumb: new Image(),
+      sweets: SWEETS.map((s) => {
+        const im = new Image();
+        im.src = s.img;
+        return im;
+      })
+    };
+    imgCache.jar.src = 'assets/sweets/jar.webp';
+    imgCache.crumb.src = CRUMB_DEF.img;
+
+    const isImgReady = (im) => !!(im && im.complete && im.naturalWidth > 0);
+
+    // ------------------------------------------------------------------------
+    // 4. SVG 線條圖示（零 Emoji！）
+    // ------------------------------------------------------------------------
+    const ICON_BGM_ON = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+    const ICON_BGM_OFF = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>`;
+    const ICON_SFX_ON = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.8a9 9 0 0 1 0 12.4"/></svg>`;
+    const ICON_SFX_OFF = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`;
+
+    function syncAudioButtons() {
+      const bgmBtns = [document.getElementById('start-bgm-btn'), document.getElementById('hud-bgm-btn')];
+      const sfxBtns = [document.getElementById('start-sfx-btn'), document.getElementById('hud-sfx-btn')];
+      bgmBtns.forEach((b) => {
+        b.innerHTML = audio.bgmEnabled ? ICON_BGM_ON : ICON_BGM_OFF;
+        b.classList.toggle('is-off', !audio.bgmEnabled);
+      });
+      sfxBtns.forEach((b) => {
+        b.innerHTML = audio.sfxEnabled ? ICON_SFX_ON : ICON_SFX_OFF;
+        b.classList.toggle('is-off', !audio.sfxEnabled);
+      });
+    }
+
+    function loadBestScore() {
+      try { return Math.max(0, parseInt(localStorage.getItem(BEST_SCORE_KEY) || '0', 10) || 0); }
+      catch (_) { return 0; }
+    }
+    function saveBestScore(v) {
+      try { localStorage.setItem(BEST_SCORE_KEY, String(v)); } catch (_) {}
+    }
+
+    function pickRandomDropTier() {
+      const total = DROP_WEIGHTS.reduce((acc, it) => acc + it.w, 0);
+      let roll = Math.random() * total;
+      for (const it of DROP_WEIGHTS) {
+        roll -= it.w;
+        if (roll <= 0) return it.idx;
+      }
+      return 0;
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. 2D 圓形剛體物理罐子引擎（8 substeps + 果凍彈跳 + 0.3s 紙花 + 餅乾屑裂痕）
+    // ------------------------------------------------------------------------
+    let nextBodyId = 1;
+
+    class SweetJarGame {
+      constructor(opts) {
+        this.id = opts.id;
+        this.canvas = opts.canvas;
+        this.host = opts.host;
+        this.ctx = this.canvas.getContext('2d');
+        this.mode = opts.mode; // 'solo' | 'versus' | 'sister'
+        this.isRotated180 = opts.isRotated180 || (() => false);
+        this.onScoreChange = opts.onScoreChange || (() => {});
+        this.onNextChange = opts.onNextChange || (() => {});
+        this.onAttackOpponent = opts.onAttackOpponent || (() => {});
+        this.onGameOver = opts.onGameOver || (() => {});
+        this.onSisterBox = opts.onSisterBox || (() => {});
+
+        // Logical coordinate space for crisp aspect-independent physics
+        const isWide = this.mode === 'sister';
+        this.worldW = isWide ? 540 : 460;
+        this.worldH = 600;
+        this.jarLeft = isWide ? 50 : 52;
+        this.jarRight = this.worldW - this.jarLeft;
+        this.jarTop = 140;     // Rim overflow threshold
+        this.jarBottom = 556;  // Inner glass base
+        this.cornerR = 54;     // Rounded glass bottom corners
+
+        this.reset();
+        this.bindPointerEvents();
+      }
+
+      reset() {
+        this.bodies = [];
+        this.confetti = [];
+        this.popups = [];
+        this.score = 0;
+        this.mergeCount = 0;
+        this.sisterBoxes = 0;
+        this.maxTierIndex = 0;
+        this.gameOver = false;
+        this.overflowTimer = 0;
+        this.sisterPackTimer = 0;
+
+        this.currentTier = pickRandomDropTier();
+        this.nextTier = pickRandomDropTier();
+        this.aimX = this.worldW * 0.5;
+        this.dropCooldown = 0;
+        this.activePointerId = null;
+        this.hasDroppedOnce = false;
+
+        this.comboCount = 0;
+        this.comboResetTimer = 0;
+        this.lastBounceSfxAt = 0;
+        this.lastGlassSfxAt = 0;
+        this.jarShake = 0;
+
+        this.onScoreChange(this.score, this.mergeCount);
+        this.onNextChange(this.nextTier);
+      }
+
+      resizeToHost() {
+        const rect = this.host.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const aspect = this.worldW / this.worldH;
+        let cssW = rect.width;
+        let cssH = cssW / aspect;
+        if (cssH > rect.height) {
+          cssH = rect.height;
+          cssW = cssH * aspect;
+        }
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const bw = Math.max(1, Math.round(cssW * dpr));
+        const bh = Math.max(1, Math.round(cssH * dpr));
+        if (this.canvas.width !== bw || this.canvas.height !== bh) {
+          this.canvas.width = bw;
+          this.canvas.height = bh;
+          this.canvas.style.width = `${Math.round(cssW)}px`;
+          this.canvas.style.height = `${Math.round(cssH)}px`;
+        }
+      }
+
+      _clientToWorldX(clientX) {
+        const rect = this.canvas.getBoundingClientRect();
+        if (rect.width <= 0) return this.worldW * 0.5;
+        let u = (clientX - rect.left) / rect.width;
+        if (this.isRotated180()) u = 1 - u;
+        const r = SWEETS[this.currentTier].r;
+        const minX = this.jarLeft + r + 8;
+        const maxX = this.jarRight - r - 8;
+        return Math.max(minX, Math.min(maxX, u * this.worldW));
+      }
+
+      bindPointerEvents() {
+        this._onPointerDown = (e) => {
+          if (this.gameOver || this.activePointerId !== null) return;
+          this.activePointerId = e.pointerId;
+          try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          this.aimX = this._clientToWorldX(e.clientX);
+        };
+        this._onPointerMove = (e) => {
+          if (this.gameOver || e.pointerId !== this.activePointerId) return;
+          this.aimX = this._clientToWorldX(e.clientX);
+        };
+        this._onPointerUp = (e) => {
+          if (e.pointerId !== this.activePointerId) return;
+          this.activePointerId = null;
+          if (!this.gameOver) {
+            this.aimX = this._clientToWorldX(e.clientX);
+            this.tryDropCurrent();
+          }
+        };
+        this.canvas.addEventListener('pointerdown', this._onPointerDown);
+        this.canvas.addEventListener('pointermove', this._onPointerMove);
+        this.canvas.addEventListener('pointerup', this._onPointerUp);
+        this.canvas.addEventListener('pointercancel', this._onPointerUp);
+      }
+
+      destroy() {
+        this.canvas.removeEventListener('pointerdown', this._onPointerDown);
+        this.canvas.removeEventListener('pointermove', this._onPointerMove);
+        this.canvas.removeEventListener('pointerup', this._onPointerUp);
+        this.canvas.removeEventListener('pointercancel', this._onPointerUp);
+      }
+
+      tryDropCurrent() {
+        if (this.gameOver || this.dropCooldown > 0) return;
+        const tier = this.currentTier;
+        const def = SWEETS[tier];
+        const minX = this.jarLeft + def.r + 8;
+        const maxX = this.jarRight - def.r - 8;
+        const spawnX = Math.max(minX, Math.min(maxX, this.aimX));
+
+        this.bodies.push({
+          id: nextBodyId++,
+          kind: 'sweet',
+          tier,
+          r: def.r,
+          x: spawnX,
+          y: 86,
+          vx: (Math.random() - 0.5) * 14,
+          vy: 40,
+          angle: (Math.random() - 0.5) * 0.2,
+          angVel: 0,
+          age: 0,
+          settled: false,
+          cracks: 0,
+          squashT: 0,
+          squashAmp: 0,
+          justMerged: false
+        });
+
+        this.hasDroppedOnce = true;
+        this.dropCooldown = 0.42;
+        this.currentTier = this.nextTier;
+        this.nextTier = pickRandomDropTier();
+        this.onNextChange(this.nextTier);
+        audio.playSfx('drop', { rate: 0.96 + Math.random() * 0.1, gain: 0.75 });
+      }
+
+      /**
+       * 雙人對戰：對手合成第 7 階以上時，掉進一顆不能合成的「餅乾屑」石頭！
+       */
+      spawnCookieCrumb(count = 1) {
+        if (this.gameOver) return;
+        for (let k = 0; k < count; k++) {
+          const margin = CRUMB_DEF.r + 24;
+          const x = this.jarLeft + margin + Math.random() * (this.jarRight - this.jarLeft - margin * 2);
+          this.bodies.push({
+            id: nextBodyId++,
+            kind: 'crumb',
+            tier: -1,
+            r: CRUMB_DEF.r,
+            x,
+            y: 96 - k * 34,
+            vx: (Math.random() - 0.5) * 40,
+            vy: 80,
+            angle: Math.random() * Math.PI * 2,
+            angVel: (Math.random() - 0.5) * 2,
+            age: 0,
+            settled: false,
+            cracks: 0,
+            squashT: 0,
+            squashAmp: 0,
+            justMerged: false
+          });
+        }
+        this.jarShake = Math.max(this.jarShake, 0.22);
+        audio.playSfx('crumb', { rate: 0.92, gain: 0.85 });
+      }
+
+      triggerJelly(body, amp = 0.18) {
+        body.squashT = 0.28; // <= 0.3s jelly bounce
+        body.squashAmp = Math.min(0.24, Math.max(body.squashAmp, amp));
+      }
+
+      spawnConfetti(x, y, count = 14, radius = 34) {
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+          const spd = 95 + Math.random() * (135 + radius);
+          this.confetti.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 65,
+            w: 7 + Math.random() * 6,
+            h: 5 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 14,
+            color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+            life: 0.28,    // Strictly <= 0.3s completion per plan!
+            maxLife: 0.28
+          });
+        }
+      }
+
+      spawnPopup(x, y, text, color = PALETTE.berry) {
+        this.popups.push({ x, y, text, color, life: 0.55, maxLife: 0.55 });
+      }
+
+      damageCrumbsNear(mx, my, mergeRadius, isCombo) {
+        const shattered = [];
+        let comboHitDone = false;
+        for (const b of this.bodies) {
+          if (b.kind !== 'crumb') continue;
+          const d = Math.hypot(b.x - mx, b.y - my);
+          const near = d <= b.r + mergeRadius + 70;
+          if (near || (isCombo && !comboHitDone)) {
+            if (!near) comboHitDone = true;
+            b.cracks += 1;
+            this.triggerJelly(b, 0.2);
+            if (b.cracks >= 3) {
+              shattered.push(b);
+            } else {
+              audio.playSfx('crumb', { rate: 1.08 + b.cracks * 0.08, gain: 0.65 });
+            }
+          }
+        }
+        if (shattered.length > 0) {
+          const ids = new Set(shattered.map((s) => s.id));
+          this.bodies = this.bodies.filter((b) => !ids.has(b.id));
+          for (const s of shattered) {
+            this.score += 50;
+            this.spawnConfetti(s.x, s.y, 16, 40);
+            this.spawnPopup(s.x, s.y - 10, '+50', PALETTE.matcha);
+            audio.playSfx('crumb', { rate: 1.32, gain: 0.9 });
+          }
+        }
+      }
+
+      /**
+       * 妹妹模式自動打包：當罐口堆滿 3 秒，把最底層最小的前 3 階點心打包收進點心盒，騰出空間永遠不卡關！
+       */
+      packSisterSweetBox() {
+        const candidates = this.bodies
+          .filter((b) => b.kind === 'sweet' && b.tier <= 3)
+          .sort((a, b) => a.tier - b.tier || b.y - a.y)
+          .slice(0, 5);
+        const toPack = candidates.length > 0
+          ? candidates
+          : [...this.bodies].sort((a, b) => a.tier - b.tier).slice(0, 3);
+        if (toPack.length === 0) return;
+
+        const ids = new Set(toPack.map((b) => b.id));
+        for (const b of toPack) {
+          this.spawnConfetti(b.x, b.y, 10, 28);
+        }
+        this.bodies = this.bodies.filter((b) => !ids.has(b.id));
+        this.sisterBoxes += 1;
+        this.sisterPackTimer = 0;
+        this.spawnPopup(this.worldW * 0.5, this.jarTop + 44, '點心盒 +1', PALETTE.matcha);
+        audio.playSfx('pop', { rate: 1.25, gain: 0.9 });
+        this.onSisterBox(this.sisterBoxes);
+      }
+
+      step(dt, now) {
+        if (this.dropCooldown > 0) this.dropCooldown = Math.max(0, this.dropCooldown - dt);
+        if (this.jarShake > 0) this.jarShake = Math.max(0, this.jarShake - dt);
+        if (this.comboResetTimer > 0) {
+          this.comboResetTimer -= dt;
+          if (this.comboResetTimer <= 0) this.comboCount = 0;
+        }
+
+        // Update confetti & floating score popups
+        for (let i = this.confetti.length - 1; i >= 0; i--) {
+          const c = this.confetti[i];
+          c.life -= dt;
+          if (c.life <= 0) { this.confetti.splice(i, 1); continue; }
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.vy += 420 * dt;
+          c.rot += c.vrot * dt;
+        }
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          const p = this.popups[i];
+          p.life -= dt;
+          if (p.life <= 0) { this.popups.splice(i, 1); continue; }
+          p.y -= 48 * dt;
+        }
+
+        if (this.gameOver) return;
+
+        // Update body ages & jelly squash springs
+        for (const b of this.bodies) {
+          b.age += dt;
+          if (b.squashT > 0) b.squashT = Math.max(0, b.squashT - dt);
+        }
+
+        // 8-substep stable 2D circle physics with velocity clamping
+        const SUBSTEPS = 8;
+        const subDt = dt / SUBSTEPS;
+        const GRAVITY = 1380;
+        const MAX_SPEED = 780;
+        const pendingMerges = [];
+        const mergedIds = new Set();
+
+        for (let step = 0; step < SUBSTEPS; step++) {
+          // 1. Integrate velocities & positions
+          for (const b of this.bodies) {
+            b.vy += GRAVITY * subDt;
+            // Air damping
+            b.vx *= Math.pow(0.985, subDt * 60);
+            b.vy *= Math.pow(0.992, subDt * 60);
+            b.angVel *= Math.pow(0.94, subDt * 60);
+
+            const spd = Math.hypot(b.vx, b.vy);
+            if (spd > MAX_SPEED) {
+              const s = MAX_SPEED / spd;
+              b.vx *= s;
+              b.vy *= s;
+            }
+            b.x += b.vx * subDt;
+            b.y += b.vy * subDt;
+            b.angle += b.angVel * subDt;
+          }
+
+          // 2. Circle-circle collisions & same-tier merge detection
+          const n = this.bodies.length;
+          for (let i = 0; i < n; i++) {
+            const a = this.bodies[i];
+            if (mergedIds.has(a.id)) continue;
+            for (let j = i + 1; j < n; j++) {
+              const b = this.bodies[j];
+              if (mergedIds.has(b.id)) continue;
+
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const minDist = a.r + b.r;
+              const distSq = dx * dx + dy * dy;
+              if (distSq >= minDist * minDist) continue;
+
+              // Same-tier sweets merge immediately!
+              if (a.kind === 'sweet' && b.kind === 'sweet' && a.tier === b.tier) {
+                mergedIds.add(a.id);
+                mergedIds.add(b.id);
+                pendingMerges.push([a, b]);
+                break;
+              }
+
+              const dist = Math.sqrt(distSq) || 0.001;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const overlap = minDist - dist;
+
+              const massA = a.r * a.r;
+              const massB = b.r * b.r;
+              const invA = 1 / massA;
+              const invB = 1 / massB;
+              const invSum = invA + invB;
+
+              // Position correction
+              const corr = overlap * 0.88 / invSum;
+              a.x -= nx * corr * invA;
+              a.y -= ny * corr * invA;
+              b.x += nx * corr * invB;
+              b.y += ny * corr * invB;
+
+              // Relative velocity along normal
+              const rvx = b.vx - a.vx;
+              const rvy = b.vy - a.vy;
+              const velAlongNormal = rvx * nx + rvy * ny;
+              if (velAlongNormal < 0) {
+                const impact = -velAlongNormal;
+                const restitution = 0.16;
+                const jImp = -(1 + restitution) * velAlongNormal / invSum;
+                a.vx -= jImp * invA * nx;
+                a.vy -= jImp * invA * ny;
+                b.vx += jImp * invB * nx;
+                b.vy += jImp * invB * ny;
+
+                // Tangential friction + gentle roll
+                const tx = -ny;
+                const ty = nx;
+                const vt = rvx * tx + rvy * ty;
+                const jt = -vt * 0.24 / invSum;
+                a.vx -= jt * invA * tx;
+                a.vy -= jt * invA * ty;
+                b.vx += jt * invB * tx;
+                b.vy += jt * invB * ty;
+                a.angVel -= (vt / Math.max(18, a.r)) * 0.05;
+                b.angVel += (vt / Math.max(18, b.r)) * 0.05;
+
+                if (impact > 110) {
+                  a.settled = true;
+                  b.settled = true;
+                  this.triggerJelly(a, Math.min(0.18, impact / 1200));
+                  this.triggerJelly(b, Math.min(0.18, impact / 1200));
+                  if (now - this.lastBounceSfxAt > 95) {
+                    this.lastBounceSfxAt = now;
+                    audio.playSfx('bounce', {
+                      rate: 0.92 + Math.random() * 0.18,
+                      gain: Math.min(0.65, impact / 550)
+                    });
+                  }
+                }
+              }
+            }
+          }
+
+          // 3. Jar walls + rounded bottom glass containment
+          for (const b of this.bodies) {
+            if (mergedIds.has(b.id)) continue;
+            // Left wall
+            if (b.x - b.r < this.jarLeft) {
+              const hit = Math.abs(b.vx);
+              b.x = this.jarLeft + b.r;
+              b.vx = Math.abs(b.vx) * 0.22;
+              if (hit > 120) this._onGlassHit(b, hit, now);
+            }
+            // Right wall
+            if (b.x + b.r > this.jarRight) {
+              const hit = Math.abs(b.vx);
+              b.x = this.jarRight - b.r;
+              b.vx = -Math.abs(b.vx) * 0.22;
+              if (hit > 120) this._onGlassHit(b, hit, now);
+            }
+            // Bottom floor
+            if (b.y + b.r > this.jarBottom) {
+              const hit = Math.abs(b.vy);
+              b.y = this.jarBottom - b.r;
+              b.vy = -Math.abs(b.vy) * 0.16;
+              b.vx *= 0.88;
+              b.angVel += (b.vx / Math.max(18, b.r)) * 0.04;
+              b.settled = true;
+              if (hit > 130) this._onGlassHit(b, hit, now);
+            }
+            // Rounded bottom-left & bottom-right jar corners
+            const cr = this.cornerR;
+            const innerR = Math.max(4, cr - b.r);
+            const leftCornerCx = this.jarLeft + cr;
+            const rightCornerCx = this.jarRight - cr;
+            const cornerCy = this.jarBottom - cr;
+            if (b.y > cornerCy && b.x < leftCornerCx) {
+              const dx = b.x - leftCornerCx;
+              const dy = b.y - cornerCy;
+              const d = Math.hypot(dx, dy);
+              if (d > innerR && d > 0.001) {
+                const nx = dx / d;
+                const ny = dy / d;
+                b.x = leftCornerCx + nx * innerR;
+                b.y = cornerCy + ny * innerR;
+                const vn = b.vx * nx + b.vy * ny;
+                if (vn > 0) {
+                  b.vx -= 1.15 * vn * nx;
+                  b.vy -= 1.15 * vn * ny;
+                }
+                b.settled = true;
+              }
+            } else if (b.y > cornerCy && b.x > rightCornerCx) {
+              const dx = b.x - rightCornerCx;
+              const dy = b.y - cornerCy;
+              const d = Math.hypot(dx, dy);
+              if (d > innerR && d > 0.001) {
+                const nx = dx / d;
+                const ny = dy / d;
+                b.x = rightCornerCx + nx * innerR;
+                b.y = cornerCy + ny * innerR;
+                const vn = b.vx * nx + b.vy * ny;
+                if (vn > 0) {
+                  b.vx -= 1.15 * vn * nx;
+                  b.vy -= 1.15 * vn * ny;
+                }
+                b.settled = true;
+              }
+            }
+          }
+        }
+
+        // 4. Process all merges cleanly outside substep loop
+        if (pendingMerges.length > 0) {
+          this.bodies = this.bodies.filter((b) => !mergedIds.has(b.id));
+          for (const [a, b] of pendingMerges) {
+            const mx = (a.x + b.x) * 0.5;
+            const my = (a.y + b.y) * 0.5;
+            this.mergeCount += 1;
+            this.comboCount += 1;
+            this.comboResetTimer = 1.25;
+            const comboMult = this.comboCount >= 2 ? (1 + Math.min(4, this.comboCount - 1) * 0.25) : 1;
+
+            if (a.tier >= SWEETS.length - 1) {
+              // Two Lv.11 Rainbow Cakes celebrate & burst cleanly!
+              const pts = Math.round(1000 * comboMult);
+              this.score += pts;
+              this.maxTierIndex = SWEETS.length - 1;
+              this.spawnConfetti(mx, my, 28, 80);
+              this.spawnPopup(mx, my - 12, `+${pts}`, PALETTE.berry);
+              audio.playSfx('pop', { rate: 1.35, gain: 1.0 });
+              this.damageCrumbsNear(mx, my, a.r, this.comboCount >= 2);
+              if (this.mode === 'versus') this.onAttackOpponent(2);
+            } else {
+              const newTier = a.tier + 1;
+              const def = SWEETS[newTier];
+              const clampedX = Math.max(this.jarLeft + def.r + 2, Math.min(this.jarRight - def.r - 2, mx));
+              const clampedY = Math.min(this.jarBottom - def.r - 2, my);
+              const merged = {
+                id: nextBodyId++,
+                kind: 'sweet',
+                tier: newTier,
+                r: def.r,
+                x: clampedX,
+                y: clampedY,
+                vx: Math.max(-120, Math.min(120, (a.vx + b.vx) * 0.35)),
+                vy: Math.max(-180, Math.min(120, (a.vy + b.vy) * 0.35 - 55)),
+                angle: 0,
+                angVel: (Math.random() - 0.5) * 0.8,
+                age: 0.4,
+                settled: true,
+                cracks: 0,
+                squashT: 0.28,
+                squashAmp: 0.22,
+                justMerged: true
+              };
+              this.bodies.push(merged);
+              if (newTier > this.maxTierIndex) this.maxTierIndex = newTier;
+
+              const pts = Math.round(def.score * comboMult);
+              this.score += pts;
+              this.spawnConfetti(clampedX, clampedY, 12 + newTier, def.r);
+              const label = this.comboCount >= 2 ? `+${pts} x${this.comboCount}` : `+${pts}`;
+              this.spawnPopup(clampedX, clampedY - def.r * 0.5, label, newTier >= 6 ? PALETTE.berry : PALETTE.cocoa);
+
+              // Crisp pop sound pitching gently upward with tier & combo
+              const rate = Math.min(1.45, 0.85 + newTier * 0.045 + Math.min(0.2, (this.comboCount - 1) * 0.06));
+              audio.playSfx('pop', { rate, gain: 0.92 });
+
+              this.damageCrumbsNear(clampedX, clampedY, def.r, this.comboCount >= 2);
+
+              // Versus attack: Tier 7 (index 6 = 布丁) or higher drops cookie crumb(s) into opponent's jar!
+              if (this.mode === 'versus' && def.tier >= 7) {
+                this.onAttackOpponent(def.tier >= 10 ? 2 : 1);
+              }
+            }
+          }
+          this.onScoreChange(this.score, this.mergeCount);
+        }
+
+        // 5. Overflow check (with 2.5s grace period; Sister mode packs sweet box instead of game over!)
+        let anyAboveRim = false;
+        for (const b of this.bodies) {
+          if (b.age > 0.75 && b.settled && (b.y - b.r) < this.jarTop) {
+            anyAboveRim = true;
+            break;
+          }
+        }
+
+        if (anyAboveRim) {
+          if (this.mode === 'sister') {
+            this.sisterPackTimer += dt;
+            if (this.sisterPackTimer >= 3.0) {
+              this.packSisterSweetBox();
+            }
+          } else {
+            this.overflowTimer += dt;
+            if (this.overflowTimer >= 2.5) {
+              this.gameOver = true;
+              this.onGameOver(this);
+            }
+          }
+        } else {
+          this.overflowTimer = Math.max(0, this.overflowTimer - dt * 2.5);
+          this.sisterPackTimer = Math.max(0, this.sisterPackTimer - dt * 2.0);
+        }
+      }
+
+      _onGlassHit(body, impact, now) {
+        this.triggerJelly(body, Math.min(0.2, impact / 1100));
+        if (now - this.lastGlassSfxAt > 120) {
+          this.lastGlassSfxAt = now;
+          audio.playSfx('glass', {
+            rate: 0.94 + Math.random() * 0.14,
+            gain: Math.min(0.55, impact / 620)
+          });
+        }
+      }
+
+      render(now) {
+        const g = this.ctx;
+        const cw = this.canvas.width;
+        const ch = this.canvas.height;
+        if (cw <= 0 || ch <= 0) return;
+
+        g.save();
+        g.clearRect(0, 0, cw, ch);
+        const sx = cw / this.worldW;
+        const sy = ch / this.worldH;
+        g.scale(sx, sy);
+
+        // Subtle shake when receiving a cookie crumb attack
+        if (this.jarShake > 0) {
+          const mag = this.jarShake * 18;
+          g.translate(Math.sin(now * 0.05) * mag, Math.cos(now * 0.06) * mag * 0.5);
+        }
+
+        const jarVisualX = this.jarLeft - 38;
+        const jarVisualY = this.jarTop - 54;
+        const jarVisualW = (this.jarRight - this.jarLeft) + 76;
+        const jarVisualH = (this.jarBottom - this.jarTop) + 86;
+
+        // 1. Soft paper contact shadow beneath jar
+        const shGrad = g.createRadialGradient(
+          this.worldW * 0.5, this.jarBottom + 16, 16,
+          this.worldW * 0.5, this.jarBottom + 16, (this.jarRight - this.jarLeft) * 0.52
+        );
+        shGrad.addColorStop(0, 'rgba(90, 62, 54, 0.16)');
+        shGrad.addColorStop(1, 'rgba(90, 62, 54, 0)');
+        g.fillStyle = shGrad;
+        g.beginPath();
+        g.ellipse(this.worldW * 0.5, this.jarBottom + 16, (this.jarRight - this.jarLeft) * 0.52, 18, 0, 0, Math.PI * 2);
+        g.fill();
+
+        // 2. Back glass tint layer
+        if (isImgReady(imgCache.jar)) {
+          g.save();
+          g.globalAlpha = 0.38;
+          g.drawImage(imgCache.jar, jarVisualX, jarVisualY, jarVisualW, jarVisualH);
+          g.restore();
+        }
+
+        // 3. Rim overflow dashed line (gentle <= 1.5Hz pulse when warning, safe for eyes)
+        const warning = this.overflowTimer > 0.15;
+        const pulseAlpha = warning ? (0.45 + 0.45 * Math.sin(now * 0.009)) : 0.28;
+        g.save();
+        g.strokeStyle = warning ? `rgba(226, 84, 107, ${pulseAlpha.toFixed(2)})` : `rgba(90, 62, 54, ${pulseAlpha.toFixed(2)})`;
+        g.lineWidth = warning ? 3 : 2;
+        g.setLineDash([8, 8]);
+        g.beginPath();
+        g.moveTo(this.jarLeft + 46, this.jarTop + 6);
+        g.lineTo(this.jarRight - 46, this.jarTop + 6);
+        g.stroke();
+        g.setLineDash([]);
+        if (warning && !this.gameOver) {
+          const leftSec = Math.max(0.1, 2.5 - this.overflowTimer).toFixed(1);
+          g.fillStyle = PALETTE.berry;
+          g.font = '700 22px "Baloo 2", sans-serif';
+          g.textAlign = 'center';
+          g.fillText(leftSec, this.worldW * 0.5, this.jarTop - 10);
+        }
+        g.restore();
+
+        // 4. Aim drop guide + hanging next sweet above jar mouth
+        if (!this.gameOver && this.dropCooldown <= 0.12) {
+          const def = SWEETS[this.currentTier];
+          const minX = this.jarLeft + def.r + 8;
+          const maxX = this.jarRight - def.r - 8;
+          // Gentle visual sway before first drop to demonstrate drag-and-drop without text!
+          const demoOffset = !this.hasDroppedOnce && this.activePointerId === null
+            ? Math.sin(now * 0.003) * 44
+            : 0;
+          const px = Math.max(minX, Math.min(maxX, this.aimX + demoOffset));
+          const py = 62;
+
+          g.save();
+          g.strokeStyle = 'rgba(90, 62, 54, 0.34)';
+          g.lineWidth = 2;
+          g.setLineDash([6, 8]);
+          g.beginPath();
+          g.moveTo(px, py + def.r * 0.85);
+          g.lineTo(px, this.jarBottom - 8);
+          g.stroke();
+          g.setLineDash([]);
+
+          const im = imgCache.sweets[this.currentTier];
+          if (isImgReady(im)) {
+            const d = def.r * 2.12;
+            g.drawImage(im, px - d * 0.5, py - d * 0.5, d, d);
+          }
+          g.restore();
+        }
+
+        // 5. All physics sweets & cookie crumbs with jelly squash-and-stretch
+        for (const b of this.bodies) {
+          g.save();
+          g.translate(b.x, b.y);
+          g.rotate(b.angle);
+
+          if (b.squashT > 0) {
+            const p = b.squashT / 0.28; // 1 -> 0 over 0.28s
+            const wave = Math.sin(p * Math.PI * 2.2) * p * b.squashAmp;
+            g.scale(1 + wave, 1 - wave);
+          }
+
+          const im = b.kind === 'crumb' ? imgCache.crumb : imgCache.sweets[b.tier];
+          const drawSize = b.r * 2.16;
+          if (isImgReady(im)) {
+            g.drawImage(im, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+          }
+
+          // Hand-drawn cocoa crack lines on damaged cookie crumbs (3 hits to shatter!)
+          if (b.kind === 'crumb' && b.cracks > 0) {
+            g.strokeStyle = PALETTE.cream;
+            g.lineWidth = 3.2;
+            g.lineCap = 'round';
+            g.beginPath();
+            g.moveTo(-b.r * 0.55, -b.r * 0.32);
+            g.lineTo(-b.r * 0.05, 0);
+            g.lineTo(b.r * 0.45, b.r * 0.38);
+            g.stroke();
+            if (b.cracks >= 2) {
+              g.beginPath();
+              g.moveTo(b.r * 0.42, -b.r * 0.48);
+              g.lineTo(0, b.r * 0.06);
+              g.lineTo(-b.r * 0.36, b.r * 0.56);
+              g.stroke();
+            }
+          }
+          g.restore();
+        }
+
+        // 6. Translucent front watercolor glass jar overlay (sweets glow right through!)
+        if (isImgReady(imgCache.jar)) {
+          g.save();
+          g.globalAlpha = 0.88;
+          g.drawImage(imgCache.jar, jarVisualX, jarVisualY, jarVisualW, jarVisualH);
+          g.restore();
+        }
+
+        // 7. Paper confetti burst (<= 0.3s)
+        for (const c of this.confetti) {
+          g.save();
+          g.globalAlpha = Math.max(0, c.life / c.maxLife);
+          g.translate(c.x, c.y);
+          g.rotate(c.rot);
+          g.fillStyle = c.color;
+          g.strokeStyle = 'rgba(90, 62, 54, 0.35)';
+          g.lineWidth = 1;
+          g.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+          g.strokeRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+          g.restore();
+        }
+
+        // 8. Floating Baloo 2 score / combo popups
+        for (const p of this.popups) {
+          g.save();
+          g.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife * 1.4));
+          g.font = '700 24px "Baloo 2", "Huninn", sans-serif';
+          g.textAlign = 'center';
+          g.fillStyle = PALETTE.cream;
+          g.lineWidth = 5;
+          g.strokeStyle = PALETTE.cream;
+          g.strokeText(p.text, p.x, p.y);
+          g.fillStyle = p.color;
+          g.fillText(p.text, p.x, p.y);
+          g.restore();
+        }
+
+        g.restore();
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. 遊戲控制器、雙人攻防與介面事件綁定
+    // ------------------------------------------------------------------------
+    let selectedMode = 'solo';
+    let activeGames = [];
+    let bestSoloScore = loadBestScore();
+    let lastFrameTime = performance.now();
+    let incomingTimers = { p1: null, p2: null };
+
+    // Build visual 11-tier evolution strip (pure watercolor stickers + minimal SVG arrows)
+    function buildEvolutionStrip() {
+      const grid = document.getElementById('evo-grid');
+      grid.innerHTML = '';
+      SWEETS.forEach((s, i) => {
+        const item = document.createElement('span');
+        item.className = 'evo-item';
+        const im = document.createElement('img');
+        im.src = s.img;
+        im.alt = s.name;
+        im.title = s.name;
+        item.appendChild(im);
+        if (i < SWEETS.length - 1) {
+          const arrow = document.createElement('span');
+          arrow.className = 'evo-arrow';
+          arrow.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+          item.appendChild(arrow);
+        }
+        grid.appendChild(item);
+      });
+    }
+
+    function flashIncomingCrumb(targetId, count) {
+      const pill = document.getElementById(`${targetId}-incoming`);
+      const txt = document.getElementById(`${targetId}-incoming-txt`);
+      if (!pill || !txt) return;
+      txt.textContent = count > 1 ? `餅乾屑 x${count}` : '餅乾屑 +1';
+      pill.classList.add('show');
+      clearTimeout(incomingTimers[targetId]);
+      incomingTimers[targetId] = setTimeout(() => pill.classList.remove('show'), 1400);
+    }
+
+    function teardownGames() {
+      activeGames.forEach((g) => g.destroy());
+      activeGames = [];
+    }
+
+    function resizeAllGames() {
+      activeGames.forEach((g) => g.resizeToHost());
+    }
+
+    function showResultModal(title, scoreText, subText, tierIdx) {
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-score-big').textContent = scoreText;
+      document.getElementById('result-sub').textContent = subText;
+      document.getElementById('result-best-img').src = SWEETS[Math.max(0, Math.min(SWEETS.length - 1, tierIdx))].img;
+      document.getElementById('result-overlay').classList.remove('hidden');
+    }
+
+    function startSession(mode) {
+      teardownGames();
+      selectedMode = mode;
+      document.getElementById('result-overlay').classList.add('hidden');
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+
+      const modeTitles = { solo: '單人衝分', versus: '雙人對戰', sister: '妹妹模式' };
+      document.getElementById('hud-mode-pill').textContent = modeTitles[mode];
+
+      const isVersus = mode === 'versus';
+      document.getElementById('single-stage').classList.toggle('hidden', isVersus);
+      document.getElementById('versus-stage').classList.toggle('hidden', !isVersus);
+
+      if (!isVersus) {
+        const isSister = mode === 'sister';
+        document.getElementById('single-score-label').textContent = isSister ? '合成次數' : '目前分數';
+        document.getElementById('sister-box-badge').classList.toggle('hidden', !isSister);
+        document.getElementById('sister-box-num').textContent = '0';
+
+        const game = new SweetJarGame({
+          id: 'single',
+          canvas: document.getElementById('canvas-single'),
+          host: document.getElementById('single-jar-host'),
+          mode,
+          onScoreChange: (score, merges) => {
+            document.getElementById('single-score-val').textContent = isSister
+              ? String(merges)
+              : score.toLocaleString('en-US');
+            if (!isSister && score > bestSoloScore) {
+              bestSoloScore = score;
+              saveBestScore(bestSoloScore);
+              document.getElementById('start-best-num').textContent = bestSoloScore.toLocaleString('en-US');
+            }
+          },
+          onNextChange: (tierIdx) => {
+            document.getElementById('single-next-img').src = SWEETS[tierIdx].img;
+          },
+          onSisterBox: (boxes) => {
+            document.getElementById('sister-box-num').textContent = String(boxes);
+          },
+          onGameOver: (g) => {
+            showResultModal(
+              '點心罐裝滿囉',
+              g.score.toLocaleString('en-US'),
+              `最高合成：${SWEETS[g.maxTierIndex].name}`,
+              g.maxTierIndex
+            );
+          }
+        });
+        activeGames = [game];
+      } else {
+        let p1 = null;
+        let p2 = null;
+        const finishVersus = (loserId) => {
+          if (p1) p1.gameOver = true;
+          if (p2) p2.gameOver = true;
+          const winner = loserId === 'p1' ? p2 : p1;
+          const winnerName = loserId === 'p1' ? '2P 獲勝' : '1P 獲勝';
+          showResultModal(
+            winnerName,
+            `${p1.score} : ${p2.score}`,
+            `最高合成：${SWEETS[winner.maxTierIndex].name}`,
+            winner.maxTierIndex
+          );
+        };
+
+        p1 = new SweetJarGame({
+          id: 'p1',
+          canvas: document.getElementById('canvas-p1'),
+          host: document.getElementById('p1-jar-host'),
+          mode: 'versus',
+          isRotated180: () => false,
+          onScoreChange: (score) => {
+            document.getElementById('p1-score-val').textContent = score.toLocaleString('en-US');
+          },
+          onNextChange: (tierIdx) => {
+            document.getElementById('p1-next-img').src = SWEETS[tierIdx].img;
+          },
+          onAttackOpponent: (cnt) => {
+            if (p2) {
+              p2.spawnCookieCrumb(cnt);
+              flashIncomingCrumb('p2', cnt);
+            }
+          },
+          onGameOver: () => finishVersus('p1')
+        });
+
+        p2 = new SweetJarGame({
+          id: 'p2',
+          canvas: document.getElementById('canvas-p2'),
+          host: document.getElementById('p2-jar-host'),
+          mode: 'versus',
+          // Straight portrait layout rotates P2 pane 180deg for face-to-face iPad play
+          isRotated180: () => window.matchMedia('(orientation: portrait), (max-width: 900px)').matches,
+          onScoreChange: (score) => {
+            document.getElementById('p2-score-val').textContent = score.toLocaleString('en-US');
+          },
+          onNextChange: (tierIdx) => {
+            document.getElementById('p2-next-img').src = SWEETS[tierIdx].img;
+          },
+          onAttackOpponent: (cnt) => {
+            if (p1) {
+              p1.spawnCookieCrumb(cnt);
+              flashIncomingCrumb('p1', cnt);
+            }
+          },
+          onGameOver: () => finishVersus('p2')
+        });
+
+        activeGames = [p1, p2];
+      }
+
+      requestAnimationFrame(() => resizeAllGames());
+    }
+
+    function returnToMenu() {
+      teardownGames();
+      document.getElementById('result-overlay').classList.add('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+      document.getElementById('start-best-num').textContent = bestSoloScore.toLocaleString('en-US');
+    }
+
+    // Bind UI events
+    const modeCards = document.querySelectorAll('.mode-card');
+    modeCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        selectedMode = card.dataset.mode;
+        modeCards.forEach((c) => {
+          const active = c === card;
+          c.classList.toggle('active', active);
+          c.setAttribute('aria-checked', String(active));
+        });
+        if (audio.unlocked) audio.playSfx('click', { gain: 0.7 });
+      });
+    });
+
+    document.getElementById('start-play-btn').addEventListener('click', async () => {
+      // 第一次點「開始」時解鎖聲音、確認所有音效與音樂都預載解碼完成，再啟動無縫循環 BGM！
+      await preloadPromise;
+      await audio.unlock();
+      audio.playSfx('click', { gain: 0.8 });
+      audio.startBgm();
+      startSession(selectedMode);
+    });
+
+    ['start-bgm-btn', 'hud-bgm-btn'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', async () => {
+        audio.toggleBgm();
+        syncAudioButtons();
+        await preloadPromise;
+        await audio.unlock();
+        if (audio.bgmEnabled && !audio.bgmPlaying) audio.startBgm();
+        audio.playSfx('click', { gain: 0.7 });
+      });
+    });
+
+    ['start-sfx-btn', 'hud-sfx-btn'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', async () => {
+        audio.toggleSfx();
+        syncAudioButtons();
+        await preloadPromise;
+        await audio.unlock();
+        if (audio.sfxEnabled) audio.playSfx('click', { gain: 0.7 });
+      });
+    });
+
+    document.getElementById('back-menu-btn').addEventListener('click', () => {
+      audio.playSfx('click', { gain: 0.7 });
+      returnToMenu();
+    });
+
+    document.getElementById('restart-btn').addEventListener('click', () => {
+      audio.playSfx('click', { gain: 0.7 });
+      startSession(selectedMode);
+    });
+
+    document.getElementById('result-again-btn').addEventListener('click', () => {
+      audio.playSfx('click', { gain: 0.8 });
+      startSession(selectedMode);
+    });
+
+    document.getElementById('result-menu-btn').addEventListener('click', () => {
+      audio.playSfx('click', { gain: 0.7 });
+      returnToMenu();
+    });
+
+    window.addEventListener('resize', resizeAllGames);
+    window.addEventListener('orientationchange', () => setTimeout(resizeAllGames, 120));
+
+    // Main 60 FPS loop
+    function mainLoop(now) {
+      requestAnimationFrame(mainLoop);
+      const dt = Math.min(0.033, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      for (const g of activeGames) {
+        g.step(dt, now);
+        g.render(now);
+      }
+    }
+
+    buildEvolutionStrip();
+    syncAudioButtons();
+    document.getElementById('start-best-num').textContent = bestSoloScore.toLocaleString('en-US');
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>
