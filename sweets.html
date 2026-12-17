@@ -775,6 +775,48 @@
       margin-top: 4px;
     }
 
+    .pause-audio-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .pause-audio-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 60px;
+      padding: 8px 10px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(90, 62, 54, 0.28);
+      background-color: var(--cream);
+      color: var(--cocoa);
+      font-family: 'Huninn', sans-serif;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(90, 62, 54, 0.08);
+      transition: transform 0.14s ease, opacity 0.14s ease, background-color 0.14s ease;
+    }
+
+    .pause-audio-btn::after {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 14px;
+      border: 1.3px dashed rgba(90, 62, 54, 0.34);
+      pointer-events: none;
+    }
+
+    .pause-audio-btn:active { transform: scale(0.96); }
+
+    .pause-audio-btn.is-off {
+      opacity: 0.54;
+      background-color: rgba(251, 246, 236, 0.7);
+    }
+
     /* ================= PORTRAIT IPAD (744x1133 / 820x1180) ================= */
     @media (orientation: portrait), (max-width: 900px) {
       #game-screen {
@@ -861,6 +903,93 @@
         display: flex;
         flex-direction: column;
         gap: 14px;
+      }
+    }
+
+    /* ================= PHONE PORTRAIT ONLY (<= 500px; iPad >= 744px UNCHANGED) ================= */
+    @media (max-width: 500px) {
+      .hud-bar { gap: 6px; }
+      .hud-group { gap: 6px; }
+      #hud-bgm-btn, #hud-sfx-btn { display: none; }
+      .mode-pill {
+        white-space: nowrap;
+        font-size: 15px;
+        padding: 6px 12px;
+        letter-spacing: 0.02em;
+        flex-shrink: 0;
+      }
+
+      .start-corner-bar {
+        top: max(10px, env(safe-area-inset-top));
+        left: 12px;
+        right: 12px;
+      }
+
+      .start-stage {
+        align-content: safe center;
+        padding: 74px 16px 16px;
+        gap: 10px;
+        overflow-y: auto;
+        touch-action: pan-y;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .hero-jar-scene {
+        height: min(374px, 32svh);
+        width: auto;
+        aspect-ratio: 645 / 900;
+      }
+      .hero-cake { width: 50.7%; height: auto; left: 38.1%; bottom: 11.8%; }
+      .hero-strawberry { width: 25.4%; height: auto; left: 11.9%; bottom: 15%; }
+      .hero-apple { width: 23.1%; height: auto; left: 15.7%; bottom: 33.2%; }
+      .hero-blueberry { width: 15.7%; height: auto; left: 32.8%; bottom: 44.4%; }
+      .jar-shadow { width: 81%; }
+
+      .start-controls { gap: 10px; }
+      .game-title { font-size: 34px; }
+      .mode-options { flex-wrap: nowrap; gap: 8px; }
+      .mode-card {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 70px;
+        padding: 8px 4px;
+        font-size: 16px;
+      }
+      .mode-sub { font-size: 11px; }
+
+      .start-actions {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: nowrap;
+        gap: 10px;
+      }
+      #start-play-btn {
+        min-width: 0;
+        flex: 1 1 auto;
+        min-height: 62px;
+        padding: 0 18px;
+        font-size: 21px;
+      }
+      .best-tag {
+        flex-shrink: 0;
+        padding: 8px 14px;
+        gap: 8px;
+      }
+
+      .player-pane { grid-template-columns: 72px minmax(0, 1fr) 60px; }
+      .player-badge { min-width: 0; padding: 4px 8px; }
+      .player-score-num { font-size: 20px; }
+      .mini-next { padding: 3px 5px; }
+      .mini-next img { width: 34px; height: 34px; }
+
+      .paper-sheet { padding: 24px 20px; }
+      .sheet-title { font-size: 26px; }
+      .sheet-btns .paper-primary-btn,
+      .sheet-btns .paper-secondary-btn {
+        min-width: 112px;
+        flex: 1 1 112px;
+        padding: 0 16px;
+        font-size: 20px;
       }
     }
   </style>
@@ -1075,9 +1204,25 @@
     <div class="paper-sheet">
       <h2 id="pause-title" class="sheet-title">休息一下</h2>
       <div class="sheet-btns-col">
+        <div class="pause-audio-row">
+          <button id="pause-bgm-btn" class="pause-audio-btn" type="button" aria-label="背景音樂開關"></button>
+          <button id="pause-sfx-btn" class="pause-audio-btn" type="button" aria-label="音效開關"></button>
+        </div>
         <button id="pause-resume-btn" class="paper-primary-btn" type="button">繼續</button>
         <button id="pause-restart-btn" class="paper-secondary-btn" type="button">重新開始</button>
         <button id="pause-menu-btn" class="paper-secondary-btn" type="button">回到選單</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VERSUS CONFIRM END OVERLAY ================= -->
+  <div id="confirm-end-overlay" class="paper-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-end-title">
+    <div class="paper-sheet">
+      <h2 id="confirm-end-title" class="sheet-title">確定要結束這場嗎？</h2>
+      <div id="confirm-end-sub" class="sheet-sub">目前對戰進度不會保留</div>
+      <div class="sheet-btns">
+        <button id="confirm-end-cancel-btn" class="paper-secondary-btn" type="button">取消</button>
+        <button id="confirm-end-ok-btn" class="paper-primary-btn" type="button">確定</button>
       </div>
     </div>
   </div>
@@ -1204,16 +1349,29 @@
     const ICON_SFX_OFF = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`;
 
     function syncAudioButtons() {
-      const bgmBtns = [document.getElementById('start-bgm-btn'), document.getElementById('hud-bgm-btn')];
-      const sfxBtns = [document.getElementById('start-sfx-btn'), document.getElementById('hud-sfx-btn')];
-      bgmBtns.forEach((b) => {
+      const bgmIconBtns = [document.getElementById('start-bgm-btn'), document.getElementById('hud-bgm-btn')];
+      const sfxIconBtns = [document.getElementById('start-sfx-btn'), document.getElementById('hud-sfx-btn')];
+      bgmIconBtns.forEach((b) => {
         b.innerHTML = audio.bgmEnabled ? ICON_BGM_ON : ICON_BGM_OFF;
         b.classList.toggle('is-off', !audio.bgmEnabled);
       });
-      sfxBtns.forEach((b) => {
+      sfxIconBtns.forEach((b) => {
         b.innerHTML = audio.sfxEnabled ? ICON_SFX_ON : ICON_SFX_OFF;
         b.classList.toggle('is-off', !audio.sfxEnabled);
       });
+
+      const pauseBgm = document.getElementById('pause-bgm-btn');
+      const pauseSfx = document.getElementById('pause-sfx-btn');
+      if (pauseBgm) {
+        pauseBgm.innerHTML = `${audio.bgmEnabled ? ICON_BGM_ON : ICON_BGM_OFF}<span>背景音樂</span>`;
+        pauseBgm.classList.toggle('is-off', !audio.bgmEnabled);
+        pauseBgm.setAttribute('aria-pressed', String(audio.bgmEnabled));
+      }
+      if (pauseSfx) {
+        pauseSfx.innerHTML = `${audio.sfxEnabled ? ICON_SFX_ON : ICON_SFX_OFF}<span>音效</span>`;
+        pauseSfx.classList.toggle('is-off', !audio.sfxEnabled);
+        pauseSfx.setAttribute('aria-pressed', String(audio.sfxEnabled));
+      }
     }
 
     function loadBestScore() {
@@ -2091,6 +2249,7 @@
     function showResultModal(title, scoreText, subText, tierIdx) {
       isPaused = false;
       document.getElementById('pause-overlay').classList.add('hidden');
+      document.getElementById('confirm-end-overlay').classList.add('hidden');
       document.getElementById('rotate-overlay').classList.add('hidden');
       document.getElementById('result-title').textContent = title;
       document.getElementById('result-score-big').textContent = scoreText;
@@ -2108,6 +2267,7 @@
 
       document.getElementById('result-overlay').classList.add('hidden');
       document.getElementById('pause-overlay').classList.add('hidden');
+      document.getElementById('confirm-end-overlay').classList.add('hidden');
       document.getElementById('start-screen').classList.add('hidden');
       document.getElementById('game-screen').classList.remove('hidden');
 
@@ -2118,7 +2278,9 @@
       document.getElementById('single-stage').classList.toggle('hidden', isVersus);
       document.getElementById('versus-stage').classList.toggle('hidden', !isVersus);
 
-      const pausedChecker = () => isPaused || !document.getElementById('rotate-overlay').classList.contains('hidden');
+      const pausedChecker = () => isPaused
+        || !document.getElementById('rotate-overlay').classList.contains('hidden')
+        || !document.getElementById('confirm-end-overlay').classList.contains('hidden');
 
       if (!isVersus) {
         const isSister = mode === 'sister';
@@ -2225,6 +2387,7 @@
       inGame = false;
       isPaused = false;
       document.getElementById('pause-overlay').classList.add('hidden');
+      document.getElementById('confirm-end-overlay').classList.add('hidden');
       document.getElementById('rotate-overlay').classList.add('hidden');
       document.getElementById('result-overlay').classList.add('hidden');
       document.getElementById('game-screen').classList.add('hidden');
@@ -2271,7 +2434,7 @@
       startSession(selectedMode);
     });
 
-    ['start-bgm-btn', 'hud-bgm-btn'].forEach((id) => {
+    ['start-bgm-btn', 'hud-bgm-btn', 'pause-bgm-btn'].forEach((id) => {
       document.getElementById(id).addEventListener('click', () => {
         audio.unlockSync();
         audio.toggleBgm();
@@ -2280,7 +2443,7 @@
       });
     });
 
-    ['start-sfx-btn', 'hud-sfx-btn'].forEach((id) => {
+    ['start-sfx-btn', 'hud-sfx-btn', 'pause-sfx-btn'].forEach((id) => {
       document.getElementById(id).addEventListener('click', () => {
         audio.unlockSync();
         audio.toggleSfx();
@@ -2329,16 +2492,57 @@
       returnToMenu();
     });
 
+    let pendingConfirmAction = null;
+
+    function openConfirmEnd(action) {
+      pendingConfirmAction = action;
+      document.getElementById('confirm-end-sub').textContent = action === 'restart'
+        ? '將會清空兩邊罐子重新開始對戰'
+        : '目前對戰進度不會保留';
+      document.getElementById('confirm-end-overlay').classList.remove('hidden');
+    }
+
+    function closeConfirmEnd() {
+      pendingConfirmAction = null;
+      document.getElementById('confirm-end-overlay').classList.add('hidden');
+      lastFrameTime = performance.now();
+    }
+
+    document.getElementById('confirm-end-cancel-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      audio.playSfx('click', { gain: 0.7 });
+      closeConfirmEnd();
+    });
+
+    document.getElementById('confirm-end-ok-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      audio.playSfx('click', { gain: 0.75 });
+      const act = pendingConfirmAction;
+      closeConfirmEnd();
+      if (act === 'restart') startSession(selectedMode);
+      else if (act === 'menu') returnToMenu();
+    });
+
     document.getElementById('back-menu-btn').addEventListener('click', () => {
       audio.unlockSync();
       audio.playSfx('click', { gain: 0.7 });
-      returnToMenu();
+      const matchActive = selectedMode === 'versus' && inGame && !activeGames.some((g) => g.gameOver);
+      if (matchActive) {
+        openConfirmEnd('menu');
+      } else {
+        returnToMenu();
+      }
     });
 
     document.getElementById('restart-btn').addEventListener('click', () => {
       audio.unlockSync();
       audio.playSfx('click', { gain: 0.7 });
-      startSession(selectedMode);
+      const matchActive = selectedMode === 'versus' && inGame && !activeGames.some((g) => g.gameOver);
+      if (matchActive) {
+        openConfirmEnd('restart');
+      } else {
+        startSession(selectedMode);
+      }
     });
 
     document.getElementById('result-again-btn').addEventListener('click', () => {
