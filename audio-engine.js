@@ -39,6 +39,7 @@ export class FamilyAudioEngine {
     this.bgmSource = null;
     this.bgmPlaying = false;
     this.wantsBgm = false;
+    this.currentBgmKey = 'main';
     this.activeVoices = 0;
     this.unlocked = false;
     this.sfxReady = false;
@@ -163,19 +164,30 @@ export class FamilyAudioEngine {
     }
   }
 
+  _getBgmEntries() {
+    if (!this.manifest.bgm) return [];
+    if (typeof this.manifest.bgm === 'string') {
+      return [['main', this.manifest.bgm]];
+    }
+    return Object.entries(this.manifest.bgm);
+  }
+
   async _decodePendingBgm() {
-    if (!this.ctx || !this.manifest.bgm) return;
-    await this._decodeKey('bgm', this.manifest.bgm);
-    if (this.bufferCache.has('bgm')) {
+    if (!this.ctx) return;
+    const entries = this._getBgmEntries();
+    if (entries.length === 0) return;
+    await Promise.all(entries.map(([k, url]) => this._decodeKey(`bgm:${k}`, url)));
+    if (this.bufferCache.has(`bgm:${this.currentBgmKey}`) || this.bufferCache.has(`bgm:${entries[0][0]}`)) {
       this.bgmReady = true;
       if (this.wantsBgm && this.bgmEnabled && !this.bgmPlaying) {
-        this.startBgm();
+        this.startBgm(this.currentBgmKey);
       }
     }
   }
 
   /**
    * 預載全部音檔：SFX 與 BGM 分開追蹤，讓小體積 SFX 毫秒級就緒，BGM 好了自動接上播放！
+   * manifest.bgm 支援單一字串 URL 或多首命名物件（例如 { main: '...', boss: '...' }）。
    */
   preload(manifest = {}) {
     this.manifest = {
@@ -183,6 +195,11 @@ export class FamilyAudioEngine {
       sfx: { ...(manifest.sfx || {}) },
       voice: { ...(manifest.voice || {}) }
     };
+
+    const bgmEntries = this._getBgmEntries();
+    if (bgmEntries.length > 0 && !bgmEntries.some(([k]) => k === this.currentBgmKey)) {
+      this.currentBgmKey = bgmEntries[0][0];
+    }
 
     const sfxEntries = [
       ...Object.entries(this.manifest.sfx).map(([k, url]) => [`sfx:${k}`, url]),
@@ -198,8 +215,13 @@ export class FamilyAudioEngine {
       if (this.ctx) this.sfxReady = true;
     });
 
-    if (this.manifest.bgm) {
-      this._bgmPromise = this._fetchRaw(this.manifest.bgm).then(async () => {
+    if (bgmEntries.length > 0) {
+      this._bgmPromise = Promise.all(
+        bgmEntries.map(async ([k, url]) => {
+          await this._fetchRaw(url);
+          if (this.ctx) await this._decodeKey(`bgm:${k}`, url);
+        })
+      ).then(async () => {
         if (this.ctx) await this._decodePendingBgm();
       });
     } else {
@@ -236,21 +258,49 @@ export class FamilyAudioEngine {
   }
 
   /**
-   * 以解碼後的 AudioBuffer 無縫循環播放背景音樂；若 BGM 還在下載，會記住狀態等載好立刻開播
+   * 以解碼後的 AudioBuffer 無縫循環播放背景音樂；可指定曲目 key（預設維持目前曲目）
    */
-  startBgm() {
+  startBgm(trackKey = null) {
+    if (trackKey) this.currentBgmKey = trackKey;
     this.wantsBgm = true;
-    if (!this.ctx || this.bgmPlaying) return;
-    const buf = this.bufferCache.get('bgm');
+    if (!this.ctx) return;
+    if (this.bgmPlaying && this._playingBgmKey === this.currentBgmKey) return;
+    const buf = this.bufferCache.get(`bgm:${this.currentBgmKey}`);
     if (!buf) return;
+    if (this.bgmSource) {
+      try { this.bgmSource.stop(); } catch (_) {}
+      try { this.bgmSource.disconnect(); } catch (_) {}
+      this.bgmSource = null;
+    }
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true;
     src.connect(this.bgmGain);
     src.start(0);
     this.bgmSource = src;
+    this._playingBgmKey = this.currentBgmKey;
     this.bgmPlaying = true;
-    this._updateBgmGain(0.18);
+    this._updateBgmGain(0.22);
+  }
+
+  /**
+   * 切換背景音樂曲目（例如一般波次 <-> 魔王波次），淡出再切換確保平順
+   */
+  switchBgm(trackKey) {
+    if (!trackKey || this.currentBgmKey === trackKey) return;
+    this.currentBgmKey = trackKey;
+    if (!this.wantsBgm || !this.ctx) return;
+    if (this.bgmSource) {
+      try { this.bgmSource.stop(); } catch (_) {}
+      try { this.bgmSource.disconnect(); } catch (_) {}
+      this.bgmSource = null;
+      this.bgmPlaying = false;
+      this._playingBgmKey = null;
+    }
+    if (this.bgmGain && this.bgmEnabled) {
+      this.bgmGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+    }
+    this.startBgm(trackKey);
   }
 
   stopBgm() {
@@ -261,6 +311,7 @@ export class FamilyAudioEngine {
       this.bgmSource = null;
     }
     this.bgmPlaying = false;
+    this._playingBgmKey = null;
   }
 
   /**

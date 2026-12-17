@@ -1,0 +1,3126 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#22223B" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322223B'/%3E%3Crect x='18' y='24' width='28' height='28' rx='5' fill='%238D99AE'/%3E%3Cpath d='M16 26 L32 10 L48 26 Z' fill='%233D5A80'/%3E%3Ccircle cx='32' cy='38' r='6' fill='%23F2C14E'/%3E%3C/svg%3E" />
+  <title>小石塔守衛隊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@800&family=Russo+One&display=swap" rel="stylesheet" />
+  <style>
+    /* 嚴格僅使用規劃指定的 7 個色碼及其透明度派生 */
+    :root {
+      --grass: #7FB069;
+      --sand: #E6C79C;
+      --stone: #8D99AE;
+      --tower-blue: #3D5A80;
+      --enemy-purple: #6A4C93;
+      --slate: #22223B;
+      --gold: #F2C14E;
+
+      --slate-panel: rgba(34, 34, 59, 0.86);
+      --slate-panel-deep: rgba(34, 34, 59, 0.94);
+      --stone-border: rgba(141, 153, 174, 0.42);
+      --gold-border: rgba(242, 193, 78, 0.56);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Chiron GoRound TC', sans-serif;
+      font-weight: 800;
+      color: var(--sand);
+      background: radial-gradient(circle at 18% 16%, rgba(230, 199, 156, 0.94) 0%, rgba(141, 153, 174, 0.56) 54%, rgba(34, 34, 59, 0.94) 100%);
+      background-color: var(--slate);
+      touch-action: none;
+    }
+
+    .num {
+      font-family: 'Russo One', sans-serif;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* ================= 共用深石板按鈕與面板 ================= */
+    .slate-panel {
+      background: var(--slate-panel);
+      border: 1.5px solid var(--stone-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 28px rgba(34, 34, 59, 0.32);
+    }
+
+    .slate-icon-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: var(--slate-panel);
+      border: 1.5px solid var(--stone-border);
+      color: var(--sand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 24px rgba(34, 34, 59, 0.28);
+      transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .slate-icon-btn:active { transform: scale(0.95); }
+    .slate-icon-btn:hover { border-color: var(--gold); }
+    .slate-icon-btn.is-off { opacity: 0.56; }
+    .slate-icon-btn.is-active {
+      border-color: var(--gold);
+      background: rgba(61, 90, 128, 0.9);
+      color: var(--gold);
+    }
+
+    .primary-btn {
+      min-width: 220px;
+      min-height: 68px;
+      padding: 0 28px;
+      border-radius: 20px;
+      border: 2px solid var(--gold);
+      background: var(--tower-blue);
+      color: var(--sand);
+      font-family: 'Chiron GoRound TC', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 0.06em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(34, 34, 59, 0.4);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .primary-btn:active { transform: scale(0.96); }
+    .primary-btn:hover { filter: brightness(1.08); }
+    .primary-btn.is-loading {
+      opacity: 0.85;
+      cursor: wait;
+    }
+
+    .secondary-btn {
+      min-width: 150px;
+      min-height: 62px;
+      padding: 0 22px;
+      border-radius: 18px;
+      border: 1.5px solid var(--stone-border);
+      background: rgba(34, 34, 59, 0.9);
+      color: var(--sand);
+      font-family: 'Chiron GoRound TC', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .secondary-btn:active { transform: scale(0.96); }
+    .secondary-btn:hover { border-color: var(--gold); }
+
+    /* ================= 開始畫面（不蓋模糊白卡，直接露出活生生的 3D 沙盤） ================= */
+    #start-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    }
+
+    .start-top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .start-top-left, .start-top-right {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .start-title-plate {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 24px 12px 16px;
+      border-radius: 22px;
+    }
+
+    .brand-emblem {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(61, 90, 128, 0.45);
+      border: 1.5px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-emblem img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.15;
+      color: var(--sand);
+      letter-spacing: 0.05em;
+    }
+
+    .best-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .start-bottom-dock {
+      pointer-events: auto;
+      align-self: center;
+      width: min(820px, 100%);
+      padding: 16px 20px;
+      border-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mode-card {
+      min-height: 76px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 1.5px solid var(--stone-border);
+      background: rgba(61, 90, 128, 0.24);
+      color: var(--sand);
+      font-family: 'Chiron GoRound TC', sans-serif;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .mode-card:active { transform: scale(0.97); }
+    .mode-card.active {
+      border-color: var(--gold);
+      background: rgba(61, 90, 128, 0.62);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .mode-title {
+      font-size: 19px;
+      color: var(--sand);
+    }
+
+    .mode-sub {
+      font-size: 13px;
+      color: var(--stone);
+    }
+
+    .mode-card.active .mode-sub {
+      color: var(--gold);
+    }
+
+    .start-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .credits-link {
+      min-height: 60px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      color: var(--stone);
+      text-decoration: underline;
+      text-decoration-style: dashed;
+      text-underline-offset: 4px;
+      font-size: 14px;
+    }
+
+    .credits-link:hover { color: var(--gold); }
+
+    /* ================= 遊戲中 HUD ================= */
+    #game-hud {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: max(14px, env(safe-area-inset-left));
+      right: max(14px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hud-group {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-bar {
+      pointer-events: auto;
+      min-height: 60px;
+      padding: 6px 16px;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .stat-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-icon-3d {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--stone);
+      line-height: 1.1;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      line-height: 1.05;
+      color: var(--sand);
+      white-space: nowrap;
+    }
+
+    .stat-val.gold { color: var(--gold); }
+    .stat-val.grass { color: var(--grass); }
+
+    .wave-call-btn {
+      min-height: 60px;
+      padding: 0 18px;
+      border-radius: 18px;
+      border: 2px solid var(--gold);
+      background: rgba(61, 90, 128, 0.92);
+      color: var(--sand);
+      font-family: 'Chiron GoRound TC', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(34, 34, 59, 0.3);
+      transition: transform 0.14s ease;
+    }
+
+    .wave-call-btn:active { transform: scale(0.96); }
+    .wave-call-btn.is-boss {
+      border-color: var(--gold);
+      background: rgba(106, 76, 147, 0.92);
+    }
+
+    /* 魔王血條（每 5 波石頭大王登場顯示） */
+    #boss-banner {
+      position: absolute;
+      top: max(82px, calc(env(safe-area-inset-top) + 70px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, calc(100% - 32px));
+      padding: 10px 16px;
+      border-radius: 18px;
+      border: 1.5px solid var(--gold);
+      background: var(--slate-panel-deep);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 22;
+      pointer-events: none;
+    }
+
+    .boss-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(106, 76, 147, 0.45);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .boss-bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .boss-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--gold);
+    }
+
+    .boss-bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(141, 153, 174, 0.28);
+      overflow: hidden;
+    }
+
+    .boss-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--enemy-purple);
+      border-right: 3px solid var(--gold);
+      transition: width 0.12s linear;
+    }
+
+    /* 雙人左右分區標籤 */
+    .coop-zone-tag {
+      position: absolute;
+      top: max(84px, calc(env(safe-area-inset-top) + 72px));
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--slate-panel);
+      border: 1.5px solid var(--stone-border);
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    #coop-tag-p1 {
+      left: max(16px, env(safe-area-inset-left));
+      border-color: var(--tower-blue);
+      color: var(--sand);
+    }
+
+    #coop-tag-p2 {
+      right: max(16px, env(safe-area-inset-right));
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* 中央短暫提示膠囊（避開魔王血條區域） */
+    #toast-pill {
+      position: absolute;
+      top: max(154px, calc(env(safe-area-inset-top) + 142px));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: var(--slate-panel-deep);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-size: 17px;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 25;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    #toast-pill.show { opacity: 1; }
+
+    /* ================= 底部建塔列（支援單人 1 條 / 雙人左右 2 條獨立建塔列） ================= */
+    .hud-bottom {
+      position: absolute;
+      left: max(14px, env(safe-area-inset-left));
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .hud-bottom.is-coop {
+      justify-content: space-between;
+    }
+
+    .tower-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 22px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .dock-player-badge {
+      min-width: 44px;
+      min-height: 64px;
+      padding: 6px;
+      border-radius: 14px;
+      background: rgba(61, 90, 128, 0.55);
+      border: 1.5px solid var(--stone-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: var(--sand);
+      flex-shrink: 0;
+    }
+
+    .dock-player-badge.p2 {
+      background: rgba(242, 193, 78, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .tower-btn {
+      min-width: 96px;
+      min-height: 76px;
+      padding: 6px 10px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(141, 153, 174, 0.34);
+      background: rgba(61, 90, 128, 0.25);
+      color: var(--sand);
+      font-family: 'Chiron GoRound TC', sans-serif;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .tower-btn:active { transform: scale(0.95); }
+    .tower-btn.selected {
+      border-color: var(--gold);
+      background: rgba(61, 90, 128, 0.72);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .tower-btn.cannot-afford {
+      opacity: 0.48;
+    }
+
+    .tower-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(34, 34, 59, 0.62);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .tower-btn-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .tower-btn-name {
+      font-size: 14px;
+      white-space: nowrap;
+      color: var(--sand);
+    }
+
+    .tower-btn-cost {
+      font-size: 15px;
+      color: var(--gold);
+    }
+
+    /* 雙人模式下每邊 5 顆緊湊卡片，確保 1180 寬兩邊並排完全不捲動！ */
+    .hud-bottom.is-coop .tower-dock {
+      gap: 5px;
+      padding: 6px 8px;
+    }
+    .hud-bottom.is-coop .tower-btn {
+      min-width: 78px;
+      min-height: 76px;
+      padding: 6px 6px;
+      flex-direction: column;
+      gap: 2px;
+      text-align: center;
+    }
+    .hud-bottom.is-coop .tower-thumb {
+      width: 40px;
+      height: 40px;
+    }
+    .hud-bottom.is-coop .tower-btn-meta {
+      align-items: center;
+    }
+    .hud-bottom.is-coop .tower-btn-name {
+      font-size: 12px;
+    }
+    .hud-bottom.is-coop .tower-btn-cost {
+      font-size: 13px;
+    }
+
+    /* ================= 選中已建砲塔：升級／拆除深石板面板 ================= */
+    #inspector-card {
+      position: absolute;
+      left: 50%;
+      bottom: max(112px, calc(env(safe-area-inset-bottom) + 104px));
+      transform: translateX(-50%);
+      padding: 12px 16px;
+      border-radius: 22px;
+      border: 1.5px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+      z-index: 24;
+      max-width: calc(100% - 28px);
+    }
+
+    .insp-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: rgba(61, 90, 128, 0.35);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .insp-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 128px;
+    }
+
+    .insp-title {
+      font-size: 17px;
+      color: var(--sand);
+    }
+
+    .insp-stats {
+      font-size: 13px;
+      color: var(--stone);
+    }
+
+    .insp-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .insp-btn {
+      min-width: 112px;
+      min-height: 60px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 1.5px solid var(--gold);
+      background: var(--tower-blue);
+      color: var(--sand);
+      font-family: 'Chiron GoRound TC', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .insp-btn.sell {
+      min-width: 88px;
+      border-color: var(--stone-border);
+      background: rgba(106, 76, 147, 0.55);
+    }
+
+    .insp-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .insp-btn-sub {
+      font-size: 13px;
+      color: var(--gold);
+    }
+
+    /* ================= 暫停與結算深石板彈窗 ================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(34, 34, 59, 0.52);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-sheet {
+      width: min(440px, 100%);
+      padding: 28px 26px;
+      border-radius: 26px;
+      background: var(--slate-panel-deep);
+      border: 2px solid var(--gold-border);
+      box-shadow: 0 20px 50px rgba(34, 34, 59, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 30px;
+      color: var(--sand);
+      letter-spacing: 0.05em;
+    }
+
+    .modal-sub {
+      font-size: 16px;
+      color: var(--stone);
+      line-height: 1.5;
+    }
+
+    .modal-hero-img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+    }
+
+    .modal-stats-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .modal-stat-box {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(61, 90, 128, 0.28);
+      border: 1px solid var(--stone-border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .modal-stat-val {
+      font-size: 24px;
+      color: var(--gold);
+    }
+
+    .modal-btns {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-btns .primary-btn,
+    .modal-btns .secondary-btn {
+      width: 100%;
+    }
+
+    /* 2D 投影敵人血條圖層 */
+    #hp-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 12;
+    }
+
+    .enemy-hp {
+      position: absolute;
+      width: 44px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(34, 34, 59, 0.78);
+      border: 1px solid rgba(230, 199, 156, 0.55);
+      transform: translate(-50%, -50%);
+      overflow: hidden;
+    }
+
+    .enemy-hp-fill {
+      height: 100%;
+      background: var(--grass);
+      border-radius: 999px;
+    }
+
+    .enemy-hp.is-slow .enemy-hp-fill {
+      background: var(--stone);
+    }
+
+    /* ================= 直放響應式排版（iPad 820x1180 / 744x1133） ================= */
+    @media (max-width: 960px) {
+      .mode-grid {
+        grid-template-columns: 1fr;
+      }
+      .hud-top {
+        flex-wrap: wrap;
+        row-gap: 8px;
+      }
+      .hud-group {
+        flex-wrap: nowrap;
+      }
+      .stat-bar {
+        gap: 12px;
+        padding: 6px 12px;
+      }
+      .stat-val { font-size: 18px; }
+      .coop-zone-tag {
+        top: max(154px, calc(env(safe-area-inset-top) + 142px));
+      }
+      #boss-banner {
+        top: max(152px, calc(env(safe-area-inset-top) + 140px));
+      }
+      #toast-pill {
+        top: max(224px, calc(env(safe-area-inset-top) + 212px));
+      }
+      .hud-bottom.is-coop {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .hud-bottom.is-coop .tower-dock {
+        justify-content: space-between;
+      }
+      #inspector-card {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="scene-canvas" aria-label="小石塔守衛隊 3D 桌上沙盤"></canvas>
+    <div id="hp-overlay" aria-hidden="true"></div>
+
+    <!-- ================= 開始畫面 ================= -->
+    <div id="start-overlay">
+      <div class="start-top-bar">
+        <div class="start-top-left">
+          <a class="slate-icon-btn" href="index.html" aria-label="返回遊戲大廳">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5" />
+              <path d="M5 9.5V20h14V9.5" />
+            </svg>
+          </a>
+          <div class="start-title-plate slate-panel">
+            <div class="brand-emblem">
+              <img id="start-emblem-img" alt="小石塔徽章" />
+            </div>
+            <div>
+              <h1 class="brand-title">小石塔守衛隊</h1>
+              <div id="start-record-text" class="best-badge">最高防守波次 · <span class="num">0</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-top-right">
+          <button id="start-bgm-btn" class="slate-icon-btn" type="button" aria-label="切換背景音樂"></button>
+          <button id="start-sfx-btn" class="slate-icon-btn" type="button" aria-label="切換音效"></button>
+        </div>
+      </div>
+
+      <div class="start-bottom-dock slate-panel">
+        <div class="mode-grid" role="radiogroup" aria-label="選擇遊戲模式">
+          <button class="mode-card active" type="button" data-mode="solo" role="radio" aria-checked="true">
+            <span class="mode-title">單人守衛</span>
+            <span class="mode-sub">15 波 · 每 5 波石頭大王</span>
+          </button>
+          <button class="mode-card" type="button" data-mode="coop" role="radio" aria-checked="false">
+            <span class="mode-title">雙人合作</span>
+            <span class="mode-sub">左右各半地圖 · 共用金幣</span>
+          </button>
+          <button class="mode-card" type="button" data-mode="relaxed" role="radio" aria-checked="false">
+            <span class="mode-title">輕鬆模式</span>
+            <span class="mode-sub">10 波 · 充裕金幣慢慢玩</span>
+          </button>
+        </div>
+
+        <div class="start-cta-row">
+          <a class="credits-link" href="credits.html">素材與音樂製作名單</a>
+          <button id="start-play-btn" class="primary-btn" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6,4 20,12 6,20" />
+            </svg>
+            <span id="start-play-label">開始守衛</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 遊戲中 HUD ================= -->
+    <div id="game-hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-group">
+          <button id="hud-home-btn" class="slate-icon-btn" type="button" aria-label="回到選單">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <div class="stat-bar slate-panel">
+            <div class="stat-item" aria-label="共用金幣">
+              <img id="hud-coin-img" class="stat-icon-3d" alt="金幣" />
+              <div>
+                <div class="stat-label">金幣</div>
+                <div id="hud-coins" class="stat-val gold num">130</div>
+              </div>
+            </div>
+            <div class="stat-item" aria-label="城堡耐久">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="#7FB069" stroke="#E6C79C" stroke-width="1.6" aria-hidden="true">
+                <path d="M12 21s-7-4.6-9-9.2C1.6 8.3 3.8 5 7.3 5c2 0 3.7 1.1 4.7 2.8C13 6.1 14.7 5 16.7 5 20.2 5 22.4 8.3 21 11.8 19 16.4 12 21 12 21z" />
+              </svg>
+              <div>
+                <div class="stat-label">城堡</div>
+                <div id="hud-lives" class="stat-val grass num">12</div>
+              </div>
+            </div>
+            <div class="stat-item" aria-label="目前波次">
+              <div>
+                <div class="stat-label">波次</div>
+                <div id="hud-wave" class="stat-val num">0 / 15</div>
+              </div>
+            </div>
+          </div>
+          <button id="next-wave-btn" class="wave-call-btn" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="5,4 19,12 5,20" />
+            </svg>
+            <span id="next-wave-label">開始第 1 波</span>
+          </button>
+        </div>
+
+        <div class="hud-group">
+          <button id="speed-btn" class="slate-icon-btn num" type="button" aria-label="切換倍速">1X</button>
+          <button id="zoom-out-btn" class="slate-icon-btn" type="button" aria-label="縮小視角">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="6" y1="12" x2="18" y2="12" />
+            </svg>
+          </button>
+          <button id="zoom-in-btn" class="slate-icon-btn" type="button" aria-label="放大視角">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="12" y1="6" x2="12" y2="18" />
+              <line x1="6" y1="12" x2="18" y2="12" />
+            </svg>
+          </button>
+          <button id="hud-bgm-btn" class="slate-icon-btn" type="button" aria-label="切換背景音樂"></button>
+          <button id="hud-sfx-btn" class="slate-icon-btn" type="button" aria-label="切換音效"></button>
+          <button id="hud-pause-btn" class="slate-icon-btn" type="button" aria-label="暫停遊戲">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1.5" />
+              <rect x="14" y="4" width="4" height="16" rx="1.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 雙人左右分區指示 -->
+      <div id="coop-tag-p1" class="coop-zone-tag hidden">1P 左半區</div>
+      <div id="coop-tag-p2" class="coop-zone-tag hidden">2P 右半區</div>
+
+      <!-- 魔王血條 -->
+      <div id="boss-banner" class="hidden">
+        <img id="boss-thumb-img" class="boss-thumb" alt="石頭大王" />
+        <div class="boss-bar-col">
+          <div class="boss-bar-head">
+            <span>石頭大王來襲</span>
+            <span id="boss-hp-num" class="num">680 / 680</span>
+          </div>
+          <div class="boss-bar-track">
+            <div id="boss-hp-fill" class="boss-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 提示膠囊 -->
+      <div id="toast-pill" role="status" aria-live="polite"></div>
+
+      <!-- 選中已建砲塔升級／拆除卡 -->
+      <div id="inspector-card" class="slate-panel hidden">
+        <img id="insp-img" class="insp-thumb" alt="砲塔圖示" />
+        <div class="insp-info">
+          <div id="insp-title" class="insp-title">彈弓塔 Lv.1</div>
+          <div id="insp-stats" class="insp-stats">傷害 18 · 射程 2.7</div>
+        </div>
+        <div class="insp-actions">
+          <button id="insp-upgrade-btn" class="insp-btn" type="button">
+            <span id="insp-upgrade-label">升級</span>
+            <span id="insp-upgrade-cost" class="insp-btn-sub num">34</span>
+          </button>
+          <button id="insp-sell-btn" class="insp-btn sell" type="button">
+            <span>拆除</span>
+            <span id="insp-sell-refund" class="insp-btn-sub num">+28</span>
+          </button>
+          <button id="insp-close-btn" class="slate-icon-btn" type="button" aria-label="關閉面板">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18" />
+              <line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 底部建塔列 -->
+      <div id="hud-bottom" class="hud-bottom">
+        <div id="dock-p1" class="tower-dock slate-panel"></div>
+        <div id="dock-p2" class="tower-dock slate-panel hidden"></div>
+      </div>
+    </div>
+
+    <!-- ================= 暫停彈窗 ================= -->
+    <div id="pause-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="modal-sheet">
+        <h2 id="pause-title" class="modal-title">遊戲暫停</h2>
+        <div class="modal-sub">沙盤上的小石塔已原地待命</div>
+        <div class="modal-btns">
+          <button id="pause-resume-btn" class="primary-btn" type="button">繼續守衛</button>
+          <button id="pause-restart-btn" class="secondary-btn" type="button">重新開始</button>
+          <button id="pause-menu-btn" class="secondary-btn" type="button">回到選單</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 結算彈窗（勝利 / 失敗） ================= -->
+    <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="modal-sheet">
+        <img id="result-hero-img" class="modal-hero-img" alt="徽章" />
+        <h2 id="result-title" class="modal-title">守衛成功</h2>
+        <div id="result-sub" class="modal-sub">成功擊退石頭大王，守護小石城！</div>
+        <div class="modal-stats-row">
+          <div class="modal-stat-box">
+            <span class="stat-label">通過波次</span>
+            <span id="result-waves" class="modal-stat-val num">15 / 15</span>
+          </div>
+          <div class="modal-stat-box">
+            <span class="stat-label">擊退小怪</span>
+            <span id="result-kills" class="modal-stat-val num">0</span>
+          </div>
+        </div>
+        <div class="modal-btns">
+          <button id="result-replay-btn" class="primary-btn" type="button">再守一局</button>
+          <button id="result-menu-btn" class="secondary-btn" type="button">回到選單</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from './assets/towers/lib/three.module.min.js';
+    import { GLTFLoader } from './assets/towers/lib/GLTFLoader.js';
+    import { FamilyAudioEngine } from './audio-engine.js';
+
+    // =========================================================================
+    // 1. 遊戲常數與規劃 7 色配色
+    // =========================================================================
+    const COLORS = {
+      grass: 0x7FB069,
+      sand: 0xE6C79C,
+      stone: 0x8D99AE,
+      towerBlue: 0x3D5A80,
+      enemyPurple: 0x6A4C93,
+      slate: 0x22223B,
+      gold: 0xF2C14E,
+    };
+
+    const SAVE_KEY = 'towers_guard_save_v1';
+
+    const ICON_BGM_ON = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+    const ICON_BGM_OFF = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>`;
+    const ICON_SFX_ON = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>`;
+    const ICON_SFX_OFF = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+
+    // 5 座原創砲塔（全部以金幣直接建造與升級）
+    const TOWER_DEFS = {
+      slingshot: {
+        id: 'slingshot', name: '彈弓塔', cost: 40,
+        range: 2.65, cooldown: 0.82, damage: 19,
+        kind: 'parabola', sfxFire: 'wood', sfxHit: 'stone',
+      },
+      windmill: {
+        id: 'windmill', name: '冰霧風車', cost: 65,
+        range: 2.35, cooldown: 1.32, damage: 15, slowFactor: 0.56, slowDur: 2.5,
+        kind: 'frost', sfxFire: 'frost', sfxHit: 'frost',
+      },
+      beehive: {
+        id: 'beehive', name: '蜂巢塔', cost: 85,
+        range: 3.15, cooldown: 1.08, damage: 23, airBonus: 1.35,
+        kind: 'homing', sfxFire: 'buzz', sfxHit: 'buzz',
+      },
+      catapult: {
+        id: 'catapult', name: '投石車', cost: 110,
+        range: 3.45, cooldown: 1.98, damage: 48, splashR: 1.28,
+        kind: 'catapult', sfxFire: 'wood', sfxHit: 'stone',
+      },
+      thunder: {
+        id: 'thunder', name: '雷雲塔', cost: 140,
+        range: 2.95, cooldown: 1.48, damage: 38, chainCount: 3,
+        kind: 'chain', sfxFire: 'zap', sfxHit: 'zap',
+      },
+    };
+    const TOWER_ORDER = ['slingshot', 'windmill', 'beehive', 'catapult', 'thunder'];
+
+    // 4 種原創敵人（敵人紫 #6A4C93 家族）
+    const ENEMY_DEFS = {
+      mud:    { id: 'mud',    name: '泥巴球',   hp: 48,  speed: 1.18, reward: 10, livesCost: 1, flying: false, boss: false },
+      beetle: { id: 'beetle', name: '刺刺甲蟲', hp: 118, speed: 0.78, reward: 16, livesCost: 1, flying: false, boss: false },
+      plane:  { id: 'plane',  name: '紙飛機群', hp: 36,  speed: 1.66, reward: 9,  livesCost: 1, flying: true,  boss: false },
+      boss:   { id: 'boss',   name: '石頭大王', hp: 680, speed: 0.55, reward: 110, livesCost: 3, flying: false, boss: true },
+    };
+
+    const MODE_CFG = {
+      solo:    { name: '單人守衛', totalWaves: 15, startCoins: 130, lives: 12, hpMul: 1.0,  coop: false },
+      coop:    { name: '雙人合作', totalWaves: 15, startCoins: 160, lives: 15, hpMul: 1.12, coop: true  },
+      relaxed: { name: '輕鬆模式', totalWaves: 10, startCoins: 185, lives: 20, hpMul: 0.78, coop: false },
+    };
+
+    // 15 波配置（第 5、10、15 波固定出現石頭大王並切換魔王關 BGM！）
+    function buildWavePlan(waveNum) {
+      const entries = [];
+      const pushGroup = (type, count, interval) => {
+        for (let i = 0; i < count; i++) entries.push({ type, delay: interval });
+      };
+      if (waveNum === 1) {
+        pushGroup('mud', 7, 1.05);
+      } else if (waveNum === 2) {
+        pushGroup('mud', 6, 0.92);
+        pushGroup('beetle', 2, 1.35);
+      } else if (waveNum === 3) {
+        pushGroup('mud', 5, 0.85);
+        pushGroup('plane', 6, 0.52);
+      } else if (waveNum === 4) {
+        pushGroup('beetle', 5, 1.15);
+        pushGroup('mud', 6, 0.75);
+      } else if (waveNum % 5 === 0) {
+        // 每 5 波石頭大王登場！
+        const bossTier = waveNum / 5;
+        pushGroup('mud', 4 + bossTier * 2, 0.75);
+        pushGroup('boss', 1, 1.8);
+        pushGroup('plane', 4 + bossTier * 2, 0.55);
+        if (bossTier >= 2) pushGroup('beetle', 3 + bossTier, 1.05);
+        if (bossTier >= 3) pushGroup('boss', 1, 2.4);
+      } else {
+        const base = 4 + Math.floor(waveNum * 0.8);
+        pushGroup('mud', base, 0.72);
+        pushGroup('beetle', Math.max(2, Math.floor(waveNum * 0.55)), 1.08);
+        pushGroup('plane', Math.max(4, Math.floor(waveNum * 0.85)), 0.46);
+      }
+      return entries;
+    }
+
+    // =========================================================================
+    // 2. 共用聲音引擎（雙首無縫 BGM + 全 CC0 音檔，零振盪器）
+    // =========================================================================
+    const audio = new FamilyAudioEngine({ bgmVolume: 0.4, sfxVolume: 0.8, duckVolume: 0.15 });
+    const preloadPromise = audio.preload({
+      bgm: {
+        main: 'audio/towers/bgm/bgm_main.m4a',
+        boss: 'audio/towers/bgm/bgm_boss.m4a',
+      },
+      sfx: {
+        wood: 'audio/towers/sfx/wood.m4a',
+        build: 'audio/towers/sfx/build.m4a',
+        stone: 'audio/towers/sfx/stone.m4a',
+        coin: 'audio/towers/sfx/coin.m4a',
+        frost: 'audio/towers/sfx/frost.m4a',
+        zap: 'audio/towers/sfx/zap.m4a',
+        buzz: 'audio/towers/sfx/buzz.m4a',
+        upgrade: 'audio/towers/sfx/upgrade.m4a',
+        boss: 'audio/towers/sfx/boss.m4a',
+        click: 'audio/towers/sfx/click.m4a',
+      },
+    });
+
+    function syncAudioButtons() {
+      const bgmBtns = [document.getElementById('start-bgm-btn'), document.getElementById('hud-bgm-btn')];
+      const sfxBtns = [document.getElementById('start-sfx-btn'), document.getElementById('hud-sfx-btn')];
+      bgmBtns.forEach((b) => {
+        b.innerHTML = audio.bgmEnabled ? ICON_BGM_ON : ICON_BGM_OFF;
+        b.classList.toggle('is-off', !audio.bgmEnabled);
+      });
+      sfxBtns.forEach((b) => {
+        b.innerHTML = audio.sfxEnabled ? ICON_SFX_ON : ICON_SFX_OFF;
+        b.classList.toggle('is-off', !audio.sfxEnabled);
+      });
+    }
+    syncAudioButtons();
+
+    function loadSave() {
+      try {
+        return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') || {};
+      } catch (_) {
+        return {};
+      }
+    }
+    function writeSave(patch) {
+      const cur = loadSave();
+      const next = { ...cur, ...patch };
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(next)); } catch (_) {}
+      return next;
+    }
+
+    function updateStartRecordBadge() {
+      const s = loadSave();
+      const bestWave = Number(s.bestWave || 0);
+      const wins = Number(s.wins || 0);
+      const el = document.getElementById('start-record-text');
+      el.innerHTML = wins > 0
+        ? `已守護城堡 <span class="num">${wins}</span> 次 · 最高第 <span class="num">${bestWave}</span> 波`
+        : `最高防守波次 · <span class="num">${bestWave}</span>`;
+    }
+    updateStartRecordBadge();
+
+    // =========================================================================
+    // 3. Three.js 固定斜上方 3D 桌上沙盤引擎
+    // =========================================================================
+    const GRID_W = 10;
+    const GRID_H = 7;
+    const TILE = 1.0;
+
+    const canvas = document.getElementById('scene-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.09;
+
+    const scene = new THREE.Scene();
+
+    // 固定斜上方視角：偏正前方微斜 3D 沙盤，確保雙人「左半區 1P / 右半區 2P」視覺左右完全對稱清晰！
+    const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 100);
+    const lookTarget = new THREE.Vector3(0.0, 0.05, 0.35);
+    const camDir = new THREE.Vector3(0.06, 0.80, 0.60).normalize();
+    const defaultZoomForViewport = () => {
+      const asp = window.innerWidth / Math.max(1, window.innerHeight);
+      if (asp < 0.85) return 26.2;
+      if (asp < 1.15) return 19.5;
+      return 14.2;
+    };
+    let zoomDist = defaultZoomForViewport();
+    let targetZoomDist = zoomDist;
+    const MIN_ZOOM = 9.0;
+    const MAX_ZOOM = 28.5;
+
+    function updateCameraPos() {
+      camera.position.copy(lookTarget).addScaledVector(camDir, zoomDist);
+      camera.lookAt(lookTarget);
+    }
+    updateCameraPos();
+
+    // 統一左上方主光源（符合共通規則）
+    scene.add(new THREE.HemisphereLight(0xF7E8D0, 0x3D5A80, 0.82));
+    const sunLight = new THREE.DirectionalLight(0xFFF3DF, 1.85);
+    sunLight.position.set(-10.5, 16.5, 8.5);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 42;
+    const shD = 8.5;
+    sunLight.shadow.camera.left = -shD;
+    sunLight.shadow.camera.right = shD;
+    sunLight.shadow.camera.top = shD;
+    sunLight.shadow.camera.bottom = -shD;
+    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.normalBias = 0.025;
+    scene.add(sunLight);
+
+    const rimLight = new THREE.DirectionalLight(0x8D99AE, 0.44);
+    rimLight.position.set(10, 6, -8);
+    scene.add(rimLight);
+
+    // 載入重上色 7 色 Kenney 紋理與模型快取
+    const texLoader = new THREE.TextureLoader();
+    const paletteTex = texLoader.load('assets/towers/textures/colormap_towers.png');
+    paletteTex.colorSpace = THREE.SRGBColorSpace;
+    paletteTex.flipY = false;
+
+    const gltfLoader = new GLTFLoader();
+    const modelCache = new Map();
+
+    async function loadKenney(name) {
+      if (modelCache.has(name)) return modelCache.get(name).clone(true);
+      const gltf = await gltfLoader.loadAsync(`assets/towers/models/${name}`);
+      const root = gltf.scene;
+      root.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          obj.material = new THREE.MeshStandardMaterial({
+            map: paletteTex,
+            roughness: 0.72,
+            metalness: 0.05,
+          });
+        }
+      });
+      modelCache.set(name, root);
+      return root.clone(true);
+    }
+
+    function toyMat(colorHex, roughness = 0.64, metalness = 0.08) {
+      return new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness,
+        metalness,
+        flatShading: true,
+      });
+    }
+
+    function gridToWorld(gx, gz, y = 0) {
+      return new THREE.Vector3(
+        (gx - (GRID_W - 1) / 2) * TILE,
+        y,
+        (gz - (GRID_H - 1) / 2) * TILE
+      );
+    }
+
+    // 10x7 S 型沙土路徑（左半區 1P: gx=0..4，右半區 2P: gx=5..9）
+    const PATH_TILES = [
+      { gx: 0, gz: 1, model: 'tile-spawn-end-round.glb', rot: Math.PI / 2 },
+      { gx: 1, gz: 1, model: 'tile-straight.glb',        rot: Math.PI / 2 },
+      { gx: 2, gz: 1, model: 'tile-straight.glb',        rot: Math.PI / 2 },
+      { gx: 3, gz: 1, model: 'tile-corner-round.glb',    rot: -Math.PI / 2 },
+      { gx: 3, gz: 2, model: 'tile-straight.glb',        rot: 0 },
+      { gx: 3, gz: 3, model: 'tile-straight.glb',        rot: 0 },
+      { gx: 3, gz: 4, model: 'tile-straight.glb',        rot: 0 },
+      { gx: 3, gz: 5, model: 'tile-corner-round.glb',    rot: Math.PI / 2 },
+      { gx: 4, gz: 5, model: 'tile-straight.glb',        rot: Math.PI / 2 },
+      { gx: 5, gz: 5, model: 'tile-straight.glb',        rot: Math.PI / 2 },
+      { gx: 6, gz: 5, model: 'tile-corner-round.glb',    rot: Math.PI },
+      { gx: 6, gz: 4, model: 'tile-straight.glb',        rot: 0 },
+      { gx: 6, gz: 3, model: 'tile-straight.glb',        rot: 0 },
+      { gx: 6, gz: 2, model: 'tile-straight.glb',        rot: 0 },
+      { gx: 6, gz: 1, model: 'tile-corner-round.glb',    rot: 0 },
+      { gx: 7, gz: 1, model: 'tile-straight.glb',        rot: Math.PI / 2 },
+      { gx: 8, gz: 1, model: 'tile-straight.glb',        rot: Math.PI / 2 },
+      { gx: 9, gz: 1, model: 'tile-corner-round.glb',    rot: -Math.PI / 2 },
+      { gx: 9, gz: 2, model: 'tile-straight.glb',        rot: 0 },
+      { gx: 9, gz: 3, model: 'tile-straight.glb',        rot: 0 },
+      { gx: 9, gz: 4, model: 'tile-end-round.glb',       rot: Math.PI },
+    ];
+
+    const PATH_KEY_SET = new Set(PATH_TILES.map((p) => `${p.gx},${p.gz}`));
+
+    // 樹石裝飾格（不可建塔）
+    const DECOR_TILES = [
+      { gx: 0, gz: 0, model: 'detail-tree-large.glb', s: 0.92, rot: 0.4 },
+      { gx: 1, gz: 0, model: 'detail-tree.glb',       s: 0.86, rot: 1.5 },
+      { gx: 0, gz: 6, model: 'detail-tree-large.glb', s: 0.95, rot: 2.2 },
+      { gx: 1, gz: 6, model: 'detail-rocks.glb',      s: 0.90, rot: 0.8 },
+      { gx: 0, gz: 3, model: 'detail-rocks-large.glb',s: 0.88, rot: 1.1 },
+      { gx: 4, gz: 0, model: 'detail-tree.glb',       s: 0.88, rot: 2.8 },
+      { gx: 5, gz: 0, model: 'detail-rocks.glb',      s: 0.86, rot: 0.3 },
+      { gx: 8, gz: 6, model: 'detail-tree-large.glb', s: 0.92, rot: 1.9 },
+      { gx: 9, gz: 0, model: 'detail-tree.glb',       s: 0.88, rot: 0.6 },
+      { gx: 9, gz: 6, model: 'detail-rocks.glb',      s: 0.88, rot: 2.1 },
+    ];
+    const DECOR_KEY_SET = new Set([
+      ...DECOR_TILES.map((d) => `${d.gx},${d.gz}`),
+      '9,5', // 終點後方小石城模型保留格
+    ]);
+
+    // 連續平滑路徑取樣器
+    const WAYPOINTS = [
+      gridToWorld(0, 1, 0.22),
+      gridToWorld(3, 1, 0.22),
+      gridToWorld(3, 5, 0.22),
+      gridToWorld(6, 5, 0.22),
+      gridToWorld(6, 1, 0.22),
+      gridToWorld(9, 1, 0.22),
+      gridToWorld(9, 4, 0.22),
+    ];
+    const SEG_LENGTHS = [];
+    let TOTAL_PATH_LEN = 0;
+    for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+      const len = WAYPOINTS[i].distanceTo(WAYPOINTS[i + 1]);
+      SEG_LENGTHS.push(len);
+      TOTAL_PATH_LEN += len;
+    }
+
+    function samplePathAtDist(dist) {
+      let rem = Math.max(0, Math.min(TOTAL_PATH_LEN, dist));
+      for (let i = 0; i < SEG_LENGTHS.length; i++) {
+        if (rem <= SEG_LENGTHS[i] || i === SEG_LENGTHS.length - 1) {
+          const u = SEG_LENGTHS[i] > 0 ? rem / SEG_LENGTHS[i] : 0;
+          const pos = new THREE.Vector3().lerpVectors(WAYPOINTS[i], WAYPOINTS[i + 1], u);
+          const dir = new THREE.Vector3().subVectors(WAYPOINTS[i + 1], WAYPOINTS[i]).normalize();
+          return { pos, dir };
+        }
+        rem -= SEG_LENGTHS[i];
+      }
+      return { pos: WAYPOINTS[WAYPOINTS.length - 1].clone(), dir: new THREE.Vector3(0, 0, 1) };
+    }
+
+    // =========================================================================
+    // 4. 5 座原創 3D 砲塔 & 4 種原創 3D 敵人建模工廠
+    // =========================================================================
+    async function createTowerMesh(type) {
+      const group = new THREE.Group();
+      let head = null;
+      let rotor = null;
+      let cloud = null;
+
+      if (type === 'slingshot') {
+        const base = await loadKenney('tower-round-build-a.glb');
+        base.scale.setScalar(0.84);
+        group.add(base);
+
+        head = new THREE.Group();
+        head.position.set(0, 1.05, 0);
+        const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.30, 0.10, 8), toyMat(COLORS.towerBlue, 0.58));
+        plate.castShadow = true;
+        head.add(plate);
+
+        const woodMat = toyMat(0xB89365, 0.72);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.22, 6), woodMat);
+        stem.position.y = 0.13;
+        head.add(stem);
+
+        for (const s of [-1, 1]) {
+          const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.056, 0.32, 6), woodMat);
+          fork.position.set(s * 0.13, 0.34, 0);
+          fork.rotation.z = -s * 0.42;
+          fork.castShadow = true;
+          head.add(fork);
+
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.065, 6), toyMat(COLORS.gold, 0.42, 0.26));
+          band.position.set(s * 0.19, 0.45, 0);
+          band.rotation.z = -s * 0.42;
+          head.add(band);
+        }
+        const ammo = new THREE.Mesh(new THREE.DodecahedronGeometry(0.10, 0), toyMat(COLORS.stone, 0.62));
+        ammo.position.set(0, 0.44, -0.05);
+        head.add(ammo);
+        group.add(head);
+
+      } else if (type === 'windmill') {
+        const body = await loadKenney('tower-round-build-c.glb');
+        body.scale.setScalar(0.82);
+        group.add(body);
+
+        const crystal = await loadKenney('detail-crystal.glb');
+        crystal.scale.setScalar(0.5);
+        crystal.position.set(0.26, 0.14, 0.22);
+        crystal.traverse((o) => { if (o.isMesh) o.material = toyMat(0xB8D0E4, 0.32, 0.12); });
+        group.add(crystal);
+
+        const hubGroup = new THREE.Group();
+        hubGroup.position.set(0, 1.20, 0.32);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.10, 0.20, 8), toyMat(COLORS.gold, 0.42, 0.25));
+        hub.rotation.x = Math.PI / 2;
+        hubGroup.add(hub);
+
+        rotor = new THREE.Group();
+        rotor.position.z = 0.08;
+        const sparMat = toyMat(COLORS.slate, 0.65);
+        const sailMat = toyMat(0xD7E6F2, 0.44, 0.05);
+        const trimMat = toyMat(COLORS.towerBlue, 0.55);
+        for (let i = 0; i < 4; i++) {
+          const arm = new THREE.Group();
+          arm.rotation.z = (i * Math.PI) / 2;
+          const spar = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.48, 0.028), sparMat);
+          spar.position.y = 0.24;
+          arm.add(spar);
+          const sail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.02), sailMat);
+          sail.position.set(0.075, 0.31, 0.01);
+          sail.rotation.y = 0.22;
+          arm.add(sail);
+          const tip = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.055, 0.026), trimMat);
+          tip.position.set(0.075, 0.46, 0.012);
+          tip.rotation.y = 0.22;
+          arm.add(tip);
+          rotor.add(arm);
+        }
+        hubGroup.add(rotor);
+        group.add(hubGroup);
+
+      } else if (type === 'beehive') {
+        const base = await loadKenney('tower-round-build-b.glb');
+        base.scale.setScalar(0.80);
+        group.add(base);
+
+        // 金沙層疊蜂巢圓頂
+        const hiveGroup = new THREE.Group();
+        hiveGroup.position.set(0, 1.02, 0);
+        const tiers = [
+          { y: 0.08, r: 0.30, h: 0.14, c: COLORS.gold },
+          { y: 0.22, r: 0.26, h: 0.14, c: COLORS.sand },
+          { y: 0.35, r: 0.20, h: 0.13, c: COLORS.gold },
+          { y: 0.46, r: 0.12, h: 0.10, c: COLORS.sand },
+        ];
+        for (const t of tiers) {
+          const ring = new THREE.Mesh(new THREE.CylinderGeometry(t.r * 0.92, t.r, t.h, 8), toyMat(t.c, 0.52, 0.12));
+          ring.position.y = t.y;
+          ring.castShadow = true;
+          hiveGroup.add(ring);
+        }
+        // 蜂巢小洞口
+        const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.05, 7), toyMat(COLORS.slate, 0.4));
+        hole.rotation.x = Math.PI / 2;
+        hole.position.set(0, 0.21, 0.24);
+        hiveGroup.add(hole);
+        group.add(hiveGroup);
+        head = hiveGroup;
+
+      } else if (type === 'catapult') {
+        const base = await loadKenney('tower-square-build-a.glb');
+        base.scale.setScalar(0.84);
+        group.add(base);
+
+        const cata = await loadKenney('weapon-catapult.glb');
+        cata.scale.setScalar(0.92);
+        cata.position.set(0, 0.96, 0);
+        group.add(cata);
+        head = cata;
+
+      } else if (type === 'thunder') {
+        const base = await loadKenney('tower-round-crystals.glb');
+        base.scale.setScalar(0.84);
+        group.add(base);
+
+        // 避雷針支架 + 低多邊形懸浮雷雲
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.62, 6), toyMat(COLORS.gold, 0.38, 0.35));
+        rod.position.set(0, 1.05, 0);
+        rod.castShadow = true;
+        group.add(rod);
+
+        cloud = new THREE.Group();
+        cloud.position.set(0, 1.48, 0);
+        const cloudMat = toyMat(COLORS.towerBlue, 0.56, 0.08);
+        const darkCloudMat = toyMat(COLORS.slate, 0.62, 0.08);
+        const puffs = [
+          [0, 0.04, 0, 0.24, cloudMat],
+          [-0.20, -0.02, 0.06, 0.18, darkCloudMat],
+          [0.21, -0.02, -0.04, 0.18, cloudMat],
+          [0.04, 0.0, 0.18, 0.16, darkCloudMat],
+          [-0.06, 0.0, -0.16, 0.16, cloudMat],
+        ];
+        for (const [px, py, pz, r, m] of puffs) {
+          const b = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), m);
+          b.position.set(px, py, pz);
+          b.castShadow = true;
+          cloud.add(b);
+        }
+        // 金色閃電頂尖
+        const spark = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), toyMat(COLORS.gold, 0.25, 0.3));
+        spark.position.set(0, 0.28, 0);
+        cloud.add(spark);
+        group.add(cloud);
+      }
+
+      // 升級星環群組（Lv.2 / Lv.3 顯示金色星徽）
+      const upgradeRing = new THREE.Group();
+      upgradeRing.position.set(0, 0.16, 0);
+      group.add(upgradeRing);
+
+      group.userData = { head, rotor, cloud, upgradeRing, type };
+      return group;
+    }
+
+    function updateTowerUpgradeVisual(tower) {
+      const ring = tower.mesh.userData.upgradeRing;
+      while (ring.children.length) ring.remove(ring.children[0]);
+      if (tower.level >= 2) {
+        const torus = new THREE.Mesh(
+          new THREE.TorusGeometry(0.39, 0.032, 6, 12),
+          toyMat(COLORS.gold, 0.35, 0.35)
+        );
+        torus.rotation.x = Math.PI / 2;
+        ring.add(torus);
+      }
+      if (tower.level >= 3) {
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+          const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), toyMat(COLORS.gold, 0.25, 0.35));
+          gem.position.set(Math.cos(a) * 0.40, 0.10, Math.sin(a) * 0.40);
+          ring.add(gem);
+        }
+      }
+    }
+
+    function createEnemyMesh(type) {
+      const root = new THREE.Group();
+      const bodyGroup = new THREE.Group();
+      const flashMats = [];
+
+      if (type === 'mud') {
+        const mainMat = toyMat(COLORS.enemyPurple, 0.52, 0.05);
+        const bellyMat = toyMat(0x886AB3, 0.58, 0.04);
+        flashMats.push(mainMat, bellyMat);
+
+        const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.24, 1), mainMat);
+        core.scale.set(1.12, 0.90, 1.05);
+        core.position.y = 0.21;
+        core.castShadow = true;
+        bodyGroup.add(core);
+
+        for (const [nx, ny, nz] of [[-0.17, 0.07, 0.11], [0.18, 0.07, 0.07], [0.02, 0.06, -0.18]]) {
+          const nub = new THREE.Mesh(new THREE.DodecahedronGeometry(0.095, 0), bellyMat);
+          nub.position.set(nx, ny, nz);
+          bodyGroup.add(nub);
+        }
+        const eyeDark = toyMat(COLORS.slate, 0.25);
+        const eyeGlow = toyMat(COLORS.gold, 0.3);
+        for (const sx of [-0.085, 0.085]) {
+          const eye = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), eyeDark);
+          eye.position.set(sx, 0.26, 0.22);
+          bodyGroup.add(eye);
+          const glint = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.022, 0.022), eyeGlow);
+          glint.position.set(sx + 0.012, 0.275, 0.255);
+          bodyGroup.add(glint);
+        }
+
+      } else if (type === 'beetle') {
+        const shellMat = toyMat(COLORS.enemyPurple, 0.42, 0.16);
+        const underMat = toyMat(COLORS.slate, 0.65, 0.08);
+        const spikeMat = toyMat(COLORS.gold, 0.42, 0.22);
+        const legMat = toyMat(COLORS.stone, 0.55, 0.12);
+        flashMats.push(shellMat, underMat);
+
+        const belly = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.12, 7), underMat);
+        belly.position.y = 0.11;
+        belly.scale.set(0.95, 1, 1.2);
+        belly.castShadow = true;
+        bodyGroup.add(belly);
+
+        const shell = new THREE.Mesh(new THREE.SphereGeometry(0.26, 7, 5, 0, Math.PI * 2, 0, Math.PI * 0.58), shellMat);
+        shell.position.y = 0.15;
+        shell.scale.set(0.98, 0.92, 1.24);
+        shell.castShadow = true;
+        bodyGroup.add(shell);
+
+        const spikes = [
+          [0, 0.41, 0.02, 0, 0, 0.09],
+          [-0.13, 0.34, 0.08, 0.2, 0, 0.07],
+          [0.13, 0.34, 0.08, 0.2, 0, 0.07],
+          [-0.12, 0.33, -0.14, -0.25, 0, 0.068],
+          [0.12, 0.33, -0.14, -0.25, 0, 0.068],
+        ];
+        for (const [sx, sy, sz, rx, rz, rad] of spikes) {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(rad, rad * 2.1, 5), spikeMat);
+          cone.position.set(sx, sy, sz);
+          cone.rotation.set(rx, 0, rz);
+          bodyGroup.add(cone);
+        }
+        const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11, 0), underMat);
+        head.position.set(0, 0.14, 0.29);
+        bodyGroup.add(head);
+        for (const ex of [-0.052, 0.052]) {
+          const eye = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.04), spikeMat);
+          eye.position.set(ex, 0.18, 0.37);
+          bodyGroup.add(eye);
+        }
+        for (const side of [-1, 1]) {
+          for (const lz of [-0.14, 0, 0.14]) {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.042, 0.048), legMat);
+            leg.position.set(side * 0.24, 0.05, lz);
+            leg.rotation.z = side * -0.35;
+            bodyGroup.add(leg);
+          }
+        }
+
+      } else if (type === 'plane') {
+        // 折紙風格低多邊形「紙飛機群」
+        const wingMat = toyMat(COLORS.sand, 0.52, 0.04);
+        const foldMat = toyMat(COLORS.enemyPurple, 0.48, 0.08);
+        flashMats.push(wingMat, foldMat);
+
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.56, 3), foldMat);
+        nose.rotation.x = Math.PI / 2;
+        nose.scale.set(1.55, 1, 0.34);
+        nose.castShadow = true;
+        bodyGroup.add(nose);
+
+        const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.025, 0.28), wingMat);
+        wingL.position.set(-0.14, 0.02, -0.05);
+        wingL.rotation.set(0, 0.35, 0.12);
+        wingL.castShadow = true;
+        bodyGroup.add(wingL);
+
+        const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.025, 0.28), wingMat);
+        wingR.position.set(0.14, 0.02, -0.05);
+        wingR.rotation.set(0, -0.35, -0.12);
+        wingR.castShadow = true;
+        bodyGroup.add(wingR);
+
+        const keel = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.36), foldMat);
+        keel.position.set(0, -0.05, -0.02);
+        bodyGroup.add(keel);
+        bodyGroup.position.y = 0.66;
+
+      } else if (type === 'boss') {
+        // 石頭大王（戴金冠的巨型紫晶石頭巨人）
+        const rockMat = toyMat(COLORS.stone, 0.68, 0.08);
+        const crystalMat = toyMat(COLORS.enemyPurple, 0.42, 0.18);
+        const crownMat = toyMat(COLORS.gold, 0.34, 0.35);
+        const slateMat = toyMat(COLORS.slate, 0.55);
+        flashMats.push(rockMat, crystalMat);
+
+        // 雙腳
+        for (const sx of [-0.18, 0.18]) {
+          const foot = new THREE.Mesh(new THREE.DodecahedronGeometry(0.15, 0), slateMat);
+          foot.position.set(sx, 0.13, 0);
+          foot.castShadow = true;
+          bodyGroup.add(foot);
+        }
+        // 厚實石頭身軀
+        const torso = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), rockMat);
+        torso.position.set(0, 0.50, 0);
+        torso.scale.set(1.12, 1.04, 0.94);
+        torso.castShadow = true;
+        bodyGroup.add(torso);
+
+        // 雙臂紫晶石拳
+        for (const sx of [-0.46, 0.46]) {
+          const arm = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), rockMat);
+          arm.position.set(sx, 0.44, 0.08);
+          arm.castShadow = true;
+          bodyGroup.add(arm);
+          const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.24, 5), crystalMat);
+          crystal.position.set(sx * 1.08, 0.62, 0.04);
+          crystal.rotation.z = -sx * 0.45;
+          bodyGroup.add(crystal);
+        }
+
+        // 背部紫晶
+        const backCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), crystalMat);
+        backCrystal.position.set(0, 0.72, -0.26);
+        bodyGroup.add(backCrystal);
+
+        // 發亮威風雙眼
+        for (const ex of [-0.13, 0.13]) {
+          const eye = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.065, 0.06), crownMat);
+          eye.position.set(ex, 0.58, 0.37);
+          bodyGroup.add(eye);
+        }
+
+        // 金幣黃王冠
+        const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.20, 0.12, 7), crownMat);
+        crownBase.position.set(0, 0.94, 0);
+        crownBase.castShadow = true;
+        bodyGroup.add(crownBase);
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          const pt = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.14, 4), crownMat);
+          pt.position.set(Math.cos(a) * 0.18, 1.05, Math.sin(a) * 0.18);
+          bodyGroup.add(pt);
+        }
+      }
+
+      root.add(bodyGroup);
+      root.userData = { bodyGroup, flashMats, type };
+      return root;
+    }
+
+    function createGoldCoinMesh() {
+      const g = new THREE.Group();
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 10), toyMat(COLORS.gold, 0.32, 0.38));
+      rim.rotation.x = Math.PI / 2;
+      g.add(rim);
+      const mid = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), toyMat(COLORS.sand, 0.35, 0.2));
+      mid.scale.set(1, 1, 0.55);
+      g.add(mid);
+      return g;
+    }
+
+    function createBeeMesh() {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.085, 6, 5), toyMat(COLORS.gold, 0.45));
+      body.scale.set(0.85, 0.85, 1.35);
+      g.add(body);
+      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.045, 6), toyMat(COLORS.slate, 0.5));
+      stripe.rotation.x = Math.PI / 2;
+      g.add(stripe);
+      for (const sx of [-0.08, 0.08]) {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.015, 0.06), toyMat(0xEEF4F8, 0.3));
+        wing.position.set(sx, 0.06, 0);
+        g.add(wing);
+      }
+      return g;
+    }
+
+    // 離屏渲染小型 3D 圖示（Retina 2x，供深石板面板使用）
+    const thumbUrls = {};
+    function renderThumbnail3D(model, camOffset, lookY = 0.45, fov = 34) {
+      const offRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      offRenderer.setSize(128, 128);
+      offRenderer.outputColorSpace = THREE.SRGBColorSpace;
+      offRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      offRenderer.toneMappingExposure = 1.15;
+
+      const offScene = new THREE.Scene();
+      offScene.add(new THREE.HemisphereLight(0xFFF3DF, 0x3D5A80, 1.05));
+      const key = new THREE.DirectionalLight(0xFFF3DF, 1.95);
+      key.position.set(-4, 7, 5);
+      offScene.add(key);
+
+      const clone = model.clone(true);
+      clone.position.set(0, 0, 0);
+      clone.rotation.set(0, 0.42, 0);
+      offScene.add(clone);
+
+      const offCam = new THREE.PerspectiveCamera(fov, 1, 0.1, 30);
+      offCam.position.set(...camOffset);
+      offCam.lookAt(0, lookY, 0);
+
+      offRenderer.render(offScene, offCam);
+      const url = offRenderer.domElement.toDataURL('image/png');
+      offRenderer.dispose();
+      return url;
+    }
+
+    // =========================================================================
+    // 5. 建構 10x7 桌上沙盤世界與互動點選層
+    // =========================================================================
+    const diorama = new THREE.Group();
+    scene.add(diorama);
+
+    const dynamicGroup = new THREE.Group(); // 砲塔、敵人、砲彈、特效、金幣
+    diorama.add(dynamicGroup);
+
+    const buildTileMeshes = []; // Raycaster 可點擊草地
+    const buildHighlightGroup = new THREE.Group();
+    diorama.add(buildHighlightGroup);
+    const tileHighlightMeshes = new Map(); // "gx,gz" -> mesh
+
+    let coopDividerGroup = null;
+    let rangeCircleMesh = null;
+    let castleKeepMesh = null;
+
+    async function initDioramaWorld() {
+      // 1) 深石板與沙土邊框台座
+      const plinth = new THREE.Mesh(
+        new THREE.BoxGeometry(GRID_W + 0.46, 0.36, GRID_H + 0.46),
+        toyMat(COLORS.slate, 0.78, 0.06)
+      );
+      plinth.position.set(0, -0.35, 0);
+      plinth.castShadow = true;
+      plinth.receiveShadow = true;
+      diorama.add(plinth);
+
+      const rim = new THREE.Mesh(
+        new THREE.BoxGeometry(GRID_W + 0.26, 0.14, GRID_H + 0.26),
+        toyMat(COLORS.sand, 0.72, 0.04)
+      );
+      rim.position.set(0, -0.14, 0);
+      rim.receiveShadow = true;
+      diorama.add(rim);
+
+      const shadowPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(34, 34),
+        new THREE.ShadowMaterial({ opacity: 0.22, color: COLORS.slate })
+      );
+      shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.position.y = -0.53;
+      shadowPlane.receiveShadow = true;
+      diorama.add(shadowPlane);
+
+      // 2) 地圖格（路徑 + 草地 + 隱藏點選板）
+      const pathLookup = new Map(PATH_TILES.map((p) => [`${p.gx},${p.gz}`, p]));
+      const clickPlaneGeo = new THREE.PlaneGeometry(0.96, 0.96);
+      const clickPlaneMat = new THREE.MeshBasicMaterial({ visible: false });
+      const hlGeo = new THREE.RingGeometry(0.32, 0.41, 4);
+
+      for (let gz = 0; gz < GRID_H; gz++) {
+        for (let gx = 0; gx < GRID_W; gx++) {
+          const key = `${gx},${gz}`;
+          const pSpec = pathLookup.get(key);
+          const tileObj = await loadKenney(pSpec ? pSpec.model : 'tile.glb');
+          tileObj.position.copy(gridToWorld(gx, gz, 0));
+          if (pSpec) tileObj.rotation.y = pSpec.rot;
+          diorama.add(tileObj);
+
+          // 可建草地：建立隱形點擊面 + 金色建塔提示框
+          if (!PATH_KEY_SET.has(key) && !DECOR_KEY_SET.has(key)) {
+            const hit = new THREE.Mesh(clickPlaneGeo, clickPlaneMat);
+            hit.rotation.x = -Math.PI / 2;
+            hit.position.copy(gridToWorld(gx, gz, 0.22));
+            hit.userData = { gx, gz, key };
+            diorama.add(hit);
+            buildTileMeshes.push(hit);
+
+            const hl = new THREE.Mesh(
+              hlGeo,
+              new THREE.MeshBasicMaterial({ color: COLORS.gold, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+            );
+            hl.rotation.x = -Math.PI / 2;
+            hl.rotation.z = Math.PI / 4;
+            hl.position.copy(gridToWorld(gx, gz, 0.235));
+            hl.visible = false;
+            buildHighlightGroup.add(hl);
+            tileHighlightMeshes.set(key, hl);
+          }
+        }
+      }
+
+      // 3) 樹石點綴
+      for (const dec of DECOR_TILES) {
+        const m = await loadKenney(dec.model);
+        m.position.copy(gridToWorld(dec.gx, dec.gz, 0.20));
+        m.scale.setScalar(dec.s);
+        m.rotation.y = dec.rot;
+        diorama.add(m);
+      }
+
+      // 4) 終點後方小石城主堡（裝飾地標，強化守衛目標感）
+      castleKeepMesh = new THREE.Group();
+      const keepBase = await loadKenney('tower-square-build-b.glb');
+      keepBase.scale.setScalar(0.95);
+      castleKeepMesh.add(keepBase);
+      const keepRoof = await loadKenney('tower-square-roof-a.glb');
+      keepRoof.scale.setScalar(0.95);
+      keepRoof.position.y = 0.96;
+      castleKeepMesh.add(keepRoof);
+      castleKeepMesh.position.copy(gridToWorld(9, 5, 0.20));
+      diorama.add(castleKeepMesh);
+
+      // 5) 雙人合作模式中央分界虛線（x = 0，分隔左半區 1P 與右半區 2P）
+      coopDividerGroup = new THREE.Group();
+      for (let i = 0; i < 12; i++) {
+        const dash = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, 0.04, 0.34),
+          toyMat(i % 2 === 0 ? COLORS.gold : COLORS.sand, 0.5)
+        );
+        dash.position.set(0, 0.25, -GRID_H / 2 + 0.35 + i * 0.57);
+        coopDividerGroup.add(dash);
+      }
+      coopDividerGroup.visible = false;
+      diorama.add(coopDividerGroup);
+
+      // 6) 砲塔射程圓環
+      rangeCircleMesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.94, 1.0, 48),
+        new THREE.MeshBasicMaterial({ color: COLORS.gold, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+      );
+      rangeCircleMesh.rotation.x = -Math.PI / 2;
+      rangeCircleMesh.visible = false;
+      diorama.add(rangeCircleMesh);
+
+      // 7) 預先離屏渲染 5 座塔 + 金幣 + 石頭大王 的小型 3D 圖示
+      for (const tid of TOWER_ORDER) {
+        const sample = await createTowerMesh(tid);
+        thumbUrls[tid] = renderThumbnail3D(sample, [2.0, 1.95, 2.3], 0.72, 34);
+      }
+      const coinSample = createGoldCoinMesh();
+      coinSample.rotation.y = 0.45;
+      thumbUrls.coin = renderThumbnail3D(coinSample, [0.52, 0.34, 0.70], 0, 32);
+
+      const bossSample = createEnemyMesh('boss');
+      thumbUrls.boss = renderThumbnail3D(bossSample, [1.55, 1.25, 1.85], 0.55, 34);
+
+      document.getElementById('start-emblem-img').src = thumbUrls.slingshot;
+      document.getElementById('hud-coin-img').src = thumbUrls.coin;
+      document.getElementById('boss-thumb-img').src = thumbUrls.boss;
+      document.getElementById('result-hero-img').src = thumbUrls.slingshot;
+    }
+
+    // =========================================================================
+    // 6. 遊戲狀態機與核心邏輯
+    // =========================================================================
+    const state = {
+      screen: 'start', // 'start' | 'playing' | 'ended'
+      mode: 'solo',
+      paused: false,
+      speed: 1,
+      coins: 130,
+      lives: 12,
+      maxLives: 12,
+      wave: 0,
+      totalWaves: 15,
+      waveActive: false,
+      waveQueue: [],
+      spawnTimer: 0,
+      autoWaveTimer: 0,
+      kills: 0,
+      bossActive: false,
+
+      selectedBuildP1: 'slingshot',
+      selectedBuildP2: 'windmill',
+      selectedTower: null,
+
+      towers: [],
+      towerByKey: new Map(),
+      enemies: [],
+      projectiles: [],
+      effects: [],
+      coinsPop: [],
+    };
+
+    let nextEntityId = 1;
+    let sessionToken = 0;
+    let toastTimer = null;
+
+    function showToast(msg, ms = 1800) {
+      const el = document.getElementById('toast-pill');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+    }
+
+    function clearDynamicWorld() {
+      while (dynamicGroup.children.length) dynamicGroup.remove(dynamicGroup.children[0]);
+      document.getElementById('hp-overlay').innerHTML = '';
+      state.towers = [];
+      state.towerByKey.clear();
+      state.enemies = [];
+      state.projectiles = [];
+      state.effects = [];
+      state.coinsPop = [];
+      state.selectedTower = null;
+      rangeCircleMesh.visible = false;
+      document.getElementById('inspector-card').classList.add('hidden');
+      document.getElementById('boss-banner').classList.add('hidden');
+    }
+
+    // 開始畫面背景展示（2 座示範塔 + 兩隻漫步小怪，含 sessionToken 防競態污染新局！）
+    async function populateStartDemo() {
+      const myToken = ++sessionToken;
+      clearDynamicWorld();
+      coopDividerGroup.visible = false;
+      tileHighlightMeshes.forEach((m) => { m.visible = false; });
+
+      const t1 = await createTowerMesh('slingshot');
+      const t2 = await createTowerMesh('windmill');
+      const t3 = await createTowerMesh('thunder');
+      if (myToken !== sessionToken || state.screen !== 'start') return;
+
+      t1.position.copy(gridToWorld(2, 2, 0.20));
+      dynamicGroup.add(t1);
+      state.towers.push({ id: nextEntityId++, type: 'slingshot', level: 1, gx: 2, gz: 2, mesh: t1, cd: 0, demo: true });
+
+      t2.position.copy(gridToWorld(5, 3, 0.20));
+      dynamicGroup.add(t2);
+      state.towers.push({ id: nextEntityId++, type: 'windmill', level: 1, gx: 5, gz: 3, mesh: t2, cd: 0, demo: true });
+
+      t3.position.copy(gridToWorld(7, 3, 0.20));
+      dynamicGroup.add(t3);
+      state.towers.push({ id: nextEntityId++, type: 'thunder', level: 1, gx: 7, gz: 3, mesh: t3, cd: 0, demo: true });
+
+      for (const [type, d] of [['mud', 2.5], ['beetle', 8.0], ['plane', 13.5]]) {
+        const m = createEnemyMesh(type);
+        dynamicGroup.add(m);
+        state.enemies.push({
+          id: nextEntityId++, type, mesh: m, dist: d, speed: ENEMY_DEFS[type].speed * 0.75,
+          hp: 999, maxHp: 999, slowTimer: 0, flashTimer: 0, lastFlashAt: 0, demo: true, hpEl: null,
+        });
+      }
+    }
+
+    // 建構底部建塔列 DOM（單人 1 條 / 雙人左右 2 條）
+    function renderTowerDocks() {
+      const isCoop = MODE_CFG[state.mode].coop;
+      const bottom = document.getElementById('hud-bottom');
+      bottom.classList.toggle('is-coop', isCoop);
+
+      const dockP1 = document.getElementById('dock-p1');
+      const dockP2 = document.getElementById('dock-p2');
+      dockP2.classList.toggle('hidden', !isCoop);
+      document.getElementById('coop-tag-p1').classList.toggle('hidden', !isCoop);
+      document.getElementById('coop-tag-p2').classList.toggle('hidden', !isCoop);
+
+      const buildDockHtml = (player) => {
+        const badge = isCoop
+          ? `<div class="dock-player-badge ${player === 2 ? 'p2' : ''}">${player}P</div>`
+          : '';
+        const selectedId = player === 1 ? state.selectedBuildP1 : state.selectedBuildP2;
+        const cards = TOWER_ORDER.map((tid) => {
+          const def = TOWER_DEFS[tid];
+          const isSel = selectedId === tid;
+          const cant = state.coins < def.cost;
+          return `
+            <button class="tower-btn ${isSel ? 'selected' : ''} ${cant ? 'cannot-afford' : ''}" type="button" data-player="${player}" data-tower="${tid}">
+              <img class="tower-thumb" src="${thumbUrls[tid] || ''}" alt="${def.name}" />
+              <div class="tower-btn-meta">
+                <span class="tower-btn-name">${def.name}</span>
+                <span class="tower-btn-cost num">${def.cost}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+        return badge + cards;
+      };
+
+      dockP1.innerHTML = buildDockHtml(1);
+      if (isCoop) dockP2.innerHTML = buildDockHtml(2);
+
+      document.querySelectorAll('.tower-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          audio.unlockSync();
+          audio.playSfx('click', { gain: 0.75 });
+          const p = Number(btn.dataset.player);
+          const tid = btn.dataset.tower;
+          if (p === 1) {
+            state.selectedBuildP1 = (state.selectedBuildP1 === tid) ? null : tid;
+          } else {
+            state.selectedBuildP2 = (state.selectedBuildP2 === tid) ? null : tid;
+          }
+          closeInspector();
+          refreshDockSelection();
+        });
+      });
+    }
+
+    function refreshDockSelection() {
+      const isCoop = MODE_CFG[state.mode].coop;
+      document.querySelectorAll('.tower-btn').forEach((btn) => {
+        const p = Number(btn.dataset.player);
+        const tid = btn.dataset.tower;
+        const def = TOWER_DEFS[tid];
+        const sel = p === 1 ? state.selectedBuildP1 : state.selectedBuildP2;
+        btn.classList.toggle('selected', sel === tid);
+        btn.classList.toggle('cannot-afford', state.coins < def.cost);
+      });
+
+      // 依所選砲塔亮起可建草地提示框
+      tileHighlightMeshes.forEach((mesh, key) => {
+        if (state.screen !== 'playing' || state.towerByKey.has(key)) {
+          mesh.visible = false;
+          return;
+        }
+        const gx = Number(key.split(',')[0]);
+        if (!isCoop) {
+          mesh.visible = Boolean(state.selectedBuildP1);
+        } else {
+          mesh.visible = gx <= 4 ? Boolean(state.selectedBuildP1) : Boolean(state.selectedBuildP2);
+        }
+      });
+    }
+
+    function updateHudStats() {
+      document.getElementById('hud-coins').textContent = String(state.coins);
+      document.getElementById('hud-lives').textContent = String(state.lives);
+      document.getElementById('hud-wave').textContent = `${state.wave} / ${state.totalWaves}`;
+
+      const nextBtn = document.getElementById('next-wave-btn');
+      const nextLbl = document.getElementById('next-wave-label');
+      const nextNum = state.wave + 1;
+      if (state.wave >= state.totalWaves && !state.waveActive && state.enemies.length === 0) {
+        nextBtn.classList.add('hidden');
+      } else if (state.waveActive) {
+        nextBtn.classList.add('hidden');
+      } else {
+        nextBtn.classList.remove('hidden');
+        const isNextBoss = nextNum % 5 === 0;
+        nextBtn.classList.toggle('is-boss', isNextBoss);
+        nextLbl.textContent = isNextBoss
+          ? `第 ${nextNum} 波 · 魔王`
+          : (state.wave === 0 ? '開始第 1 波' : `下一波 +15`);
+      }
+
+      refreshDockSelection();
+      if (state.selectedTower) renderInspector(state.selectedTower);
+    }
+
+    function getTowerStats(tower) {
+      const def = TOWER_DEFS[tower.type];
+      const lv = tower.level;
+      return {
+        damage: Math.round(def.damage * (1 + (lv - 1) * 0.52)),
+        range: +(def.range * (1 + (lv - 1) * 0.12)).toFixed(2),
+        cooldown: +(def.cooldown * Math.pow(0.92, lv - 1)).toFixed(2),
+        upgradeCost: lv === 1 ? Math.round(def.cost * 0.85) : (lv === 2 ? Math.round(def.cost * 1.25) : 0),
+        sellRefund: Math.round(tower.invested * 0.70),
+      };
+    }
+
+    function selectTower(tower) {
+      state.selectedTower = tower;
+      const stats = getTowerStats(tower);
+      rangeCircleMesh.position.copy(gridToWorld(tower.gx, tower.gz, 0.25));
+      rangeCircleMesh.scale.setScalar(stats.range);
+      rangeCircleMesh.visible = true;
+      renderInspector(tower);
+    }
+
+    function renderInspector(tower) {
+      const def = TOWER_DEFS[tower.type];
+      const stats = getTowerStats(tower);
+      document.getElementById('insp-img').src = thumbUrls[tower.type] || '';
+      document.getElementById('insp-title').textContent = `${def.name} Lv.${tower.level}`;
+      document.getElementById('insp-stats').textContent = `傷害 ${stats.damage} · 射程 ${stats.range}`;
+
+      const upBtn = document.getElementById('insp-upgrade-btn');
+      const upLbl = document.getElementById('insp-upgrade-label');
+      const upCost = document.getElementById('insp-upgrade-cost');
+      if (tower.level >= 3) {
+        upLbl.textContent = '已滿級';
+        upCost.textContent = 'MAX';
+        upBtn.disabled = true;
+      } else {
+        upLbl.textContent = `升至 Lv.${tower.level + 1}`;
+        upCost.textContent = String(stats.upgradeCost);
+        upBtn.disabled = state.coins < stats.upgradeCost;
+      }
+      document.getElementById('insp-sell-refund').textContent = `+${stats.sellRefund}`;
+      document.getElementById('inspector-card').classList.remove('hidden');
+    }
+
+    function closeInspector() {
+      state.selectedTower = null;
+      rangeCircleMesh.visible = false;
+      document.getElementById('inspector-card').classList.add('hidden');
+    }
+
+    async function placeTowerAt(gx, gz, type) {
+      const key = `${gx},${gz}`;
+      if (state.towerByKey.has(key)) return false;
+      const def = TOWER_DEFS[type];
+      if (!def) return false;
+      if (state.coins < def.cost) {
+        showToast('金幣不足，擊退小怪可獲得金幣');
+        return false;
+      }
+      state.coins -= def.cost;
+      const mesh = await createTowerMesh(type);
+      const pos = gridToWorld(gx, gz, 0.20);
+      mesh.position.copy(pos);
+      mesh.scale.setScalar(0.01);
+      dynamicGroup.add(mesh);
+
+      const tower = {
+        id: nextEntityId++,
+        type,
+        level: 1,
+        invested: def.cost,
+        gx,
+        gz,
+        key,
+        mesh,
+        cd: 0.2,
+        popIn: 0,
+        owner: gx <= 4 ? 1 : 2,
+      };
+      state.towers.push(tower);
+      state.towerByKey.set(key, tower);
+      audio.playSfx('build', { gain: 0.9 });
+      updateHudStats();
+      return true;
+    }
+
+    function upgradeSelectedTower() {
+      const t = state.selectedTower;
+      if (!t || t.level >= 3) return;
+      const stats = getTowerStats(t);
+      if (state.coins < stats.upgradeCost) {
+        showToast('金幣不足');
+        return;
+      }
+      state.coins -= stats.upgradeCost;
+      t.invested += stats.upgradeCost;
+      t.level += 1;
+      t.popIn = 0.25;
+      updateTowerUpgradeVisual(t);
+      audio.playSfx('upgrade', { gain: 0.9, rate: 1.0 + (t.level - 2) * 0.14 });
+      showToast(`${TOWER_DEFS[t.type].name} 升級至 Lv.${t.level}！`);
+      selectTower(t);
+      updateHudStats();
+    }
+
+    function sellSelectedTower() {
+      const t = state.selectedTower;
+      if (!t) return;
+      const stats = getTowerStats(t);
+      state.coins += stats.sellRefund;
+      dynamicGroup.remove(t.mesh);
+      state.towerByKey.delete(t.key);
+      state.towers = state.towers.filter((x) => x.id !== t.id);
+      audio.playSfx('coin', { gain: 0.85 });
+      closeInspector();
+      updateHudStats();
+    }
+
+    // =========================================================================
+    // 7. 波次與戰鬥模擬（拋物線、閃白、掉金幣、雙 BGM 切換）
+    // =========================================================================
+    function startNextWave(manualEarly = false) {
+      if (state.screen !== 'playing' || state.waveActive || state.wave >= state.totalWaves) return;
+      if (manualEarly && state.wave > 0) {
+        state.coins += 15;
+        audio.playSfx('coin', { gain: 0.8 });
+      }
+      state.wave += 1;
+      state.waveActive = true;
+      state.waveQueue = buildWavePlan(state.wave);
+      state.spawnTimer = 0.25;
+      state.autoWaveTimer = 0;
+
+      const isBossWave = state.wave % 5 === 0;
+      state.bossActive = isBossWave;
+      if (isBossWave) {
+        audio.switchBgm('boss');
+        audio.playSfx('boss', { gain: 0.95 });
+        showToast(`第 ${state.wave} 波 · 石頭大王來襲！`, 2400);
+      } else {
+        audio.switchBgm('main');
+        audio.playSfx('click', { gain: 0.8 });
+        showToast(`第 ${state.wave} 波開始！`, 1500);
+      }
+      updateHudStats();
+    }
+
+    function spawnEnemy(type) {
+      const def = ENEMY_DEFS[type];
+      const cfg = MODE_CFG[state.mode];
+      const waveScale = 1 + (state.wave - 1) * 0.19;
+      const maxHp = Math.round(def.hp * cfg.hpMul * (def.boss ? (1 + Math.floor((state.wave - 1) / 5) * 0.85) : waveScale));
+
+      const mesh = createEnemyMesh(type);
+      const { pos } = samplePathAtDist(0);
+      mesh.position.copy(pos);
+      dynamicGroup.add(mesh);
+
+      const hpEl = document.createElement('div');
+      hpEl.className = 'enemy-hp hidden';
+      hpEl.innerHTML = '<div class="enemy-hp-fill"></div>';
+      document.getElementById('hp-overlay').appendChild(hpEl);
+
+      state.enemies.push({
+        id: nextEntityId++,
+        type,
+        mesh,
+        dist: 0,
+        speed: def.speed * (state.mode === 'relaxed' ? 0.88 : 1.0),
+        hp: maxHp,
+        maxHp,
+        reward: def.reward,
+        livesCost: def.livesCost,
+        flying: def.flying,
+        boss: def.boss,
+        slowTimer: 0,
+        slowFactor: 1,
+        flashTimer: 0,
+        lastFlashAt: 0,
+        hpEl,
+      });
+    }
+
+    function spawnCoinPop(pos, amount) {
+      const mesh = createGoldCoinMesh();
+      mesh.position.copy(pos).add(new THREE.Vector3(0, 0.35, 0));
+      dynamicGroup.add(mesh);
+      state.coinsPop.push({ mesh, age: 0, maxAge: 0.85, startY: mesh.position.y });
+      state.coins += amount;
+    }
+
+    function damageEnemy(enemy, dmg, nowSec) {
+      if (enemy.hp <= 0) return;
+      enemy.hp -= dmg;
+      // 節流閃白：每隻敵人閃爍間隔至少 0.38s（嚴格低於每秒 3 次！）
+      if (nowSec - enemy.lastFlashAt >= 0.38) {
+        enemy.lastFlashAt = nowSec;
+        enemy.flashTimer = 0.11;
+        for (const m of enemy.mesh.userData.flashMats) {
+          m.emissive.setHex(0xFFFFFF);
+          m.emissiveIntensity = 0.85;
+        }
+      }
+      if (enemy.hp <= 0) {
+        state.kills += 1;
+        spawnCoinPop(enemy.mesh.position, enemy.reward);
+        audio.playSfx('coin', { gain: 0.72, rate: 0.95 + Math.random() * 0.15 });
+        dynamicGroup.remove(enemy.mesh);
+        if (enemy.hpEl) enemy.hpEl.remove();
+        updateHudStats();
+      }
+    }
+
+    function spawnRingEffect(pos, colorHex, maxRadius, duration = 0.42) {
+      const mesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.18, 0.32, 20),
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.82, side: THREE.DoubleSide })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.set(pos.x, 0.28, pos.z);
+      dynamicGroup.add(mesh);
+      state.effects.push({ kind: 'ring', mesh, age: 0, duration, maxRadius });
+    }
+
+    function spawnLightningArc(pA, pB) {
+      const pts = [];
+      const steps = 5;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const p = new THREE.Vector3().lerpVectors(pA, pB, u);
+        if (i > 0 && i < steps) {
+          p.x += (Math.random() - 0.5) * 0.26;
+          p.y += (Math.random() - 0.5) * 0.22 + 0.1;
+          p.z += (Math.random() - 0.5) * 0.26;
+        }
+        pts.push(p);
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: COLORS.gold, transparent: true, opacity: 0.95 }));
+      dynamicGroup.add(line);
+      state.effects.push({ kind: 'line', mesh: line, age: 0, duration: 0.20 });
+    }
+
+    function fireTower(tower, target, nowSec) {
+      const def = TOWER_DEFS[tower.type];
+      const stats = getTowerStats(tower);
+      const origin = gridToWorld(tower.gx, tower.gz, 1.45);
+      audio.playSfx(def.sfxFire, { gain: 0.55, rate: 0.92 + Math.random() * 0.16 });
+
+      if (def.kind === 'parabola' || def.kind === 'catapult') {
+        const isBoulder = def.kind === 'catapult';
+        const projMesh = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(isBoulder ? 0.16 : 0.10, 0),
+          toyMat(COLORS.stone, 0.62)
+        );
+        projMesh.castShadow = true;
+        projMesh.position.copy(origin);
+        dynamicGroup.add(projMesh);
+
+        state.projectiles.push({
+          kind: def.kind,
+          mesh: projMesh,
+          start: origin,
+          end: target.mesh.position.clone().add(new THREE.Vector3(0, target.flying ? 0.68 : 0.24, 0)),
+          target,
+          damage: stats.damage,
+          splashR: isBoulder ? def.splashR * (1 + (tower.level - 1) * 0.15) : 0,
+          sfxHit: def.sfxHit,
+          progress: 0,
+          duration: isBoulder ? 0.64 : 0.44,
+          peak: isBoulder ? 1.55 : 0.95,
+        });
+
+      } else if (def.kind === 'frost') {
+        // 冰霧風車範圍冰霜衝擊波
+        spawnRingEffect(gridToWorld(tower.gx, tower.gz, 0.28), 0xB8D0E4, stats.range, 0.48);
+        const tPos = gridToWorld(tower.gx, tower.gz, 0);
+        for (const en of state.enemies) {
+          if (en.hp <= 0) continue;
+          const d = Math.hypot(en.mesh.position.x - tPos.x, en.mesh.position.z - tPos.z);
+          if (d <= stats.range + 0.15) {
+            en.slowFactor = Math.min(en.slowFactor, def.slowFactor);
+            en.slowTimer = Math.max(en.slowTimer, def.slowDur + (tower.level - 1) * 0.6);
+            damageEnemy(en, stats.damage, nowSec);
+          }
+        }
+
+      } else if (def.kind === 'homing') {
+        // 蜂巢塔：發射可愛追蹤小蜜蜂（Lv.3 雙發！）
+        const count = tower.level >= 3 ? 2 : 1;
+        for (let k = 0; k < count; k++) {
+          const bee = createBeeMesh();
+          bee.position.copy(origin).add(new THREE.Vector3((k - (count - 1) * 0.5) * 0.25, 0.05, 0));
+          dynamicGroup.add(bee);
+          state.projectiles.push({
+            kind: 'homing',
+            mesh: bee,
+            target,
+            damage: Math.round(stats.damage * (target.flying ? def.airBonus : 1)),
+            speed: 5.8,
+            sfxHit: def.sfxHit,
+          });
+        }
+
+      } else if (def.kind === 'chain') {
+        // 雷雲塔：閃電鏈彈跳攻擊
+        const maxJumps = def.chainCount + (tower.level - 1);
+        const hitSet = new Set();
+        let cur = target;
+        let prevPt = origin.clone().add(new THREE.Vector3(0, 0.15, 0));
+
+        for (let j = 0; j < maxJumps && cur; j++) {
+          hitSet.add(cur.id);
+          const curPt = cur.mesh.position.clone().add(new THREE.Vector3(0, cur.flying ? 0.70 : 0.32, 0));
+          spawnLightningArc(prevPt, curPt);
+          damageEnemy(cur, Math.round(stats.damage * Math.pow(0.84, j)), nowSec);
+          prevPt = curPt;
+
+          // 找下一個最近未命中敵人
+          let best = null;
+          let bestD = 2.35;
+          for (const cand of state.enemies) {
+            if (cand.hp <= 0 || hitSet.has(cand.id)) continue;
+            const dd = Math.hypot(cand.mesh.position.x - cur.mesh.position.x, cand.mesh.position.z - cur.mesh.position.z);
+            if (dd < bestD) { bestD = dd; best = cand; }
+          }
+          cur = best;
+        }
+      }
+    }
+
+    function finishGame(victory) {
+      state.screen = 'ended';
+      state.paused = false;
+      closeInspector();
+      audio.switchBgm('main');
+      audio.playSfx(victory ? 'upgrade' : 'boss', { gain: 0.95 });
+
+      const prev = loadSave();
+      const bestWave = Math.max(Number(prev.bestWave || 0), state.wave);
+      const wins = Number(prev.wins || 0) + (victory ? 1 : 0);
+      writeSave({ bestWave, wins });
+      updateStartRecordBadge();
+
+      document.getElementById('result-title').textContent = victory ? '守衛成功' : '城堡失守';
+      document.getElementById('result-sub').textContent = victory
+        ? '太棒了！你成功擊退石頭大王，守護了小石城！'
+        : '怪物突破了防線，調整砲塔陣型再試一次吧！';
+      document.getElementById('result-hero-img').src = victory ? thumbUrls.slingshot : thumbUrls.boss;
+      document.getElementById('result-waves').textContent = `${state.wave} / ${state.totalWaves}`;
+      document.getElementById('result-kills').textContent = String(state.kills);
+      document.getElementById('result-modal').classList.remove('hidden');
+    }
+
+    function stepSimulation(dt, nowSec) {
+      if (state.screen === 'start') {
+        // 開始畫面展示微動畫
+        for (const t of state.towers) {
+          if (t.mesh.userData.rotor) t.mesh.userData.rotor.rotation.z -= dt * 1.6;
+          if (t.mesh.userData.cloud) t.mesh.userData.cloud.position.y = 1.48 + Math.sin(nowSec * 2.2) * 0.06;
+        }
+        for (const en of state.enemies) {
+          en.dist = (en.dist + en.speed * dt) % (TOTAL_PATH_LEN - 0.3);
+          const { pos, dir } = samplePathAtDist(en.dist);
+          en.mesh.position.copy(pos);
+          en.mesh.rotation.y = Math.atan2(dir.x, dir.z);
+          const hop = Math.abs(Math.sin(nowSec * 5.2 + en.id));
+          if (en.type === 'mud') en.mesh.userData.bodyGroup.position.y = hop * 0.14;
+          else if (en.type === 'plane') en.mesh.userData.bodyGroup.position.y = 0.68 + Math.sin(nowSec * 3.5 + en.id) * 0.08;
+        }
+        return;
+      }
+
+      if (state.screen !== 'playing' || state.paused) return;
+      const simDt = dt * state.speed;
+
+      // 1) 波次生成
+      if (state.waveActive && state.waveQueue.length > 0) {
+        state.spawnTimer -= simDt;
+        if (state.spawnTimer <= 0) {
+          const next = state.waveQueue.shift();
+          spawnEnemy(next.type);
+          state.spawnTimer = next.delay;
+        }
+      }
+
+      // 2) 敵人移動與動畫
+      let activeBoss = null;
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const en = state.enemies[i];
+        if (en.hp <= 0) {
+          state.enemies.splice(i, 1);
+          continue;
+        }
+        if (en.slowTimer > 0) {
+          en.slowTimer -= simDt;
+          if (en.slowTimer <= 0) en.slowFactor = 1;
+        }
+        if (en.flashTimer > 0) {
+          en.flashTimer -= dt;
+          if (en.flashTimer <= 0) {
+            for (const m of en.mesh.userData.flashMats) {
+              m.emissive.setHex(0x000000);
+              m.emissiveIntensity = 0;
+            }
+          }
+        }
+
+        en.dist += en.speed * en.slowFactor * simDt;
+        if (en.dist >= TOTAL_PATH_LEN) {
+          // 敵人抵達城堡！
+          state.lives = Math.max(0, state.lives - en.livesCost);
+          audio.playSfx('boss', { gain: 0.85 });
+          dynamicGroup.remove(en.mesh);
+          if (en.hpEl) en.hpEl.remove();
+          state.enemies.splice(i, 1);
+          updateHudStats();
+          if (state.lives <= 0) {
+            finishGame(false);
+            return;
+          }
+          continue;
+        }
+
+        const { pos, dir } = samplePathAtDist(en.dist);
+        en.mesh.position.copy(pos);
+        en.mesh.rotation.y = Math.atan2(dir.x, dir.z);
+
+        const hop = Math.abs(Math.sin(nowSec * 5.6 * en.slowFactor + en.id));
+        const bg = en.mesh.userData.bodyGroup;
+        if (en.type === 'mud') {
+          bg.position.y = hop * 0.14;
+          bg.scale.set(1 + (1 - hop) * 0.1, 0.9 + hop * 0.15, 1 + (1 - hop) * 0.1);
+        } else if (en.type === 'beetle') {
+          bg.position.y = hop * 0.04;
+          bg.rotation.z = Math.sin(nowSec * 10 + en.id) * 0.07;
+        } else if (en.type === 'plane') {
+          bg.position.y = 0.68 + Math.sin(nowSec * 4.2 + en.id) * 0.08;
+          bg.rotation.z = Math.sin(nowSec * 3.1 + en.id) * 0.16;
+        } else if (en.type === 'boss') {
+          bg.position.y = hop * 0.09;
+          activeBoss = en;
+        }
+      }
+
+      // 魔王血條更新
+      const bossBanner = document.getElementById('boss-banner');
+      if (activeBoss) {
+        bossBanner.classList.remove('hidden');
+        const pct = Math.max(0, Math.min(100, (activeBoss.hp / activeBoss.maxHp) * 100));
+        document.getElementById('boss-hp-fill').style.width = `${pct}%`;
+        document.getElementById('boss-hp-num').textContent = `${Math.max(0, Math.ceil(activeBoss.hp))} / ${activeBoss.maxHp}`;
+      } else {
+        bossBanner.classList.add('hidden');
+      }
+
+      // 3) 砲塔瞄準與射擊
+      for (const t of state.towers) {
+        if (t.popIn < 1) {
+          t.popIn = Math.min(1, t.popIn + dt * 5.2);
+          const s = 0.65 + Math.sin(t.popIn * Math.PI * 0.5) * 0.35;
+          t.mesh.scale.setScalar(s);
+        }
+        if (t.mesh.userData.rotor) t.mesh.userData.rotor.rotation.z -= simDt * (2.0 + t.level * 0.45);
+        if (t.mesh.userData.cloud) t.mesh.userData.cloud.position.y = 1.48 + Math.sin(nowSec * 2.6 + t.id) * 0.06;
+
+        t.cd -= simDt;
+        const stats = getTowerStats(t);
+        const tPos = gridToWorld(t.gx, t.gz, 0);
+
+        // 索敵：射程內走得最前面的敵人
+        let best = null;
+        let bestDist = -1;
+        for (const en of state.enemies) {
+          if (en.hp <= 0) continue;
+          const d = Math.hypot(en.mesh.position.x - tPos.x, en.mesh.position.z - tPos.z);
+          if (d <= stats.range && en.dist > bestDist) {
+            bestDist = en.dist;
+            best = en;
+          }
+        }
+        if (best && t.mesh.userData.head) {
+          const dx = best.mesh.position.x - tPos.x;
+          const dz = best.mesh.position.z - tPos.z;
+          t.mesh.userData.head.rotation.y = Math.atan2(dx, dz);
+        }
+        if (best && t.cd <= 0) {
+          t.cd = stats.cooldown;
+          fireTower(t, best, nowSec);
+        }
+      }
+
+      // 4) 拋物線石彈 & 追蹤小蜜蜂更新
+      for (let i = state.projectiles.length - 1; i >= 0; i--) {
+        const p = state.projectiles[i];
+        if (p.kind === 'homing') {
+          if (!p.target || p.target.hp <= 0) {
+            dynamicGroup.remove(p.mesh);
+            state.projectiles.splice(i, 1);
+            continue;
+          }
+          const goal = p.target.mesh.position.clone().add(new THREE.Vector3(0, p.target.flying ? 0.68 : 0.28, 0));
+          const delta = goal.clone().sub(p.mesh.position);
+          const dist = delta.length();
+          if (dist <= p.speed * simDt + 0.14) {
+            damageEnemy(p.target, p.damage, nowSec);
+            dynamicGroup.remove(p.mesh);
+            state.projectiles.splice(i, 1);
+          } else {
+            delta.normalize();
+            p.mesh.position.addScaledVector(delta, p.speed * simDt);
+            p.mesh.rotation.y = Math.atan2(delta.x, delta.z);
+          }
+        } else {
+          // 拋物線石彈 / 投石車巨石
+          if (p.target && p.target.hp > 0 && p.progress < 0.72) {
+            p.end.copy(p.target.mesh.position).add(new THREE.Vector3(0, p.target.flying ? 0.68 : 0.24, 0));
+          }
+          p.progress += simDt / p.duration;
+          if (p.progress >= 1) {
+            audio.playSfx(p.sfxHit, { gain: p.splashR > 0 ? 0.72 : 0.45, rate: 0.9 + Math.random() * 0.18 });
+            if (p.splashR > 0) {
+              spawnRingEffect(p.end, COLORS.sand, p.splashR, 0.36);
+              for (const en of state.enemies) {
+                if (en.hp <= 0) continue;
+                const d = Math.hypot(en.mesh.position.x - p.end.x, en.mesh.position.z - p.end.z);
+                if (d <= p.splashR) damageEnemy(en, p.damage, nowSec);
+              }
+            } else if (p.target && p.target.hp > 0) {
+              damageEnemy(p.target, p.damage, nowSec);
+            }
+            dynamicGroup.remove(p.mesh);
+            state.projectiles.splice(i, 1);
+          } else {
+            const u = p.progress;
+            p.mesh.position.lerpVectors(p.start, p.end, u);
+            p.mesh.position.y += Math.sin(u * Math.PI) * p.peak;
+            p.mesh.rotation.x += simDt * 7;
+            p.mesh.rotation.y += simDt * 5;
+          }
+        }
+      }
+
+      // 5) 環形特效 & 閃電線清理
+      for (let i = state.effects.length - 1; i >= 0; i--) {
+        const fx = state.effects[i];
+        fx.age += simDt;
+        const u = fx.age / fx.duration;
+        if (u >= 1) {
+          dynamicGroup.remove(fx.mesh);
+          fx.mesh.geometry.dispose();
+          state.effects.splice(i, 1);
+        } else if (fx.kind === 'ring') {
+          fx.mesh.scale.setScalar(0.4 + u * (fx.maxRadius / 0.32));
+          fx.mesh.material.opacity = (1 - u) * 0.78;
+        } else if (fx.kind === 'line') {
+          fx.mesh.material.opacity = (1 - u);
+        }
+      }
+
+      // 6) 掉金幣旋轉跳起
+      for (let i = state.coinsPop.length - 1; i >= 0; i--) {
+        const c = state.coinsPop[i];
+        c.age += dt;
+        const u = c.age / c.maxAge;
+        if (u >= 1) {
+          dynamicGroup.remove(c.mesh);
+          state.coinsPop.splice(i, 1);
+        } else {
+          c.mesh.position.y = c.startY + Math.sin(u * Math.PI) * 0.72 + u * 0.25;
+          c.mesh.rotation.y += dt * 8.5;
+          c.mesh.scale.setScalar(u < 0.7 ? 1 : Math.max(0.01, (1 - u) / 0.3));
+        }
+      }
+
+      // 7) 判斷波次結束與通關勝利
+      if (state.waveActive && state.waveQueue.length === 0 && state.enemies.length === 0) {
+        state.waveActive = false;
+        const bonus = 24 + state.wave * 6;
+        state.coins += bonus;
+        audio.playSfx('upgrade', { gain: 0.75 });
+        if (state.bossActive) {
+          state.bossActive = false;
+          audio.switchBgm('main');
+        }
+        const prev = loadSave();
+        if (state.wave > Number(prev.bestWave || 0)) {
+          writeSave({ bestWave: state.wave });
+          updateStartRecordBadge();
+        }
+        if (state.wave >= state.totalWaves) {
+          finishGame(true);
+          return;
+        }
+        showToast(`第 ${state.wave} 波過關！獎勵 +${bonus} 金幣`, 2000);
+        updateHudStats();
+      }
+    }
+
+    // 投影敵人 2D 迷你血條
+    const projVec = new THREE.Vector3();
+    function syncEnemyHpBars() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      for (const en of state.enemies) {
+        if (!en.hpEl) continue;
+        if (en.hp >= en.maxHp || en.boss || en.hp <= 0) {
+          en.hpEl.classList.add('hidden');
+          continue;
+        }
+        projVec.copy(en.mesh.position);
+        projVec.y += en.flying ? 1.05 : 0.68;
+        projVec.project(camera);
+        const sx = (projVec.x * 0.5 + 0.5) * w;
+        const sy = (-projVec.y * 0.5 + 0.5) * h;
+        en.hpEl.classList.remove('hidden');
+        en.hpEl.classList.toggle('is-slow', en.slowTimer > 0);
+        en.hpEl.style.left = `${sx}px`;
+        en.hpEl.style.top = `${sy}px`;
+        en.hpEl.firstElementChild.style.width = `${Math.max(0, (en.hp / en.maxHp) * 100)}%`;
+      }
+    }
+
+    // =========================================================================
+    // 8. 互動事件（點擊建塔/選塔、兩指縮放、暫停與 visibilitychange）
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const activePointers = new Map();
+    let lastPinchDist = null;
+    let pointerDownPt = null;
+    let didPinch = false;
+
+    function handleBoardTap(clientX, clientY) {
+      if (state.screen !== 'playing' || state.paused) return;
+      const rect = canvas.getBoundingClientRect();
+      ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+
+      const hits = raycaster.intersectObjects(buildTileMeshes, false);
+      if (hits.length === 0) {
+        closeInspector();
+        return;
+      }
+      const { gx, gz, key } = hits[0].object.userData;
+      const existing = state.towerByKey.get(key);
+      if (existing) {
+        audio.playSfx('click', { gain: 0.7 });
+        selectTower(existing);
+        return;
+      }
+
+      const isCoop = MODE_CFG[state.mode].coop;
+      const chosenType = !isCoop
+        ? state.selectedBuildP1
+        : (gx <= 4 ? state.selectedBuildP1 : state.selectedBuildP2);
+
+      if (!chosenType) {
+        showToast(isCoop ? (gx <= 4 ? '1P 請先點下方選一座塔' : '2P 請先點下方選一座塔') : '請先在下方選擇要建的砲塔');
+        return;
+      }
+      placeTowerAt(gx, gz, chosenType);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) {
+        pointerDownPt = { x: e.clientX, y: e.clientY };
+        didPinch = false;
+      } else if (activePointers.size === 2) {
+        didPinch = true;
+        const pts = [...activePointers.values()];
+        lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 2) {
+        didPinch = true;
+        const pts = [...activePointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (lastPinchDist !== null) {
+          targetZoomDist = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoomDist + (lastPinchDist - dist) * 0.03));
+        }
+        lastPinchDist = dist;
+      }
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) lastPinchDist = null;
+      if (!didPinch && pointerDownPt && Math.hypot(e.clientX - pointerDownPt.x, e.clientY - pointerDownPt.y) < 18) {
+        handleBoardTap(e.clientX, e.clientY);
+      }
+      if (activePointers.size === 0) pointerDownPt = null;
+    });
+
+    canvas.addEventListener('pointercancel', (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) lastPinchDist = null;
+      pointerDownPt = null;
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      targetZoomDist = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoomDist + e.deltaY * 0.01));
+    }, { passive: false });
+
+    // =========================================================================
+    // 9. UI 控制與流程切換
+    // =========================================================================
+    function startSession(mode) {
+      sessionToken += 1;
+      const cfg = MODE_CFG[mode] || MODE_CFG.solo;
+      state.mode = mode;
+      state.screen = 'playing';
+      state.paused = false;
+      state.speed = 1;
+      state.coins = cfg.startCoins;
+      state.lives = cfg.lives;
+      state.maxLives = cfg.lives;
+      state.wave = 0;
+      state.totalWaves = cfg.totalWaves;
+      state.waveActive = false;
+      state.waveQueue = [];
+      state.kills = 0;
+      state.bossActive = false;
+      state.selectedBuildP1 = 'slingshot';
+      state.selectedBuildP2 = 'windmill';
+
+      clearDynamicWorld();
+      coopDividerGroup.visible = cfg.coop;
+      document.getElementById('speed-btn').textContent = '1X';
+      document.getElementById('speed-btn').classList.remove('is-active');
+      document.getElementById('pause-modal').classList.add('hidden');
+      document.getElementById('result-modal').classList.add('hidden');
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('game-hud').classList.remove('hidden');
+
+      renderTowerDocks();
+      updateHudStats();
+      audio.startBgm('main');
+      showToast(cfg.coop ? '1P 管左半區、2P 管右半區，點擊草地建塔！' : '點擊草地建造小石塔，準備好按開始第 1 波！', 2400);
+    }
+
+    function returnToMenu() {
+      state.screen = 'start';
+      state.paused = false;
+      document.getElementById('pause-modal').classList.add('hidden');
+      document.getElementById('result-modal').classList.add('hidden');
+      document.getElementById('game-hud').classList.add('hidden');
+      document.getElementById('start-overlay').classList.remove('hidden');
+      audio.stopBgm();
+      populateStartDemo();
+    }
+
+    function setPaused(p) {
+      if (state.screen !== 'playing') return;
+      state.paused = p;
+      document.getElementById('pause-modal').classList.toggle('hidden', !p);
+      if (p) audio.suspendForBackground();
+      else audio.resumeFromBackground();
+    }
+
+    // 選擇模式
+    document.querySelectorAll('.mode-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        state.mode = card.dataset.mode;
+        document.querySelectorAll('.mode-card').forEach((c) => {
+          const active = c === card;
+          c.classList.toggle('active', active);
+          c.setAttribute('aria-checked', String(active));
+        });
+        if (audio.unlocked) audio.playSfx('click', { gain: 0.7 });
+      });
+    });
+
+    // 開始按鈕（第一行同步解鎖聲音，嚴格相容 iPad Safari）
+    let startingLock = false;
+    document.getElementById('start-play-btn').addEventListener('click', async () => {
+      audio.unlockSync();
+      if (startingLock) return;
+      startingLock = true;
+      const btn = document.getElementById('start-play-btn');
+      const lbl = document.getElementById('start-play-label');
+      if (!audio.sfxReady) {
+        btn.classList.add('is-loading');
+        lbl.textContent = '準備中';
+        await Promise.race([audio.waitForSfxReady(), new Promise((r) => setTimeout(r, 2500))]);
+        btn.classList.remove('is-loading');
+        lbl.textContent = '開始守衛';
+      }
+      audio.playSfx('click', { gain: 0.8 });
+      startingLock = false;
+      startSession(state.mode);
+    });
+
+    // 音樂／音效雙開關
+    ['start-bgm-btn', 'hud-bgm-btn'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        audio.unlockSync();
+        audio.toggleBgm();
+        syncAudioButtons();
+        audio.playSfx('click', { gain: 0.65 });
+      });
+    });
+    ['start-sfx-btn', 'hud-sfx-btn'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => {
+        audio.unlockSync();
+        audio.toggleSfx();
+        syncAudioButtons();
+        if (audio.sfxEnabled) audio.playSfx('click', { gain: 0.7 });
+      });
+    });
+
+    document.getElementById('next-wave-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      startNextWave(true);
+    });
+    document.getElementById('speed-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      state.speed = state.speed === 1 ? 2 : 1;
+      const btn = document.getElementById('speed-btn');
+      btn.textContent = `${state.speed}X`;
+      btn.classList.toggle('is-active', state.speed === 2);
+      audio.playSfx('click', { gain: 0.7 });
+    });
+    document.getElementById('zoom-in-btn').addEventListener('click', () => {
+      targetZoomDist = Math.max(MIN_ZOOM, targetZoomDist - 1.6);
+    });
+    document.getElementById('zoom-out-btn').addEventListener('click', () => {
+      targetZoomDist = Math.min(MAX_ZOOM, targetZoomDist + 1.6);
+    });
+    document.getElementById('hud-home-btn').addEventListener('click', () => {
+      audio.playSfx('click', { gain: 0.7 });
+      setPaused(true);
+    });
+    document.getElementById('hud-pause-btn').addEventListener('click', () => {
+      audio.playSfx('click', { gain: 0.7 });
+      setPaused(true);
+    });
+    document.getElementById('pause-resume-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      audio.playSfx('click', { gain: 0.7 });
+      setPaused(false);
+    });
+    document.getElementById('pause-restart-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      audio.playSfx('click', { gain: 0.7 });
+      startSession(state.mode);
+    });
+    document.getElementById('pause-menu-btn').addEventListener('click', () => {
+      audio.playSfx('click', { gain: 0.7 });
+      returnToMenu();
+    });
+    document.getElementById('result-replay-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      audio.playSfx('click', { gain: 0.75 });
+      startSession(state.mode);
+    });
+    document.getElementById('result-menu-btn').addEventListener('click', () => {
+      audio.playSfx('click', { gain: 0.7 });
+      returnToMenu();
+    });
+
+    document.getElementById('insp-upgrade-btn').addEventListener('click', upgradeSelectedTower);
+    document.getElementById('insp-sell-btn').addEventListener('click', sellSelectedTower);
+    document.getElementById('insp-close-btn').addEventListener('click', closeInspector);
+
+    // 切背景自動暫停，切回頁面自動恢復 AudioContext
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (state.screen === 'playing' && !state.paused) setPaused(true);
+        else audio.suspendForBackground();
+      } else {
+        if (!state.paused) audio.resumeFromBackground();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      targetZoomDist = defaultZoomForViewport();
+    });
+
+    // =========================================================================
+    // 10. 主渲染迴圈與啟動
+    // =========================================================================
+    let lastFrameMs = performance.now();
+    function loop(nowMs) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (nowMs - lastFrameMs) / 1000);
+      lastFrameMs = nowMs;
+
+      zoomDist += (targetZoomDist - zoomDist) * Math.min(1, dt * 10);
+      updateCameraPos();
+      stepSimulation(dt, nowMs / 1000);
+      syncEnemyHpBars();
+      renderer.render(scene, camera);
+    }
+
+    // 唯讀驗收檢查點
+    window.__TOWERS_DEBUG = {
+      get state() { return state; },
+      get audio() { return audio; },
+      placeTowerAt,
+      startNextWave,
+      spawnEnemy,
+      upgradeSelectedTower,
+      sellSelectedTower,
+      selectTower,
+      stepSimulation,
+      TOWER_DEFS,
+      ENEMY_DEFS,
+    };
+
+    initDioramaWorld().then(async () => {
+      await populateStartDemo();
+      window.__TOWERS_READY = true;
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>

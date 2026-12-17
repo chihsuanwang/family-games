@@ -347,6 +347,26 @@
     </header>
 
     <section class="grid" aria-label="遊戲列表">
+      <!-- 新遊戲：小石塔守衛隊 -->
+      <a href="towers.html" class="card">
+        <div class="card-banner" style="background: url('assets/towers/banner_preview.webp') center/cover #22223B;">
+          <span class="orient-pill">橫／直皆可</span>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="title">小石塔守衛隊</h2>
+            <span class="play-chip">開始 ▶</span>
+          </div>
+          <p class="desc">桌上沙盤低多邊形 3D 塔防！建造彈弓塔、冰霧風車、蜂巢塔、投石車與雷雲塔抵擋石頭大王，支援同台 iPad 左右雙人合作、共用金幣！</p>
+          <div id="towers-record" class="record-pill"></div>
+          <div class="tags">
+            <span class="tag tag-sky">3D 桌上沙盤</span>
+            <span class="tag tag-amber">5 種原創砲塔</span>
+            <span class="tag tag-mint">雙人左右合作</span>
+          </div>
+        </div>
+      </a>
+
       <!-- 新遊戲：點心合成罐 -->
       <a href="sweets.html" class="card">
         <div class="card-banner" style="background: url('assets/sweets/bg_kraft.webp') center/cover;">
@@ -763,6 +783,16 @@
 
     // 2. 溫馨顯示森林乒乓、機甲戰線、愛心廚房的本地存檔紀錄
     try {
+      const towersSave = JSON.parse(localStorage.getItem('towers_guard_save_v1') || 'null');
+      if (towersSave && ((towersSave.bestWave || 0) > 0 || (towersSave.wins || 0) > 0)) {
+        const twEl = document.getElementById('towers-record');
+        if (twEl) {
+          twEl.textContent = towersSave.wins > 0
+            ? `已守護城堡 ${towersSave.wins} 次 · 最高第 ${towersSave.bestWave || 0} 波`
+            : `最高防守至第 ${towersSave.bestWave || 0} 波`;
+          twEl.style.display = 'inline-block';
+        }
+      }
       const sweetsBest = parseInt(localStorage.getItem('sweets_jar_best_solo_v1') || '0', 10);
       if (sweetsBest > 0) {
         const swEl = document.getElementById('sweets-record');
