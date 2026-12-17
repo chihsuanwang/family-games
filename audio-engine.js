@@ -41,6 +41,11 @@ export class FamilyAudioEngine {
     this.wantsBgm = false;
     this.currentBgmKey = 'main';
     this.activeVoices = 0;
+    this.activeSfxCount = 0;
+    this.maxConcurrentSfx = opts.maxConcurrentSfx ?? 8;
+    this.sfxMinIntervalMs = opts.sfxMinIntervalMs ?? 60;
+    this._lastSfxAt = new Map();
+    this.pausedSuspended = false;
     this.unlocked = false;
     this.sfxReady = false;
     this.bgmReady = false;
@@ -98,6 +103,7 @@ export class FamilyAudioEngine {
   unlockSync() {
     const ctx = this._ensureContext();
     if (!ctx) return false;
+    this.pausedSuspended = false;
     if (ctx.state === 'suspended') {
       try { ctx.resume(); } catch (_) {}
     }
@@ -315,18 +321,20 @@ export class FamilyAudioEngine {
   }
 
   /**
-   * 頁面切到背景時暫停音訊上下文
+   * 頁面切到背景或遊戲暫停時暫停音訊上下文（不會被暫停畫面中的點擊重新喚醒）
    */
   suspendForBackground() {
+    this.pausedSuspended = true;
     if (this.ctx && this.ctx.state === 'running') {
       try { this.ctx.suspend(); } catch (_) {}
     }
   }
 
   /**
-   * 回到頁面（visibilitychange）時恢復 AudioContext 與背景音樂
+   * 回到頁面（visibilitychange）或結束暫停時恢復 AudioContext 與背景音樂
    */
   async resumeFromBackground() {
+    this.pausedSuspended = false;
     if (!this.ctx) return;
     if (this.ctx.state === 'suspended') {
       try { await this.ctx.resume(); } catch (_) {}
@@ -339,11 +347,22 @@ export class FamilyAudioEngine {
 
   playSfx(name, opts = {}) {
     if (!this.sfxEnabled || !this.ctx || !this.sfxGain) return;
-    if (this.ctx.state === 'suspended') {
+    // 暫停狀態下不可把已暫停的音訊重新喚醒
+    if (this.pausedSuspended || this.ctx.state === 'suspended') {
+      if (this.pausedSuspended) return;
       try { this.ctx.resume(); } catch (_) {}
     }
+    // 同一種音效 0.06 秒內只播一次；全部同時播放上限 8 個
+    const nowMs = performance.now();
+    const lastAt = this._lastSfxAt.get(name) || 0;
+    if (nowMs - lastAt < this.sfxMinIntervalMs) return;
+    if (this.activeSfxCount >= this.maxConcurrentSfx) return;
+
     const buf = this.bufferCache.get(`sfx:${name}`);
     if (!buf) return;
+    this._lastSfxAt.set(name, nowMs);
+    this.activeSfxCount += 1;
+
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     if (opts.rate && Number.isFinite(opts.rate)) {
@@ -357,6 +376,9 @@ export class FamilyAudioEngine {
     } else {
       src.connect(this.sfxGain);
     }
+    src.onended = () => {
+      this.activeSfxCount = Math.max(0, this.activeSfxCount - 1);
+    };
     src.start(0);
   }
 

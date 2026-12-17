@@ -783,13 +783,16 @@
 
     // 2. 溫馨顯示森林乒乓、機甲戰線、愛心廚房的本地存檔紀錄
     try {
-      const towersSave = JSON.parse(localStorage.getItem('towers_guard_save_v1') || 'null');
-      if (towersSave && ((towersSave.bestWave || 0) > 0 || (towersSave.wins || 0) > 0)) {
+      const towersV2 = JSON.parse(localStorage.getItem('towers_guard_save_v2') || 'null');
+      const towersSolo = (towersV2 && towersV2.modes && towersV2.modes.solo)
+        ? towersV2.modes.solo
+        : JSON.parse(localStorage.getItem('towers_guard_save_v1') || 'null');
+      if (towersSolo && ((towersSolo.bestWave || 0) > 0 || (towersSolo.wins || 0) > 0)) {
         const twEl = document.getElementById('towers-record');
         if (twEl) {
-          twEl.textContent = towersSave.wins > 0
-            ? `已守護城堡 ${towersSave.wins} 次 · 最高第 ${towersSave.bestWave || 0} 波`
-            : `最高防守至第 ${towersSave.bestWave || 0} 波`;
+          twEl.textContent = towersSolo.wins > 0
+            ? `單人已守護 ${towersSolo.wins} 次 · 最高第 ${towersSolo.bestWave || 0} 波`
+            : `單人最高防守至第 ${towersSolo.bestWave || 0} 波`;
           twEl.style.display = 'inline-block';
         }
       }
