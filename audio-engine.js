@@ -3,11 +3,11 @@
  * 家庭遊戲平台：共用 Web Audio 聲音模組 (audio-engine.js)
  * 嚴格遵守 AGENTS.md 第三條規範：
  * - 全音檔緩衝區播放（不合成振盪音，音量完全走 GainNode 以相容 iPad）
- * - 全部透過 Web Audio GainNode 控制音量
- * - 首次點「開始」解鎖聲音；進遊戲前預載並解碼所有音效
- * - 背景音樂以解碼後的 AudioBuffer 無縫循環播放
+ * - 首次點「開始」第一行同步解鎖聲音（避免 await 導致 iPad 失去觸控權限）
+ * - 音效與背景音樂分開預載解碼，BGM 載入完成後自動無縫接軌循環播放
  * - 預設音量：BGM 0.4、SFX 0.8；播放語音時 BGM 自動降至 0.15
  * - BGM 與 SFX 兩個獨立開關，狀態記在 localStorage
+ * - 支援頁面背景暫停／回到前景恢復（visibilitychange）
  * ============================================================================
  */
 
@@ -38,9 +38,13 @@ export class FamilyAudioEngine {
 
     this.bgmSource = null;
     this.bgmPlaying = false;
+    this.wantsBgm = false;
     this.activeVoices = 0;
     this.unlocked = false;
-    this.preloaded = false;
+    this.sfxReady = false;
+    this.bgmReady = false;
+    this._sfxPromise = null;
+    this._bgmPromise = null;
   }
 
   _loadPrefs() {
@@ -87,15 +91,15 @@ export class FamilyAudioEngine {
   }
 
   /**
-   * 第一次點擊「開始」時呼叫：解鎖 iOS Safari / iPadOS Web Audio
+   * 同步解鎖（必須放在按鈕 click 處理函式的第一行，不可放在任何 await 之後！）
+   * 確保 iPad Safari 在使用者手勢當下即刻拿到硬體音訊權限。
    */
-  async unlock() {
+  unlockSync() {
     const ctx = this._ensureContext();
     if (!ctx) return false;
     if (ctx.state === 'suspended') {
-      try { await ctx.resume(); } catch (_) {}
+      try { ctx.resume(); } catch (_) {}
     }
-    // 以 1 sample 無聲緩衝區喚醒 iOS Web Audio 硬體輸出
     try {
       const silent = ctx.createBuffer(1, 1, 22050);
       const src = ctx.createBufferSource();
@@ -104,45 +108,33 @@ export class FamilyAudioEngine {
       src.start(0);
     } catch (_) {}
     this.unlocked = true;
-    await this._decodePendingManifest();
+    // 背景解碼任何已抓完的快取音檔
+    this._decodePendingSfx();
+    this._decodePendingBgm();
     return true;
   }
 
   /**
-   * 預先抓取並解碼全部 BGM、SFX 與語音檔（可在進遊戲前先抓好 ArrayBuffer，解鎖後立刻解碼）
+   * 相容舊呼叫介面：先同步解鎖，再回傳 SFX 解碼完成的 Promise
    */
-  async preload(manifest = {}) {
-    this.manifest = {
-      bgm: manifest.bgm || null,
-      sfx: { ...(manifest.sfx || {}) },
-      voice: { ...(manifest.voice || {}) }
-    };
+  async unlock() {
+    this.unlockSync();
+    if (this._sfxPromise) await this._sfxPromise;
+    await this._decodePendingSfx();
+    return true;
+  }
 
-    const entries = [];
-    if (this.manifest.bgm) entries.push(['bgm', this.manifest.bgm]);
-    for (const [k, url] of Object.entries(this.manifest.sfx)) {
-      entries.push([`sfx:${k}`, url]);
-    }
-    for (const [k, url] of Object.entries(this.manifest.voice)) {
-      entries.push([`voice:${k}`, url]);
-    }
-
-    await Promise.all(entries.map(async ([key, url]) => {
-      if (!url || this.bufferCache.has(key)) return;
-      try {
-        if (!this.rawCache.has(url)) {
-          const resp = await fetch(url);
-          if (!resp.ok) return;
-          this.rawCache.set(url, await resp.arrayBuffer());
-        }
-        if (this.ctx) {
-          await this._decodeKey(key, url);
-        }
-      } catch (_) {}
-    }));
-
-    if (this.ctx) {
-      this.preloaded = true;
+  async _fetchRaw(url) {
+    if (!url) return null;
+    if (this.rawCache.has(url)) return this.rawCache.get(url);
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) return null;
+      const buf = await resp.arrayBuffer();
+      this.rawCache.set(url, buf);
+      return buf;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -151,16 +143,14 @@ export class FamilyAudioEngine {
     const raw = this.rawCache.get(url);
     if (!raw) return;
     try {
-      // slice(0) 避免 decodeAudioData 消耗原 ArrayBuffer
       const decoded = await this.ctx.decodeAudioData(raw.slice(0));
       this.bufferCache.set(key, decoded);
     } catch (_) {}
   }
 
-  async _decodePendingManifest() {
+  async _decodePendingSfx() {
     if (!this.ctx) return;
     const jobs = [];
-    if (this.manifest.bgm) jobs.push(this._decodeKey('bgm', this.manifest.bgm));
     for (const [k, url] of Object.entries(this.manifest.sfx)) {
       jobs.push(this._decodeKey(`sfx:${k}`, url));
     }
@@ -168,7 +158,64 @@ export class FamilyAudioEngine {
       jobs.push(this._decodeKey(`voice:${k}`, url));
     }
     await Promise.all(jobs);
-    this.preloaded = true;
+    if (Object.keys(this.manifest.sfx).every((k) => this.bufferCache.has(`sfx:${k}`))) {
+      this.sfxReady = true;
+    }
+  }
+
+  async _decodePendingBgm() {
+    if (!this.ctx || !this.manifest.bgm) return;
+    await this._decodeKey('bgm', this.manifest.bgm);
+    if (this.bufferCache.has('bgm')) {
+      this.bgmReady = true;
+      if (this.wantsBgm && this.bgmEnabled && !this.bgmPlaying) {
+        this.startBgm();
+      }
+    }
+  }
+
+  /**
+   * 預載全部音檔：SFX 與 BGM 分開追蹤，讓小體積 SFX 毫秒級就緒，BGM 好了自動接上播放！
+   */
+  preload(manifest = {}) {
+    this.manifest = {
+      bgm: manifest.bgm || null,
+      sfx: { ...(manifest.sfx || {}) },
+      voice: { ...(manifest.voice || {}) }
+    };
+
+    const sfxEntries = [
+      ...Object.entries(this.manifest.sfx).map(([k, url]) => [`sfx:${k}`, url]),
+      ...Object.entries(this.manifest.voice).map(([k, url]) => [`voice:${k}`, url])
+    ];
+
+    this._sfxPromise = Promise.all(
+      sfxEntries.map(async ([key, url]) => {
+        await this._fetchRaw(url);
+        if (this.ctx) await this._decodeKey(key, url);
+      })
+    ).then(() => {
+      if (this.ctx) this.sfxReady = true;
+    });
+
+    if (this.manifest.bgm) {
+      this._bgmPromise = this._fetchRaw(this.manifest.bgm).then(async () => {
+        if (this.ctx) await this._decodePendingBgm();
+      });
+    } else {
+      this._bgmPromise = Promise.resolve();
+    }
+
+    return Promise.all([this._sfxPromise, this._bgmPromise]);
+  }
+
+  /**
+   * 等待短音效全數抓取並解碼完成（不含 BGM，讓遊戲秒開不卡頓）
+   */
+  async waitForSfxReady() {
+    if (this._sfxPromise) await this._sfxPromise;
+    if (this.ctx) await this._decodePendingSfx();
+    return this.sfxReady;
   }
 
   _updateBgmGain(rampSec = 0.12) {
@@ -189,9 +236,10 @@ export class FamilyAudioEngine {
   }
 
   /**
-   * 以解碼後的 AudioBuffer 無縫循環播放背景音樂
+   * 以解碼後的 AudioBuffer 無縫循環播放背景音樂；若 BGM 還在下載，會記住狀態等載好立刻開播
    */
   startBgm() {
+    this.wantsBgm = true;
     if (!this.ctx || this.bgmPlaying) return;
     const buf = this.bufferCache.get('bgm');
     if (!buf) return;
@@ -206,6 +254,7 @@ export class FamilyAudioEngine {
   }
 
   stopBgm() {
+    this.wantsBgm = false;
     if (this.bgmSource) {
       try { this.bgmSource.stop(); } catch (_) {}
       try { this.bgmSource.disconnect(); } catch (_) {}
@@ -215,10 +264,33 @@ export class FamilyAudioEngine {
   }
 
   /**
-   * 播放短音效（全部走 GainNode；支援微幅音高變化讓連續合成更生動）
+   * 頁面切到背景時暫停音訊上下文
    */
+  suspendForBackground() {
+    if (this.ctx && this.ctx.state === 'running') {
+      try { this.ctx.suspend(); } catch (_) {}
+    }
+  }
+
+  /**
+   * 回到頁面（visibilitychange）時恢復 AudioContext 與背景音樂
+   */
+  async resumeFromBackground() {
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') {
+      try { await this.ctx.resume(); } catch (_) {}
+    }
+    if (this.wantsBgm && this.bgmEnabled) {
+      if (!this.bgmPlaying) this.startBgm();
+      else this._updateBgmGain(0.15);
+    }
+  }
+
   playSfx(name, opts = {}) {
     if (!this.sfxEnabled || !this.ctx || !this.sfxGain) return;
+    if (this.ctx.state === 'suspended') {
+      try { this.ctx.resume(); } catch (_) {}
+    }
     const buf = this.bufferCache.get(`sfx:${name}`);
     if (!buf) return;
     const src = this.ctx.createBufferSource();
@@ -237,9 +309,6 @@ export class FamilyAudioEngine {
     src.start(0);
   }
 
-  /**
-   * 播放家人錄製語音檔：播放期間自動將 BGM 音量降至 0.15，播完平滑恢復至 0.4
-   */
   playVoice(name, onEnded = null) {
     if (!this.ctx || !this.voiceGain) {
       if (onEnded) onEnded();
@@ -268,7 +337,7 @@ export class FamilyAudioEngine {
     this.bgmEnabled = !!enabled;
     this._savePrefs();
     this._updateBgmGain(0.1);
-    if (this.bgmEnabled && this.unlocked && !this.bgmPlaying) {
+    if (this.bgmEnabled && this.unlocked && this.wantsBgm && !this.bgmPlaying) {
       this.startBgm();
     }
   }
