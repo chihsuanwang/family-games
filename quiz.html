@@ -28,9 +28,14 @@
       border: 2.5px solid #78350f;
       box-shadow: 0 4px 0 #78350f;
       transition: transform .08s ease, box-shadow .08s ease, filter .12s ease;
+      min-height: 44px;
+      min-width: 44px;
     }
     .joy-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #78350f; }
     .joy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    button, a.joy-btn { min-height: 44px; min-width: 44px; }
+    #q-stem { font-size: 18px; line-height: 1.35; }
+    @media (min-width: 640px) { #q-stem { font-size: 20px; } }
     .tv-sky { background: linear-gradient(180deg, #0ea5e9 0%, #38bdf8 52%, #bae6fd 100%); }
     .tv-fever { background: linear-gradient(180deg, #f59e0b 0%, #fbbf24 50%, #fef08a 100%); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -53,34 +58,34 @@
 </head>
 <body class="flex flex-col overflow-hidden">
   <!-- ================= SUNNY TOP ARCADE BAR ================= -->
-  <header class="shrink-0 w-full max-w-full px-1.5 sm:px-3 py-1.5 flex items-center justify-between gap-1 sm:gap-2 bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 border-b-[3px] border-[#78350f] shadow z-20 overflow-hidden">
+  <header class="shrink-0 w-full max-w-full px-1.5 sm:px-3 py-1 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1 sm:gap-2 bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 border-b-[3px] border-[#78350f] shadow z-20 overflow-hidden">
     <div class="flex items-center gap-1.5 shrink-0 sm:min-w-0 sm:shrink">
-      <a id="home-link" href="index.html" class="joy-btn rounded-xl bg-white px-2 sm:px-2.5 py-1 text-xs font-black text-[#451a03] no-underline shrink-0 whitespace-nowrap" title="返回大廳">🏠<span class="hidden sm:inline ml-0.5">大廳</span></a>
+      <a id="home-link" href="index.html" class="joy-btn inline-flex items-center justify-center rounded-xl bg-white px-2.5 text-xs font-black text-[#451a03] no-underline shrink-0 whitespace-nowrap" title="返回大廳">🏠<span class="hidden sm:inline ml-0.5">大廳</span></a>
       <div class="hidden sm:block min-w-0">
         <div class="flex items-center gap-1.5">
           <span class="text-sm sm:text-base font-black text-[#7c2d12] truncate">🏆 內湖知識王：Raffy 大冒險</span>
-          <span id="hud-mode-badge" class="hidden md:inline-block rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-black text-white border border-[#78350f]">42格升學島</span>
+          <span id="hud-mode-badge" class="hidden md:inline-block rounded-full bg-rose-500 px-2 py-0.5 text-xs font-black text-white border border-[#78350f]">42格升學島</span>
         </div>
-        <div id="hud-stage-sub" class="text-[11px] font-bold text-[#78350f] truncate">國小五年級 · 五大科 500 題大富翁</div>
+        <div id="hud-stage-sub" class="text-xs font-bold text-[#78350f] truncate">國小五年級 · 五大科 500 題大富翁</div>
       </div>
     </div>
 
     <!-- Player Cash / Hearts / Score HUD -->
-    <div id="hud-players" class="flex-1 min-w-0 flex items-center justify-center sm:justify-end gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar px-0.5"></div>
+    <div id="hud-players" class="order-last sm:order-none w-full sm:w-auto sm:flex-1 min-w-0 flex items-center justify-start sm:justify-end gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar px-0.5"></div>
 
     <!-- Right Controls -->
     <div class="flex items-center gap-1 shrink-0">
-      <button id="open-rank-btn" class="joy-btn rounded-xl bg-gradient-to-b from-yellow-300 to-amber-400 px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-black text-[#451a03] whitespace-nowrap" title="即時排行榜與頒獎台">
+      <button id="open-rank-btn" class="joy-btn inline-flex items-center justify-center rounded-xl bg-gradient-to-b from-yellow-300 to-amber-400 px-2 text-xs font-black text-[#451a03] whitespace-nowrap" title="即時排行榜與頒獎台">
         🏆<span class="hidden sm:inline ml-0.5">排行</span>
       </button>
-      <button id="open-badges-btn" class="joy-btn rounded-xl bg-amber-100 px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-black text-[#7c2d12] whitespace-nowrap" title="成就勳章牆">
-        🏅<span id="badge-count-txt" class="hidden sm:inline ml-0.5 text-[10px]">0/8</span>
+      <button id="open-badges-btn" class="joy-btn inline-flex items-center justify-center rounded-xl bg-amber-100 px-2 text-xs font-black text-[#7c2d12] whitespace-nowrap" title="成就勳章牆">
+        🏅<span id="badge-count-txt" class="hidden sm:inline ml-0.5 text-xs">0/8</span>
       </button>
-      <button id="open-notebook-btn" class="joy-btn relative rounded-xl bg-rose-100 px-1.5 sm:px-2 py-1 text-[11px] sm:text-xs font-black text-rose-900 whitespace-nowrap" title="錯題復仇本">
-        📕<span id="notebook-count-badge" class="hidden ml-0.5 rounded-full bg-rose-500 px-1 text-[9px] sm:text-[10px] font-black text-white">0</span>
+      <button id="open-notebook-btn" class="joy-btn relative inline-flex items-center justify-center rounded-xl bg-rose-100 px-2 text-xs font-black text-rose-900 whitespace-nowrap" title="錯題復仇本">
+        📕<span id="notebook-count-badge" class="hidden ml-0.5 rounded-full bg-rose-500 px-1.5 text-xs font-black text-white">0</span>
       </button>
-      <button id="mute-btn" class="joy-btn rounded-xl bg-white px-1.5 sm:px-2 py-1 text-xs font-black text-slate-900" title="聲音開關">🔊</button>
-      <button id="open-menu-btn" class="joy-btn rounded-xl bg-sky-400 px-1.5 sm:px-2.5 py-1 text-xs font-black text-slate-950 whitespace-nowrap">🎮<span class="hidden sm:inline ml-0.5">選單</span></button>
+      <button id="mute-btn" class="joy-btn inline-flex items-center justify-center rounded-xl bg-white px-2 text-xs font-black text-slate-900" title="聲音開關">🔊</button>
+      <button id="open-menu-btn" class="joy-btn inline-flex items-center justify-center rounded-xl bg-sky-400 px-2 sm:px-2.5 text-xs font-black text-slate-950 whitespace-nowrap" title="選單">🎮<span class="hidden sm:inline ml-0.5">選單</span></button>
     </div>
   </header>
 
@@ -92,141 +97,144 @@
     <div id="badge-toast" class="hidden pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-30 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 border-[3px] border-[#78350f] px-4 py-2 shadow-xl text-xs sm:text-sm font-black text-[#451a03] pop-in"></div>
 
     <!-- Top-Left Turn Ribbon & Items Inventory -->
-    <div class="pointer-events-none absolute top-2 left-2 z-10 flex flex-col gap-1.5 max-w-[250px] sm:max-w-[300px]">
-      <div id="turn-ribbon" class="pointer-events-auto rounded-2xl bg-[#fffdf5] border-[2.5px] border-[#78350f] shadow-md px-3 py-1.5 flex items-center gap-2">
-        <canvas id="turn-avatar-cv" width="44" height="44" class="w-9 h-9 sm:w-11 sm:h-11 shrink-0"></canvas>
+    <div class="pointer-events-none absolute top-2 left-2 z-10 flex flex-col gap-1.5 max-w-[205px] sm:max-w-[300px]">
+      <div id="turn-ribbon" class="pointer-events-auto rounded-2xl bg-[#fffdf5] border-[2.5px] border-[#78350f] shadow-md px-2.5 py-1.5 flex items-center gap-2">
+        <canvas id="turn-avatar-cv" width="44" height="44" class="w-8 h-8 sm:w-11 sm:h-11 shrink-0"></canvas>
         <div class="min-w-0">
           <div id="turn-name-txt" class="text-xs sm:text-sm font-black text-[#7c2d12] truncate">1P 玩家的回合！</div>
-          <div id="turn-goal-txt" class="text-[10px] sm:text-[11px] font-bold text-emerald-700 truncate">國小五年級 · 連戰 2 題制</div>
+          <div id="turn-goal-txt" class="text-xs font-bold text-emerald-700 truncate">國小五年級 · 連戰 2 題制</div>
         </div>
       </div>
-      <div id="lifeline-mini-bar" class="pointer-events-auto rounded-2xl bg-[#fffdf5] border-2 border-[#78350f] shadow px-2.5 py-1 flex items-center gap-2 flex-wrap text-[10px] sm:text-[11px] font-black text-[#451a03] w-fit"></div>
+      <div id="lifeline-mini-bar" class="hidden sm:flex pointer-events-auto rounded-2xl bg-[#fffdf5] border-2 border-[#78350f] shadow px-2.5 py-1 items-center gap-2 flex-wrap text-xs font-black text-[#451a03] w-fit"></div>
     </div>
 
-    <!-- Top-Right Camera Toggle, Deck Counter & Always-On Live Leaderboard -->
-    <div class="absolute top-2 right-2 z-10 flex flex-col items-end gap-1.5 max-w-[185px] sm:max-w-[235px]">
+    <!-- Top-Right Camera Toggle, Deck Counter & Always-On Live Leaderboard (Mobile defaults to compact pill button!) -->
+    <div class="absolute top-2 right-2 z-10 flex flex-col items-end gap-1.5 max-w-[195px] sm:max-w-[245px]">
       <div class="flex items-center gap-1.5">
-        <div id="deck-counter-pill" class="hidden sm:block rounded-full bg-amber-100 border-2 border-[#78350f] shadow px-2.5 py-1 text-[10px] font-black text-[#78350f] whitespace-nowrap">📚 0/500 題</div>
-        <button id="cam-toggle-btn" class="joy-btn rounded-2xl bg-white px-2.5 sm:px-3 py-1.5 text-xs font-black text-[#451a03] whitespace-nowrap">🗺️ 全圖鳥瞰</button>
+        <div id="deck-counter-pill" class="hidden sm:block rounded-full bg-amber-100 border-2 border-[#78350f] shadow px-2.5 py-1 text-xs font-black text-[#78350f] whitespace-nowrap">📚 0/500 題</div>
+        <button id="cam-toggle-btn" class="joy-btn inline-flex items-center justify-center rounded-2xl bg-white px-2.5 sm:px-3 text-xs font-black text-[#451a03] whitespace-nowrap">🗺️ 鳥瞰</button>
       </div>
-      <!-- Always-On Live Leaderboard Widget (auto-refreshes every 15s) -->
-      <div id="live-lb-card" class="w-full rounded-2xl bg-[#fffdf5]/95 border-[2.5px] border-[#78350f] shadow-lg overflow-hidden">
-        <div id="live-lb-header" class="flex items-center justify-between gap-1 px-2.5 py-1 bg-gradient-to-r from-amber-300 to-yellow-200 border-b-2 border-[#78350f] cursor-pointer">
+      <!-- Always-On Live Leaderboard Widget (Mobile: defaults collapsed into compact button!) -->
+      <div id="live-lb-card" class="rounded-2xl bg-[#fffdf5]/95 border-[2.5px] border-[#78350f] shadow-lg overflow-hidden">
+        <div id="live-lb-header" class="flex items-center justify-between gap-1 px-2.5 min-h-[44px] bg-gradient-to-r from-amber-300 to-yellow-200 border-b-2 border-[#78350f] cursor-pointer">
           <div class="flex items-center gap-1 min-w-0">
             <span class="text-xs">🏆</span>
-            <span class="text-[11px] font-black text-[#451a03] truncate">即時戰況</span>
-            <span id="live-lb-dot" class="rounded-full bg-emerald-500 px-1.5 py-0.2 text-[9px] font-black text-white">LIVE</span>
+            <span class="text-xs font-black text-[#451a03] truncate">即時戰況</span>
+            <span id="live-lb-dot" class="hidden sm:inline-block rounded-full bg-emerald-500 px-1.5 py-0.5 text-xs font-black text-white leading-none">LIVE</span>
           </div>
-          <button id="live-lb-collapse-btn" class="text-[11px] font-black text-[#78350f] px-1" title="收合／展開">▾</button>
+          <button id="live-lb-collapse-btn" class="inline-flex items-center justify-center text-xs font-black text-[#78350f] px-1 shrink-0" title="收合／展開">▸</button>
         </div>
-        <div id="live-lb-body" class="p-1.5 flex flex-col gap-1 cursor-pointer" title="點擊展開完整頒獎台">
-          <div class="text-[10px] font-bold text-slate-500 text-center py-1">載入最新戰況中…</div>
+        <div id="live-lb-body" class="hidden p-1.5 flex flex-col gap-1 cursor-pointer" title="點擊展開完整頒獎台">
+          <div class="text-xs font-bold text-slate-500 text-center py-1">載入最新戰況中…</div>
         </div>
       </div>
     </div>
 
     <!-- Bottom Center Floating Dice + Remote Dice Dock -->
-    <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2.5 sm:gap-3 rounded-[28px] px-3.5 py-2 max-w-[96vw]" style="background:linear-gradient(180deg,#ffffff 0%,#fef9c3 100%); border:3px solid #78350f; box-shadow:0 5px 0 #78350f, 0 12px 26px rgba(15,23,42,0.28);">
-      <div id="dice-box" class="w-13 h-13 sm:w-14 sm:h-14 flex items-center justify-center shrink-0 cursor-pointer select-none" style="width:54px;height:54px;" title="點骰子也能擲骰！"></div>
-      <div class="min-w-0 max-w-[165px] sm:max-w-[245px]">
+    <div class="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 sm:gap-3 rounded-[26px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 max-w-[97vw]" style="background:linear-gradient(180deg,#ffffff 0%,#fef9c3 100%); border:3px solid #78350f; box-shadow:0 5px 0 #78350f, 0 12px 26px rgba(15,23,42,0.28);">
+      <div id="dice-box" class="flex items-center justify-center shrink-0 cursor-pointer select-none" style="width:48px;height:48px;" title="點骰子也能擲骰！"></div>
+      <div class="min-w-0 max-w-[140px] sm:max-w-[245px]">
         <div id="board-toast" class="text-xs sm:text-sm font-black text-[#7c2d12] leading-tight">點擊右邊擲骰出發！</div>
-        <div id="board-sub-hint" class="text-[11px] font-bold text-[#92400e] truncate mt-0.5">答題賺💰零用錢，到🏪福利社買神道具！</div>
+        <div id="board-sub-hint" class="hidden sm:block text-xs font-bold text-[#92400e] truncate mt-0.5">答題賺💰零用錢，到🏪福利社買神道具！</div>
       </div>
-      <button id="use-remote-btn" class="hidden joy-btn shrink-0 rounded-2xl bg-gradient-to-b from-cyan-300 to-sky-400 px-3 py-2.5 text-xs sm:text-sm font-black text-slate-950 whitespace-nowrap">
-        🎯 遙控 (<span id="remote-dice-cnt">0</span>)
+      <button id="use-remote-btn" class="hidden joy-btn inline-flex items-center justify-center shrink-0 rounded-2xl bg-gradient-to-b from-cyan-300 to-sky-400 px-2.5 sm:px-3 text-xs sm:text-sm font-black text-slate-950 whitespace-nowrap">
+        🎯 <span id="remote-dice-cnt">0</span>
       </button>
-      <button id="roll-dice-btn" class="joy-btn shrink-0 rounded-2xl bg-gradient-to-b from-rose-400 via-pink-500 to-rose-600 px-4 sm:px-5 py-2.5 sm:py-3 text-sm sm:text-base font-black text-white whitespace-nowrap">
+      <button id="roll-dice-btn" class="joy-btn inline-flex items-center justify-center shrink-0 rounded-2xl bg-gradient-to-b from-rose-400 via-pink-500 to-rose-600 px-3.5 sm:px-5 text-sm sm:text-base font-black text-white whitespace-nowrap">
         🎲 GO! 擲骰
       </button>
     </div>
   </main>
 
   <!-- ================= START / MODE & CHARACTER MODAL ================= -->
-  <div id="start-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-sky-900/55 p-3 backdrop-blur-sm">
-    <div class="pop-in w-full max-w-2xl max-h-[94dvh] overflow-y-auto rounded-[30px] bg-gradient-to-b from-[#fffef7] via-[#fef9c3] to-[#ffedd5] p-4 sm:p-5 joy-panel">
-      <div class="text-center">
-        <div class="inline-block rounded-full bg-gradient-to-r from-rose-500 to-amber-500 px-3.5 py-0.5 text-[11px] font-black text-white border-2 border-[#78350f]">
-          ☀️ 42 格超大冒險島 · 均衡零用錢經濟 · 五大科 500 題！
-        </div>
-        <h1 class="mt-1.5 text-2xl sm:text-3xl font-black text-[#7c2d12]">🏆 內湖知識王：Raffy 大冒險</h1>
-        <p class="mt-0.5 text-xs font-bold text-[#9a3412]">
-          國／數／自／社／2026最新時事（每格 2～3 題連戰）· 🏪 福利社買遙控骰子 · ⚡ 高難度命運卡！
-        </p>
-      </div>
-
-      <!-- Auto-Saved Mid-Game Resume Banner -->
-      <div id="saved-run-banner" class="hidden mt-3 rounded-2xl bg-gradient-to-r from-emerald-100 via-teal-50 to-emerald-100 border-[2.5px] border-emerald-600 p-3 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-black text-emerald-900">💾 偵測到上次玩到一半的自動存檔！</div>
-            <div id="saved-run-detail" class="text-[11px] font-bold text-emerald-800 mt-0.5 truncate"></div>
+  <div id="start-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-sky-900/55 p-1.5 sm:p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-2xl max-h-[97dvh] flex flex-col overflow-hidden rounded-[24px] sm:rounded-[30px] bg-gradient-to-b from-[#fffef7] via-[#fef9c3] to-[#ffedd5] p-3 sm:p-5 joy-panel">
+      <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar">
+        <div class="text-center">
+          <div class="hidden sm:inline-block rounded-full bg-gradient-to-r from-rose-500 to-amber-500 px-3.5 py-0.5 text-xs font-black text-white border-2 border-[#78350f]">
+            ☀️ 42 格超大冒險島 · 均衡零用錢經濟 · 五大科 500 題！
           </div>
-          <button id="continue-saved-btn" class="joy-btn shrink-0 rounded-xl bg-gradient-to-b from-emerald-400 to-teal-500 px-4 py-2 text-xs sm:text-sm font-black text-white whitespace-nowrap">
-            ▶️ 從上次格子繼續玩！
+          <h1 class="text-lg sm:text-3xl sm:mt-1.5 font-black text-[#7c2d12]">🏆 內湖知識王：Raffy 大冒險</h1>
+          <p class="hidden sm:block mt-0.5 text-xs font-bold text-[#9a3412]">
+            國／數／自／社／2026最新時事（每格 2～3 題連戰）· 🏪 福利社買遙控骰子 · ⚡ 高難度命運卡！
+          </p>
+        </div>
+
+        <!-- Auto-Saved Mid-Game Resume Banner -->
+        <div id="saved-run-banner" class="hidden mt-2 rounded-2xl bg-gradient-to-r from-emerald-100 via-teal-50 to-emerald-100 border-[2.5px] border-emerald-600 p-2 sm:p-3 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-black text-emerald-900">💾 偵測到上次玩到一半的存檔！</div>
+              <div id="saved-run-detail" class="text-xs font-bold text-emerald-800 mt-0.5 truncate"></div>
+            </div>
+            <button id="continue-saved-btn" class="joy-btn shrink-0 rounded-xl bg-gradient-to-b from-emerald-400 to-teal-500 px-3.5 text-xs sm:text-sm font-black text-white whitespace-nowrap">
+              ▶️ 從上次繼續玩！
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-2 sm:mt-3 grid grid-cols-2 gap-2">
+          <button data-mode="school" class="mode-pick-btn joy-btn text-left rounded-2xl px-2.5 py-2 sm:p-3 bg-gradient-to-br from-emerald-400 to-teal-500 text-white ring-4 ring-amber-400">
+            <div class="text-xs sm:text-base font-black leading-tight">🎓 校園升學島</div>
+            <div class="hidden sm:block mt-0.5 text-xs font-bold text-emerald-50 leading-snug">小五→大學畢業！每格 2~3 題連戰＋BOSS！</div>
+          </button>
+          <button data-mode="world" class="mode-pick-btn joy-btn text-left rounded-2xl px-2.5 py-2 sm:p-3 bg-gradient-to-br from-sky-400 to-indigo-500 text-white opacity-85">
+            <div class="text-xs sm:text-base font-black leading-tight">🌍 環球大富翁</div>
+            <div class="hidden sm:block mt-0.5 text-xs font-bold text-sky-50 leading-snug">環遊 24 座世界名城！連答 2 題開小商店！</div>
           </button>
         </div>
-      </div>
 
-      <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <button data-mode="school" class="mode-pick-btn joy-btn text-left rounded-2xl p-3 bg-gradient-to-br from-emerald-400 to-teal-500 text-white ring-4 ring-amber-400">
-          <div class="text-base font-black">🎓 陽光校園升學島（42 格）</div>
-          <div class="mt-0.5 text-[11px] font-bold text-emerald-50 leading-snug">小五→小六→國中→高中→大學畢業！每格 2~3 題連戰＋血條大考 BOSS！</div>
-        </button>
-        <button data-mode="world" class="mode-pick-btn joy-btn text-left rounded-2xl p-3 bg-gradient-to-br from-sky-400 to-indigo-500 text-white opacity-85">
-          <div class="text-base font-black">🌍 環球拓點大富翁（42 格）</div>
-          <div class="mt-0.5 text-[11px] font-bold text-sky-50 leading-snug">環遊 24 座世界名城！連答 2 題插旗蓋小商店，2P 還能買香蕉皮互整！</div>
-        </button>
-      </div>
-
-      <div class="mt-3 rounded-2xl bg-white/90 border-2 border-[#78350f] p-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs sm:text-sm font-black text-[#7c2d12]">🧑‍🎨 參賽選手名字＆Q 版主角</span>
-          <div class="flex gap-1.5">
-            <button data-pcount="1" class="pcount-btn joy-btn rounded-xl bg-amber-300 px-3 py-1 text-xs font-black text-[#451a03]">1P 單人競賽</button>
-            <button data-pcount="2" class="pcount-btn joy-btn rounded-xl bg-white px-3 py-1 text-xs font-black text-slate-700">2P 同機對戰</button>
+        <div class="mt-2 sm:mt-3 rounded-2xl bg-white/90 border-2 border-[#78350f] p-2.5 sm:p-3">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-xs sm:text-sm font-black text-[#7c2d12]">🧑‍🎨 選手＆主角</span>
+            <div class="flex gap-1.5">
+              <button data-pcount="1" class="pcount-btn joy-btn rounded-xl bg-amber-300 px-3 text-xs font-black text-[#451a03]">1P 單人</button>
+              <button data-pcount="2" class="pcount-btn joy-btn rounded-xl bg-white px-3 text-xs font-black text-slate-700">2P 對戰</button>
+            </div>
           </div>
+          <!-- Player Name Inputs for Live Leaderboard (Required + Cross-Device Duplicate Lock) -->
+          <div id="player-name-area" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
+            <label class="flex items-center gap-1.5 rounded-xl bg-sky-50 border-2 border-sky-300 px-2.5 min-h-[44px]">
+              <span class="text-xs font-black text-sky-800 shrink-0">🏷️ 1P*</span>
+              <input id="p1-name-input" type="text" maxlength="10" placeholder="必填！輸入專屬名字" class="w-full bg-transparent text-xs sm:text-sm font-black text-slate-900 outline-none placeholder:text-slate-400" style="user-select:text;-webkit-user-select:text;" />
+            </label>
+            <label id="p2-name-wrap" class="hidden flex items-center gap-1.5 rounded-xl bg-rose-50 border-2 border-rose-300 px-2.5 min-h-[44px]">
+              <span class="text-xs font-black text-rose-800 shrink-0">🏷️ 2P*</span>
+              <input id="p2-name-input" type="text" maxlength="10" placeholder="必填！輸入 2P 名字" class="w-full bg-transparent text-xs sm:text-sm font-black text-slate-900 outline-none placeholder:text-slate-400" style="user-select:text;-webkit-user-select:text;" />
+            </label>
+          </div>
+          <div id="name-error-msg" class="hidden mt-1.5 rounded-xl bg-rose-100 border-2 border-rose-400 px-3 py-1.5 text-xs font-black text-rose-800 pop-in"></div>
+          <div id="char-picker-area" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
-        <!-- Player Name Inputs for Live Leaderboard (Required + Cross-Device Duplicate Lock) -->
-        <div id="player-name-area" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <label class="flex items-center gap-1.5 rounded-xl bg-sky-50 border-2 border-sky-300 px-2.5 py-1.5">
-            <span class="text-xs font-black text-sky-800 shrink-0">🏷️ 1P 名字*</span>
-            <input id="p1-name-input" type="text" maxlength="10" placeholder="必填！輸入專屬名字" class="w-full bg-transparent text-xs sm:text-sm font-black text-slate-900 outline-none placeholder:text-slate-400" style="user-select:text;-webkit-user-select:text;" />
-          </label>
-          <label id="p2-name-wrap" class="hidden flex items-center gap-1.5 rounded-xl bg-rose-50 border-2 border-rose-300 px-2.5 py-1.5">
-            <span class="text-xs font-black text-rose-800 shrink-0">🏷️ 2P 名字*</span>
-            <input id="p2-name-input" type="text" maxlength="10" placeholder="必填！輸入 2P 名字" class="w-full bg-transparent text-xs sm:text-sm font-black text-slate-900 outline-none placeholder:text-slate-400" style="user-select:text;-webkit-user-select:text;" />
-          </label>
-        </div>
-        <div id="name-error-msg" class="hidden mt-1.5 rounded-xl bg-rose-100 border-2 border-rose-400 px-3 py-1.5 text-xs font-black text-rose-800 pop-in"></div>
-        <div id="char-picker-area" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <div id="lobby-record-banner" class="mt-2 rounded-xl bg-amber-100 border-2 border-amber-400 px-2.5 py-1 text-xs font-black text-[#7c2d12] flex flex-wrap items-center justify-between gap-1"></div>
       </div>
 
-      <div id="lobby-record-banner" class="mt-2.5 rounded-xl bg-amber-100 border-2 border-amber-400 px-3 py-1.5 text-[11px] font-black text-[#7c2d12] flex flex-wrap items-center justify-between gap-1"></div>
-
-      <div class="mt-3 flex flex-col sm:flex-row gap-2">
-        <button id="start-game-btn" class="joy-btn flex-1 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 py-3 text-base sm:text-lg font-black text-[#451a03]">
+      <!-- Always-visible pinned bottom action bar (no scrolling needed on 375x667!) -->
+      <div class="shrink-0 mt-2 sm:mt-3 flex gap-2">
+        <button id="start-game-btn" class="joy-btn flex-1 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 py-2.5 sm:py-3 text-base sm:text-lg font-black text-[#451a03]">
           🪙 投幣出發！Raffy 大冒險 GO!
         </button>
-        <button id="resume-game-btn" class="hidden joy-btn rounded-2xl bg-white px-4 py-3 text-sm font-black text-[#451a03]">▶ 返回地圖</button>
+        <button id="resume-game-btn" class="hidden joy-btn rounded-2xl bg-white px-3.5 py-2.5 text-xs sm:text-sm font-black text-[#451a03] whitespace-nowrap">▶ 回地圖</button>
       </div>
     </div>
   </div>
 
   <!-- ================= 🏪 福利社真正花錢買道具商店 MODAL ================= -->
-  <div id="shop-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/65 p-3 backdrop-blur-sm">
-    <div class="pop-in w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-[30px] bg-gradient-to-b from-[#fffef5] via-[#fef9c3] to-[#ffedd5] p-4 sm:p-5 joy-panel overflow-hidden">
-      <div class="flex items-center justify-between pb-2 border-b-2 border-amber-300 shrink-0">
-        <div>
-          <h2 id="shop-title" class="text-lg sm:text-xl font-black text-[#7c2d12]">🏪 下課福利社・戰術道具小舖</h2>
-          <div class="text-[11px] font-bold text-[#9a3412]">花答題賺來的 💰 零用錢挑選關鍵神道具，策略規劃下一回合！</div>
+  <div id="shop-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/65 p-2 sm:p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-2xl max-h-[94dvh] flex flex-col rounded-[26px] sm:rounded-[30px] bg-gradient-to-b from-[#fffef5] via-[#fef9c3] to-[#ffedd5] p-3.5 sm:p-5 joy-panel overflow-hidden">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-amber-300 shrink-0 gap-2">
+        <div class="min-w-0">
+          <h2 id="shop-title" class="text-base sm:text-xl font-black text-[#7c2d12] truncate">🏪 下課福利社・戰術道具小舖</h2>
+          <div class="text-xs font-bold text-[#9a3412]">花 💰 零用錢買關鍵神道具！</div>
         </div>
         <div class="rounded-2xl bg-amber-200 border-2 border-[#78350f] px-3 py-1 text-sm font-black text-[#451a03] shrink-0">
           💰 $<span id="shop-cash-val">120</span>
         </div>
       </div>
       <div id="shop-feedback" class="hidden mt-2 rounded-xl bg-emerald-100 border-2 border-emerald-500 px-3 py-1.5 text-xs font-black text-emerald-900 text-center"></div>
-      <div id="shop-items-grid" class="flex-1 min-h-0 overflow-y-auto mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1"></div>
-      <button id="shop-leave-btn" class="joy-btn mt-3 w-full rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 py-2.5 text-sm font-black text-slate-950 shrink-0">
+      <div id="shop-items-grid" class="flex-1 min-h-0 overflow-y-auto mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1"></div>
+      <button id="shop-leave-btn" class="joy-btn mt-2.5 w-full rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 py-2.5 text-sm font-black text-slate-950 shrink-0">
         ✅ 逛完福利社，結束回合！
       </button>
     </div>
@@ -234,18 +242,18 @@
 
   <!-- ================= 🎁 神秘寶箱（安全領獎 vs 賭一把高難度加碼！） ================= -->
   <div id="chest-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/65 p-3 backdrop-blur-sm">
-    <div class="pop-in w-full max-w-md rounded-[30px] bg-gradient-to-b from-[#fffef5] to-[#fef08a] p-5 text-center joy-panel">
+    <div class="pop-in w-full max-w-md rounded-[30px] bg-gradient-to-b from-[#fffef5] to-[#fef08a] p-4 sm:p-5 text-center joy-panel">
       <div class="text-5xl drop-shadow">🎁</div>
       <h2 class="mt-2 text-xl font-black text-[#7c2d12]">發現神秘寶箱！你要怎麼開？</h2>
       <p class="mt-1 text-xs sm:text-sm font-bold text-[#9a3412]">可以穩穩拿小額零用錢，也可以賭一把挑戰進階考題拚大獎！</p>
       <div class="mt-4 flex flex-col gap-2.5">
         <button id="chest-safe-btn" class="joy-btn rounded-2xl bg-gradient-to-r from-emerald-300 to-teal-400 p-3 text-left">
           <div class="text-sm sm:text-base font-black text-slate-950">🛡️ 穩健開箱：直接領 +$80 零用錢</div>
-          <div class="text-[11px] font-bold text-emerald-950">零風險！立刻把錢放進口袋！</div>
+          <div class="text-xs font-bold text-emerald-950">零風險！立刻把錢放進口袋！</div>
         </button>
         <button id="chest-gamble-btn" class="joy-btn rounded-2xl bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 p-3 text-left">
           <div class="text-sm sm:text-base font-black text-white drop-shadow">🔥 賭一把開大獎：挑戰 1 題進階題！</div>
-          <div class="text-[11px] font-bold text-amber-50">答對狂賺 +$220 ＋ 免費救兵！答錯空手而回（不扣愛心）</div>
+          <div class="text-xs font-bold text-amber-50">答對狂賺 +$220 ＋ 免費救兵！答錯不扣愛心</div>
         </button>
       </div>
     </div>
@@ -272,18 +280,18 @@
     <div class="pop-in w-full max-w-lg rounded-[30px] bg-gradient-to-b from-[#fffef5] via-[#fef3c7] to-[#fde68a] p-4 sm:p-5 text-center joy-panel">
       <div class="inline-block rounded-full bg-rose-500 px-3.5 py-0.5 text-xs font-black text-white border-2 border-[#78350f]">🔀 抵達大岔路口！翻牌決定路線與考驗！</div>
       <h2 class="mt-2 text-xl sm:text-2xl font-black text-[#7c2d12]">🍀 機會 還是 ⚡ 命運？二選一！</h2>
-      <p class="mt-1 text-xs font-bold text-[#9a3412]">🍀 機會卡偏策略獎勵／輕挑戰 · ⚡ 命運卡藏著「高難度魔王考題＆高報酬」！</p>
+      <p class="mt-1 text-xs font-bold text-[#9a3412]">🍀 機會卡偏策略獎勵／輕挑戰 · ⚡ 命運卡藏著高難度考題與高報酬！</p>
 
       <div id="fork-cards-row" class="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
         <button id="pick-chance-btn" class="card-float joy-btn rounded-3xl p-4 sm:p-5 bg-gradient-to-b from-emerald-300 via-emerald-400 to-teal-500 text-white flex flex-col items-center gap-1.5">
           <span class="text-5xl sm:text-6xl drop-shadow">🍀</span>
           <span class="text-xl sm:text-2xl font-black drop-shadow">機會卡</span>
-          <span class="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-black text-emerald-800">策略好康／快閃挑戰</span>
+          <span class="rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-black text-emerald-800">策略好康挑戰</span>
         </button>
         <button id="pick-fate-btn" class="card-float joy-btn rounded-3xl p-4 sm:p-5 bg-gradient-to-b from-amber-300 via-orange-400 to-rose-500 text-white flex flex-col items-center gap-1.5" style="animation-delay:.35s">
           <span class="text-5xl sm:text-6xl drop-shadow">⚡</span>
           <span class="text-xl sm:text-2xl font-black drop-shadow">命運卡</span>
-          <span class="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-black text-rose-800">高難度考題・高報酬！</span>
+          <span class="rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-black text-rose-800">高難度高報酬</span>
         </button>
       </div>
 
@@ -296,66 +304,66 @@
     </div>
   </div>
 
-  <!-- ================= TV GAME SHOW QUIZ STAGE (含連戰進度＋魔王血條＋知識光波！) ================= -->
-  <div id="quiz-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-sky-950/70 p-2 sm:p-3 backdrop-blur-sm">
-    <div class="pop-in w-full max-w-3xl max-h-[96dvh] overflow-y-auto rounded-[28px] bg-[#fffef8] p-3 sm:p-4 joy-panel">
-      <div id="quiz-stage-bg" class="relative rounded-2xl tv-sky border-[3px] border-[#78350f] overflow-hidden p-2.5 sm:p-3">
+  <!-- ================= TV GAME SHOW QUIZ STAGE (iPhone SE 375x667 零捲動設計！) ================= -->
+  <div id="quiz-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-sky-950/70 p-1.5 sm:p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-3xl max-h-[98dvh] overflow-y-auto no-scrollbar rounded-[22px] sm:rounded-[28px] bg-[#fffef8] p-2 sm:p-4 joy-panel">
+      <div id="quiz-stage-bg" class="relative rounded-2xl tv-sky border-[3px] border-[#78350f] overflow-hidden p-2 sm:p-3">
         <!-- Knowledge Energy Blast VFX (flies from Hero to Boss on correct!) -->
         <div id="boss-blast-vfx" class="hidden pointer-events-none absolute top-1/2 -translate-y-1/2 z-30 text-4xl drop-shadow-lg">⚡💥</div>
 
         <!-- Top Strip: Player, Subject, Multi-Q Counter / Boss HP, Timer -->
-        <div class="flex items-center justify-between gap-2 relative z-10">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span id="q-player-tag" class="rounded-full bg-yellow-300 border-2 border-[#78350f] px-2.5 py-0.5 text-xs font-black text-[#451a03]">1P 回合</span>
-            <span id="q-cat-badge" class="rounded-full bg-rose-500 border-2 border-[#78350f] px-2.5 py-0.5 text-xs font-black text-white">📐 數學</span>
-            <span id="q-chain-badge" class="rounded-full bg-indigo-600 border-2 border-white px-2.5 py-0.5 text-xs font-black text-white">第 1/2 題</span>
-            <span id="q-special-badge" class="hidden rounded-full bg-rose-600 border-2 border-yellow-300 px-2.5 py-0.5 text-xs font-black text-yellow-200">🔥 高難度</span>
+        <div class="flex items-center justify-between gap-1.5 relative z-10">
+          <div class="flex items-center gap-1 flex-wrap min-w-0">
+            <span id="q-player-tag" class="rounded-full bg-yellow-300 border-2 border-[#78350f] px-2 py-0.5 text-xs font-black text-[#451a03] truncate max-w-[90px] sm:max-w-none">1P</span>
+            <span id="q-cat-badge" class="rounded-full bg-rose-500 border-2 border-[#78350f] px-2 py-0.5 text-xs font-black text-white">📐 數學</span>
+            <span id="q-chain-badge" class="rounded-full bg-indigo-600 border-2 border-white px-2 py-0.5 text-xs font-black text-white">1/2</span>
+            <span id="q-special-badge" class="hidden rounded-full bg-rose-600 border-2 border-yellow-300 px-2 py-0.5 text-xs font-black text-yellow-200">🔥 高難度</span>
           </div>
-          <div id="q-timer-pill" class="rounded-2xl bg-amber-300 border-[2.5px] border-[#78350f] px-3 py-0.5 text-sm sm:text-base font-black text-[#451a03] tabular-nums shrink-0 shadow">
+          <div id="q-timer-pill" class="rounded-2xl bg-amber-300 border-[2.5px] border-[#78350f] px-2.5 py-0.5 text-sm sm:text-base font-black text-[#451a03] tabular-nums shrink-0 shadow">
             ⏱️ <span id="q-timer-sec">15</span>s
           </div>
         </div>
 
         <!-- BOSS HP BAR (Shown during Stage Boss Battles!) -->
-        <div id="boss-hp-wrap" class="hidden mt-1.5 rounded-xl bg-rose-950/85 border-2 border-amber-300 px-2.5 py-1 flex items-center justify-between gap-2 relative z-10">
+        <div id="boss-hp-wrap" class="hidden mt-1 rounded-xl bg-rose-950/85 border-2 border-amber-300 px-2 py-0.5 flex items-center justify-between gap-2 relative z-10">
           <span id="boss-hp-name" class="text-xs font-black text-amber-200">👑 大魔王 HP</span>
           <div id="boss-hp-hearts" class="flex items-center gap-1 text-sm"></div>
         </div>
 
         <!-- Arcade Segmented Gold TIMER Bar -->
-        <div id="q-timer-blocks" class="mt-1.5 grid gap-0.5 sm:gap-1 bg-[#78350f] p-1 rounded-xl relative z-10" style="grid-template-columns: repeat(15, minmax(0, 1fr));"></div>
+        <div id="q-timer-blocks" class="mt-1 grid gap-0.5 sm:gap-1 bg-[#78350f] p-0.5 sm:p-1 rounded-xl relative z-10" style="grid-template-columns: repeat(15, minmax(0, 1fr));"></div>
 
         <!-- Live Host/Boss (Left) + Question Board + Live Hero (Right) -->
-        <div class="mt-2 flex items-end justify-between gap-2 relative z-10">
+        <div class="mt-1.5 sm:mt-2 flex items-end justify-between gap-2 relative z-10">
           <div id="stage-host-wrap" class="hidden sm:flex flex-col items-center shrink-0">
             <canvas id="stage-host-cv" width="96" height="106" class="w-[82px] h-[90px]"></canvas>
-            <span id="stage-host-lbl" class="rounded-full bg-white/95 border border-[#78350f] px-2 py-0.5 text-[10px] font-black text-[#7c2d12]">🎤 主持人姐姐</span>
+            <span id="stage-host-lbl" class="rounded-full bg-white/95 border border-[#78350f] px-2 py-0.5 text-xs font-black text-[#7c2d12]">🎤 主持人姐姐</span>
           </div>
-          <div class="flex-1 min-w-0 rounded-2xl bg-white border-[3px] border-[#78350f] p-3 sm:p-3.5 shadow-md">
-            <div id="q-context-line" class="hidden text-[11px] font-black text-rose-600 mb-0.5"></div>
-            <div id="q-stem" class="text-base sm:text-xl font-black text-slate-900 leading-snug"></div>
+          <div class="flex-1 min-w-0 rounded-2xl bg-white border-[3px] border-[#78350f] px-2.5 py-2 sm:p-3.5 shadow-md">
+            <div id="q-context-line" class="hidden text-xs font-black text-rose-600 mb-0.5 truncate"></div>
+            <div id="q-stem" class="text-[18px] sm:text-xl font-black text-slate-900 leading-snug"></div>
           </div>
           <div class="hidden sm:flex flex-col items-center shrink-0">
             <canvas id="stage-hero-cv" width="96" height="106" class="w-[82px] h-[90px]"></canvas>
-            <span id="stage-hero-lbl" class="rounded-full bg-amber-200 border border-[#78350f] px-2 py-0.5 text-[10px] font-black text-[#451a03]">1P 挑戰中</span>
+            <span id="stage-hero-lbl" class="rounded-full bg-amber-200 border border-[#78350f] px-2 py-0.5 text-xs font-black text-[#451a03]">1P 挑戰中</span>
           </div>
         </div>
       </div>
 
-      <div id="lifeline-feedback" class="hidden mt-2.5 rounded-2xl bg-emerald-50 border-[2.5px] border-emerald-500 p-3 pop-in"></div>
-      <div id="q-options" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <div id="lifeline-feedback" class="hidden mt-1.5 sm:mt-2.5 rounded-2xl bg-emerald-50 border-[2.5px] border-emerald-500 p-2 sm:p-3 pop-in"></div>
+      <div id="q-options" class="mt-1.5 sm:mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2"></div>
 
-      <div id="q-lifelines" class="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-        <button data-ll="call" class="joy-btn rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-400 px-2 py-2 text-xs font-black text-[#064e3b]">📞 Call 朋友 (<span id="ll-call-cnt">1</span>)</button>
-        <button data-ll="class" class="joy-btn rounded-xl bg-gradient-to-b from-sky-300 to-sky-400 px-2 py-2 text-xs font-black text-[#0c4a6e]">🙋‍♂️ 問全班 (<span id="ll-class-cnt">1</span>)</button>
-        <button data-ll="fifty" class="joy-btn rounded-xl bg-gradient-to-b from-amber-300 to-yellow-400 px-2 py-2 text-xs font-black text-[#451a03]">✂️ 刪兩錯 (<span id="ll-fifty-cnt">1</span>)</button>
-        <button data-ll="hint" class="joy-btn rounded-xl bg-gradient-to-b from-pink-300 to-rose-400 px-2 py-2 text-xs font-black text-white">💡 老師提示 (<span id="ll-hint-cnt">1</span>)</button>
+      <div id="q-lifelines" class="mt-1.5 sm:mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <button data-ll="call" class="joy-btn rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-400 px-2 py-1.5 text-xs font-black text-[#064e3b]">📞 Call 朋友 (<span id="ll-call-cnt">1</span>)</button>
+        <button data-ll="class" class="joy-btn rounded-xl bg-gradient-to-b from-sky-300 to-sky-400 px-2 py-1.5 text-xs font-black text-[#0c4a6e]">🙋‍♂️ 問全班 (<span id="ll-class-cnt">1</span>)</button>
+        <button data-ll="fifty" class="joy-btn rounded-xl bg-gradient-to-b from-amber-300 to-yellow-400 px-2 py-1.5 text-xs font-black text-[#451a03]">✂️ 刪兩錯 (<span id="ll-fifty-cnt">1</span>)</button>
+        <button data-ll="hint" class="joy-btn rounded-xl bg-gradient-to-b from-pink-300 to-rose-400 px-2 py-1.5 text-xs font-black text-white">💡 老師提示 (<span id="ll-hint-cnt">1</span>)</button>
       </div>
 
-      <div id="q-result-box" class="hidden mt-2.5 rounded-2xl p-3 border-[2.5px] pop-in">
-        <div id="q-result-title" class="text-base sm:text-lg font-black"></div>
-        <div id="q-result-exp" class="mt-1 text-xs sm:text-sm font-bold leading-relaxed"></div>
-        <button id="q-continue-btn" class="joy-btn mt-2.5 w-full rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 py-2.5 text-sm font-black text-[#451a03]">▶ 下一題！</button>
+      <div id="q-result-box" class="hidden mt-1.5 sm:mt-2.5 rounded-2xl p-2 sm:p-3 border-[2.5px] pop-in">
+        <div id="q-result-title" class="text-sm sm:text-lg font-black leading-tight"></div>
+        <div id="q-result-exp" class="mt-0.5 text-xs sm:text-sm font-bold leading-snug line-clamp-2 sm:line-clamp-none"></div>
+        <button id="q-continue-btn" class="joy-btn mt-1.5 sm:mt-2.5 w-full rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 py-2 text-sm font-black text-[#451a03]">▶ 繼續！</button>
       </div>
     </div>
   </div>
@@ -363,9 +371,9 @@
   <!-- ================= CALL-A-FRIEND MODAL ================= -->
   <div id="call-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/65 p-3 backdrop-blur-sm">
     <div class="pop-in w-full max-w-md rounded-[28px] bg-gradient-to-b from-emerald-50 to-teal-100 p-4 joy-panel">
-      <div class="flex items-center justify-between">
-        <div class="text-base sm:text-lg font-black text-emerald-900">📞 Call Out 叩應好友求救！</div>
-        <span class="rounded-full bg-amber-300 border border-[#78350f] px-2 py-0.5 text-[10px] font-black text-[#451a03]">⏱️ 計時暫停中</span>
+      <div class="flex items-center justify-between gap-2">
+        <div class="text-base sm:text-lg font-black text-emerald-900">📞 Call Out 叩應好友！</div>
+        <span class="rounded-full bg-amber-300 border border-[#78350f] px-2 py-0.5 text-xs font-black text-[#451a03] shrink-0">⏱️ 暫停</span>
       </div>
       <p class="mt-1 text-xs font-bold text-emerald-800">選對「專長好友」打電話，命中率高達 88%～90%！</p>
       <div id="call-friend-list" class="mt-3 flex flex-col gap-2"></div>
@@ -383,69 +391,70 @@
     </div>
   </div>
 
-  <!-- ================= 🏆 即時排行榜與頒獎台 MODAL ================= -->
-  <div id="rank-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/75 p-3 backdrop-blur-sm">
-    <div class="pop-in w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-[28px] bg-gradient-to-b from-[#fffef7] via-[#fef9c3] to-[#ffedd5] p-4 sm:p-5 joy-panel">
+  <!-- ================= 🏆 即時排行榜與頒獎台 MODAL (手機全螢幕、名單佔畫面一半以上！) ================= -->
+  <div id="rank-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/75 p-0 sm:p-3 backdrop-blur-sm">
+    <div class="pop-in w-full h-[100dvh] sm:h-auto sm:max-w-2xl sm:max-h-[92dvh] flex flex-col rounded-none sm:rounded-[28px] bg-gradient-to-b from-[#fffef7] via-[#fef9c3] to-[#ffedd5] p-3 sm:p-5 joy-panel overflow-hidden">
       <div class="flex items-center justify-between pb-2 border-b-2 border-amber-300 shrink-0 gap-2">
-        <div>
-          <h2 class="text-lg sm:text-xl font-black text-[#7c2d12]">🏆 內湖知識王・即時總排行榜</h2>
-          <div id="rank-sync-subtitle" class="text-[11px] font-bold text-[#9a3412]">每 15 秒自動更新 · 依最高分取代表作不洗版！</div>
+        <div class="min-w-0">
+          <h2 class="text-base sm:text-xl font-black text-[#7c2d12] truncate">🏆 內湖知識王・總排行榜</h2>
+          <div id="rank-sync-subtitle" class="text-xs font-bold text-[#9a3412] truncate">每 15 秒自動更新 · 依最高分取代表作</div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="rank-refresh-btn" class="joy-btn rounded-xl bg-amber-200 px-2.5 py-1 text-xs font-black text-[#451a03]">🔄 更新</button>
-          <button id="close-rank-btn" class="joy-btn rounded-xl bg-white px-3 py-1 text-xs font-black text-slate-900">✕ 關閉</button>
+          <button id="rank-refresh-btn" class="joy-btn inline-flex items-center justify-center rounded-xl bg-amber-200 px-3 text-xs font-black text-[#451a03]">🔄 更新</button>
+          <button id="close-rank-btn" class="joy-btn inline-flex items-center justify-center rounded-xl bg-white px-3 text-xs font-black text-slate-900">✕ 關閉</button>
         </div>
       </div>
-      <!-- 4 Major Prize Leaders -->
-      <div id="rank-awards-row" class="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0"></div>
-      <!-- Full Ranked Table -->
-      <div id="rank-list-body" class="flex-1 min-h-0 overflow-y-auto mt-2.5 flex flex-col gap-1.5 pr-1"></div>
+      <!-- 4 Major Prize Leaders (Mobile: compact single horizontal row!) -->
+      <div id="rank-awards-row" class="mt-2 flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5 sm:grid sm:grid-cols-4 sm:gap-2 shrink-0"></div>
+      <!-- Full Ranked Table (Takes >= 60% screen height on mobile!) -->
+      <div id="rank-list-body" class="flex-1 min-h-[52dvh] sm:min-h-0 overflow-y-auto mt-2 flex flex-col gap-1.5 pr-0.5"></div>
     </div>
   </div>
 
   <!-- ================= 🏅 成就勳章牆 MODAL ================= -->
-  <div id="badges-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/70 p-3 backdrop-blur-sm">
-    <div class="pop-in w-full max-w-xl max-h-[90dvh] flex flex-col rounded-[28px] bg-[#fffef8] p-4 sm:p-5 joy-panel">
-      <div class="flex items-center justify-between pb-2 border-b-2 border-amber-200 shrink-0">
-        <div>
-          <h2 class="text-lg font-black text-[#7c2d12]">🏅 學霸成就勳章牆</h2>
-          <div class="text-[11px] font-bold text-slate-600">挑戰各種高難度任務，收集全部 8 枚閃亮勳章！</div>
+  <div id="badges-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/70 p-2 sm:p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-xl max-h-[92dvh] flex flex-col rounded-[26px] sm:rounded-[28px] bg-[#fffef8] p-3.5 sm:p-5 joy-panel overflow-hidden">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-amber-200 shrink-0 gap-2">
+        <div class="min-w-0">
+          <h2 class="text-base sm:text-lg font-black text-[#7c2d12]">🏅 學霸成就勳章牆</h2>
+          <div class="text-xs font-bold text-slate-600">挑戰任務收集全部 8 枚勳章！</div>
         </div>
-        <button id="close-badges-btn" class="joy-btn rounded-xl bg-white px-3 py-1 text-xs font-black text-slate-900">✕ 關閉</button>
+        <button id="close-badges-btn" class="joy-btn inline-flex items-center justify-center rounded-xl bg-white px-3 text-xs font-black text-slate-900 shrink-0">✕ 關閉</button>
       </div>
-      <div id="badges-grid" class="flex-1 min-h-0 overflow-y-auto mt-3 grid grid-cols-2 gap-2 pr-1"></div>
+      <div id="badges-grid" class="flex-1 min-h-0 overflow-y-auto mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1"></div>
     </div>
   </div>
 
-  <!-- ================= GRADUATION CERTIFICATE / RESULT MODAL ================= -->
-  <div id="result-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/75 p-3 backdrop-blur-sm">
-    <div class="pop-in w-full max-w-lg max-h-[94dvh] overflow-y-auto rounded-[28px] bg-gradient-to-b from-amber-50 via-yellow-50 to-amber-100 p-4 sm:p-5 text-slate-900 joy-panel">
-      <div class="text-center border-2 border-dashed border-amber-500 rounded-2xl p-3 sm:p-4 bg-white/90">
-        <div id="res-seal" class="text-4xl">🎓</div>
-        <div class="text-[11px] font-black tracking-widest text-amber-700 mt-1">🏆 內湖知識王 2026・Raffy 大冒險 榮譽頒發</div>
-        <h2 id="res-title" class="mt-1 text-2xl font-black text-[#7c2d12]">榮譽大學畢業證書</h2>
-        <div id="res-subtitle" class="mt-1 text-xs sm:text-sm font-bold text-slate-600"></div>
-        <div id="res-score-row" class="mt-3 grid grid-cols-3 gap-2 text-center"></div>
-        <div id="res-subject-bars" class="mt-3 text-left flex flex-col gap-1.5"></div>
+  <!-- ================= GRADUATION CERTIFICATE / RESULT MODAL (按鈕免捲動永遠可見！) ================= -->
+  <div id="result-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/75 p-2 sm:p-3 backdrop-blur-sm">
+    <div class="pop-in w-full max-w-lg max-h-[96dvh] flex flex-col overflow-hidden rounded-[24px] sm:rounded-[28px] bg-gradient-to-b from-amber-50 via-yellow-50 to-amber-100 p-3 sm:p-5 text-slate-900 joy-panel">
+      <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar text-center border-2 border-dashed border-amber-500 rounded-2xl p-2.5 sm:p-4 bg-white/90">
+        <div id="res-seal" class="text-3xl sm:text-4xl leading-none">🎓</div>
+        <div class="text-xs font-black tracking-wide text-amber-700 mt-1">🏆 內湖知識王 2026 榮譽頒發</div>
+        <h2 id="res-title" class="mt-0.5 text-lg sm:text-2xl font-black text-[#7c2d12] leading-tight">榮譽大學畢業證書</h2>
+        <div id="res-subtitle" class="mt-0.5 text-xs sm:text-sm font-bold text-slate-600 leading-snug"></div>
+        <div id="res-score-row" class="mt-2 sm:mt-3 grid grid-cols-3 gap-1.5 sm:gap-2 text-center"></div>
+        <div id="res-subject-bars" class="mt-2 sm:mt-3 text-left flex flex-col gap-1 sm:gap-1.5"></div>
       </div>
-      <div id="res-actions" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      <!-- Pinned bottom 2x2 actions: always visible without scrolling! -->
+      <div id="res-actions" class="shrink-0 mt-2.5 grid grid-cols-2 gap-2"></div>
     </div>
   </div>
 
-  <!-- ================= WRONG ANSWER NOTEBOOK MODAL ================= -->
-  <div id="notebook-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/70 p-3 backdrop-blur-sm">
-    <div class="pop-in w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-[28px] bg-[#fffef8] p-4 sm:p-5 joy-panel">
-      <div class="flex items-center justify-between pb-2 border-b-2 border-amber-200 shrink-0">
-        <div>
-          <h2 class="text-lg font-black text-rose-600">📕 錯題復仇筆記本</h2>
-          <div class="text-[11px] font-bold text-slate-600">答錯或超時的題目都在這！點「⚔️ 錯題復仇考」答對就能消滅它！</div>
+  <!-- ================= WRONG ANSWER NOTEBOOK MODAL (手機全螢幕、名單佔畫面一半以上！) ================= -->
+  <div id="notebook-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sky-950/70 p-0 sm:p-3 backdrop-blur-sm">
+    <div class="pop-in w-full h-[100dvh] sm:h-auto sm:max-w-2xl sm:max-h-[90dvh] flex flex-col rounded-none sm:rounded-[28px] bg-[#fffef8] p-3 sm:p-5 joy-panel overflow-hidden">
+      <div class="flex items-center justify-between pb-2 border-b-2 border-amber-200 shrink-0 gap-2">
+        <div class="min-w-0">
+          <h2 class="text-base sm:text-lg font-black text-rose-600">📕 錯題復仇筆記本</h2>
+          <div class="text-xs font-bold text-slate-600 truncate">點「錯題復仇考」答對即可消滅錯題！</div>
         </div>
-        <button id="close-notebook-btn" class="joy-btn rounded-xl bg-white px-3 py-1 text-xs font-black text-slate-900">✕ 關閉</button>
+        <button id="close-notebook-btn" class="joy-btn inline-flex items-center justify-center rounded-xl bg-white px-3 text-xs font-black text-slate-900 shrink-0">✕ 關閉</button>
       </div>
-      <div id="notebook-list" class="flex-1 min-h-0 overflow-y-auto mt-2.5 flex flex-col gap-2 pr-1"></div>
-      <div class="mt-3 flex gap-2 shrink-0">
+      <div id="notebook-list" class="flex-1 min-h-[55dvh] sm:min-h-0 overflow-y-auto mt-2.5 flex flex-col gap-2 pr-0.5"></div>
+      <div class="mt-2.5 flex gap-2 shrink-0">
         <button id="revenge-start-btn" class="joy-btn flex-1 rounded-xl bg-gradient-to-r from-rose-500 to-orange-400 py-2.5 text-sm font-black text-white">⚔️ 開始錯題復仇考！</button>
-        <button id="clear-notebook-btn" class="joy-btn rounded-xl bg-slate-200 px-3 py-2.5 text-xs font-black text-slate-800">🗑️ 清空</button>
+        <button id="clear-notebook-btn" class="joy-btn rounded-xl bg-slate-200 px-3 py-2.5 text-xs font-black text-slate-800 shrink-0">🗑️ 清空</button>
       </div>
     </div>
   </div>
@@ -676,7 +685,7 @@
     });
 
     function createDefaultSave() {
-      return { bestDegreeIdx:-1, bestDegreeLabel:'尚未入學', bestScore:0, worldWins:0, gamesPlayed:0, seenIds:[], wrongIds:[], badges:[], muted:false, lastP1Name:'', lastP2Name:'', deviceId:'', localBoard:[], activeRun:null };
+      return { bestDegreeIdx:-1, bestDegreeLabel:'尚未入學', bestScore:0, worldWins:0, gamesPlayed:0, seenIds:[], seenBuckets:{}, lastSeenAt:{}, drawSeq:0, wrongIds:[], badges:[], muted:false, lastP1Name:'', lastP2Name:'', deviceId:'', localBoard:[], activeRun:null };
     }
     let save = (() => {
       try { const r = localStorage.getItem(SAVE_KEY); if (r) return { ...createDefaultSave(), ...JSON.parse(r) }; } catch (_) {}
@@ -685,10 +694,38 @@
     if (!save.deviceId) {
       save.deviceId = 'dev_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
     }
-    // 清除舊版已移除的題號紀錄，保持乾淨！
-    save.seenIds = (save.seenIds || []).filter(id => !String(id).startsWith('roblox_'));
-    save.wrongIds = (save.wrongIds || []).filter(id => !String(id).startsWith('roblox_'));
+    // 清除舊版已移除的題號紀錄，並相容初始化「分科×分難度」看過題庫與最近抽題紀錄！
+    const VALID_QID_MAP = new Map(ALL_QUESTIONS.map(q => [q.id, q]));
+    save.seenIds = (save.seenIds || []).filter(id => VALID_QID_MAP.has(id));
+    save.wrongIds = (save.wrongIds || []).filter(id => VALID_QID_MAP.has(id));
     save.badges = save.badges || [];
+    save.seenBuckets = (save.seenBuckets && typeof save.seenBuckets === 'object') ? save.seenBuckets : {};
+    save.lastSeenAt = (save.lastSeenAt && typeof save.lastSeenAt === 'object') ? save.lastSeenAt : {};
+    save.drawSeq = Number(save.drawSeq || 0);
+    // 舊存檔無縫升級：將既有 seenIds 分配進對應的「科目_難度」分組，不遺失任何進度
+    if (Object.keys(save.seenBuckets).length === 0 && save.seenIds.length > 0) {
+      save.seenIds.forEach((id, idx) => {
+        const q = VALID_QID_MAP.get(id);
+        if (!q) return;
+        const bKey = `${q.cat}_${q.d}`;
+        if (!save.seenBuckets[bKey]) save.seenBuckets[bKey] = [];
+        if (!save.seenBuckets[bKey].includes(id)) save.seenBuckets[bKey].push(id);
+        if (!save.lastSeenAt[id]) save.lastSeenAt[id] = idx + 1;
+      });
+      if (save.drawSeq < save.seenIds.length) save.drawSeq = save.seenIds.length;
+    }
+    // 清理各分組中的無效題號，且若某一組已全部看過則只清那一組
+    const QUESTIONS_BY_BUCKET = {};
+    ALL_QUESTIONS.forEach(q => {
+      const bKey = `${q.cat}_${q.d}`;
+      if (!QUESTIONS_BY_BUCKET[bKey]) QUESTIONS_BY_BUCKET[bKey] = [];
+      QUESTIONS_BY_BUCKET[bKey].push(q);
+    });
+    Object.keys(QUESTIONS_BY_BUCKET).forEach(bKey => {
+      const validSet = new Set(QUESTIONS_BY_BUCKET[bKey].map(q => q.id));
+      const arr = Array.isArray(save.seenBuckets[bKey]) ? [...new Set(save.seenBuckets[bKey].filter(id => validSet.has(id)))] : [];
+      save.seenBuckets[bKey] = arr.length >= validSet.size ? [] : arr;
+    });
     function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {} }
     persistSave();
 
@@ -843,21 +880,71 @@
       };
     }
 
+    function pickLeastRecentlySeen(cands) {
+      if (!cands.length) return null;
+      let minSeq = Infinity;
+      for (let i = 0; i < cands.length; i++) {
+        const s = save.lastSeenAt[cands[i].id] || 0;
+        if (s < minSeq) minSeq = s;
+      }
+      const oldest = cands.filter(q => (save.lastSeenAt[q.id] || 0) === minSeq);
+      return oldest[Math.floor(Math.random() * oldest.length)];
+    }
+
     function pickQuestion(cat, diffPool = [1,2,3]) {
       const pool = cat ? (QUESTIONS_BY_CAT[cat] || ALL_QUESTIONS) : ALL_QUESTIONS;
-      const seenSet = new Set(save.seenIds);
-      let cands = pool.filter(q => !rt.sessionAsked.has(q.id) && !seenSet.has(q.id) && diffPool.includes(q.d));
-      if (!cands.length) cands = pool.filter(q => !rt.sessionAsked.has(q.id) && diffPool.includes(q.d));
-      if (!cands.length) cands = pool.filter(q => !rt.sessionAsked.has(q.id) && !seenSet.has(q.id));
-      if (!cands.length) cands = pool.filter(q => !rt.sessionAsked.has(q.id));
-      if (!cands.length) { rt.sessionAsked.clear(); cands = pool; }
-      const chosen = cands[Math.floor(Math.random() * cands.length)];
-      rt.sessionAsked.add(chosen.id);
-      if (!seenSet.has(chosen.id)) {
-        save.seenIds.push(chosen.id);
-        if (save.seenIds.length >= ALL_QUESTIONS.length) save.seenIds = [chosen.id];
-        persistSave();
+      const catsInPool = cat ? [cat] : Object.keys(SUBJECTS);
+
+      // 若某一科、某一難度的題組已全部看過，只清那一組並重新洗牌，不影響其他組！
+      for (const c of catsInPool) {
+        for (const d of diffPool) {
+          const bKey = `${c}_${d}`;
+          const totalInBucket = (QUESTIONS_BY_BUCKET[bKey] || []).length;
+          if (totalInBucket > 0 && (save.seenBuckets[bKey] || []).length >= totalInBucket) {
+            save.seenBuckets[bKey] = [];
+          }
+        }
       }
+
+      const isSeenInBucket = q => (save.seenBuckets[`${q.cat}_${q.d}`] || []).includes(q.id);
+      const isRecentWithin300 = q => {
+        const last = save.lastSeenAt[q.id] || 0;
+        return last > 0 && (save.drawSeq - last) < 300;
+      };
+
+      // 優先順序：
+      // 1) 同科＋目標難度＋本局未出＋該分組未看過＋近 300 題未重複
+      let cands = pool.filter(q => !rt.sessionAsked.has(q.id) && diffPool.includes(q.d) && !isSeenInBucket(q) && !isRecentWithin300(q));
+      // 2) 同科＋目標難度＋本局未出＋超過 300 題未重複
+      if (!cands.length) cands = pool.filter(q => !rt.sessionAsked.has(q.id) && diffPool.includes(q.d) && !isRecentWithin300(q));
+      // 3) 若該難度全在近 300 題內出過，先借同科其他難度中「未看過且近 300 題未重複」的題目，避免短期重複！
+      if (!cands.length) cands = pool.filter(q => !rt.sessionAsked.has(q.id) && !isSeenInBucket(q) && !isRecentWithin300(q));
+      // 4) 同科＋本局未出＋超過 300 題未重複
+      if (!cands.length) cands = pool.filter(q => !rt.sessionAsked.has(q.id) && !isRecentWithin300(q));
+      // 5) 同科＋目標難度＋本局未出（由最久沒出現者優先）
+      if (!cands.length) cands = pool.filter(q => !rt.sessionAsked.has(q.id) && diffPool.includes(q.d));
+      // 6) 同科＋本局未出（由最久沒出現者優先）
+      if (!cands.length) cands = pool.filter(q => !rt.sessionAsked.has(q.id));
+      // 6) 若整科 100 題都在單局問完，僅重置該科 sessionAsked 並挑最久沒出現的題目
+      if (!cands.length) {
+        pool.forEach(q => rt.sessionAsked.delete(q.id));
+        cands = pool;
+      }
+
+      // 永遠優先抽「最久沒出現（或從未出現）」的題目，同為最久時隨機抽樣！
+      const chosen = pickLeastRecentlySeen(cands);
+      rt.sessionAsked.add(chosen.id);
+
+      save.drawSeq = (save.drawSeq || 0) + 1;
+      save.lastSeenAt[chosen.id] = save.drawSeq;
+      const bKey = `${chosen.cat}_${chosen.d}`;
+      if (!Array.isArray(save.seenBuckets[bKey])) save.seenBuckets[bKey] = [];
+      if (!save.seenBuckets[bKey].includes(chosen.id)) save.seenBuckets[bKey].push(chosen.id);
+      if (save.seenBuckets[bKey].length >= (QUESTIONS_BY_BUCKET[bKey] || []).length) {
+        save.seenBuckets[bKey] = []; // 該組全部看過即清零那一組，準備下一輪洗牌！
+      }
+      if (!save.seenIds.includes(chosen.id)) save.seenIds.push(chosen.id);
+      persistSave();
       return chosen;
     }
 
@@ -1113,7 +1200,7 @@
 
         mctx.fillStyle = 'rgba(255,255,255,0.96)'; mctx.strokeStyle = '#78350f'; mctx.lineWidth = 1.8;
         mctx.beginPath(); mctx.roundRect(-32, 13, 64, 18, 9); mctx.fill(); mctx.stroke();
-        mctx.fillStyle = '#451a03'; mctx.font = '900 10.5px "Noto Sans TC"';
+        mctx.fillStyle = '#451a03'; mctx.font = '900 12px "Noto Sans TC"';
         mctx.textAlign = 'center'; mctx.textBaseline = 'middle';
         mctx.fillText(labelTxt, 0, 22);
         mctx.restore();
@@ -1127,9 +1214,9 @@
         const mood = pl.hopT > 0 ? 'hop' : (idx === rt.turn ? rt.heroMood : 'idle');
         drawChibiChar(mctx, pl.charId, pl.vx + ox, pl.vy - 26, 1.08, mood, now + idx * 400);
         mctx.fillStyle = pl.color; mctx.strokeStyle = '#78350f'; mctx.lineWidth = 2;
-        mctx.beginPath(); mctx.roundRect(pl.vx + ox - 18, pl.vy - 92, 36, 16, 8); mctx.fill(); mctx.stroke();
-        mctx.fillStyle = '#fff'; mctx.font = '900 10px "Noto Sans TC"'; mctx.textAlign = 'center';
-        mctx.fillText(idx === 0 ? '1P' : '2P', pl.vx + ox, pl.vy - 83.5);
+        mctx.beginPath(); mctx.roundRect(pl.vx + ox - 18, pl.vy - 92, 36, 18, 8); mctx.fill(); mctx.stroke();
+        mctx.fillStyle = '#fff'; mctx.font = '900 12px "Noto Sans TC"'; mctx.textAlign = 'center';
+        mctx.fillText(idx === 0 ? '1P' : '2P', pl.vx + ox, pl.vy - 82.5);
       });
 
       // 彩紙粒子
@@ -1173,12 +1260,12 @@
         : '五大科 500 題 · 15 秒搶答';
 
       document.getElementById('hud-players').innerHTML = rt.players.map((pl, i) => `
-        <div class="rounded-xl px-1.5 sm:px-2 py-0.5 border-2 text-[10px] sm:text-[11px] font-black flex items-center gap-0.5 sm:gap-1 whitespace-nowrap shrink-0 ${i === rt.turn ? 'border-rose-500 bg-white shadow' : 'border-[#78350f]/40 bg-amber-100/75 opacity-80'}">
+        <div class="rounded-xl px-2 py-0.5 border-2 text-xs font-black flex items-center gap-1 whitespace-nowrap shrink-0 ${i === rt.turn ? 'border-rose-500 bg-white shadow' : 'border-[#78350f]/40 bg-amber-100/75 opacity-80'}">
           <span style="color:${pl.color}">●</span>
           <span>${i === 0 ? '1P' : '2P'}</span>
           <span class="hidden sm:inline text-rose-500">${'❤️'.repeat(Math.max(0, pl.hearts))}</span>
           <span class="sm:hidden text-rose-500">❤️${Math.max(0, pl.hearts)}</span>
-          <span class="text-emerald-700"><span class="hidden sm:inline">💰</span>$${pl.cash}</span>
+          <span class="text-emerald-700">💰$${pl.cash}</span>
         </div>`).join('');
 
       document.getElementById('badge-count-txt').textContent = `${save.badges.length}/${ACHIEVEMENTS.length}`;
@@ -1281,7 +1368,7 @@
       document.querySelectorAll('[data-rstep]').forEach(btn => {
         const s = Number(btn.dataset.rstep);
         const dest = p ? previewLandingText(p, s) : '';
-        btn.innerHTML = `${renderDiceSVG(s, 36)}<span class="text-xs font-black text-[#451a03]">前進 ${s} 步</span>${dest ? `<span class="rounded-full bg-amber-100 border border-amber-400 px-1.5 py-0.5 text-[10px] font-black text-[#9a3412] max-w-full truncate">→ ${dest}</span>` : ''}`;
+        btn.innerHTML = `${renderDiceSVG(s, 36)}<span class="text-xs font-black text-[#451a03]">前進 ${s} 步</span>${dest ? `<span class="rounded-full bg-amber-100 border border-amber-400 px-1.5 py-0.5 text-xs font-black text-[#9a3412] max-w-full truncate">→ ${dest}</span>` : ''}`;
       });
     }
 
@@ -1640,10 +1727,10 @@
               <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-400 flex items-center justify-center text-2xl shrink-0">${it.icon}</div>
               <div class="min-w-0">
                 <div class="text-xs sm:text-sm font-black text-[#451a03] truncate">${it.name}</div>
-                <div class="text-[10px] font-bold text-slate-600 leading-tight">${it.desc}</div>
+                <div class="text-xs font-bold text-slate-600 leading-tight">${it.desc}</div>
               </div>
             </div>
-            <button data-buy="${it.id}" ${canBuy ? '' : 'disabled'} class="joy-btn shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-black ${canBuy ? 'bg-amber-300 text-[#451a03]' : 'bg-slate-200 text-slate-500'}">
+            <button data-buy="${it.id}" ${canBuy ? '' : 'disabled'} class="joy-btn shrink-0 rounded-xl px-3 py-2 text-xs font-black ${canBuy ? 'bg-amber-300 text-[#451a03]' : 'bg-slate-200 text-slate-500'}">
               ${isFullHp ? '滿血' : `$${it.price}`}
             </button>
           </div>`;
@@ -1825,13 +1912,13 @@
       };
 
       const stageBg = document.getElementById('quiz-stage-bg');
-      stageBg.className = `relative rounded-2xl border-[3px] border-[#78350f] overflow-hidden p-2.5 sm:p-3 ${(!isRevenge && p.combo >= 3) ? 'tv-fever' : 'tv-sky'}`;
+      stageBg.className = `relative rounded-2xl border-[3px] border-[#78350f] overflow-hidden p-2 sm:p-3 ${(!isRevenge && p.combo >= 3) ? 'tv-fever' : 'tv-sky'}`;
 
-      document.getElementById('q-player-tag').textContent = isRevenge ? '⚔️ 錯題復仇' : `${p.name}`;
+      document.getElementById('q-player-tag').textContent = isRevenge ? '⚔️ 復仇' : `${p.name}`;
       const cb = document.getElementById('q-cat-badge');
       cb.textContent = `${s.icon} ${s.name}`;
-      cb.className = `rounded-full border-2 border-[#78350f] px-2.5 py-0.5 text-xs font-black ${s.pill}`;
-      document.getElementById('q-chain-badge').textContent = `第 ${chainNum}/${chainTotal} 題`;
+      cb.className = `rounded-full border-2 border-[#78350f] px-2 py-0.5 text-xs font-black ${s.pill}`;
+      document.getElementById('q-chain-badge').textContent = `${chainNum}/${chainTotal}`;
 
       const sp = document.getElementById('q-special-badge');
       if (specialLabel) { sp.textContent = specialLabel; sp.classList.remove('hidden'); }
@@ -1878,7 +1965,7 @@
       for (let i = 0; i < lim; i++) {
         const lit = i < sec;
         const col = !lit ? 'bg-amber-950/60' : sec <= 4 ? 'bg-rose-400' : sec <= 8 ? 'bg-amber-300' : 'bg-yellow-300';
-        html += `<div class="h-3 sm:h-3.5 rounded ${col} border border-amber-900/40"></div>`;
+        html += `<div class="h-2 sm:h-3 rounded ${col} border border-amber-900/40"></div>`;
       }
       blocks.innerHTML = html;
     }
@@ -1902,10 +1989,10 @@
       const box = document.getElementById('q-options');
       box.innerHTML = qz.opts.map((op, idx) => {
         const isElim = qz.eliminated.has(idx), isCall = qz.callSuggestedIdx === idx;
-        return `<button data-opt="${idx}" ${isElim || qz.answered ? 'disabled' : ''} class="joy-btn relative text-left rounded-2xl px-3.5 py-2.5 sm:py-3 text-sm sm:text-base font-black flex items-center gap-2.5 ${isElim ? 'bg-slate-200 text-slate-400 line-through opacity-45' : isCall ? 'bg-emerald-100 text-slate-900 ring-4 ring-emerald-400' : 'bg-white text-slate-900 hover:bg-amber-50'}">
-          <span class="w-8 h-8 rounded-xl ${bCols[idx]} text-white border-2 border-[#78350f] flex items-center justify-center text-sm font-black shrink-0">${letters[idx]}</span>
+        return `<button data-opt="${idx}" ${isElim || qz.answered ? 'disabled' : ''} class="joy-btn relative text-left rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-3 text-sm sm:text-base font-black flex items-center gap-2 ${isElim ? 'bg-slate-200 text-slate-400 line-through opacity-45' : isCall ? 'bg-emerald-100 text-slate-900 ring-4 ring-emerald-400' : 'bg-white text-slate-900 hover:bg-amber-50'}">
+          <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl ${bCols[idx]} text-white border-2 border-[#78350f] flex items-center justify-center text-xs sm:text-sm font-black shrink-0">${letters[idx]}</span>
           <span class="leading-snug flex-1">${op.txt}</span>
-          ${isCall ? '<span class="shrink-0 rounded-full bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">📞推薦</span>' : ''}
+          ${isCall ? '<span class="shrink-0 rounded-full bg-emerald-600 px-1.5 py-0.5 text-xs text-white">📞推薦</span>' : ''}
         </button>`;
       }).join('');
       box.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => submitQuizAnswer(Number(b.dataset.opt)));
@@ -1952,7 +2039,7 @@
         votes[qz.ansIdx] = share; let rem = 100 - share;
         const others = active.filter(i => i !== qz.ansIdx);
         others.forEach((oi, k) => { const sh = k === others.length - 1 ? rem : Math.floor(Math.random()*(rem+1)); votes[oi] = sh; rem -= sh; });
-        fb.innerHTML = `<div class="text-xs sm:text-sm font-black text-sky-800 mb-1.5">🙋‍♂️ 全班 30 位同學投票結果（計時暫停 2 秒）：</div><div class="grid grid-cols-4 gap-2 text-center">${[0,1,2,3].map(i => `<div class="flex flex-col items-center"><div class="text-[11px] font-black text-[#7c2d12]">${votes[i]}%</div><div class="w-full h-14 bg-sky-100 rounded-lg border border-sky-300 flex items-end overflow-hidden p-0.5"><div class="w-full rounded ${votes[i]===Math.max(...votes)?'bg-emerald-500':'bg-sky-400'}" style="height:${Math.max(4,votes[i])}%"></div></div><div class="mt-0.5 text-xs font-black text-slate-800">${letters[i]}</div></div>`).join('')}</div>`;
+        fb.innerHTML = `<div class="text-xs sm:text-sm font-black text-sky-800 mb-1">🙋‍♂️ 全班投票結果（暫停 2 秒）：</div><div class="grid grid-cols-4 gap-2 text-center">${[0,1,2,3].map(i => `<div class="flex flex-col items-center"><div class="text-xs font-black text-[#7c2d12]">${votes[i]}%</div><div class="w-full h-10 sm:h-14 bg-sky-100 rounded-lg border border-sky-300 flex items-end overflow-hidden p-0.5"><div class="w-full rounded ${votes[i]===Math.max(...votes)?'bg-emerald-500':'bg-sky-400'}" style="height:${Math.max(4,votes[i])}%"></div></div><div class="mt-0.5 text-xs font-black text-slate-800">${letters[i]}</div></div>`).join('')}</div>`;
         fb.classList.remove('hidden');
         setTimeout(() => { if (rt.curQuiz === qz && !qz.answered) qz.paused = false; }, 2200);
       }
@@ -1966,8 +2053,8 @@
         return `<button data-call-id="${fr.id}" class="joy-btn text-left rounded-2xl p-3 bg-white hover:bg-emerald-50 flex items-center gap-3 ${isSpec ? 'ring-3 ring-emerald-400' : ''}">
           <div class="w-12 h-12 rounded-2xl bg-emerald-100 border-2 border-[#78350f] flex items-center justify-center text-3xl shrink-0">${fr.icon}</div>
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1.5"><span class="text-sm font-black text-slate-900">${fr.name}</span>${isSpec ? '<span class="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-black text-white">✨本題專長</span>' : ''}</div>
-            <div class="text-[11px] font-bold text-slate-600 mt-0.5">擅長：${fr.specLabel}</div>
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="text-sm font-black text-slate-900">${fr.name}</span>${isSpec ? '<span class="rounded-full bg-emerald-500 px-1.5 py-0.5 text-xs font-black text-white">✨專長</span>' : ''}</div>
+            <div class="text-xs font-bold text-slate-600 mt-0.5">擅長：${fr.specLabel}</div>
           </div><span class="text-xl">📞</span></button>`;
       }).join('');
       document.getElementById('call-modal').classList.remove('hidden');
@@ -1993,7 +2080,7 @@
         if (Math.random() > acc) { const w = active.filter(i => i !== qz.ansIdx); if (w.length) pick = w[Math.floor(Math.random()*w.length)]; }
         qz.callSuggestedIdx = pick;
         const ltr = ['A','B','C','D'][pick];
-        fb.innerHTML = `<div class="flex items-start gap-2.5"><div class="w-11 h-11 rounded-2xl bg-emerald-200 border-2 border-[#78350f] flex items-center justify-center text-2xl shrink-0">${friend.icon}</div><div class="flex-1"><div class="flex items-center justify-between gap-2"><span class="text-xs font-black text-emerald-800">📞 ${friend.name} 接通！</span><span class="rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-[#451a03]">把握度 ${Math.round(acc*100)}%</span></div><div class="mt-1 text-xs sm:text-sm font-black text-slate-900 leading-snug">${isSpec ? friend.highSay(ltr) : friend.lowSay(ltr)}</div></div></div>`;
+        fb.innerHTML = `<div class="flex items-start gap-2"><div class="w-10 h-10 rounded-2xl bg-emerald-200 border-2 border-[#78350f] flex items-center justify-center text-2xl shrink-0">${friend.icon}</div><div class="flex-1"><div class="flex items-center justify-between gap-2"><span class="text-xs font-black text-emerald-800">📞 ${friend.name} 接通！</span><span class="rounded-full bg-amber-300 px-2 py-0.5 text-xs font-black text-[#451a03]">把握度 ${Math.round(acc*100)}%</span></div><div class="mt-0.5 text-xs sm:text-sm font-black text-slate-900 leading-snug">${isSpec ? friend.highSay(ltr) : friend.lowSay(ltr)}</div></div></div>`;
         renderQuizOptions();
         setTimeout(() => { if (rt.curQuiz === qz && !qz.answered) qz.paused = false; }, 1600);
       }, 620);
@@ -2024,10 +2111,11 @@
 
       document.querySelectorAll('#q-options [data-opt]').forEach(btn => {
         const idx = Number(btn.dataset.opt); btn.disabled = true;
-        if (idx === qz.ansIdx) btn.className = 'joy-btn relative text-left rounded-2xl px-3.5 py-2.5 sm:py-3 text-sm sm:text-base font-black flex items-center gap-2.5 bg-emerald-300 text-slate-950 ring-4 ring-emerald-400';
-        else if (idx === pickedIdx && !isCorrect) btn.className = 'joy-btn relative text-left rounded-2xl px-3.5 py-2.5 sm:py-3 text-sm sm:text-base font-black flex items-center gap-2.5 bg-rose-500 text-white';
+        if (idx === qz.ansIdx) btn.className = 'joy-btn relative text-left rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-3 text-sm sm:text-base font-black flex items-center gap-2 bg-emerald-300 text-slate-950 ring-4 ring-emerald-400';
+        else if (idx === pickedIdx && !isCorrect) btn.className = 'joy-btn relative text-left rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-3 text-sm sm:text-base font-black flex items-center gap-2 bg-rose-500 text-white';
       });
       document.getElementById('q-lifelines').classList.add('hidden');
+      document.getElementById('lifeline-feedback').classList.add('hidden');
 
       const resBox = document.getElementById('q-result-box');
       const resTitle = document.getElementById('q-result-title');
@@ -2036,11 +2124,11 @@
       if (qz.isRevenge) {
         if (isCorrect) {
           save.wrongIds = save.wrongIds.filter(id => id !== qz.qObj.id); persistSave(); sfx.playCorrect();
-          resBox.className = 'mt-2.5 rounded-2xl p-3 border-[2.5px] border-emerald-500 bg-emerald-50 text-emerald-950 pop-in';
+          resBox.className = 'mt-1.5 sm:mt-2.5 rounded-2xl p-2 sm:p-3 border-[2.5px] border-emerald-500 bg-emerald-50 text-emerald-950 pop-in';
           resTitle.textContent = '⚔️ 復仇成功！這題已從錯題本消滅！';
         } else {
           sfx.playWrong();
-          resBox.className = 'mt-2.5 rounded-2xl p-3 border-[2.5px] border-rose-500 bg-rose-50 text-rose-950 pop-in';
+          resBox.className = 'mt-1.5 sm:mt-2.5 rounded-2xl p-2 sm:p-3 border-[2.5px] border-rose-500 bg-rose-50 text-rose-950 pop-in';
           resTitle.textContent = `💥 差一點！正解是 ${letters[qz.ansIdx]}：${qz.opts[qz.ansIdx].txt}`;
         }
       } else {
@@ -2061,7 +2149,7 @@
           if (!qz.isBoss) sfx.playCorrect();
           sfx.speak(p.combo >= 3 ? 'combo' : 'correct');
           spawnMapConfetti(p.vx, p.vy - 20, 14);
-          resBox.className = 'mt-2.5 rounded-2xl p-3 border-[2.5px] border-emerald-500 bg-emerald-50 text-emerald-950 pop-in';
+          resBox.className = 'mt-1.5 sm:mt-2.5 rounded-2xl p-2 sm:p-3 border-[2.5px] border-emerald-500 bg-emerald-50 text-emerald-950 pop-in';
           resTitle.textContent = qz.isBoss
             ? `⚡ 知識光波命中大魔王！賺得 💰+$${cashGain}！`
             : p.combo >= 3 ? `🔥 ${p.combo} 連擊 FEVER！賺得 💰+$${cashGain}！` : `🎉 叮咚答對！賺得 💰+$${cashGain}！`;
@@ -2074,8 +2162,8 @@
           }
           if (!save.wrongIds.includes(qz.qObj.id)) { save.wrongIds.unshift(qz.qObj.id); if (save.wrongIds.length > 60) save.wrongIds.pop(); persistSave(); }
           sfx.playWrong(); sfx.speak(isTimeout ? 'timeout' : 'wrong');
-          resBox.className = 'mt-2.5 rounded-2xl p-3 border-[2.5px] border-rose-500 bg-rose-50 text-rose-950 pop-in';
-          const hpNote = qz.noHeartLoss ? '（免扣愛心）' : shieldSaved ? '（🛡️ 防錯護盾發動，免扣愛心！）' : '（扣 1 顆心）';
+          resBox.className = 'mt-1.5 sm:mt-2.5 rounded-2xl p-2 sm:p-3 border-[2.5px] border-rose-500 bg-rose-50 text-rose-950 pop-in';
+          const hpNote = qz.noHeartLoss ? '（免扣心）' : shieldSaved ? '（🛡️護盾免扣心）' : '（-1❤️）';
           resTitle.textContent = `${isTimeout ? '⏰ 時間到！' : '❌ 答錯囉！'}${hpNote} 正解：${letters[qz.ansIdx]}・${qz.opts[qz.ansIdx].txt}`;
         }
         updateHUD();
@@ -2102,7 +2190,7 @@
       rawRows: [],
       awards: null,
       lastSyncAt: 0,
-      collapsed: false,
+      collapsed: typeof window !== 'undefined' ? window.innerWidth < 640 : false,
       fetching: false,
       cloudConnected: false
     };
@@ -2295,42 +2383,46 @@
     }
 
     function renderLiveLeaderboard() {
+      const card = document.getElementById('live-lb-card');
+      const header = document.getElementById('live-lb-header');
       const dot = document.getElementById('live-lb-dot');
       const body = document.getElementById('live-lb-body');
       const collapseBtn = document.getElementById('live-lb-collapse-btn');
       if (!body) return;
 
-      dot.textContent = LEADERBOARD_API_URL ? (lbState.cloudConnected ? 'LIVE' : '連線中') : '本機榜';
-      dot.className = `rounded-full px-1.5 py-0.2 text-[9px] font-black text-white ${LEADERBOARD_API_URL ? (lbState.cloudConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500') : 'bg-sky-500'}`;
+      dot.textContent = LEADERBOARD_API_URL ? (lbState.cloudConnected ? 'LIVE' : '連線') : '本機';
+      dot.className = `hidden sm:inline-block rounded-full px-1.5 py-0.5 text-xs font-black text-white leading-none ${LEADERBOARD_API_URL ? (lbState.cloudConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500') : 'bg-sky-500'}`;
       collapseBtn.textContent = lbState.collapsed ? '▸' : '▾';
       body.classList.toggle('hidden', lbState.collapsed);
+      if (card) card.classList.toggle('w-full', !lbState.collapsed);
+      if (header) header.classList.toggle('border-b-0', lbState.collapsed);
 
       const curNames = new Set(rt.players.map(pl => pl.name));
       const medals = ['🥇', '🥈', '🥉', '4️⃣'];
       const top4 = lbState.rows.slice(0, 4);
 
       if (!top4.length) {
-        body.innerHTML = `<div class="text-[10px] font-bold text-slate-500 text-center py-1">尚無參賽紀錄，快輸入名字搶頭香！</div>`;
+        body.innerHTML = `<div class="text-xs font-bold text-slate-500 text-center py-1">尚無參賽紀錄，快來搶頭香！</div>`;
       } else {
         body.innerHTML = top4.map((r, i) => {
           const isMe = curNames.has(r.name);
           const statusTag = r.isLiveNow
             ? `<span class="text-rose-600 font-black">●戰中</span>`
             : `<span class="text-emerald-700">${escapeHtml(r.degreeLabel || '')}</span>`;
-          return `<div class="rounded-xl px-2 py-1 border flex items-center justify-between gap-1 text-[10px] sm:text-[11px] ${isMe ? 'bg-amber-100 border-amber-500 ring-1 ring-amber-400' : 'bg-white/90 border-amber-200'}">
+          return `<div class="rounded-xl px-2 py-1 border flex items-center justify-between gap-1 text-xs ${isMe ? 'bg-amber-100 border-amber-500 ring-1 ring-amber-400' : 'bg-white/90 border-amber-200'}">
             <div class="min-w-0 flex items-center gap-1">
               <span class="shrink-0">${medals[i] || (i + 1)}</span>
               <div class="min-w-0">
                 <div class="font-black text-slate-900 truncate leading-tight">${escapeHtml(r.name)}</div>
-                <div class="text-[9px] font-bold truncate leading-tight">${statusTag}</div>
+                <div class="text-xs font-bold truncate leading-tight">${statusTag}</div>
               </div>
             </div>
             <div class="text-right shrink-0">
               <div class="font-black text-[#7c2d12] tabular-nums leading-tight">${Number(r.score || 0)}</div>
-              <div class="text-[9px] font-bold text-slate-500 leading-tight">${Number(r.accPct || 0)}%</div>
+              <div class="text-xs font-bold text-slate-500 leading-tight">${Number(r.accPct || 0)}%</div>
             </div>
           </div>`;
-        }).join('') + `<div class="text-[9px] font-bold text-center text-[#9a3412] pt-0.5">點看全部 ${lbState.rows.length} 人＆4大頒獎台 ▸</div>`;
+        }).join('') + `<div class="text-xs font-bold text-center text-[#9a3412] pt-0.5">點看全部 ${lbState.rows.length} 人 ▸</div>`;
       }
 
       if (!document.getElementById('rank-modal').classList.contains('hidden')) {
@@ -2344,22 +2436,22 @@
       const listBody = document.getElementById('rank-list-body');
       const tStr = lbState.lastSyncAt ? new Date(lbState.lastSyncAt).toLocaleTimeString('zh-TW', { hour12:false }) : '--:--:--';
       sub.textContent = LEADERBOARD_API_URL
-        ? `🟢 雲端即時同步中（每 15 秒更新 · 上次 ${tStr}）· 同名取最高分不洗版`
-        : `📱 目前為本機排行榜（貼上 Google 試算表網址即可開啟全體即時同步！）`;
+        ? `🟢 雲端同步（${tStr}）· 同名取最高分`
+        : `📱 本機排行榜（最高分代表作）`;
 
       const aw = lbState.awards || {};
       const mkAward = (icon, title, rec, valTxt, bg) => `
-        <div class="rounded-2xl ${bg} border-2 border-[#78350f] p-2 text-center shadow-sm">
-          <div class="text-xl leading-none">${icon}</div>
-          <div class="text-[10px] font-black text-[#451a03] mt-0.5">${title}</div>
-          <div class="text-xs sm:text-sm font-black text-slate-900 truncate mt-0.5">${rec ? escapeHtml(rec.name) : '虛位以待'}</div>
-          <div class="text-[10px] font-bold text-slate-700">${rec ? valTxt : '快來挑戰！'}</div>
+        <div class="min-w-[118px] sm:min-w-0 shrink-0 rounded-2xl ${bg} border-2 border-[#78350f] px-2 py-1.5 sm:p-2 text-center shadow-sm">
+          <div class="text-base sm:text-xl leading-none">${icon}</div>
+          <div class="text-xs font-black text-[#451a03] mt-0.5 truncate">${title}</div>
+          <div class="text-xs sm:text-sm font-black text-slate-900 truncate">${rec ? escapeHtml(rec.name) : '虛位以待'}</div>
+          <div class="text-xs font-bold text-slate-700 truncate">${rec ? valTxt : '快來挑戰'}</div>
         </div>`;
       awardsRow.innerHTML =
-        mkAward('🏆', '總冠軍(大獎)', aw.champ, `${aw.champ ? aw.champ.score : 0} 分`, 'bg-gradient-to-b from-amber-200 to-yellow-300') +
-        mkAward('⚡', '閃電連擊王', aw.comboKing, `${aw.comboKing ? aw.comboKing.maxCombo : 0} 連擊`, 'bg-gradient-to-b from-rose-100 to-orange-200') +
-        mkAward('🎯', '神準學霸王', aw.accKing, `答對率 ${aw.accKing ? aw.accKing.accPct : 0}%`, 'bg-gradient-to-b from-emerald-100 to-teal-200') +
-        mkAward('🏅', '勳章收藏王', aw.badgeKing, `${aw.badgeKing ? aw.badgeKing.badgesCount : 0}/8 勳章`, 'bg-gradient-to-b from-sky-100 to-indigo-200');
+        mkAward('🏆', '總冠軍', aw.champ, `${aw.champ ? aw.champ.score : 0} 分`, 'bg-gradient-to-b from-amber-200 to-yellow-300') +
+        mkAward('⚡', '連擊王', aw.comboKing, `${aw.comboKing ? aw.comboKing.maxCombo : 0} 連擊`, 'bg-gradient-to-b from-rose-100 to-orange-200') +
+        mkAward('🎯', '神準王', aw.accKing, `答對 ${aw.accKing ? aw.accKing.accPct : 0}%`, 'bg-gradient-to-b from-emerald-100 to-teal-200') +
+        mkAward('🏅', '勳章王', aw.badgeKing, `${aw.badgeKing ? aw.badgeKing.badgesCount : 0}/8 枚`, 'bg-gradient-to-b from-sky-100 to-indigo-200');
 
       const medals = ['🥇', '🥈', '🥉'];
       if (!lbState.rows.length) {
@@ -2367,23 +2459,23 @@
       } else {
         listBody.innerHTML = lbState.rows.map((r, i) => `
           <div class="rounded-2xl bg-white border-2 ${i === 0 ? 'border-amber-500 ring-2 ring-amber-300' : 'border-amber-200'} px-3 py-2 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
               <div class="w-8 h-8 rounded-xl ${i === 0 ? 'bg-amber-300' : i === 1 ? 'bg-slate-200' : i === 2 ? 'bg-orange-200' : 'bg-amber-50'} border-2 border-[#78350f] flex items-center justify-center text-sm font-black shrink-0">${medals[i] || (i + 1)}</div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-sm font-black text-slate-900 truncate">${escapeHtml(r.name)}</span>
-                  <span class="rounded-full bg-amber-100 border border-amber-400 px-2 py-0.5 text-[10px] font-black text-[#7c2d12]">${escapeHtml(r.degreeLabel || '')}</span>
-                  ${r.isLiveNow ? '<span class="rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] font-black text-white animate-pulse">🔴 挑戰中</span>' : ''}
-                  ${Number(r.demotions || 0) === 0 && r.status === 'finished' ? '<span class="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[9px] font-black text-white">✨ 零留級</span>' : ''}
+                  <span class="rounded-full bg-amber-100 border border-amber-400 px-2 py-0.5 text-xs font-black text-[#7c2d12]">${escapeHtml(r.degreeLabel || '')}</span>
+                  ${r.isLiveNow ? '<span class="rounded-full bg-rose-500 px-1.5 py-0.5 text-xs font-black text-white animate-pulse">🔴 挑戰中</span>' : ''}
+                  ${Number(r.demotions || 0) === 0 && r.status === 'finished' ? '<span class="rounded-full bg-emerald-500 px-1.5 py-0.5 text-xs font-black text-white">✨ 零留級</span>' : ''}
                 </div>
-                <div class="text-[11px] font-bold text-slate-600 mt-0.5">
-                  答對率 ${Number(r.accPct || 0)}% (${Number(r.correctCnt || 0)}/${Number(r.totalCnt || 0)}) · 連擊 ${Number(r.maxCombo || 0)} · 留級 ${Number(r.demotions || 0)} 次
+                <div class="text-xs font-bold text-slate-600 mt-0.5">
+                  答對 ${Number(r.accPct || 0)}% · 連擊 ${Number(r.maxCombo || 0)} · 留級 ${Number(r.demotions || 0)} 次
                 </div>
               </div>
             </div>
             <div class="text-right shrink-0">
               <div class="text-base sm:text-lg font-black text-[#7c2d12] tabular-nums">${Number(r.score || 0)} 分</div>
-              <div class="text-[10px] font-bold text-emerald-700">💰 $${Number(r.cash || 0)}</div>
+              <div class="text-xs font-bold text-emerald-700">💰 $${Number(r.cash || 0)}</div>
             </div>
           </div>`).join('');
       }
@@ -2583,22 +2675,22 @@
       document.getElementById('res-title').textContent = `${winner.name}・${certTitle}`;
       document.getElementById('res-subtitle').textContent = `${subtitleText} ${bonusNote}`.trim();
       document.getElementById('res-score-row').innerHTML = `
-        <div class="rounded-xl bg-amber-100 border-2 border-amber-400 p-2"><div class="text-[10px] font-bold text-amber-800">最終競賽總分</div><div class="text-base font-black">${winner.score} 分</div><div class="text-[9px] font-bold text-amber-700">留級 ${winner.demotions || 0} 次</div></div>
-        <div class="rounded-xl bg-emerald-100 border-2 border-emerald-400 p-2"><div class="text-[10px] font-bold text-emerald-800">總答對率</div><div class="text-lg font-black text-emerald-800">${accPct}%</div><div class="text-[9px] font-bold text-emerald-700">${winner.correctCnt}/${winner.totalCnt} 題</div></div>
-        <div class="rounded-xl bg-rose-100 border-2 border-rose-400 p-2"><div class="text-[10px] font-bold text-rose-800">最高連擊</div><div class="text-lg font-black text-rose-700">${winner.maxCombo} 連</div><div class="text-[9px] font-bold text-rose-700">碼 ${finalRec.verifyCode}</div></div>`;
+        <div class="rounded-xl bg-amber-100 border-2 border-amber-400 p-1.5 sm:p-2"><div class="text-xs font-bold text-amber-800">競賽總分</div><div class="text-base font-black">${winner.score} 分</div><div class="text-xs font-bold text-amber-700">留級 ${winner.demotions || 0} 次</div></div>
+        <div class="rounded-xl bg-emerald-100 border-2 border-emerald-400 p-1.5 sm:p-2"><div class="text-xs font-bold text-emerald-800">總答對率</div><div class="text-base sm:text-lg font-black text-emerald-800">${accPct}%</div><div class="text-xs font-bold text-emerald-700">${winner.correctCnt}/${winner.totalCnt} 題</div></div>
+        <div class="rounded-xl bg-rose-100 border-2 border-rose-400 p-1.5 sm:p-2"><div class="text-xs font-bold text-rose-800">最高連擊</div><div class="text-base sm:text-lg font-black text-rose-700">${winner.maxCombo} 連</div><div class="text-xs font-bold text-rose-700 truncate">${finalRec.verifyCode}</div></div>`;
       document.getElementById('res-subject-bars').innerHTML = `
         <div class="text-xs font-black text-slate-700 mb-0.5">📊 五大學科戰力分析：</div>
         ${Object.values(SUBJECTS).map(s => {
           const [ok, tot] = winner.catStats[s.id];
           const pct = tot ? Math.round((ok / tot) * 100) : 0;
-          return `<div class="flex items-center gap-2 text-xs font-bold"><span class="w-16 shrink-0">${s.icon} ${s.short}</span><div class="flex-1 h-3 rounded-full bg-slate-200 overflow-hidden"><div class="h-full" style="width:${tot ? pct : 0}%;background:${s.hex}"></div></div><span class="w-16 text-right text-[11px] text-slate-600">${tot ? `${ok}/${tot} (${pct}%)` : '未遇題'}</span></div>`;
+          return `<div class="flex items-center gap-2 text-xs font-bold"><span class="w-16 shrink-0">${s.icon} ${s.short}</span><div class="flex-1 h-2.5 sm:h-3 rounded-full bg-slate-200 overflow-hidden"><div class="h-full" style="width:${tot ? pct : 0}%;background:${s.hex}"></div></div><span class="w-16 text-right text-xs text-slate-600">${tot ? `${ok}/${tot}` : '未遇'}</span></div>`;
         }).join('')}`;
 
       document.getElementById('res-actions').innerHTML = `
-        <button id="res-rank-btn" class="joy-btn rounded-2xl bg-gradient-to-r from-amber-300 to-yellow-400 py-2.5 text-sm font-black text-[#451a03]">🏆 查看即時排行榜</button>
-        <button id="res-copy-btn" class="joy-btn rounded-2xl bg-emerald-400 py-2.5 text-sm font-black text-slate-950">📋 複製防偽成績單</button>
-        <button id="res-menu-btn" class="joy-btn rounded-2xl bg-sky-300 py-2.5 text-sm font-black text-slate-950">🎮 再挑戰一局！</button>
-        <button id="res-nb-btn" class="joy-btn rounded-2xl bg-rose-500 py-2.5 text-sm font-black text-white">📕 錯題本 (${save.wrongIds.length})</button>`;
+        <button id="res-rank-btn" class="joy-btn rounded-2xl bg-gradient-to-r from-amber-300 to-yellow-400 py-2 text-xs sm:text-sm font-black text-[#451a03]">🏆 即時排行榜</button>
+        <button id="res-copy-btn" class="joy-btn rounded-2xl bg-emerald-400 py-2 text-xs sm:text-sm font-black text-slate-950">📋 複製成績單</button>
+        <button id="res-menu-btn" class="joy-btn rounded-2xl bg-sky-300 py-2 text-xs sm:text-sm font-black text-slate-950">🎮 再挑戰一局</button>
+        <button id="res-nb-btn" class="joy-btn rounded-2xl bg-rose-500 py-2 text-xs sm:text-sm font-black text-white">📕 錯題本(${save.wrongIds.length})</button>`;
 
       document.getElementById('result-modal').classList.remove('hidden');
       document.getElementById('res-rank-btn').onclick = () => { document.getElementById('result-modal').classList.add('hidden'); openRankModal(); };
@@ -2616,9 +2708,9 @@
     function openBadgesModal() {
       document.getElementById('badges-grid').innerHTML = ACHIEVEMENTS.map(b => {
         const unlocked = save.badges.includes(b.id);
-        return `<div class="rounded-2xl p-3 border-2 ${unlocked ? 'bg-amber-50 border-amber-400' : 'bg-slate-100 border-slate-300 opacity-65'} flex items-center gap-2.5">
+        return `<div class="rounded-2xl p-2.5 sm:p-3 border-2 ${unlocked ? 'bg-amber-50 border-amber-400' : 'bg-slate-100 border-slate-300 opacity-65'} flex items-center gap-2.5">
           <div class="w-11 h-11 rounded-xl ${unlocked ? 'bg-amber-300' : 'bg-slate-300 grayscale'} border-2 border-[#78350f] flex items-center justify-center text-2xl shrink-0">${b.icon}</div>
-          <div><div class="text-xs sm:text-sm font-black text-[#451a03]">${unlocked ? '✅ ' : '🔒 '}${b.name}</div><div class="text-[10px] font-bold text-slate-600 leading-snug">${b.desc}</div></div>
+          <div><div class="text-xs sm:text-sm font-black text-[#451a03]">${unlocked ? '✅ ' : '🔒 '}${b.name}</div><div class="text-xs font-bold text-slate-600 leading-snug">${b.desc}</div></div>
         </div>`;
       }).join('');
       document.getElementById('badges-modal').classList.remove('hidden');
@@ -2631,7 +2723,7 @@
         ? `<div class="py-10 text-center text-sm font-black text-slate-500">🎉 太神啦！錯題本空空的，一題都沒錯！</div>`
         : items.map(q => {
             const s = SUBJECTS[q.cat];
-            return `<div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-3"><span class="rounded-full px-2 py-0.5 text-[10px] font-black ${s.pill}">${s.icon} ${s.name}</span><div class="mt-1 text-xs sm:text-sm font-black text-slate-900">${q.q}</div><div class="mt-1 text-xs font-black text-emerald-700">✅ 正解：${q.o[q.a]}</div><div class="mt-0.5 text-[11px] font-bold text-slate-600">💡 ${q.e}</div></div>`;
+            return `<div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-3"><span class="rounded-full px-2 py-0.5 text-xs font-black ${s.pill}">${s.icon} ${s.name}</span><div class="mt-1 text-sm font-black text-slate-900">${q.q}</div><div class="mt-1 text-xs font-black text-emerald-700">✅ 正解：${q.o[q.a]}</div><div class="mt-0.5 text-xs font-bold text-slate-600">💡 ${q.e}</div></div>`;
           }).join('');
       document.getElementById('revenge-start-btn').disabled = items.length === 0;
       document.getElementById('notebook-modal').classList.remove('hidden');
@@ -2647,7 +2739,7 @@
       });
       document.querySelectorAll('.pcount-btn').forEach(b => {
         const active = Number(b.dataset.pcount) === setup.pCount;
-        b.className = `pcount-btn joy-btn rounded-xl px-3 py-1 text-xs font-black ${active ? 'bg-amber-300 text-[#451a03]' : 'bg-white text-slate-700'}`;
+        b.className = `pcount-btn joy-btn rounded-xl px-3 text-xs font-black ${active ? 'bg-amber-300 text-[#451a03]' : 'bg-white text-slate-700'}`;
       });
       const p1In = document.getElementById('p1-name-input');
       const p2In = document.getElementById('p2-name-input');
@@ -2657,28 +2749,28 @@
 
       const area = document.getElementById('char-picker-area');
       const rows = setup.pCount === 1
-        ? [{ pid:1, title:'1P 主角選擇', cur:setup.p1Char }]
-        : [{ pid:1, title:'1P 主角（藍隊）', cur:setup.p1Char }, { pid:2, title:'2P 主角（紅隊）', cur:setup.p2Char }];
+        ? [{ pid:1, title:'1P 主角（可左右滑動選擇）', cur:setup.p1Char }]
+        : [{ pid:1, title:'1P 主角（藍隊・左右滑）', cur:setup.p1Char }, { pid:2, title:'2P 主角（紅隊・左右滑）', cur:setup.p2Char }];
       const soloGuideCard = setup.pCount === 1 ? `
-        <div class="rounded-2xl bg-gradient-to-br from-sky-50 via-amber-50 to-emerald-50 border border-amber-300 p-2.5 flex flex-col justify-between text-[11px] font-bold text-[#7c2d12]">
+        <div class="hidden sm:flex rounded-2xl bg-gradient-to-br from-sky-50 via-amber-50 to-emerald-50 border border-amber-300 p-2.5 flex-col justify-between text-xs font-bold text-[#7c2d12]">
           <div class="text-xs font-black text-[#7c2d12] flex items-center gap-1">🏆 錦標賽規則＆小攻略</div>
-          <ul class="mt-1.5 space-y-1 text-[11px] leading-snug text-slate-700">
-            <li>🎲 <b>1～4 點紮實步數</b>：每學段穩紮穩打，靠實力拚高分！</li>
-            <li>📚 <b>愛心歸零＝留級</b>：退回校門口重修（-300分），題目不重複！</li>
-            <li>✨ <b>零留級畢業加成</b>：不留級打通大學額外狂送 <b>+1000 分</b>！</li>
-            <li>🏆 <b>常駐即時排行榜</b>：邊玩邊看大家即時分數與四大特別獎！</li>
+          <ul class="mt-1.5 space-y-1 text-xs leading-snug text-slate-700">
+            <li>🎲 <b>1～4 點紮實步數</b>：每學段穩紮穩打拚高分！</li>
+            <li>📚 <b>愛心歸零＝留級</b>：退回校門口重修，題目不重複！</li>
+            <li>✨ <b>零留級畢業加成</b>：打通大學額外送 <b>+1000 分</b>！</li>
+            <li>🏆 <b>即時排行榜</b>：邊玩邊看分數與四大特別獎！</li>
           </ul>
-          <div class="mt-1.5 rounded-xl bg-amber-100/90 px-2 py-1 text-[10px] font-black text-amber-900">💡 記得先輸入你的名字，破關分數才會記在你名下喔！</div>
+          <div class="mt-1.5 rounded-xl bg-amber-100/90 px-2 py-1 text-xs font-black text-amber-900">💡 記得輸入名字，破關分數才會記在你名下喔！</div>
         </div>` : '';
       area.innerHTML = rows.map(r => `
-        <div class="rounded-2xl bg-amber-50/90 border border-amber-300 p-2">
-          <div class="text-[11px] font-black text-[#7c2d12] mb-1.5">${r.title}</div>
-          <div class="grid grid-cols-3 gap-1.5">
-            ${CHAR_LIST.map(ch => `<button data-cpid="${r.pid}" data-cid="${ch.id}" class="rounded-xl p-1.5 flex flex-col items-center border-2 transition ${r.cur===ch.id?'bg-amber-200 border-rose-500 scale-105 shadow':'bg-white border-amber-200 hover:bg-amber-50'}"><img src="assets/quiz/char_${ch.id}.svg?v=1" alt="${ch.name}" class="w-14 h-[62px] object-contain drop-shadow-sm pointer-events-none" /><span class="text-[10px] font-black text-slate-800 leading-none mt-0.5">${ch.name}</span></button>`).join('')}
+        <div class="rounded-2xl bg-amber-50/90 border border-amber-300 p-2 min-w-0">
+          <div class="text-xs font-black text-[#7c2d12] mb-1">${r.title}</div>
+          <div class="flex sm:grid sm:grid-cols-3 gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${CHAR_LIST.map(ch => `<button data-cpid="${r.pid}" data-cid="${ch.id}" class="shrink-0 w-[78px] sm:w-auto rounded-xl p-1.5 flex flex-col items-center justify-center border-2 transition ${r.cur===ch.id?'bg-amber-200 border-rose-500 shadow':'bg-white border-amber-200 hover:bg-amber-50'}"><img src="assets/quiz/char_${ch.id}.svg?v=1" alt="${ch.name}" class="w-11 h-12 sm:w-14 sm:h-[60px] object-contain drop-shadow-sm pointer-events-none" /><span class="text-xs font-black text-slate-800 leading-tight mt-0.5 whitespace-nowrap">${ch.name.slice(0,4)}</span></button>`).join('')}
           </div>
         </div>`).join('') + soloGuideCard;
       area.querySelectorAll('[data-cid]').forEach(b => b.onclick = () => { if (b.dataset.cpid==='1') setup.p1Char=b.dataset.cid; else setup.p2Char=b.dataset.cid; renderStartSetup(); });
-      document.getElementById('lobby-record-banner').innerHTML = `<span>🎓 最高學歷：${save.bestDegreeLabel}</span><span>🏅 勳章：${save.badges.length}/8</span><span>📚 已挑戰：${save.seenIds.length}/${ALL_QUESTIONS.length} 題</span>`;
+      document.getElementById('lobby-record-banner').innerHTML = `<span>🎓 ${save.bestDegreeLabel}</span><span>🏅 ${save.badges.length}/8</span><span>📚 ${save.seenIds.length}/${ALL_QUESTIONS.length} 題</span>`;
       document.getElementById('resume-game-btn').classList.toggle('hidden', !rt.active);
 
       const savedBanner = document.getElementById('saved-run-banner');
@@ -2807,7 +2899,14 @@
         lbState.collapsed = !lbState.collapsed;
         renderLiveLeaderboard();
       };
-      document.getElementById('live-lb-header').onclick = openRankModal;
+      document.getElementById('live-lb-header').onclick = () => {
+        if (lbState.collapsed) {
+          lbState.collapsed = false;
+          renderLiveLeaderboard();
+        } else {
+          openRankModal();
+        }
+      };
       document.getElementById('live-lb-body').onclick = openRankModal;
 
       document.getElementById('roll-dice-btn').onclick = () => rollDice(null);
@@ -2920,6 +3019,7 @@
     updateHUD();
     renderStartSetup();
     bindEvents();
+    renderLiveLeaderboard();
     fetchLiveLeaderboard();
     setInterval(fetchLiveLeaderboard, 15000);
     requestAnimationFrame(renderMapScene);
