@@ -6,9 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#fdf6ec" />
-  <title>🏓 森林繪本乒乓大賽 | 可愛 AR 手掌體感</title>
+  <title>森林動物乒乓大賽 | 體感與觸控乒乓</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -24,7 +24,7 @@
       height: 100%;
       height: 100dvh;
       overflow: hidden;
-      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #fdf6ec;
       color: #4a3728;
       touch-action: none;
@@ -86,6 +86,78 @@
       border-radius: 999px;
       border: 2px solid #6b5344;
     }
+    /* 手機橫向矮螢幕 (height <= 450px) 精簡間距，確保開始畫面免捲動、提示不擋桌 */
+    @media (max-height: 450px) {
+      #modal-card {
+        padding: 0.75rem 1rem !important;
+      }
+      #modal-badge, #modal-subtitle {
+        display: none !important;
+      }
+      #modal-title {
+        font-size: 1.25rem !important;
+        line-height: 1.3 !important;
+      }
+      #modal-start-settings {
+        margin-top: 0.45rem !important;
+      }
+      #modal-start-settings .diff-btn {
+        padding: 0.35rem 0.25rem !important;
+      }
+      #modal-start-settings .diff-desc {
+        display: none !important;
+      }
+      #start-action-row {
+        margin-top: 0.5rem !important;
+      }
+      #start-action-row button {
+        padding-top: 0.55rem !important;
+        padding-bottom: 0.55rem !important;
+      }
+      /* 橫向矮螢幕：精簡上方計分板與按鈕間距，確保 667px 寬也不會超出右側 */
+      #hud-top {
+        padding: 0.4rem 0.5rem !important;
+      }
+      #scoreboard-card {
+        padding: 0.25rem 0.55rem !important;
+        gap: 0.45rem !important;
+      }
+      #hud-actions button, #hud-actions a {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+      }
+      #hud-actions .hud-btn-label {
+        display: none !important;
+      }
+      /* 橫向矮螢幕：說明卡縮到左下小角，發球提示放右上角，狀態橫幅放左上角計分板下，三者互不重疊也不擋球桌 */
+      #guide-card {
+        bottom: 0.35rem !important;
+        left: 0.35rem !important;
+        max-width: 155px !important;
+        padding: 0.3rem 0.5rem !important;
+        font-size: 9px !important;
+        line-height: 1.25 !important;
+      }
+      #serve-prompt {
+        inset: auto 0.5rem auto auto !important;
+        top: 3.75rem !important;
+        bottom: auto !important;
+        padding: 0 !important;
+        justify-content: flex-end !important;
+      }
+      #serve-prompt-text {
+        padding: 0.3rem 0.7rem !important;
+        font-size: 11px !important;
+      }
+      #hud-center-alerts {
+        top: 5.75rem !important;
+        left: 0.5rem !important;
+        right: auto !important;
+        max-width: 240px !important;
+        justify-content: flex-start !important;
+        align-items: flex-start !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -97,22 +169,22 @@
     <canvas id="game-canvas"></canvas>
 
     <!-- Top HUD -->
-    <div id="hud-top" class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex items-start justify-between gap-2 p-2.5 sm:p-4">
+    <div id="hud-top" class="pointer-events-none fixed top-0 left-0 right-0 z-20 flex items-start justify-between gap-1.5 sm:gap-2 p-2 sm:p-4">
       <!-- Storybook Scoreboard -->
-      <div class="pointer-events-auto flex items-center gap-2 sm:gap-4 rounded-2xl bg-[#fffdf8]/95 px-3 py-1.5 sm:px-5 sm:py-2.5 story-card">
+      <div id="scoreboard-card" class="pointer-events-auto flex items-center gap-1.5 sm:gap-4 rounded-2xl bg-[#fffdf8]/95 px-2.5 py-1.5 sm:px-5 sm:py-2.5 story-card shrink-0">
         <!-- Player Score -->
-        <div class="flex flex-col items-center min-w-[44px] sm:min-w-[58px]">
+        <div class="flex flex-col items-center min-w-[36px] sm:min-w-[58px]">
           <div class="flex items-center gap-1">
-            <span id="serve-dot-player" class="h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-[#6b5344] animate-ping"></span>
+            <span id="serve-dot-player" class="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-amber-400 ring-2 ring-[#6b5344] animate-ping"></span>
             <span class="text-[11px] sm:text-sm font-black text-rose-500">你</span>
           </div>
-          <span id="score-player" class="text-2xl sm:text-4xl font-black text-[#4a3728] leading-none mt-1">0</span>
+          <span id="score-player" class="text-2xl sm:text-4xl font-black text-[#4a3728] leading-none mt-0.5 sm:mt-1">0</span>
         </div>
 
-        <div class="flex flex-col items-center px-1 sm:px-2">
-          <span id="opponent-badge" class="rounded-full bg-emerald-200 px-2.5 py-0.5 text-[10px] sm:text-xs font-black text-[#4a3728] border-2 border-[#6b5344] whitespace-nowrap">🐰 小兔 LuLu</span>
-          <span id="target-points-label" class="text-[10px] font-black text-[#9b7e68] my-0.5">搶 7 分</span>
-          <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold text-[#7c604c] whitespace-nowrap">
+        <div class="flex flex-col items-center px-0.5 sm:px-2">
+          <span id="opponent-badge" class="rounded-full bg-emerald-200 px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-black text-[#4a3728] border-2 border-[#6b5344] whitespace-nowrap">小兔 LuLu</span>
+          <span id="target-points-label" class="text-[10px] font-black text-[#9b7e68] my-0.5 leading-tight">搶 7 分</span>
+          <div class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-[#7c604c] whitespace-nowrap leading-tight">
             <span id="rally-counter">連擊: 0</span>
             <span class="text-[#d6bfa9]">|</span>
             <span id="best-rally-label" class="text-amber-600">最佳: 0</span>
@@ -120,39 +192,57 @@
         </div>
 
         <!-- AI Score -->
-        <div class="flex flex-col items-center min-w-[44px] sm:min-w-[58px]">
+        <div class="flex flex-col items-center min-w-[36px] sm:min-w-[58px]">
           <div class="flex items-center gap-1">
             <span id="ai-name-short" class="text-[11px] sm:text-sm font-black text-teal-600">LuLu</span>
-            <span id="serve-dot-ai" class="hidden h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-[#6b5344] animate-ping"></span>
+            <span id="serve-dot-ai" class="hidden h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full bg-amber-400 ring-2 ring-[#6b5344] animate-ping"></span>
           </div>
-          <span id="score-ai" class="text-2xl sm:text-4xl font-black text-[#4a3728] leading-none mt-1">0</span>
+          <span id="score-ai" class="text-2xl sm:text-4xl font-black text-[#4a3728] leading-none mt-0.5 sm:mt-1">0</span>
         </div>
       </div>
 
-      <!-- Right Action Buttons -->
-      <div class="pointer-events-auto flex flex-wrap justify-end items-center gap-1.5 sm:gap-2">
-        <button id="mute-btn" title="音效開關" aria-label="音效開關" class="story-btn rounded-xl bg-[#fffdf8] px-2.5 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-50">
-          🔊
+      <!-- Right Action Buttons: Single non-wrapping row (>=44px touch targets, crisp SVG icons) -->
+      <div id="hud-actions" class="pointer-events-auto relative flex flex-nowrap justify-end items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Secondary actions: inline row on >=640px, dropdown popover on <640px -->
+        <div id="hud-secondary-menu" class="hidden sm:flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2 absolute sm:static top-[52px] right-0 z-30 rounded-2xl sm:rounded-none bg-[#fffdf8]/95 sm:bg-transparent p-2 sm:p-0 border-2 sm:border-0 border-[#6b5344] shadow-lg sm:shadow-none min-w-[152px] sm:min-w-0">
+          <button id="bgm-btn" title="背景音樂開關" aria-label="背景音樂開關" class="story-btn min-w-[44px] min-h-[44px] rounded-xl bg-[#fffdf8] px-2.5 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-50 flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <span id="bgm-btn-icon" class="inline-flex items-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </span>
+            <span class="sm:hidden">音樂</span>
+          </button>
+          <button id="mute-btn" title="音效開關" aria-label="音效開關" class="story-btn min-w-[44px] min-h-[44px] rounded-xl bg-[#fffdf8] px-2.5 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-50 flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <span id="mute-btn-icon" class="inline-flex items-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </span>
+            <span class="sm:hidden">音效</span>
+          </button>
+          <button id="toggle-mode-btn" class="story-btn min-w-[44px] min-h-[44px] rounded-xl bg-emerald-200 px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-emerald-100 flex items-center justify-center gap-1.5 whitespace-nowrap">
+            改用觸控
+          </button>
+          <a href="index.html" title="返回大廳" aria-label="返回大廳" class="story-btn min-w-[44px] min-h-[44px] rounded-xl bg-amber-200 px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-100 inline-flex items-center justify-center gap-1.5 no-underline whitespace-nowrap">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+            <span class="hud-btn-label">大廳</span>
+          </a>
+        </div>
+        <!-- Always-visible single-row primary controls on mobile (>=44x44px) -->
+        <button id="menu-open-btn" title="暫停" aria-label="暫停" class="story-btn min-w-[44px] min-h-[44px] rounded-xl bg-[#fffdf8] px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-50 flex items-center justify-center gap-1 whitespace-nowrap">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>
+          <span class="hidden sm:inline hud-btn-label">暫停</span>
         </button>
-        <button id="toggle-mode-btn" class="story-btn rounded-xl bg-emerald-200 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-emerald-100">
-          🖐️ 手掌追蹤
+        <button id="mobile-more-btn" title="更多功能" aria-label="更多功能" class="sm:hidden story-btn min-w-[44px] min-h-[44px] rounded-xl bg-amber-200 px-2.5 py-2 text-base font-black text-[#4a3728] hover:bg-amber-100 flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
-        <button id="menu-open-btn" class="story-btn rounded-xl bg-[#fffdf8] px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-50">
-          ⏸️ 設定
-        </button>
-        <a href="index.html" class="story-btn rounded-xl bg-amber-200 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-amber-100 inline-flex items-center gap-1 no-underline">
-          🏠 <span class="hidden sm:inline">大廳</span>
-        </a>
       </div>
     </div>
 
-    <!-- Center Alerts (Below HUD, zero overlap) -->
-    <div id="hud-center-alerts" class="pointer-events-none fixed top-20 sm:top-24 inset-x-0 z-20 flex flex-col items-center gap-2 px-4">
-      <div id="shot-feedback" class="hidden rounded-2xl bg-[#fffdf8]/95 px-4 py-1.5 text-center story-card">
-        <div id="shot-type-label" class="text-sm sm:text-base font-black text-amber-600">✨ 星星加速球！</div>
-        <div id="shot-speed-label" class="text-[11px] font-bold text-[#7c604c]">漂亮反擊 · 過網急墜</div>
+    <!-- Non-blocking Alerts: Beside scoreboard on desktop/landscape, compact strip below scoreboard on portrait mobile -->
+    <div id="hud-center-alerts" class="pointer-events-none fixed top-[88px] sm:top-4 left-2 right-2 sm:left-[295px] sm:right-[275px] z-20 flex flex-row flex-wrap items-center justify-start sm:justify-center gap-1.5">
+      <div id="shot-feedback" class="hidden rounded-xl bg-[#fffdf8]/95 px-2.5 py-1 text-left sm:text-center border-2 border-[#6b5344] shadow-sm">
+        <div id="shot-type-label" class="text-xs sm:text-sm font-black text-amber-600 leading-tight">加速反擊！</div>
+        <div id="shot-speed-label" class="text-[10px] font-bold text-[#7c604c] leading-tight">上旋急墜</div>
       </div>
-      <div id="banner-message" class="hidden rounded-2xl bg-amber-200 px-5 py-2 text-sm sm:text-lg font-black text-[#4a3728] story-card text-center">
+      <div id="banner-message" class="hidden rounded-xl bg-amber-200/95 px-3 py-1 text-xs sm:text-sm font-black text-[#4a3728] border-2 border-[#6b5344] shadow-sm text-center">
         準備接球！
       </div>
     </div>
@@ -173,128 +263,152 @@
         </div>
       </div>
       <button id="pip-restore-btn" class="hidden story-btn rounded-xl bg-[#fffdf8]/95 px-3 py-1.5 text-xs font-black text-[#4a3728]">
-        🖐️ 顯示鏡頭視窗
+        顯示鏡頭視窗
       </button>
     </div>
 
-    <!-- Bottom-Left Cozy Guide Card (Responsive for both Mobile & iPad) -->
-    <div id="guide-card" class="pointer-events-none fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-20 flex flex-col gap-0.5 sm:gap-1 rounded-2xl bg-[#fffdf8]/92 px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-[10px] sm:text-xs text-[#5d4635] story-card max-w-[195px] sm:max-w-[270px]">
-      <div id="guide-title" class="font-black text-[#4a3728] mb-0.5">🖐️ 手掌體感怎麼玩：</div>
-      <div class="sm:hidden">• <b>鏡頭前舉手／左右揮</b> ➔ 控拍</div>
-      <div class="sm:hidden">• <b>快揮</b> ➔ 🔥 加速球（也可手指滑）</div>
-      <div class="hidden sm:block">• <b>鏡頭前張掌或揮手</b> ➔ 🛡️ 精準跟隨控拍</div>
-      <div class="hidden sm:block">• <b>對準金色時機圈快揮</b> ➔ 🔥 星星加速球！</div>
-      <div class="hidden sm:block">• <b>連續對拉 6 拍</b> ➔ 🌈 進化彩虹流星球！</div>
+    <!-- Bottom-Left Cozy Guide Card (Responsive for both Mobile & iPad, auto-hides once play starts) -->
+    <div id="guide-card" class="pointer-events-none fixed bottom-2.5 left-2.5 sm:bottom-5 sm:left-5 z-20 flex flex-col gap-0.5 sm:gap-1 rounded-2xl bg-[#fffdf8]/92 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5 text-[10px] sm:text-xs text-[#5d4635] story-card max-w-[180px] sm:max-w-[260px]">
+      <div id="guide-title" class="font-black text-[#4a3728] mb-0.5">鏡頭體感玩法：</div>
+      <div id="guide-m1" class="sm:hidden">• 鏡頭前舉手／左右揮控拍</div>
+      <div id="guide-m2" class="sm:hidden">• 明確揮拍發球，快揮加速</div>
+      <div id="guide-d1" class="hidden sm:block">• 鏡頭前張掌或左右揮動控制球拍</div>
+      <div id="guide-d2" class="hidden sm:block">• 偵測到手掌後明確揮拍發球，快揮加速</div>
+      <div id="guide-d3" class="hidden sm:block">• 連續對拉 6 拍觸發彩虹球尾跡</div>
     </div>
 
-    <!-- Serve Prompt Pill -->
-    <div id="serve-prompt" class="pointer-events-none fixed inset-x-0 bottom-36 sm:bottom-12 z-20 flex justify-center hidden px-4">
-      <div id="serve-prompt-text" class="animate-bounce rounded-full bg-amber-200 px-5 py-2 text-xs sm:text-base font-black text-[#4a3728] story-card text-center">
-        👋 對著鏡頭左右揮手（或點畫面）發球！
+    <!-- Serve Prompt Pill (Positioned clear of guide-card & near table) -->
+    <div id="serve-prompt" class="pointer-events-none fixed inset-x-0 bottom-[84px] sm:bottom-6 z-20 flex justify-center hidden px-4">
+      <div id="serve-prompt-text" class="animate-bounce rounded-full bg-amber-200 px-4 py-1.5 text-xs sm:text-sm font-black text-[#4a3728] story-card text-center">
+        對著鏡頭舉手並明確揮拍即可發球！
       </div>
     </div>
 
     <!-- Start / Pause / Game Over Storybook Modal -->
-    <div id="modal-overlay" class="fixed inset-0 z-30 flex items-center justify-center bg-[#4a3728]/65 p-4 backdrop-blur-sm">
-      <div class="w-full max-w-lg rounded-3xl bg-[#fffdf8] p-5 sm:p-6 story-card max-h-[93vh] overflow-y-auto">
+    <div id="modal-overlay" class="fixed inset-0 z-30 flex items-center justify-center bg-[#4a3728]/65 p-3 sm:p-4 backdrop-blur-sm">
+      <div id="modal-card" class="w-full max-w-md rounded-3xl bg-[#fffdf8] p-4 sm:p-5 story-card max-h-[94dvh] overflow-y-auto">
+        <!-- Game Over Top Action Box (Always at the VERY TOP so "再來一局" is visible without scrolling!) -->
+        <div id="gameover-box" class="hidden mb-3 rounded-2xl bg-amber-100 p-3.5 text-center border-2 border-[#6b5344]">
+          <div id="gameover-winner" class="text-lg sm:text-xl font-black text-emerald-700">你贏得了這場比賽！</div>
+          <div id="gameover-score" class="mt-0.5 text-sm sm:text-base font-black text-[#4a3728]">最終比數：7 - 4</div>
+          <div id="gameover-stats" class="mt-0.5 text-[11px] font-bold text-[#7c604c]">最長連擊：0 拍 · 加速球：0 次</div>
+          <button id="play-again-btn" class="story-btn mt-2.5 w-full min-h-[46px] rounded-2xl bg-emerald-300 py-2.5 px-4 text-base font-black text-[#4a3728] hover:bg-emerald-200">
+            再來一局
+          </button>
+        </div>
+
         <!-- Header -->
         <div class="text-center">
-          <div class="inline-block rounded-full bg-amber-200 px-3 py-0.5 text-xs font-black text-[#4a3728] border-2 border-[#6b5344] mb-1.5">
-            🌳 森林繪本 2.5D · AI 手掌＋揮動雙追蹤
+          <div id="modal-badge" class="inline-block rounded-full bg-amber-200 px-3 py-0.5 text-[11px] font-black text-[#4a3728] border-2 border-[#6b5344] mb-1">
+            森林繪本 2.5D · 體感／觸控乒乓
           </div>
-          <h1 id="modal-title" class="text-2xl sm:text-3xl font-black text-[#4a3728] tracking-tight">
-            🏓 森林動物乒乓大賽
+          <h1 id="modal-title" class="text-xl sm:text-2xl font-black text-[#4a3728] tracking-tight">
+            森林動物乒乓大賽
           </h1>
-          <p id="modal-subtitle" class="mt-1 text-xs sm:text-sm font-bold text-[#7c604c]">
-            📱 把手機立在桌上，在鏡頭前舉手／左右揮就能控拍！也支援隨時用手指滑動接球～
+          <p id="modal-subtitle" class="mt-0.5 text-xs font-bold text-[#7c604c]">
+            選好對手與分數，用鏡頭揮手或手指滑動都能立刻開打！
           </p>
         </div>
 
-        <!-- Game Over Result Box -->
-        <div id="gameover-box" class="hidden mt-3.5 rounded-2xl bg-amber-100 p-4 text-center border-2 border-[#6b5344]">
-          <div id="gameover-winner" class="text-xl sm:text-2xl font-black text-emerald-700">🏆 太棒啦！你贏得了比賽！</div>
-          <div id="gameover-score" class="mt-1 text-base font-black text-[#4a3728]">最終比數：7 - 4</div>
-          <div id="gameover-stats" class="mt-1 text-xs font-bold text-[#7c604c]">本場最長連擊：0 · 🔥 星星加速球：0</div>
-        </div>
-
-        <!-- Resume Button (Shown only when paused mid-match) -->
-        <div id="resume-box" class="hidden mt-3.5">
-          <button id="resume-game-btn" class="story-btn w-full rounded-2xl bg-emerald-300 py-3 px-4 text-base font-black text-[#4a3728] hover:bg-emerald-200">
-            ▶️ 繼續目前比賽
+        <!-- Pause View: ONLY "繼續" and "重新開始" (with confirmation). No difficulty/opponent/points changes mid-match! -->
+        <div id="resume-box" class="hidden mt-3.5 flex flex-col gap-2.5">
+          <button id="resume-game-btn" class="story-btn w-full min-h-[48px] rounded-2xl bg-emerald-300 py-3 px-4 text-base font-black text-[#4a3728] hover:bg-emerald-200">
+            繼續
           </button>
-        </div>
-
-        <!-- 1. Choose Cute Animal Opponent -->
-        <div class="mt-4">
-          <label class="block text-xs sm:text-sm font-black text-[#4a3728] mb-2">1. 選擇對手小動物：</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button data-diff="easy" class="diff-btn story-btn flex flex-col items-center rounded-2xl bg-emerald-100 p-2.5 text-[#4a3728] ring-4 ring-[#6b5344] scale-105">
-              <span class="text-2xl">🐰</span>
-              <span class="mt-0.5 text-xs sm:text-sm font-black">小兔 LuLu</span>
-              <span class="text-[10px] font-bold text-[#6b5344]">親子慢球·大拍</span>
-            </button>
-            <button data-diff="medium" class="diff-btn story-btn flex flex-col items-center rounded-2xl bg-amber-100 p-2.5 text-[#4a3728]">
-              <span class="text-2xl">🦊</span>
-              <span class="mt-0.5 text-xs sm:text-sm font-black">小狐狸阿福</span>
-              <span class="text-[10px] font-bold text-[#6b5344]">活潑左右調動</span>
-            </button>
-            <button data-diff="hard" class="diff-btn story-btn flex flex-col items-center rounded-2xl bg-rose-100 p-2.5 text-[#4a3728]">
-              <span class="text-2xl">🐼</span>
-              <span class="mt-0.5 text-xs sm:text-sm font-black">熊貓師父</span>
-              <span class="text-[10px] font-bold text-[#6b5344]">功夫高手扣殺</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 2. Choose Cute Paddle & Target Points -->
-        <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="rounded-2xl bg-[#f9f1e4] p-2.5 border-2 border-[#d6bfa9]">
-            <div class="text-xs font-black text-[#4a3728] mb-1.5">2. 可愛球拍造型：</div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button data-paddle="strawberry" class="paddle-btn story-btn rounded-xl bg-rose-200 py-1.5 text-xs font-black text-[#4a3728] ring-2 ring-[#6b5344]">🍓 草莓</button>
-              <button data-paddle="bear" class="paddle-btn story-btn rounded-xl bg-amber-100 py-1.5 text-xs font-black text-[#4a3728]">🐻 小熊</button>
-              <button data-paddle="star" class="paddle-btn story-btn rounded-xl bg-yellow-100 py-1.5 text-xs font-black text-[#4a3728]">⭐ 星星</button>
+          <button id="restart-prompt-btn" class="story-btn w-full min-h-[46px] rounded-2xl bg-amber-200 py-2.5 px-4 text-base font-black text-[#4a3728] hover:bg-amber-100">
+            重新開始
+          </button>
+          <div id="restart-confirm-box" class="hidden rounded-2xl bg-rose-50 p-3 border-2 border-rose-300 text-center">
+            <div class="text-xs sm:text-sm font-black text-rose-700 mb-2">確定要重新開始這一局嗎？目前比數會歸零。</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="restart-confirm-yes" class="story-btn min-h-[44px] rounded-xl bg-rose-300 py-2 text-sm font-black text-[#4a3728] hover:bg-rose-200">
+                確定重新開始
+              </button>
+              <button id="restart-confirm-no" class="story-btn min-h-[44px] rounded-xl bg-white py-2 text-sm font-black text-[#4a3728] hover:bg-amber-50">
+                取消
+              </button>
             </div>
           </div>
-          <div class="rounded-2xl bg-[#f9f1e4] p-2.5 border-2 border-[#d6bfa9]">
-            <div class="text-xs font-black text-[#4a3728] mb-1.5">3. 比賽分數制：</div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button data-pts="7" class="pts-btn story-btn rounded-xl bg-amber-200 py-1.5 text-xs font-black text-[#4a3728] ring-2 ring-[#6b5344]">7 分快打</button>
-              <button data-pts="11" class="pts-btn story-btn rounded-xl bg-white py-1.5 text-xs font-black text-[#4a3728]">11 分正式</button>
+          <p class="text-[11px] font-bold text-[#8c6e58] text-center">
+            若要更換對手、難度或分數制，請在下一局開始前調整。
+          </p>
+        </div>
+
+        <!-- Start / Next-Match Setup View (Hidden during Pause) -->
+        <div id="modal-start-settings" class="mt-3">
+          <!-- Compact 1-Row Opponent Selection -->
+          <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+            <button data-diff="easy" class="diff-btn story-btn flex flex-col items-center rounded-2xl bg-emerald-100 py-2 px-1.5 text-[#4a3728] ring-4 ring-[#6b5344] scale-[1.02]">
+              <span class="text-xs sm:text-sm font-black">小兔 LuLu</span>
+              <span class="diff-desc text-[10px] font-bold text-emerald-800">簡單 · 慢球大圈</span>
+            </button>
+            <button data-diff="medium" class="diff-btn story-btn flex flex-col items-center rounded-2xl bg-amber-100 py-2 px-1.5 text-[#4a3728]">
+              <span class="text-xs sm:text-sm font-black">小狐狸阿福</span>
+              <span class="diff-desc text-[10px] font-bold text-amber-800">普通 · 左右調動</span>
+            </button>
+            <button data-diff="hard" class="diff-btn story-btn flex flex-col items-center rounded-2xl bg-rose-100 py-2 px-1.5 text-[#4a3728]">
+              <span class="text-xs sm:text-sm font-black">熊貓師父</span>
+              <span class="diff-desc text-[10px] font-bold text-rose-800">困難 · 邊角殺球</span>
+            </button>
+          </div>
+
+          <!-- Compact 1-Row Points + Extra Settings Drawer Toggle -->
+          <div class="mt-2.5 flex items-center justify-between gap-2 rounded-2xl bg-[#f9f1e4] px-2.5 py-1.5 border-2 border-[#d6bfa9]">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-black text-[#7c604c]">分數</span>
+              <button data-pts="7" class="pts-btn story-btn rounded-xl bg-amber-200 px-2.5 py-1 text-xs font-black text-[#4a3728] ring-2 ring-[#6b5344]">7 分</button>
+              <button data-pts="11" class="pts-btn story-btn rounded-xl bg-white px-2.5 py-1 text-xs font-black text-[#4a3728]">11 分</button>
+            </div>
+            <button id="toggle-extra-settings-btn" type="button" class="rounded-xl bg-white px-2.5 py-1 text-[11px] font-black text-[#6b5344] border-2 border-[#d6bfa9] hover:bg-amber-50">
+              球拍／感度 ▾
+            </button>
+          </div>
+
+          <!-- Collapsible Extra Settings (Paddle Style & Hand Sensitivity) -->
+          <div id="extra-settings-panel" class="hidden mt-2 flex flex-col gap-2 rounded-2xl bg-[#f9f1e4] p-2.5 border-2 border-[#d6bfa9]">
+            <div>
+              <div class="text-[11px] font-black text-[#4a3728] mb-1">球拍造型：</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button data-paddle="strawberry" class="paddle-btn story-btn rounded-xl bg-rose-200 py-1.5 text-xs font-black text-[#4a3728] ring-2 ring-[#6b5344]">草莓拍</button>
+                <button data-paddle="bear" class="paddle-btn story-btn rounded-xl bg-amber-100 py-1.5 text-xs font-black text-[#4a3728]">小熊拍</button>
+                <button data-paddle="star" class="paddle-btn story-btn rounded-xl bg-yellow-100 py-1.5 text-xs font-black text-[#4a3728]">星星拍</button>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="sensitivity-slider" class="text-[11px] font-black text-[#4a3728]">
+                  手掌移動幅度：<span id="sensitivity-val" class="text-amber-700">1.0x (最穩)</span>
+                </label>
+                <span class="text-[10px] font-bold text-[#8c6e58]">坐得遠可調高</span>
+              </div>
+              <input id="sensitivity-slider" type="range" min="0.7" max="1.6" step="0.1" value="1.0" class="w-full" />
             </div>
           </div>
-        </div>
 
-        <!-- 3. Hand Tracking Range / Smoothness -->
-        <div class="mt-3.5 rounded-2xl bg-[#f9f1e4] px-3.5 py-2.5 border-2 border-[#d6bfa9]">
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="sensitivity-slider" class="text-xs font-black text-[#4a3728]">
-              4. 手掌移動幅度：<span id="sensitivity-val" class="text-amber-700">1.0x (最穩)</span>
-            </label>
-            <span class="text-[10px] font-bold text-[#8c6e58]">坐得遠可調高</span>
+          <!-- Model Loading / Error Status -->
+          <div id="loading-status" class="hidden mt-2 rounded-2xl bg-amber-50 p-2 text-center border-2 border-amber-300 text-xs font-black text-amber-800">
+            正在喚醒 AI 手掌追蹤（首次載入約 3～5 秒）...
           </div>
-          <input id="sensitivity-slider" type="range" min="0.7" max="1.6" step="0.1" value="1.0" class="w-full" />
+          <div id="camera-error-msg" class="hidden mt-2 rounded-xl bg-rose-50 p-2 text-center border border-rose-200 text-xs font-bold text-rose-600"></div>
+
+          <!-- Both Start Buttons Side-by-Side (Always visible without scrolling!) -->
+          <div id="start-action-row" class="mt-3 grid grid-cols-2 gap-2">
+            <button id="start-camera-btn" class="story-btn min-h-[46px] rounded-2xl bg-emerald-300 py-2.5 px-3 text-sm sm:text-base font-black text-[#4a3728] hover:bg-emerald-200">
+              鏡頭開始
+            </button>
+            <button id="start-touch-btn" class="story-btn min-h-[46px] rounded-2xl bg-amber-200 py-2.5 px-3 text-sm sm:text-base font-black text-[#4a3728] hover:bg-amber-100">
+              觸控開始
+            </button>
+          </div>
         </div>
 
-        <!-- Model Loading / Error Status -->
-        <div id="loading-status" class="hidden mt-3 rounded-2xl bg-amber-50 p-2.5 text-center border-2 border-amber-300 text-xs font-black text-amber-800">
-          🪄 正在喚醒 AI 手掌精靈（首次載入約 3～5 秒）...
-        </div>
-        <div id="camera-error-msg" class="hidden mt-2.5 rounded-xl bg-rose-50 p-2 text-center border border-rose-200 text-xs font-bold text-rose-600"></div>
-
-        <!-- Action Buttons -->
-        <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
-          <button id="start-camera-btn" class="story-btn flex-1 rounded-2xl bg-emerald-300 py-3 px-4 text-base font-black text-[#4a3728] hover:bg-emerald-200">
-            🖐️ 開啟手掌體感開打
-          </button>
-          <button id="start-touch-btn" class="story-btn rounded-2xl bg-amber-200 py-3 px-4 text-sm sm:text-base font-black text-[#4a3728] hover:bg-amber-100">
-            👆 觸控/滑鼠開打
-          </button>
-        </div>
-
-        <div class="mt-2.5 text-center">
-          <a href="index.html" class="inline-flex items-center gap-1 text-xs sm:text-sm font-black text-[#8c6e58] hover:text-[#4a3728] no-underline py-1 px-3 rounded-lg hover:bg-[#f3e5d0]">
-            🏠 返回遊戲大廳
+        <div class="mt-2.5 flex items-center justify-center gap-3 text-center">
+          <a href="index.html" class="inline-flex items-center gap-1 text-xs font-black text-[#8c6e58] hover:text-[#4a3728] no-underline py-1 px-2.5 rounded-lg hover:bg-[#f3e5d0]">
+            返回遊戲大廳
+          </a>
+          <span class="text-[#d6bfa9] text-xs">|</span>
+          <a href="credits.html" class="inline-flex items-center gap-1 text-xs font-bold text-[#8c6e58] hover:text-[#4a3728] no-underline py-1 px-2 rounded-lg hover:bg-[#f3e5d0]">
+            音效與素材來源
           </a>
         </div>
       </div>
@@ -333,42 +447,60 @@
     const DIFFICULTY_CONFIG = {
       easy: {
         id: 'easy',
-        name: '🐰 小兔 LuLu',
+        name: '小兔 LuLu',
         shortName: 'LuLu',
         badgeClass: 'bg-emerald-200',
-        aiSpeed: 2.5,
-        aiErrorRate: 0.22,
-        returnSpeedFactor: 0.72, // 溫和球速，6 歲女兒也能開心連打！
+        aiSpeed: 1.32,           // 慢速移動：把球打向左右兩側真的追不到！
+        aiReactDelay: 0.26,      // 反應較慢，給小朋友明顯的進攻回饋
+        aiReach: 0.19,
+        aiBaseErr: 0.01,         // 基礎失誤極低，主要靠玩家打角／提速／拉鋸造成失誤
+        aiPressureScale: 0.37,
+        returnSpeedFactor: 0.77, // 溫和球速，5 歲小孩也能開心連打
         smashChance: 0.05,
-        spreadFactor: 0.48,
+        cornerBias: 0.26,        // 偶爾微調動左右，讓 5 歲小孩需要移動接球
+        spreadFactor: 0.65,
         ballVisualScale: 1.24,
-        hitBonus: 0.08           // 初級寬容大拍面
+        hitR: 0.26,              // 簡單難度寬容擊球範圍（畫淡色可擊球圈一致顯示）
+        hitBonus: 0.08,
+        playerErrScale: 0.46
       },
       medium: {
         id: 'medium',
-        name: '🦊 小狐狸阿福',
+        name: '小狐狸阿福',
         shortName: '阿福',
         badgeClass: 'bg-amber-200',
-        aiSpeed: 4.1,
-        aiErrorRate: 0.10,
-        returnSpeedFactor: 0.94,
-        smashChance: 0.30,
-        spreadFactor: 0.72,
-        ballVisualScale: 1.08,
-        hitBonus: 0.03
+        aiSpeed: 1.38,           // 中等速度：大角度快球追不到
+        aiReactDelay: 0.22,
+        aiReach: 0.19,
+        aiBaseErr: 0.009,
+        aiPressureScale: 0.35,
+        returnSpeedFactor: 0.785,
+        smashChance: 0.09,
+        cornerBias: 0.275,       // 活潑左右調動
+        spreadFactor: 0.66,
+        ballVisualScale: 1.12,
+        hitR: 0.25,
+        hitBonus: 0.06,
+        playerErrScale: 0.47
       },
       hard: {
         id: 'hard',
-        name: '🐼 熊貓師父',
+        name: '熊貓師父',
         shortName: '熊貓',
         badgeClass: 'bg-rose-200',
-        aiSpeed: 6.0,
-        aiErrorRate: 0.03,
-        returnSpeedFactor: 1.12,
-        smashChance: 0.62,
-        spreadFactor: 0.84,
+        aiSpeed: 1.92,           // 敏捷但仍有上限，打到極限對角還是追不到
+        aiReactDelay: 0.14,
+        aiReach: 0.19,
+        aiBaseErr: 0.006,
+        aiPressureScale: 0.21,
+        returnSpeedFactor: 1.00, // 球速快、節奏緊湊
+        smashChance: 0.29,       // 主動進攻殺球，讓玩家也會漏接
+        cornerBias: 0.63,        // 專門挑玩家遠端邊角進攻
+        spreadFactor: 0.81,
         ballVisualScale: 1.0,
-        hitBonus: 0.0
+        hitR: 0.175,
+        hitBonus: 0.0,
+        playerErrScale: 0.82
       }
     };
 
@@ -389,6 +521,7 @@
       isPlaying: false,
       isPaused: false,
       muted: false,
+      bgmMuted: false,
       pipCollapsed: false,
       gameOver: false,
 
@@ -402,6 +535,7 @@
       ballState: 'waiting_serve', // 'waiting_serve' | 'in_play' | 'point_pause'
       lastHitter: null,
       bounceCountOnSide: 0,
+      aiMistakeType: null, // null | 'net' | 'out'
       aiServeTimer: 0,
       pointPauseTimer: 0,
       screenShake: 0,
@@ -428,6 +562,9 @@
       z: -TABLE.LENGTH / 2 - 0.24,
       targetX: 0,
       targetY: TABLE.HEIGHT + 0.24,
+      reactTimer: 0,
+      shotStartX: 0,
+      trackingIncoming: false,
       swingTimer: 0,
       bobPhase: 0
     };
@@ -440,136 +577,379 @@
       vy: 0,
       vz: 0,
       spinX: 0,
+      alpha: 1,
       shotStyle: 'normal', // 'normal' | 'drive' | 'slice'
       trail: []
     };
 
     // ----------------------------------------------------------------------------
-    // 2. 溫潤繪本風格 Web Audio 音效引擎
+    // 2. 擬真木質音效 + 輕快無縫循環 BGM 引擎（支援預載 audio/pingpong/*.mp3 與 iPad 首次點擊解鎖）
     // ----------------------------------------------------------------------------
     class CozySoundFX {
-      constructor() { this.ctx = null; }
+      constructor() {
+        this.ctx = null;
+        this.sfxGain = null;
+        this.bgmGain = null;
+        this.noiseBuf = null;
+        this.samples = {};
+        this.bgmBuffer = null;
+        this.bgmSource = null;
+        this.bgmPlaying = false;
+        this.preloaded = false;
+      }
 
       unlock() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          this.sfxGain = this.ctx.createGain();
+          this.sfxGain.gain.value = state.muted ? 0 : 0.85;
+          this.sfxGain.connect(this.ctx.destination);
+
+          // 背景音樂音量約為音效一半（~0.42）
+          this.bgmGain = this.ctx.createGain();
+          this.bgmGain.gain.value = state.bgmMuted ? 0 : 0.38;
+          this.bgmGain.connect(this.ctx.destination);
+
+          this._buildNoiseBuffer();
+          this._preloadOptionalSamples();
         }
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
       }
 
+      _buildNoiseBuffer() {
+        if (!this.ctx) return;
+        const len = Math.floor(this.ctx.sampleRate * 0.15);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        this.noiseBuf = buf;
+      }
+
+      _preloadOptionalSamples() {
+        if (this.preloaded || !this.ctx || typeof fetch !== 'function') return;
+        this.preloaded = true;
+        // 預先載入專案內 CC0 / CC BY 4.0 真實錄音（來源皆已註明於 credits.html），解碼完成後自動無縫啟用
+        const sampleMap = window.PINGPONG_AUDIO_SAMPLES || {
+          hit: 'audio/magic_duel/sfx/woodfish.m4a',
+          bounce: 'audio/towers/sfx/wood.m4a',
+          net: 'audio/sweets/sfx/pop.m4a',
+          score: 'audio/picture_town/sfx/star_win.m4a',
+          win: 'audio/magic_duel/sfx/victory.m4a',
+          bgm: 'audio/sweets/bgm/bgm_main.m4a'
+        };
+        Object.entries(sampleMap).forEach(([name, url]) => {
+          if (!url) return;
+          fetch(url)
+            .then(r => (r.ok ? r.arrayBuffer() : null))
+            .then(ab => (ab && this.ctx ? this.ctx.decodeAudioData(ab) : null))
+            .then(decoded => {
+              if (!decoded) return;
+              this.samples[name] = decoded;
+              if (name === 'bgm' && this.bgmPlaying) {
+                this.stopBgm();
+                this.startBgm();
+              }
+            })
+            .catch(() => {});
+        });
+      }
+
+      _buildCheerfulBgmBuffer() {
+        if (!this.ctx) return null;
+        if (this.bgmBuffer) return this.bgmBuffer;
+        // 預先離線合成 8 小節輕快森林圓舞／彈跳背景樂 AudioBuffer，確保 iPad 與各裝置 100% 無縫循環！
+        const sr = this.ctx.sampleRate;
+        const bpm = 116;
+        const beat = 60 / bpm;
+        const totalBeats = 16;
+        const dur = totalBeats * beat;
+        const len = Math.floor(sr * dur);
+        const buf = this.ctx.createBuffer(1, len, sr);
+        const ch = buf.getChannelData(0);
+
+        // 明亮溫馨的 C 大調森林主題旋律（Hz）與溫和低音伴奏
+        const melody = [
+          [0, 523.25, 0.45], [0.5, 659.25, 0.45], [1, 783.99, 0.45], [1.5, 659.25, 0.45],
+          [2, 880.0, 0.9], [3, 783.99, 0.85],
+          [4, 698.46, 0.45], [4.5, 659.25, 0.45], [5, 587.33, 0.45], [5.5, 659.25, 0.45],
+          [6, 523.25, 1.4],
+          [8, 523.25, 0.45], [8.5, 659.25, 0.45], [9, 783.99, 0.45], [9.5, 880.0, 0.45],
+          [10, 1046.5, 0.9], [11, 880.0, 0.85],
+          [12, 783.99, 0.45], [12.5, 659.25, 0.45], [13, 587.33, 0.45], [13.5, 659.25, 0.45],
+          [14, 523.25, 1.5]
+        ];
+        const bass = [
+          [0, 261.63], [1, 392.0], [2, 220.0], [3, 329.63],
+          [4, 174.61], [5, 261.63], [6, 196.0], [7, 293.66],
+          [8, 261.63], [9, 392.0], [10, 220.0], [11, 329.63],
+          [12, 174.61], [13, 196.0], [14, 261.63], [15, 196.0]
+        ];
+
+        const addMarimba = (startBeat, freq, durBeats, amp) => {
+          const s0 = Math.floor(startBeat * beat * sr);
+          const n = Math.floor(durBeats * beat * sr);
+          for (let i = 0; i < n; i++) {
+            const idx = s0 + i;
+            if (idx >= len) break;
+            const t = i / sr;
+            const env = Math.min(1, t / 0.012) * Math.exp(-t * 5.2);
+            const wave = Math.sin(2 * Math.PI * freq * t) + 0.22 * Math.sin(2 * Math.PI * freq * 2 * t) * Math.exp(-t * 14);
+            ch[idx] += wave * env * amp;
+          }
+        };
+
+        melody.forEach(([b, f, d]) => addMarimba(b, f, d, 0.14));
+        bass.forEach(([b, f]) => addMarimba(b, f, 0.85, 0.085));
+
+        // 頭尾微淡入淡出避免接縫爆音
+        const fade = Math.min(256, Math.floor(len * 0.01));
+        for (let i = 0; i < fade; i++) {
+          const g = i / fade;
+          ch[i] *= g;
+          ch[len - 1 - i] *= g;
+        }
+        this.bgmBuffer = buf;
+        return buf;
+      }
+
+      startBgm() {
+        this.unlock();
+        if (!this.ctx || !this.bgmGain || this.bgmPlaying) return;
+        const buf = this.samples.bgm || this._buildCheerfulBgmBuffer();
+        if (!buf) return;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(this.bgmGain);
+        src.start(0);
+        this.bgmSource = src;
+        this.bgmPlaying = true;
+        this.syncVolumes();
+      }
+
+      stopBgm() {
+        if (this.bgmSource) {
+          try { this.bgmSource.stop(); } catch (_) {}
+          this.bgmSource = null;
+        }
+        this.bgmPlaying = false;
+      }
+
+      syncVolumes() {
+        if (this.sfxGain && this.ctx) {
+          this.sfxGain.gain.setTargetAtTime(state.muted ? 0 : 0.85, this.ctx.currentTime, 0.02);
+        }
+        if (this.bgmGain && this.ctx) {
+          this.bgmGain.gain.setTargetAtTime(state.bgmMuted ? 0 : 0.38, this.ctx.currentTime, 0.03);
+        }
+      }
+
+      _playSample(name, rate = 1.0, vol = 1.0) {
+        if (!this.ctx || !this.sfxGain || !this.samples[name]) return false;
+        const src = this.ctx.createBufferSource();
+        const g = this.ctx.createGain();
+        src.buffer = this.samples[name];
+        src.playbackRate.value = rate;
+        g.gain.value = vol;
+        src.connect(g);
+        g.connect(this.sfxGain);
+        src.start(0);
+        return true;
+      }
+
+      // 擬真乒乓木拍擊球聲（短促噪音衝擊＋雙木質共振峰，不再只是單純嗶聲！）
       playPaddleHit(style = 'normal', rally = 1) {
-        if (!this.ctx || state.muted) return;
+        if (!this.ctx || state.muted || !this.sfxGain) return;
+        const pitchBoost = Math.min(1.25, 1 + rally * 0.022);
+        if (this._playSample('hit', pitchBoost, style === 'drive' ? 1.0 : 0.85)) return;
+
         const now = this.ctx.currentTime;
+        // 1. 球拍木面瞬間清脆「啪」聲（帶通濾波短噪音）
+        if (this.noiseBuf) {
+          const nSrc = this.ctx.createBufferSource();
+          nSrc.buffer = this.noiseBuf;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime((style === 'drive' ? 2400 : 1850) * pitchBoost, now);
+          bp.Q.value = 2.2;
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(style === 'drive' ? 0.55 : 0.38, now);
+          nGain.gain.exponentialRampToValueAtTime(0.004, now + 0.026);
+          nSrc.connect(bp);
+          bp.connect(nGain);
+          nGain.connect(this.sfxGain);
+          nSrc.start(now);
+          nSrc.stop(now + 0.03);
+        }
+
+        // 2. 空心木拍共鳴體（主頻＋高泛音快速衰減）
+        const bodyF = (style === 'drive' ? 490 : style === 'slice' ? 610 : 420) * pitchBoost;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        // 連擊越高音色越清亮活潑
-        const pitchBoost = Math.min(1.35, 1 + rally * 0.03);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(bodyF, now);
+        osc.frequency.exponentialRampToValueAtTime(bodyF * 0.58, now + 0.055);
+        gain.gain.setValueAtTime(style === 'drive' ? 0.42 : 0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.004, now + 0.065);
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.07);
 
         if (style === 'drive') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(540 * pitchBoost, now);
-          osc.frequency.exponentialRampToValueAtTime(190, now + 0.09);
-          gain.gain.setValueAtTime(0.42, now);
-          gain.gain.exponentialRampToValueAtTime(0.008, now + 0.1);
           this._playSparklePing(now + 0.015, 1046.5 * pitchBoost);
-        } else if (style === 'slice') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(680, now);
-          osc.frequency.exponentialRampToValueAtTime(340, now + 0.08);
-          gain.gain.setValueAtTime(0.32, now);
-          gain.gain.exponentialRampToValueAtTime(0.008, now + 0.085);
-        } else {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(430 * pitchBoost, now);
-          osc.frequency.exponentialRampToValueAtTime(210, now + 0.075);
-          gain.gain.setValueAtTime(0.36, now);
-          gain.gain.exponentialRampToValueAtTime(0.008, now + 0.08);
         }
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.11);
       }
 
       _playSparklePing(t, freq) {
+        if (!this.ctx || !this.sfxGain) return;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.14, t);
-        gain.gain.exponentialRampToValueAtTime(0.004, t + 0.16);
+        gain.gain.setValueAtTime(0.11, t);
+        gain.gain.exponentialRampToValueAtTime(0.003, t + 0.14);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(this.sfxGain);
         osc.start(t);
-        osc.stop(t + 0.17);
+        osc.stop(t + 0.15);
       }
 
+      // 擬真乒乓球落桌空心「嗒」聲（高頻塑膠球殼共振＋短促木桌回響）
       playTableBounce(speed = 4) {
-        if (!this.ctx || state.muted) return;
+        if (!this.ctx || state.muted || !this.sfxGain) return;
+        const vol = Math.min(0.95, Math.max(0.3, speed * 0.14));
+        if (this._playSample('bounce', 0.96 + Math.random() * 0.08, vol)) return;
+
         const now = this.ctx.currentTime;
+        const f1 = 1380 + Math.random() * 90;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        const vol = Math.min(0.4, Math.max(0.1, speed * 0.06));
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(860, now);
-        osc.frequency.exponentialRampToValueAtTime(420, now + 0.045);
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.004, now + 0.05);
+        osc.frequency.setValueAtTime(f1, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.028);
+        gain.gain.setValueAtTime(vol * 0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.003, now + 0.036);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(this.sfxGain);
         osc.start(now);
-        osc.stop(now + 0.055);
+        osc.stop(now + 0.04);
+
+        if (this.noiseBuf) {
+          const nSrc = this.ctx.createBufferSource();
+          nSrc.buffer = this.noiseBuf;
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = 'bandpass';
+          hp.frequency.value = 3200;
+          hp.Q.value = 3.0;
+          const ng = this.ctx.createGain();
+          ng.gain.setValueAtTime(vol * 0.28, now);
+          ng.gain.exponentialRampToValueAtTime(0.003, now + 0.018);
+          nSrc.connect(hp);
+          hp.connect(ng);
+          ng.connect(this.sfxGain);
+          nSrc.start(now);
+          nSrc.stop(now + 0.022);
+        }
       }
 
+      // 球網悶聲阻尼「噗」
       playNetHit() {
-        if (!this.ctx || state.muted) return;
+        if (!this.ctx || state.muted || !this.sfxGain) return;
+        if (this._playSample('net', 1.0, 0.9)) return;
+
         const now = this.ctx.currentTime;
+        if (this.noiseBuf) {
+          const nSrc = this.ctx.createBufferSource();
+          nSrc.buffer = this.noiseBuf;
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 520;
+          const ng = this.ctx.createGain();
+          ng.gain.setValueAtTime(0.38, now);
+          ng.gain.exponentialRampToValueAtTime(0.004, now + 0.09);
+          nSrc.connect(lp);
+          lp.connect(ng);
+          ng.connect(this.sfxGain);
+          nSrc.start(now);
+          nSrc.stop(now + 0.1);
+        }
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(180, now);
-        osc.frequency.exponentialRampToValueAtTime(85, now + 0.11);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.12);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.1);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.004, now + 0.11);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(this.sfxGain);
         osc.start(now);
-        osc.stop(now + 0.13);
+        osc.stop(now + 0.12);
       }
 
       playScoreSound(playerWon) {
-        if (!this.ctx || state.muted) return;
+        if (!this.ctx || state.muted || !this.sfxGain) return;
+        if (playerWon && this._playSample('score', 1.0, 0.9)) return;
+
         const now = this.ctx.currentTime;
-        const notes = playerWon ? [523.25, 659.25, 783.99, 1046.5] : [440, 392];
+        const notes = playerWon ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 329.63];
         notes.forEach((f, idx) => {
+          const t = now + idx * 0.07;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(f, now + idx * 0.075);
-          gain.gain.setValueAtTime(0.22, now + idx * 0.075);
-          gain.gain.exponentialRampToValueAtTime(0.004, now + idx * 0.075 + 0.24);
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.22, t);
+          gain.gain.exponentialRampToValueAtTime(0.003, t + 0.22);
           osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now + idx * 0.075);
-          osc.stop(now + idx * 0.075 + 0.26);
+          gain.connect(this.sfxGain);
+          osc.start(t);
+          osc.stop(t + 0.24);
+        });
+      }
+
+      playWinFanfare(playerWon) {
+        if (!this.ctx || state.muted || !this.sfxGain) return;
+        if (playerWon && this._playSample('win', 1.0, 0.95)) return;
+
+        const now = this.ctx.currentTime;
+        const seq = playerWon
+          ? [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5]
+          : [440, 392, 349.23];
+        seq.forEach((f, idx) => {
+          const t = now + idx * 0.09;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.24, t);
+          gain.gain.exponentialRampToValueAtTime(0.003, t + 0.34);
+          osc.connect(gain);
+          gain.connect(this.sfxGain);
+          osc.start(t);
+          osc.stop(t + 0.36);
         });
       }
 
       playComboMilestone() {
-        if (!this.ctx || state.muted) return;
+        if (!this.ctx || state.muted || !this.sfxGain) return;
         const now = this.ctx.currentTime;
         [659.25, 880, 1174.66].forEach((f, i) => {
+          const t = now + i * 0.055;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now + i * 0.06);
-          gain.gain.setValueAtTime(0.15, now + i * 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.004, now + i * 0.06 + 0.18);
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.14, t);
+          gain.gain.exponentialRampToValueAtTime(0.003, t + 0.16);
           osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now + i * 0.06);
-          osc.stop(now + i * 0.06 + 0.2);
+          gain.connect(this.sfxGain);
+          osc.start(t);
+          osc.stop(t + 0.18);
         });
       }
     }
@@ -796,6 +1176,12 @@
       syncPipVisibility() {
         const pipBox = document.getElementById('pip-box');
         const restoreBtn = document.getElementById('pip-restore-btn');
+        // 觸控模式下完全隱藏鏡頭小窗與「顯示鏡頭視窗」按鈕
+        if (state.inputMode !== 'camera') {
+          pipBox.classList.add('hidden');
+          restoreBtn.classList.add('hidden');
+          return;
+        }
         if (state.pipCollapsed) {
           pipBox.classList.add('hidden');
           restoreBtn.classList.remove('hidden');
@@ -811,22 +1197,39 @@
         const modeBtn = document.getElementById('toggle-mode-btn');
         const promptText = document.getElementById('serve-prompt-text');
         const guideTitle = document.getElementById('guide-title');
+        const gm1 = document.getElementById('guide-m1');
+        const gm2 = document.getElementById('guide-m2');
+        const gd1 = document.getElementById('guide-d1');
+        const gd2 = document.getElementById('guide-d2');
+        const gd3 = document.getElementById('guide-d3');
 
         if (active && state.inputMode === 'camera') {
           dot.className = 'h-2 w-2 rounded-full bg-emerald-400 animate-pulse';
           text.textContent = this.landmarker ? '手掌+揮動追蹤' : '揮動動態追蹤';
-          modeBtn.textContent = '🖐️ 體感模式';
-          modeBtn.className = 'story-btn rounded-xl bg-emerald-200 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-emerald-100';
-          promptText.textContent = '👋 對著鏡頭左右揮手（或點畫面）發球！';
-          guideTitle.textContent = '🖐️ 手掌體感怎麼玩：';
+          // 按鈕文字顯示「按下去會變成的模式」
+          modeBtn.textContent = '改用觸控';
+          modeBtn.className = 'story-btn min-w-[44px] min-h-[44px] rounded-xl bg-sky-200 px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-sky-100 flex items-center justify-center gap-1.5 whitespace-nowrap';
+          promptText.textContent = '對著鏡頭舉手並明確揮拍即可發球！';
+          guideTitle.textContent = '鏡頭體感玩法：';
+          if (gm1) gm1.textContent = '• 鏡頭前舉手／左右揮控拍';
+          if (gm2) gm2.textContent = '• 明確揮拍發球，快揮加速';
+          if (gd1) gd1.textContent = '• 鏡頭前張掌或左右揮動控制球拍';
+          if (gd2) gd2.textContent = '• 偵測到手掌後明確揮拍發球，快揮加速';
+          if (gd3) gd3.textContent = '• 連續對拉 6 拍觸發彩虹球尾跡';
           state.pipCollapsed = false;
         } else {
           dot.className = 'h-2 w-2 rounded-full bg-amber-400';
-          text.textContent = '觸控/滑鼠模式';
-          modeBtn.textContent = '👆 觸控/滑鼠';
-          modeBtn.className = 'story-btn rounded-xl bg-sky-200 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-sky-100';
-          promptText.textContent = '👆 點擊畫面發球，手指滑動控制球拍！';
-          guideTitle.textContent = '👆 觸控／滑鼠怎麼玩：';
+          text.textContent = '觸控模式';
+          // 按鈕文字顯示「按下去會變成的模式」
+          modeBtn.textContent = '改用鏡頭';
+          modeBtn.className = 'story-btn min-w-[44px] min-h-[44px] rounded-xl bg-emerald-200 px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-emerald-100 flex items-center justify-center gap-1.5 whitespace-nowrap';
+          promptText.textContent = '點一下畫面發球，左右滑動控拍！';
+          guideTitle.textContent = '觸控模式玩法：';
+          if (gm1) gm1.textContent = '• 點一下畫面發球，左右滑動控拍';
+          if (gm2) gm2.textContent = '• 快速滑動可打出加速球';
+          if (gd1) gd1.textContent = '• 點擊畫面發球，手指／滑鼠左右移動控拍';
+          if (gd2) gd2.textContent = '• 快速滑動可打出上旋加速球';
+          if (gd3) gd3.textContent = '• 連續對拉 6 拍觸發彩虹球尾跡';
           state.pipCollapsed = true;
         }
         this.syncPipVisibility();
@@ -1048,9 +1451,32 @@
       }
 
       applyToPlayerPaddle() {
-        const worldSpanX = TABLE.WIDTH * 1.24;
-        playerPaddle.targetX = (this.normX - 0.5) * worldSpanX;
-        playerPaddle.targetY = TABLE.HEIGHT + 0.06 + (1 - this.normY) * 0.48;
+        const isTouchControl = state.inputMode === 'touch' || performance.now() < this.touchOverrideUntil;
+        if (isTouchControl && typeof cam !== 'undefined' && cam.focal > 0) {
+          // 觸控模式：水平直接對應手指螢幕 X（可涵蓋整張球桌左右邊界且不跑出畫面），
+          // 垂直貼近手指上方約 36 CSS px，不會高高飄在手指上方 136~366px！
+          const padZ = playerPaddle.z;
+          const fingerSy = this.normY * cam.ch;
+          const targetSy = fingerSy - 36 * (cam.dpr || 1);
+          const rz = cam.camZ - padZ;
+          const k = (cam.cy - targetSy) / Math.max(1, cam.focal);
+          const denom = cam.cosP + k * cam.sinP;
+          const exactY = Math.abs(denom) > 0.05
+            ? cam.camY + (rz * (k * cam.cosP - cam.sinP)) / denom
+            : TABLE.HEIGHT + 0.22;
+          playerPaddle.targetY = Math.max(TABLE.HEIGHT - 0.16, Math.min(TABLE.HEIGHT + 0.58, exactY));
+
+          const refP = project(0, playerPaddle.targetY, padZ);
+          // 將螢幕 5%~95% 的手指滑動平滑對應到球桌完整寬度，確保輕鬆到達左右邊線且拍子不跑出畫面
+          const normSpan = Math.max(-1, Math.min(1, (this.normX - 0.5) / 0.45));
+          const maxVisibleX = (cam.cw * 0.485) / Math.max(1, refP.scale);
+          const targetSpanX = Math.min(maxVisibleX, Math.max(TABLE.WIDTH * 0.505, Math.min(TABLE.WIDTH * 0.54, maxVisibleX)));
+          playerPaddle.targetX = normSpan * targetSpanX;
+        } else {
+          const worldSpanX = TABLE.WIDTH * 1.16;
+          playerPaddle.targetX = (this.normX - 0.5) * worldSpanX;
+          playerPaddle.targetY = TABLE.HEIGHT + 0.06 + (1 - this.normY) * 0.48;
+        }
         playerPaddle.vx = this.velX * 1.8;
         playerPaddle.vy = -this.velY * 1.8;
         playerPaddle.swingType = this.detectedStroke;
@@ -1133,6 +1559,8 @@
     const cam = {
       cw: 1024,
       ch: 768,
+      dpr: 1,
+      isMobilePortrait: false,
       camY: 1.66,
       camZ: 2.95,
       lookY: 0.72,
@@ -1150,25 +1578,41 @@
       const h = window.innerHeight;
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
+      cam.dpr = dpr;
       cam.cw = canvas.width;
       cam.ch = canvas.height;
       cam.cx = cam.cw / 2;
 
       const isPortrait = w < h;
-      cam.camY = isPortrait ? 1.74 : 1.66;
-      cam.camZ = isPortrait ? 3.25 : 2.95;
-      cam.lookY = 0.72;
+      const isMobilePortrait = w < 500 && isPortrait;
+      cam.isMobilePortrait = isMobilePortrait;
+
+      // 手機直向 (w < 500) 抬高俯角並拉近鏡頭，讓球桌佔畫面高度至少 45% 以上、遠端球也清楚好讀！
+      if (isMobilePortrait) {
+        cam.camY = 4.70;
+        cam.camZ = 2.80;
+        cam.lookY = 0.72;
+      } else if (isPortrait) {
+        cam.camY = 2.65;
+        cam.camZ = 3.05;
+        cam.lookY = 0.72;
+      } else {
+        cam.camY = 1.66;
+        cam.camZ = 2.95;
+        cam.lookY = 0.72;
+      }
       cam.pitch = Math.atan2(cam.camY - cam.lookY, cam.camZ);
       cam.cosP = Math.cos(cam.pitch);
       cam.sinP = Math.sin(cam.pitch);
 
-      const fovDeg = isPortrait ? 46 : 42;
+      const fovDeg = isMobilePortrait ? 48 : (isPortrait ? 46 : 42);
       const fByHeight = (cam.ch / 2) / Math.tan((fovDeg * Math.PI) / 360);
-      // 保證近端桌角在任何螢幕比例都留有優雅邊距
+      // 保證近端桌角與拍子在任何螢幕比例都留在畫面內
       const nearVz = -(TABLE.HEIGHT - cam.camY) * cam.sinP + (cam.camZ - TABLE.LENGTH / 2) * cam.cosP;
-      const fByWidth = (cam.cw * 0.43 * nearVz) / (TABLE.WIDTH / 2);
+      const widthFrac = isMobilePortrait ? 0.415 : 0.43;
+      const fByWidth = (cam.cw * widthFrac * nearVz) / (TABLE.WIDTH / 2);
       cam.focal = Math.min(fByHeight, fByWidth);
-      cam.cy = cam.ch * (isPortrait ? 0.50 : 0.485);
+      cam.cy = cam.ch * (isMobilePortrait ? 0.535 : (isPortrait ? 0.50 : 0.485));
     }
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
@@ -1817,16 +2261,20 @@
 
     // 繪製乒乓球、桌面投影陰影與 Combo 彩虹尾跡
     function drawBallAndTrail(now) {
+      const bAlpha = Math.max(0, Math.min(1, ball.alpha !== undefined ? ball.alpha : 1));
+      if (bAlpha <= 0.02) return;
       const cfg = DIFFICULTY_CONFIG[state.difficulty];
-      const visualR = TABLE.BALL_RADIUS * cfg.ballVisualScale;
+      const dpr = cam.dpr || 1;
+      const mobileBallBoost = cam.isMobilePortrait ? 2.45 : 1.25;
+      const visualR = TABLE.BALL_RADIUS * cfg.ballVisualScale * mobileBallBoost;
 
       // 桌面陰影（球越高陰影越淡越小，超清晰深度感）
-      if (Math.abs(ball.x) <= TABLE.WIDTH / 2 + 0.14 && Math.abs(ball.z) <= TABLE.LENGTH / 2 + 0.14) {
+      if (Math.abs(ball.x) <= TABLE.WIDTH / 2 + 0.14 && Math.abs(ball.z) <= TABLE.LENGTH / 2 + 0.14 && ball.y >= TABLE.HEIGHT - 0.02) {
         const shPt = project(ball.x, TABLE.HEIGHT + 0.002, ball.z);
         const hAbove = Math.max(0, ball.y - TABLE.HEIGHT);
         const shScale = Math.max(0.35, 1.1 - hAbove * 0.9);
-        const rx = shPt.scale * visualR * 1.15 * shScale;
-        ctx.fillStyle = `rgba(74, 55, 40, ${0.38 * shScale})`;
+        const rx = Math.max(6 * dpr, shPt.scale * visualR * 0.92) * shScale;
+        ctx.fillStyle = `rgba(74, 55, 40, ${0.38 * shScale * bAlpha})`;
         ctx.beginPath();
         ctx.ellipse(shPt.sx, shPt.sy, rx, rx * 0.44, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -1841,9 +2289,9 @@
         const pt = ball.trail[i];
         const pr = project(pt.x, pt.y, pt.z);
         const frac = 1 - i / ball.trail.length;
-        const r = Math.max(2, pr.scale * visualR * frac * 0.85);
+        const r = Math.max(2.5 * dpr, Math.max(8.5 * dpr, pr.scale * visualR) * frac * 0.78);
         ctx.save();
-        ctx.globalAlpha = frac * 0.55;
+        ctx.globalAlpha = frac * 0.55 * bAlpha;
         if (isRainbow) ctx.fillStyle = rainbowColors[i % rainbowColors.length];
         else if (ball.shotStyle === 'drive') ctx.fillStyle = '#fb923c';
         else if (ball.shotStyle === 'slice') ctx.fillStyle = '#38bdf8';
@@ -1855,10 +2303,12 @@
         ctx.restore();
       }
 
-      // 球體本體（繪本描邊＋可愛高光）
+      // 球體本體（繪本描邊＋可愛高光，手機直向遠端半徑保證 >= 8.5 CSS px）
       const bp = project(ball.x, ball.y, ball.z);
-      const r = Math.max(6, bp.scale * visualR);
+      const minCssR = cam.isMobilePortrait ? 8.5 : 7.0;
+      const r = Math.max(minCssR * dpr, bp.scale * visualR);
       ctx.save();
+      ctx.globalAlpha = bAlpha;
       ctx.translate(bp.sx, bp.sy);
 
       // 外圈微光（高速球或高連擊時）
@@ -1927,23 +2377,46 @@
       ctx.restore();
 
       const cfg = DIFFICULTY_CONFIG[state.difficulty];
-      const r = pp.scale * (0.125 + cfg.hitBonus * 0.32);
+      const hitR = cfg.hitR || 0.175;
+      const paddleWorldR = 0.165;
+      const r = pp.scale * paddleWorldR;
+      const hitPx = pp.scale * hitR;
       const tilt = -playerPaddle.x * 0.35 + (playerPaddle.vx * 0.04);
 
       ctx.save();
       ctx.translate(pp.sx, pp.sy);
+
+      // 當簡易／普通難度有較大寬容範圍時，畫出與實際判定 hitR 完全一致的淡色「可擊球範圍」圓圈
+      if (hitR > paddleWorldR + 0.025) {
+        ctx.save();
+        ctx.fillStyle = state.difficulty === 'easy'
+          ? 'rgba(110, 231, 183, 0.14)'
+          : 'rgba(251, 191, 36, 0.12)';
+        ctx.strokeStyle = state.difficulty === 'easy'
+          ? 'rgba(16, 185, 129, 0.58)'
+          : 'rgba(217, 119, 6, 0.52)';
+        ctx.lineWidth = Math.max(2, pp.scale * 0.008);
+        ctx.setLineDash([7, 6]);
+        ctx.beginPath();
+        ctx.arc(0, 0, hitPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
       ctx.rotate(Math.max(-0.45, Math.min(0.45, tilt)));
       ctx.lineJoin = 'round';
 
-      // 氣場發光環
+      // 氣場外框環（貼齊拍面邊緣）
       const auraColor =
-        playerPaddle.swingType === 'drive' ? 'rgba(251, 146, 60, 0.55)' :
-        playerPaddle.swingType === 'slice' ? 'rgba(56, 189, 248, 0.55)' :
-        'rgba(110, 231, 183, 0.42)';
+        playerPaddle.swingType === 'drive' ? 'rgba(251, 146, 60, 0.65)' :
+        playerPaddle.swingType === 'slice' ? 'rgba(56, 189, 248, 0.65)' :
+        'rgba(110, 231, 183, 0.48)';
       ctx.strokeStyle = auraColor;
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 4.5;
       ctx.beginPath();
-      ctx.ellipse(0, 0, r * 1.15, r * 1.22, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, r * 1.08, r * 1.12, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       // 溫暖木質握柄
@@ -1951,50 +2424,55 @@
       ctx.strokeStyle = INK;
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(-r * 0.19, r * 0.82, r * 0.38, r * 0.85, r * 0.15);
+      ctx.roundRect(-r * 0.18, r * 0.84, r * 0.36, r * 0.78, r * 0.14);
       ctx.fill();
       ctx.stroke();
 
-      // 球拍拍面（半透明果凍感，絕不遮擋來球！）
-      ctx.globalAlpha = 0.78;
+      // 球拍拍面（清透外框風格：淡半透明內底＋清晰深色描邊，球永遠不會被蓋住！）
+      ctx.globalAlpha = 0.42;
       if (state.paddleStyle === 'bear') {
-        // 🐻 小熊造型拍（可愛圓耳朵）
         ctx.fillStyle = '#eab376';
-        ctx.beginPath(); ctx.arc(-r * 0.72, -r * 0.78, r * 0.34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.arc(r * 0.72, -r * 0.78, r * 0.34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(0, 0, r, r * 1.06, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-r * 0.72, -r * 0.76, r * 0.30, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(r * 0.72, -r * 0.76, r * 0.30, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 0, r, r * 1.04, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fff5e6';
-        ctx.beginPath(); ctx.ellipse(0, r * 0.15, r * 0.45, r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, r * 0.15, r * 0.42, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
       } else if (state.paddleStyle === 'star') {
-        // ⭐ 星星陽光拍
         ctx.fillStyle = '#fde047';
-        ctx.beginPath(); ctx.ellipse(0, 0, r, r * 1.06, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 0, r, r * 1.04, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#fffbeb';
-        drawStarShape(ctx, r * 0.56);
+        drawStarShape(ctx, r * 0.52);
       } else {
-        // 🍓 草莓甜心拍
         ctx.fillStyle = '#fb7185';
-        ctx.beginPath(); ctx.ellipse(0, 0, r, r * 1.06, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // 小草葉蒂頭
+        ctx.beginPath(); ctx.ellipse(0, 0, r, r * 1.04, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#4ade80';
         ctx.beginPath();
-        ctx.moveTo(-r * 0.42, -r * 0.9);
-        ctx.quadraticCurveTo(0, -r * 1.25, r * 0.42, -r * 0.9);
-        ctx.quadraticCurveTo(0, -r * 0.65, -r * 0.42, -r * 0.9);
-        ctx.fill(); ctx.stroke();
-        // 小草莓籽
+        ctx.moveTo(-r * 0.40, -r * 0.88);
+        ctx.quadraticCurveTo(0, -r * 1.22, r * 0.40, -r * 0.88);
+        ctx.quadraticCurveTo(0, -r * 0.64, -r * 0.40, -r * 0.88);
+        ctx.fill();
         ctx.fillStyle = '#fef08a';
-        [[-0.35, -0.2], [0.35, -0.2], [0, 0.12], [-0.28, 0.36], [0.28, 0.36]].forEach(([sx, sy]) => {
-          ctx.beginPath(); ctx.ellipse(sx * r, sy * r, r * 0.055, r * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+        [[-0.34, -0.18], [0.34, -0.18], [0, 0.14], [-0.26, 0.36], [0.26, 0.36]].forEach(([sx, sy]) => {
+          ctx.beginPath(); ctx.ellipse(sx * r, sy * r, r * 0.05, r * 0.085, 0, 0, Math.PI * 2); ctx.fill();
         });
       }
 
-      // 高對比奶油白內圈（讓位置一目了然）
-      ctx.globalAlpha = 0.9;
-      ctx.strokeStyle = '#fffdf8';
-      ctx.lineWidth = 2.5;
+      // 清晰外框與高對比奶油白內環（外框輪廓俐落好辨識）
+      ctx.globalAlpha = 0.94;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3.2;
+      if (state.paddleStyle === 'bear') {
+        ctx.beginPath(); ctx.arc(-r * 0.72, -r * 0.76, r * 0.30, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(r * 0.72, -r * 0.76, r * 0.30, 0, Math.PI * 2); ctx.stroke();
+      }
       ctx.beginPath();
-      ctx.ellipse(0, 0, r * 0.88, r * 0.94, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, r, r * 1.04, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fffdf8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 0.88, r * 0.92, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.restore();
@@ -2056,8 +2534,15 @@
       return { vx, vy, vz: speedZ };
     }
 
+    function dismissGuideCard() {
+      const gc = document.getElementById('guide-card');
+      if (gc) gc.classList.add('hidden');
+    }
+
     function showBanner(text, ms = 1250) {
       const el = document.getElementById('banner-message');
+      const shotBox = document.getElementById('shot-feedback');
+      if (shotBox) shotBox.classList.add('hidden'); // 避免評語卡和橫幅同時堆疊佔空間
       el.textContent = text;
       el.classList.remove('hidden', 'pop-badge');
       void el.offsetWidth;
@@ -2075,21 +2560,21 @@
       box.classList.add('pop-badge');
 
       if (style === 'drive') {
-        title.textContent = '🔥 星星加速反擊！';
-        title.className = 'text-sm sm:text-base font-black text-orange-500';
+        title.textContent = '加速反擊！';
+        title.className = 'text-xs sm:text-sm font-black text-orange-600 leading-tight';
         sub.textContent = '上旋急墜 · 彈跳前衝';
       } else if (style === 'slice') {
-        title.textContent = '❄️ 輕柔下旋切球';
-        title.className = 'text-sm sm:text-base font-black text-sky-600';
+        title.textContent = '輕柔下旋切球';
+        title.className = 'text-xs sm:text-sm font-black text-sky-700 leading-tight';
         sub.textContent = '飄浮弧線 · 落地減速';
       } else {
-        title.textContent = state.rallyCount >= 6 ? '🌈 彩虹連續對拉！' : '🛡️ 漂亮穩健回擊！';
-        title.className = state.rallyCount >= 6 ? 'text-sm sm:text-base font-black text-pink-500' : 'text-sm sm:text-base font-black text-emerald-600';
+        title.textContent = state.rallyCount >= 6 ? '彩虹連續對拉！' : '穩健回擊';
+        title.className = state.rallyCount >= 6 ? 'text-xs sm:text-sm font-black text-pink-600 leading-tight' : 'text-xs sm:text-sm font-black text-emerald-700 leading-tight';
         sub.textContent = `目前連擊 ${state.rallyCount} 拍`;
       }
 
       clearTimeout(box._timer);
-      box._timer = setTimeout(() => box.classList.add('hidden'), 1100);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 1000);
     }
 
     function updateScoreUI() {
@@ -2103,7 +2588,7 @@
 
       const badge = document.getElementById('opponent-badge');
       badge.textContent = cfg.name;
-      badge.className = `rounded-full ${cfg.badgeClass} px-2.5 py-0.5 text-[10px] sm:text-xs font-black text-[#4a3728] border-2 border-[#6b5344] whitespace-nowrap`;
+      badge.className = `rounded-full ${cfg.badgeClass} px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-xs font-black text-[#4a3728] border-2 border-[#6b5344] whitespace-nowrap`;
 
       document.getElementById('serve-dot-player').classList.toggle('hidden', state.server !== 'player');
       document.getElementById('serve-dot-ai').classList.toggle('hidden', state.server === 'player');
@@ -2118,8 +2603,8 @@
       if (state.rallyCount === 3 || state.rallyCount === 6 || (state.rallyCount >= 10 && state.rallyCount % 5 === 0)) {
         sfx.playComboMilestone();
         state.cheerTimer = 1.4;
-        const msg = state.rallyCount >= 6 ? `🌈 太神啦！${state.rallyCount} 拍彩虹對拉！` : `✨ 好棒！${state.rallyCount} 拍連續對拉！`;
-        showBanner(msg, 1200);
+        const msg = state.rallyCount >= 6 ? `太神啦！${state.rallyCount} 拍彩虹對拉！` : `好棒！${state.rallyCount} 拍連續對拉！`;
+        showBanner(msg, 1150);
       }
     }
 
@@ -2128,7 +2613,9 @@
       state.ballState = 'waiting_serve';
       state.rallyCount = 0;
       state.bounceCountOnSide = 0;
+      state.aiMistakeType = null;
       ball.spinX = 0;
+      ball.alpha = 1;
       ball.shotStyle = 'normal';
       ball.trail = [];
       updateScoreUI();
@@ -2136,7 +2623,7 @@
       const prompt = document.getElementById('serve-prompt');
       if (state.server === 'player') {
         prompt.classList.remove('hidden');
-        showBanner(state.inputMode === 'camera' ? '輪到你發球！揮手開球～' : '輪到你發球！點畫面開球～', 1500);
+        showBanner(state.inputMode === 'camera' ? '輪到你發球！舉手揮拍開球' : '輪到你發球！點一下畫面開球', 1400);
       } else {
         prompt.classList.add('hidden');
         state.aiServeTimer = 1.05;
@@ -2147,11 +2634,14 @@
     function executePlayerServe() {
       if (state.ballState !== 'waiting_serve' || state.server !== 'player') return;
       document.getElementById('serve-prompt').classList.add('hidden');
+      dismissGuideCard(); // 開始打之後自動隱藏說明卡，不佔畫面空間！
 
       state.ballState = 'in_play';
       state.lastHitter = 'player';
       state.bounceCountOnSide = 0;
+      state.aiMistakeType = null;
       state.rallyCount = 1;
+      ball.alpha = 1;
 
       ball.x = Math.max(-TABLE.WIDTH * 0.42, Math.min(TABLE.WIDTH * 0.42, playerPaddle.x));
       ball.y = Math.max(TABLE.HEIGHT + 0.18, playerPaddle.y);
@@ -2175,6 +2665,7 @@
 
       const vel = computeShotVelocity(ball.x, ball.y, ball.z, aimX, targetZ, speedZ, spinX, minClear);
       ball.vx = vel.vx; ball.vy = vel.vy; ball.vz = vel.vz; ball.spinX = spinX;
+      notifyAIIncomingShot();
 
       playerPaddle.swingTimer = 0.25;
       const pt = project(ball.x, ball.y, ball.z);
@@ -2189,7 +2680,9 @@
       state.ballState = 'in_play';
       state.lastHitter = 'ai';
       state.bounceCountOnSide = 0;
+      state.aiMistakeType = null;
       state.rallyCount = 1;
+      ball.alpha = 1;
 
       const cfg = DIFFICULTY_CONFIG[state.difficulty];
       ball.x = (Math.random() - 0.5) * 0.55;
@@ -2216,23 +2709,24 @@
     function awardPoint(winner, reasonText) {
       if (state.ballState === 'point_pause' || state.gameOver) return;
       state.ballState = 'point_pause';
-      state.pointPauseTimer = 1.45;
+      state.pointPauseTimer = 1.25;
+      state.aiMistakeType = null;
       document.getElementById('serve-prompt').classList.add('hidden');
 
       if (winner === 'player') {
         state.scorePlayer++;
         state.cheerTimer = 1.4;
         state.aiMood = 'oops';
-        state.aiMoodTimer = 1.3;
+        state.aiMoodTimer = 1.2;
         sfx.playScoreSound(true);
         spawnSparkles(cam.cx, cam.ch * 0.35, ['#fde047', '#fb7185', '#4ade80', '#38bdf8'], 24);
-        showBanner(`🎉 耶！你得分了！（${reasonText}）`, 1350);
+        showBanner(`你得分了！（${reasonText}）`, 1200);
       } else {
         state.scoreAI++;
         state.aiMood = 'happy';
-        state.aiMoodTimer = 1.3;
+        state.aiMoodTimer = 1.2;
         sfx.playScoreSound(false);
-        showBanner(`🎈 ${DIFFICULTY_CONFIG[state.difficulty].shortName} 得分（${reasonText}）`, 1350);
+        showBanner(`${DIFFICULTY_CONFIG[state.difficulty].shortName} 得分（${reasonText}）`, 1200);
       }
 
       const totalPts = state.scorePlayer + state.scoreAI;
@@ -2254,37 +2748,44 @@
         state.gameOver = true;
         state.isPlaying = false;
         const playerWon = p > a;
+        sfx.playWinFanfare(playerWon);
 
         document.getElementById('gameover-box').classList.remove('hidden');
         document.getElementById('resume-box').classList.add('hidden');
-        document.getElementById('modal-title').textContent = playerWon ? '🏆 森林桌球小冠軍！' : '🌟 精彩的友誼賽！';
-        document.getElementById('modal-subtitle').textContent = '要再來一局，還是換一位動物朋友挑戰呢？';
+        document.getElementById('modal-start-settings').classList.remove('hidden');
+        document.getElementById('modal-title').textContent = playerWon ? '森林桌球小冠軍！' : '精彩的友誼賽！';
+        document.getElementById('modal-subtitle').textContent = '下一局想換對手或分數，可以在下方調整';
         const gw = document.getElementById('gameover-winner');
         gw.textContent = playerWon
-          ? `🎉 太棒啦！你贏過了 ${DIFFICULTY_CONFIG[state.difficulty].name}！`
-          : `💪 好接近！再挑戰一次 ${DIFFICULTY_CONFIG[state.difficulty].name} 吧！`;
-        gw.className = playerWon ? 'text-xl sm:text-2xl font-black text-emerald-700' : 'text-xl sm:text-2xl font-black text-amber-700';
+          ? `太棒啦！你贏過了 ${DIFFICULTY_CONFIG[state.difficulty].name}！`
+          : `好接近！再挑戰一次 ${DIFFICULTY_CONFIG[state.difficulty].name} 吧！`;
+        gw.className = playerWon ? 'text-lg sm:text-xl font-black text-emerald-700' : 'text-lg sm:text-xl font-black text-amber-700';
         document.getElementById('gameover-score').textContent = `最終比數：你 ${p}  -  ${a} ${DIFFICULTY_CONFIG[state.difficulty].shortName}`;
-        document.getElementById('gameover-stats').textContent = `本場最長連擊：${state.matchBestRally} 拍 · 🔥 星星加速球：${state.matchDrives} 次`;
+        document.getElementById('gameover-stats').textContent = `本場最長連擊：${state.matchBestRally} 拍 · 加速球：${state.matchDrives} 次`;
+        const modalCard = document.getElementById('modal-card');
+        if (modalCard) modalCard.scrollTop = 0;
         document.getElementById('modal-overlay').classList.remove('hidden');
       }
     }
 
-    function handlePlayerHitBall() {
+    function handlePlayerHitBall(edgeRatio = 0, timingRatio = 0, signedEdge = 0, signedTiming = 0) {
+      dismissGuideCard();
       state.lastHitter = 'player';
       state.bounceCountOnSide = 0;
+      state.aiMistakeType = null;
       state.rallyCount++;
       recordRally();
       updateScoreUI();
 
+      const cfg = DIFFICULTY_CONFIG[state.difficulty];
       const style = playerPaddle.swingType;
       const swingSpeed = Math.hypot(playerPaddle.vx, playerPaddle.vy);
-      const aimX = Math.max(-TABLE.WIDTH * 0.43, Math.min(TABLE.WIDTH * 0.43, playerPaddle.x * 0.46 + playerPaddle.vx * 0.16));
+      let aimX = Math.max(-TABLE.WIDTH * 0.46, Math.min(TABLE.WIDTH * 0.46, playerPaddle.x * 0.62 + playerPaddle.vx * 0.22));
 
       let speedZ, targetZ, spinX, minClear;
       if (style === 'drive') {
-        speedZ = -5.5 - Math.min(1.4, swingSpeed * 0.2);
-        targetZ = -1.02;
+        speedZ = -5.4 - Math.min(1.4, swingSpeed * 0.2);
+        targetZ = -1.04;
         spinX = 16;
         minClear = 0.05;
         ball.shotStyle = 'drive';
@@ -2292,20 +2793,64 @@
         state.screenShake = 9;
       } else if (style === 'slice') {
         speedZ = -3.75;
-        targetZ = -0.66;
+        targetZ = -0.68;
         spinX = -16;
         minClear = 0.105;
         ball.shotStyle = 'slice';
       } else {
         speedZ = -4.35;
-        targetZ = -0.86;
+        targetZ = -0.88;
         spinX = 3;
         minClear = 0.07;
         ball.shotStyle = 'normal';
       }
 
-      const vel = computeShotVelocity(ball.x, ball.y, ball.z, aimX, targetZ, speedZ, spinX, minClear);
+      // 依拍子擊中位置（邊緣誤差）與擊球時機（太早／太晚或過低過高）計算落點偏移：
+      // 拍子正中擊中幾乎不失誤，簡單難度失誤極少；邊緣或太早／太晚時有機會出界或掛網！
+      const inSweetSpot = edgeRatio < 0.45 && timingRatio < 0.45;
+      let forceNetShot = false;
+      if (!inSweetSpot) {
+        const edgeErr = Math.max(0, edgeRatio - 0.42);
+        const timeErr = Math.max(0, timingRatio - 0.44);
+        const shotRisk = style === 'drive' ? 1.25 : style === 'slice' ? 0.92 : 1.0;
+        const missStrength = (edgeErr * 0.95 + timeErr * 0.72) * (cfg.playerErrScale ?? 0.85) * shotRisk;
+
+        if (missStrength > 0.04) {
+          const dirX = signedEdge !== 0 ? Math.sign(signedEdge) : (Math.random() < 0.5 ? 1 : -1);
+          aimX += dirX * missStrength * 0.78 + (Math.random() - 0.5) * missStrength * 0.24;
+          if (signedTiming < -0.02) {
+            // 太早擊球：容易打太長出底線
+            targetZ -= missStrength * 0.85;
+          } else if (signedTiming > 0.02) {
+            // 太晚擊球：容易打太短或直接掛網
+            targetZ += missStrength * 0.55;
+            minClear -= missStrength * 0.15;
+            if (missStrength > 0.34 && Math.random() < Math.min(0.82, missStrength * 1.15)) {
+              forceNetShot = true;
+            }
+          } else {
+            targetZ -= (Math.random() - 0.35) * missStrength * 0.68;
+          }
+        }
+      }
+
+      let vel;
+      if (forceNetShot) {
+        // 明顯掛網失誤軌跡：朝球網下半部飛去
+        const tNet = Math.max(0.14, Math.abs(ball.z / speedZ));
+        const ay = GRAVITY - spinX * 0.22;
+        const yTargetNet = TABLE.HEIGHT + TABLE.NET_HEIGHT * 0.52;
+        const dragDisp = (1 - Math.exp(-AIR_DRAG_K * tNet)) / AIR_DRAG_K;
+        vel = {
+          vx: (aimX * 0.4 - ball.x) / Math.max(0.05, dragDisp),
+          vy: (yTargetNet - ball.y - 0.5 * ay * tNet * tNet) / tNet,
+          vz: speedZ * 0.85
+        };
+      } else {
+        vel = computeShotVelocity(ball.x, ball.y, ball.z, aimX, targetZ, speedZ, spinX, minClear);
+      }
       ball.vx = vel.vx; ball.vy = vel.vy; ball.vz = vel.vz; ball.spinX = spinX;
+      notifyAIIncomingShot();
 
       playerPaddle.swingTimer = 0.25;
       const pt = project(ball.x, ball.y, ball.z);
@@ -2317,44 +2862,99 @@
       showShotFeedback(ball.shotStyle);
     }
 
-    function handleAIHitBall() {
+    function notifyAIIncomingShot() {
       const cfg = DIFFICULTY_CONFIG[state.difficulty];
-      const effErr = cfg.aiErrorRate * (ball.shotStyle === 'drive' ? 1.35 : 1.0);
+      aiPlayer.reactTimer = cfg.aiReactDelay * (0.85 + Math.random() * 0.3);
+      aiPlayer.shotStartX = aiPlayer.x;
+      aiPlayer.trackingIncoming = true;
+    }
+
+    function handleAIHitBall(hitDx = 0) {
+      const cfg = DIFFICULTY_CONFIG[state.difficulty];
+      // 依情況計算電腦失誤率：打到邊角、球速快、電腦跑很遠／勉強伸拍、或來回越久才容易失誤！
+      const cornerFactor = Math.max(0, Math.abs(ball.x) / (TABLE.WIDTH / 2) - 0.35);
+      const speedFactor = Math.max(0, (Math.abs(ball.vz) - 3.5) / 3.0) + (ball.shotStyle === 'drive' ? 0.32 : 0);
+      const travelDist = Math.abs(aiPlayer.x - aiPlayer.shotStartX);
+      const stretchRatio = Math.max(0, hitDx / Math.max(0.08, cfg.aiReach) - 0.45);
+      const moveFactor = Math.max(0, travelDist - 0.22) * 0.7 + stretchRatio * 0.75;
+      const rallyFactor = Math.max(0, state.rallyCount - 8) * 0.018;
+      const effErr = Math.min(
+        0.65,
+        cfg.aiBaseErr + (cornerFactor * 0.24 + speedFactor * 0.20 + moveFactor * 0.28 + rallyFactor) * cfg.aiPressureScale
+      );
+
       if (Math.random() < effErr) {
+        // 明顯失誤：掛網，或明顯飛出邊線／底線（不可被玩家回擊），直接判玩家得分！
         state.lastHitter = 'ai';
         state.bounceCountOnSide = 0;
         aiPlayer.swingTimer = 0.28;
+        aiPlayer.trackingIncoming = false;
         state.aiMood = 'oops';
-        state.aiMoodTimer = 0.8;
-        const vel = computeShotVelocity(ball.x, ball.y, ball.z, (Math.random() - 0.5) * 1.2, TABLE.LENGTH / 2 + 0.55, 4.9, -4, 0.14);
-        ball.vx = vel.vx; ball.vy = vel.vy; ball.vz = vel.vz; ball.spinX = -4;
+        state.aiMoodTimer = 1.0;
         ball.shotStyle = 'normal';
+
+        const errRoll = Math.random();
+        if (errRoll < 0.5) {
+          // 失誤 A：直接掛網
+          state.aiMistakeType = 'net';
+          const vz = 3.2;
+          const tNet = Math.max(0.14, Math.abs(ball.z / vz));
+          const yNetTarget = TABLE.HEIGHT + TABLE.NET_HEIGHT * 0.48;
+          const ay = GRAVITY;
+          const dragDisp = (1 - Math.exp(-AIR_DRAG_K * tNet)) / AIR_DRAG_K;
+          ball.vx = ((ball.x * 0.45) - ball.x) / Math.max(0.05, dragDisp);
+          ball.vy = (yNetTarget - ball.y - 0.5 * ay * tNet * tNet) / tNet;
+          ball.vz = vz;
+          ball.spinX = 0;
+        } else {
+          // 失誤 B：明顯飛出邊線或底線（不會彈在桌上，直接出界判玩家得分）
+          state.aiMistakeType = 'out';
+          const wideOut = errRoll < 0.78;
+          const side = ball.x >= 0 ? 1 : -1;
+          const outX = wideOut ? side * (TABLE.WIDTH / 2 + 0.58) : (Math.random() - 0.5) * 0.9;
+          const outZ = wideOut ? 0.85 : TABLE.LENGTH / 2 + 1.05;
+          const vel = computeShotVelocity(ball.x, ball.y, ball.z, outX, outZ, 5.1, -2, 0.16);
+          ball.vx = vel.vx; ball.vy = vel.vy; ball.vz = vel.vz; ball.spinX = -2;
+        }
         sfx.playPaddleHit('normal', 1);
         return;
       }
 
       state.lastHitter = 'ai';
       state.bounceCountOnSide = 0;
+      state.aiMistakeType = null;
+      aiPlayer.trackingIncoming = false;
       state.rallyCount++;
       recordRally();
       updateScoreUI();
 
-      const targetX = (Math.random() - 0.5) * (TABLE.WIDTH * cfg.spreadFactor);
-      const isHigh = ball.y > TABLE.HEIGHT + 0.26;
+      // 戰術落點：熊貓（困難）專門鎖定玩家遠端邊角進攻；LuLu（簡單）較溫和置中
+      let targetX;
+      const awaySide = playerPaddle.x > 0.06 ? -1 : playerPaddle.x < -0.06 ? 1 : (Math.random() < 0.5 ? -1 : 1);
+      if (Math.random() < cfg.cornerBias) {
+        const minCorner = state.difficulty === 'hard' ? 0.34 : state.difficulty === 'medium' ? 0.19 : 0.16;
+        const maxCorner = state.difficulty === 'hard' ? 0.46 : state.difficulty === 'medium' ? 0.31 : 0.28;
+        targetX = awaySide * TABLE.WIDTH * (minCorner + Math.random() * (maxCorner - minCorner));
+      } else {
+        targetX = (Math.random() - 0.5) * (TABLE.WIDTH * cfg.spreadFactor);
+      }
+
+      const smashHeight = state.difficulty === 'hard' ? TABLE.HEIGHT + 0.15 : TABLE.HEIGHT + 0.24;
+      const isHigh = ball.y > smashHeight;
       const doSmash = isHigh && Math.random() < cfg.smashChance;
 
       let speedZ, targetZ, spinX, minClear;
       if (doSmash) {
-        speedZ = 5.0 * cfg.returnSpeedFactor;
-        targetZ = 1.0;
-        spinX = 12;
-        minClear = 0.05;
+        speedZ = (state.difficulty === 'hard' ? 5.35 : 4.95) * cfg.returnSpeedFactor;
+        targetZ = state.difficulty === 'hard' ? 1.08 : 0.98;
+        spinX = state.difficulty === 'hard' ? 15 : 12;
+        minClear = 0.045;
         ball.shotStyle = 'drive';
       } else {
         speedZ = 4.15 * cfg.returnSpeedFactor;
-        targetZ = 0.86;
-        spinX = 3;
-        minClear = 0.075;
+        targetZ = 0.86 + (state.difficulty === 'hard' ? 0.10 : 0);
+        spinX = state.difficulty === 'hard' ? 6 : 3;
+        minClear = 0.07;
         ball.shotStyle = 'normal';
       }
 
@@ -2369,6 +2969,7 @@
     }
 
     function stepBallPhysics(dt) {
+      const cfg = DIFFICULTY_CONFIG[state.difficulty];
       const magnusAy = -ball.spinX * 0.22;
       const drag = Math.exp(-AIR_DRAG_K * dt);
       ball.vx *= drag;
@@ -2391,7 +2992,8 @@
           spawnRipple(ball.x, Math.min(TABLE.HEIGHT + TABLE.NET_HEIGHT, yNet), 0, '#ef4444', false, 0.12);
           ball.vz *= -0.25;
           ball.vy = 0.45;
-          awardPoint(state.lastHitter === 'player' ? 'ai' : 'player', '球撞到網子囉');
+          const netMsg = state.lastHitter === 'ai' ? `${cfg.shortName} 掛網失誤了！` : '球掛網了';
+          awardPoint(state.lastHitter === 'player' ? 'ai' : 'player', netMsg);
           return false;
         }
       }
@@ -2410,13 +3012,15 @@
           const onAI = ball.z < 0;
           const onPlayer = ball.z > 0;
           if ((state.lastHitter === 'player' && onPlayer) || (state.lastHitter === 'ai' && onAI)) {
-            awardPoint(state.lastHitter === 'player' ? 'ai' : 'player', '未過網彈到自己桌面');
+            const selfMsg = state.lastHitter === 'ai' ? `${cfg.shortName} 失誤了！` : '未過網彈到自己桌面';
+            awardPoint(state.lastHitter === 'player' ? 'ai' : 'player', selfMsg);
             return false;
           }
 
           state.bounceCountOnSide++;
           if (state.bounceCountOnSide >= 2) {
-            awardPoint(state.lastHitter, '對手沒接到球');
+            const dblMsg = state.lastHitter === 'player' ? `${cfg.shortName} 沒接到球！` : '球落地兩次囉';
+            awardPoint(state.lastHitter, dblMsg);
             return false;
           }
 
@@ -2427,43 +3031,87 @@
         }
       }
 
-      // 3. 玩家球拍擊球碰撞（針對可愛繪本風與手掌體感做寬容判定）
-      if (state.lastHitter === 'ai' && ball.vz > 0) {
-        const cfg = DIFFICULTY_CONFIG[state.difficulty];
+      // 3. 玩家球拍擊球碰撞（必須已在玩家側桌面彈地至少一次；觸控模式只看左右位置，不要求上下對準！）
+      if (state.lastHitter === 'ai' && ball.vz > 0 && state.bounceCountOnSide >= 1) {
+        const crossed = prevZ <= playerPaddle.z + 0.06 && ball.z >= playerPaddle.z - 0.06;
         const dz = Math.abs(ball.z - playerPaddle.z);
-        const crossed = prevZ <= playerPaddle.z + 0.16 && ball.z >= playerPaddle.z - 0.16;
         const dx = Math.abs(ball.x - playerPaddle.x);
         const dy = Math.abs(ball.y - playerPaddle.y);
-        const hitR = 0.25 + cfg.hitBonus;
-        if ((dz < 0.26 || crossed) && dx < hitR && dy < hitR + 0.04) {
-          handlePlayerHitBall();
+        const hitR = cfg.hitR || 0.175;
+        const isTouchControl = state.inputMode === 'touch' || performance.now() < controller.touchOverrideUntil;
+        const verticalOk = isTouchControl ? true : (dy < hitR + 0.10);
+        if ((crossed || dz < 0.075) && dx < hitR && verticalOk) {
+          const edgeRatio = Math.min(1, dx / Math.max(0.05, hitR));
+          // 時機判定：球剛好在舒適擊球高度 (TABLE.HEIGHT+0.24) 時為最佳時機；
+          // 球還太低剛起跳（太早）或掉太低（太晚）才會有時機誤差
+          const idealY = TABLE.HEIGHT + 0.24;
+          const heightDiff = ball.y - idealY;
+          const timingRatio = Math.min(1, Math.abs(heightDiff) / 0.26 + (ball.vy < -2.2 ? 0.28 : 0));
+          const signedEdge = ball.x - playerPaddle.x;
+          const signedTiming = ball.vy > 0.6 ? -Math.abs(heightDiff) : Math.abs(heightDiff);
+          handlePlayerHitBall(edgeRatio, timingRatio, signedEdge, signedTiming);
           return false;
         }
       }
 
-      // 4. 動物對手擊球碰撞
-      if (state.lastHitter === 'player' && ball.vz < 0) {
+      // 4. 動物對手擊球碰撞（必須在對手側彈地至少一次，且受限於真實拍面範圍）
+      if (state.lastHitter === 'player' && ball.vz < 0 && state.bounceCountOnSide >= 1) {
+        const crossed = prevZ >= aiPlayer.z - 0.06 && ball.z <= aiPlayer.z + 0.06;
         const dz = Math.abs(ball.z - aiPlayer.z);
-        const crossed = prevZ >= aiPlayer.z - 0.15 && ball.z <= aiPlayer.z + 0.15;
         const dx = Math.abs(ball.x - aiPlayer.x);
         const dy = Math.abs(ball.y - aiPlayer.y);
-        if ((dz < 0.25 || crossed) && dx < 0.25 && dy < 0.28) {
-          handleAIHitBall();
+        const aiReach = cfg.aiReach || 0.20;
+        if ((crossed || dz < 0.075) && dx < aiReach && dy < 0.30) {
+          handleAIHitBall(dx);
           return false;
         }
       }
 
-      // 5. 出界 / 落地判定
+      // 5. 電腦明顯出界球（一飛出邊線或底線且未彈地就即時判玩家得分）
+      if (state.aiMistakeType === 'out' && state.bounceCountOnSide === 0) {
+        if (Math.abs(ball.x) > TABLE.WIDTH / 2 + 0.24 || ball.z > TABLE.LENGTH / 2 + 0.36 || ball.y < TABLE.HEIGHT - 0.06) {
+          awardPoint('player', `${cfg.shortName} 失誤出界了！`);
+          return false;
+        }
+      }
+
+      // 6. 一般出界 / 落地判定
       if (ball.y < TABLE.HEIGHT - 0.22 || Math.abs(ball.z) > TABLE.LENGTH / 2 + 0.92 || Math.abs(ball.x) > TABLE.WIDTH / 2 + 0.8) {
         if (state.bounceCountOnSide === 0) {
-          awardPoint(state.lastHitter === 'player' ? 'ai' : 'player', '球飛出界外囉');
+          const outMsg = state.lastHitter === 'ai' ? `${cfg.shortName} 失誤出界了！` : '回球出界囉';
+          awardPoint(state.lastHitter === 'player' ? 'ai' : 'player', outMsg);
         } else {
-          awardPoint(state.lastHitter, '漂亮制勝球！');
+          const winMsg = state.lastHitter === 'player' ? `${cfg.shortName} 沒追到這球！` : '漂亮制勝球！';
+          awardPoint(state.lastHitter, winMsg);
         }
         return false;
       }
 
       return true;
+    }
+
+    function stepDeadBall(dt) {
+      const drag = Math.exp(-AIR_DRAG_K * dt);
+      ball.vx *= drag;
+      ball.vz *= drag;
+      ball.vy += GRAVITY * dt;
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
+      ball.z += ball.vz * dt;
+
+      // 若在桌面上方掉到桌面，輕輕反彈；掉到地板則彈起滾落
+      const onTable = Math.abs(ball.x) <= TABLE.WIDTH / 2 && Math.abs(ball.z) <= TABLE.LENGTH / 2;
+      if (onTable && ball.y < TABLE.HEIGHT + TABLE.BALL_RADIUS && ball.vy < 0) {
+        ball.y = TABLE.HEIGHT + TABLE.BALL_RADIUS;
+        ball.vy = -ball.vy * 0.45;
+      } else if (ball.y < TABLE.BALL_RADIUS) {
+        ball.y = TABLE.BALL_RADIUS;
+        ball.vy = -ball.vy * 0.42;
+        ball.vx *= 0.82;
+        ball.vz *= 0.82;
+      }
+      if (ball.trail.length > 0) ball.trail.pop();
+      ball.alpha = Math.max(0, Math.min(1, state.pointPauseTimer / 0.85));
     }
 
     function updatePhysics(dt) {
@@ -2473,22 +3121,31 @@
       playerPaddle.y += (playerPaddle.targetY - playerPaddle.y) * lerpP;
       if (playerPaddle.swingTimer > 0) playerPaddle.swingTimer = Math.max(0, playerPaddle.swingTimer - dt);
 
-      // 更新動物對手移動與動畫
+      // 更新動物對手移動與動畫（含真實反應延遲與移動速度上限，打太遠會追不到！）
       const cfg = DIFFICULTY_CONFIG[state.difficulty];
       if (state.ballState === 'in_play' && ball.vz < 0) {
-        const tReach = Math.max(0.05, Math.abs(aiPlayer.z - ball.z) / Math.abs(ball.vz));
-        const predX = ball.x + ball.vx * tReach * 0.84;
-        aiPlayer.targetX = Math.max(-TABLE.WIDTH * 0.62, Math.min(TABLE.WIDTH * 0.62, predX));
-        aiPlayer.targetY = Math.max(TABLE.HEIGHT + 0.12, Math.min(TABLE.HEIGHT + 0.55, ball.y));
+        if (aiPlayer.reactTimer > 0) {
+          aiPlayer.reactTimer = Math.max(0, aiPlayer.reactTimer - dt);
+        } else {
+          const tReach = Math.max(0.05, Math.abs(aiPlayer.z - ball.z) / Math.abs(ball.vz));
+          const dragDisp = (1 - Math.exp(-AIR_DRAG_K * tReach)) / AIR_DRAG_K;
+          const predX = ball.x + ball.vx * dragDisp * 0.92;
+          aiPlayer.targetX = Math.max(-TABLE.WIDTH * 0.62, Math.min(TABLE.WIDTH * 0.62, predX));
+          aiPlayer.targetY = Math.max(TABLE.HEIGHT + 0.12, Math.min(TABLE.HEIGHT + 0.55, ball.y));
+        }
+        const dxAI = aiPlayer.targetX - aiPlayer.x;
+        const stepAI = cfg.aiSpeed * dt;
+        aiPlayer.x += Math.abs(dxAI) > stepAI ? Math.sign(dxAI) * stepAI : dxAI;
+        aiPlayer.bobPhase += dt * (7 + Math.abs(dxAI) * 10);
       } else {
         aiPlayer.targetX = 0;
         aiPlayer.targetY = TABLE.HEIGHT + 0.24;
+        const dxAI = aiPlayer.targetX - aiPlayer.x;
+        const recoverStep = cfg.aiSpeed * 0.20 * dt;
+        aiPlayer.x += Math.abs(dxAI) > recoverStep ? Math.sign(dxAI) * recoverStep : dxAI;
+        aiPlayer.bobPhase += dt * (5 + Math.abs(dxAI) * 6);
       }
-      const dxAI = aiPlayer.targetX - aiPlayer.x;
-      const stepAI = cfg.aiSpeed * dt;
-      aiPlayer.x += Math.abs(dxAI) > stepAI ? Math.sign(dxAI) * stepAI : dxAI;
       aiPlayer.y += (aiPlayer.targetY - aiPlayer.y) * Math.min(1, dt * 10);
-      aiPlayer.bobPhase += dt * (7 + Math.abs(dxAI) * 10);
       if (aiPlayer.swingTimer > 0) aiPlayer.swingTimer = Math.max(0, aiPlayer.swingTimer - dt);
 
       if (state.aiMoodTimer > 0) {
@@ -2507,20 +3164,34 @@
 
       if (state.ballState === 'point_pause') {
         state.pointPauseTimer -= dt;
+        stepDeadBall(dt);
         if (state.pointPauseTimer <= 0 && !state.gameOver) prepareServe();
         return;
       }
 
       if (state.ballState === 'waiting_serve') {
+        ball.alpha = 1;
         if (state.server === 'player') {
           ball.x = playerPaddle.x;
           ball.y = playerPaddle.y + 0.04;
           ball.z = playerPaddle.z - 0.10;
-          // 手掌明顯揮動時自動發球
-          if (Math.hypot(playerPaddle.vx, playerPaddle.vy) > 1.8) {
-            executePlayerServe();
+          // 觸控模式只在點一下時發球；鏡頭模式必須真的偵測到手掌（非背景動態 motion）並做出明確揮拍動作才發球！
+          if (state.inputMode === 'camera' && controller.trackingSource === 'hand' && controller.handVisible) {
+            const handSpeed = Math.hypot(controller.velX, controller.velY);
+            if (handSpeed > 1.9) {
+              state.handServeSwingSec = (state.handServeSwingSec || 0) + dt;
+              if (state.handServeSwingSec >= 0.05) {
+                state.handServeSwingSec = 0;
+                executePlayerServe();
+              }
+            } else {
+              state.handServeSwingSec = 0;
+            }
+          } else {
+            state.handServeSwingSec = 0;
           }
         } else {
+          state.handServeSwingSec = 0;
           ball.x = aiPlayer.x;
           ball.y = TABLE.HEIGHT + 0.22;
           ball.z = aiPlayer.z + 0.16;
@@ -2542,11 +3213,12 @@
     }
 
     // ----------------------------------------------------------------------------
-    // 6. 觸控／滑鼠控制（防誤觸 UI 按鈕）
+    // 6. 觸控／滑鼠控制（防誤觸 UI 按鈕 + 單指 pointerId 鎖定，不受其他手指干擾）
     // ----------------------------------------------------------------------------
     let lastPtrTime = performance.now();
     let lastNx = 0.5;
     let lastNy = 0.55;
+    let activePointerId = null;
 
     function isInteractiveUI(target) {
       return Boolean(target && target.closest('button, a, input, #modal-overlay, #hud-top, #pip-container'));
@@ -2568,6 +3240,12 @@
 
     window.addEventListener('pointermove', e => {
       if (isInteractiveUI(e.target)) return;
+      // 多指保護：只跟著第一根按下的手指移動，忽略其他手指
+      if (e.pointerType === 'touch') {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+      } else if (activePointerId !== null && e.pointerId !== activePointerId) {
+        return;
+      }
       const isDrag = e.pointerType === 'touch' || e.buttons > 0;
       handlePointer(e.clientX, e.clientY, isDrag);
     }, { passive: true });
@@ -2575,15 +3253,28 @@
     window.addEventListener('pointerdown', e => {
       sfx.unlock();
       if (isInteractiveUI(e.target)) return;
+      // 記住第一根手指的 pointerId；若已有手指控拍，其他手指一律忽略！
+      if (activePointerId !== null && e.pointerId !== activePointerId) return;
+      activePointerId = e.pointerId;
+
       lastNx = e.clientX / window.innerWidth;
       lastNy = e.clientY / window.innerHeight;
       lastPtrTime = performance.now();
       handlePointer(e.clientX, e.clientY, true);
 
+      // 觸控模式（或點擊畫面）：明確點一下即發球
       if (state.isPlaying && !state.isPaused && state.ballState === 'waiting_serve' && state.server === 'player') {
         executePlayerServe();
       }
     });
+
+    function releasePointer(e) {
+      if (e.pointerId === activePointerId) {
+        activePointerId = null;
+      }
+    }
+    window.addEventListener('pointerup', releasePointer);
+    window.addEventListener('pointercancel', releasePointer);
 
     // ----------------------------------------------------------------------------
     // 7. UI 互動事件綁定與主渲染迴圈
@@ -2591,9 +3282,10 @@
     const diffBtns = document.querySelectorAll('.diff-btn');
     diffBtns.forEach(btn => {
       btn.addEventListener('click', () => {
+        if (state.isPlaying && !state.gameOver) return; // 比賽中禁止切換難度與對手
         sfx.unlock();
-        diffBtns.forEach(b => b.classList.remove('ring-4', 'ring-[#6b5344]', 'scale-105'));
-        btn.classList.add('ring-4', 'ring-[#6b5344]', 'scale-105');
+        diffBtns.forEach(b => b.classList.remove('ring-4', 'ring-[#6b5344]', 'scale-[1.02]'));
+        btn.classList.add('ring-4', 'ring-[#6b5344]', 'scale-[1.02]');
         state.difficulty = btn.dataset.diff;
         updateScoreUI();
       });
@@ -2612,6 +3304,7 @@
     const ptsBtns = document.querySelectorAll('.pts-btn');
     ptsBtns.forEach(btn => {
       btn.addEventListener('click', () => {
+        if (state.isPlaying && !state.gameOver) return; // 比賽中禁止切換分數制
         sfx.unlock();
         ptsBtns.forEach(b => {
           b.classList.remove('bg-amber-200', 'ring-2', 'ring-[#6b5344]');
@@ -2624,6 +3317,16 @@
       });
     });
 
+    const toggleExtraBtn = document.getElementById('toggle-extra-settings-btn');
+    const extraSettingsPanel = document.getElementById('extra-settings-panel');
+    if (toggleExtraBtn && extraSettingsPanel) {
+      toggleExtraBtn.addEventListener('click', () => {
+        const willShow = extraSettingsPanel.classList.contains('hidden');
+        extraSettingsPanel.classList.toggle('hidden');
+        toggleExtraBtn.textContent = willShow ? '球拍／感度 ▴' : '球拍／感度 ▾';
+      });
+    }
+
     const sensSlider = document.getElementById('sensitivity-slider');
     const sensVal = document.getElementById('sensitivity-val');
     sensSlider.addEventListener('input', () => {
@@ -2633,6 +3336,7 @@
 
     async function startNewMatch(useCamera) {
       sfx.unlock();
+      sfx.startBgm();
       if (useCamera) {
         const ok = await controller.initCameraAndHandModel();
         state.inputMode = ok ? 'camera' : 'touch';
@@ -2659,23 +3363,36 @@
 
       document.getElementById('gameover-box').classList.add('hidden');
       document.getElementById('resume-box').classList.add('hidden');
+      document.getElementById('restart-confirm-box').classList.add('hidden');
+      document.getElementById('modal-start-settings').classList.remove('hidden');
       document.getElementById('modal-overlay').classList.add('hidden');
+      document.getElementById('guide-card').classList.remove('hidden');
+      closeMobileHudMenu();
 
       prepareServe();
     }
 
     document.getElementById('start-camera-btn').addEventListener('click', () => startNewMatch(true));
     document.getElementById('start-touch-btn').addEventListener('click', () => startNewMatch(false));
+    document.getElementById('play-again-btn').addEventListener('click', () => startNewMatch(state.inputMode === 'camera'));
 
     document.getElementById('menu-open-btn').addEventListener('click', () => {
       sfx.unlock();
+      closeMobileHudMenu();
       if (state.isPlaying && !state.gameOver) {
+        // 暫停畫面只放「繼續」和「重新開始」，比賽中不可改難度、對手和分數！
         state.isPaused = true;
+        document.getElementById('gameover-box').classList.add('hidden');
+        document.getElementById('modal-start-settings').classList.add('hidden');
         document.getElementById('resume-box').classList.remove('hidden');
-        document.getElementById('modal-title').textContent = '⏸️ 休息喝口水';
-        document.getElementById('modal-subtitle').textContent = '可以換可愛球拍、調手掌幅度，或繼續比賽！';
+        document.getElementById('restart-confirm-box').classList.add('hidden');
+        document.getElementById('modal-title').textContent = '比賽暫停';
+        document.getElementById('modal-subtitle').textContent = '休息一下，準備好就可以繼續對打！';
       } else {
         document.getElementById('resume-box').classList.add('hidden');
+        document.getElementById('modal-start-settings').classList.remove('hidden');
+        document.getElementById('modal-title').textContent = '森林動物乒乓大賽';
+        document.getElementById('modal-subtitle').textContent = '選好對手與分數，用鏡頭揮手或手指滑動都能立刻開打！';
       }
       document.getElementById('modal-overlay').classList.remove('hidden');
     });
@@ -2684,15 +3401,72 @@
       sfx.unlock();
       state.isPaused = false;
       lastFrameTime = performance.now();
+      document.getElementById('restart-confirm-box').classList.add('hidden');
       document.getElementById('modal-overlay').classList.add('hidden');
-      showBanner('▶️ 繼續對打！', 850);
+      showBanner('繼續對打！', 850);
     });
+
+    document.getElementById('restart-prompt-btn').addEventListener('click', () => {
+      sfx.unlock();
+      document.getElementById('restart-confirm-box').classList.remove('hidden');
+    });
+
+    document.getElementById('restart-confirm-no').addEventListener('click', () => {
+      sfx.unlock();
+      document.getElementById('restart-confirm-box').classList.add('hidden');
+    });
+
+    document.getElementById('restart-confirm-yes').addEventListener('click', () => {
+      sfx.unlock();
+      document.getElementById('restart-confirm-box').classList.add('hidden');
+      startNewMatch(state.inputMode === 'camera');
+    });
+
+    const mobileMoreBtn = document.getElementById('mobile-more-btn');
+    const hudSecondaryMenu = document.getElementById('hud-secondary-menu');
+    function closeMobileHudMenu() {
+      if (hudSecondaryMenu) hudSecondaryMenu.classList.add('hidden');
+    }
+    if (mobileMoreBtn && hudSecondaryMenu) {
+      mobileMoreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sfx.unlock();
+        hudSecondaryMenu.classList.toggle('hidden');
+      });
+      document.addEventListener('pointerdown', (e) => {
+        if (!hudSecondaryMenu.classList.contains('hidden') && !e.target.closest('#hud-actions')) {
+          closeMobileHudMenu();
+        }
+      });
+    }
+
+    const ICON_SFX_ON = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+    const ICON_SFX_OFF = '<svg class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+    const ICON_BGM_ON = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    const ICON_BGM_OFF = '<svg class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
+
+    const bgmBtn = document.getElementById('bgm-btn');
+    if (bgmBtn) {
+      bgmBtn.addEventListener('click', () => {
+        sfx.unlock();
+        state.bgmMuted = !state.bgmMuted;
+        if (!state.bgmMuted && !sfx.bgmPlaying) sfx.startBgm();
+        sfx.syncVolumes();
+        const iconEl = document.getElementById('bgm-btn-icon');
+        if (iconEl) iconEl.innerHTML = state.bgmMuted ? ICON_BGM_OFF : ICON_BGM_ON;
+        showBanner(state.bgmMuted ? '已關閉背景音樂' : '已開啟背景音樂', 850);
+        closeMobileHudMenu();
+      });
+    }
 
     document.getElementById('mute-btn').addEventListener('click', () => {
       sfx.unlock();
       state.muted = !state.muted;
-      document.getElementById('mute-btn').textContent = state.muted ? '🔇' : '🔊';
-      showBanner(state.muted ? '🔇 已靜音' : '🔊 已開啟音效', 850);
+      sfx.syncVolumes();
+      const iconEl = document.getElementById('mute-btn-icon');
+      if (iconEl) iconEl.innerHTML = state.muted ? ICON_SFX_OFF : ICON_SFX_ON;
+      showBanner(state.muted ? '已關閉音效' : '已開啟音效', 850);
+      closeMobileHudMenu();
     });
 
     document.getElementById('pip-toggle-btn').addEventListener('click', () => {
@@ -2707,10 +3481,11 @@
 
     document.getElementById('toggle-mode-btn').addEventListener('click', async () => {
       sfx.unlock();
+      closeMobileHudMenu();
       if (state.inputMode === 'camera') {
         state.inputMode = 'touch';
         controller.updateStatusUI(false);
-        showBanner('已切換：觸控／滑鼠模式', 1100);
+        showBanner('已切換：觸控模式', 1100);
       } else {
         const ok = await controller.initCameraAndHandModel();
         if (ok) {
@@ -2752,18 +3527,18 @@
       drawTimingGuides(now);
       drawRipples();
 
-      // 5. 依球的深度決定球與球網的遮擋順序 (z < 0 在網後，z >= 0 在網前)
+      // 5. 依球的深度決定球、球網與玩家球拍的遮擋順序：
+      // 球在對面 (z < 0) 時在球網後；球在玩家這側 (z >= 0) 時畫在球拍上方，擊球瞬間絕不被拍子蓋住！
       if (ball.z < 0) {
         drawBallAndTrail(now);
         drawStorybookNet();
+        drawPlayerPaddle();
       } else {
         drawStorybookNet();
+        drawPlayerPaddle();
         drawBallAndTrail(now);
       }
-
-      // 6. 玩家可愛半透明繪本球拍
-      drawPlayerPaddle();
-      // 7. 慶祝星星粒子
+      // 6. 慶祝星星粒子
       drawParticles(dt);
     }
 
