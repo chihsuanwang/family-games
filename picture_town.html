@@ -441,40 +441,47 @@
       -webkit-user-drag: none;
     }
 
-    /* Strict layer order: bg(1) -> objects(2) -> containers/masks(4) -> residents & mole(5) -> fx(8) */
+    /* Strict layer order:
+       bg(1) -> behind_fg objects(2) -> foreground cutouts(3) -> normal objects(4)
+       -> container cavity(5) -> revealed objects(6) -> container door(7) -> residents & mole(8) -> fx(10+)
+       ALL scene elements have pointer-events:none; frameEl performs unified 64x64 alpha hit-testing! */
     .scene-obj {
       position: absolute;
-      z-index: 2;
+      z-index: 4;
       transform: translate(-50%, -50%);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 0;
       background: transparent;
+      pointer-events: none;
       transition: transform 0.22s ease, opacity 0.22s ease;
     }
-    .scene-obj.sister-hit {
-      min-width: 64px;
-      min-height: 64px;
+    .scene-obj.is-behind-fg {
+      z-index: 2;
     }
-    .scene-obj.brother-hit {
-      min-width: 44px;
-      min-height: 44px;
-    }
-    /* Sister mode: hitbox 25% larger than image */
-    .scene-obj.sister-hit img {
-      width: 80%;
-      height: 80%;
-      object-fit: contain;
-      pointer-events: none;
-      -webkit-user-drag: none;
-    }
-    .scene-obj.brother-hit img {
+    .scene-obj img {
       width: 100%;
       height: 100%;
       object-fit: contain;
+      position: relative;
+      z-index: 2;
       pointer-events: none;
       -webkit-user-drag: none;
+    }
+    /* Soft elliptical shadow underneath every placed object (~0.25 opacity, angled on roofs) */
+    .obj-shadow {
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      bottom: 4%;
+      height: 18%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(63, 65, 72, 0.34) 0%, rgba(63, 65, 72, 0.16) 56%, rgba(63, 65, 72, 0) 100%);
+      opacity: 0.78;
+      z-index: 1;
+      pointer-events: none;
+      transform-origin: center center;
     }
     .scene-obj.is-hidden-inside {
       opacity: 0;
@@ -482,9 +489,9 @@
       transform: translate(-50%, -50%) scale(0.72);
     }
     .scene-obj.is-revealed {
-      z-index: 5;
+      z-index: 6;
       opacity: 1;
-      pointer-events: auto;
+      pointer-events: none;
     }
     .scene-obj.is-found {
       pointer-events: none;
@@ -496,6 +503,21 @@
     .scene-obj.anim-shake  { animation: objShake 0.44s ease-in-out; }
     .scene-obj.anim-hop    { animation: objHop 0.46s ease-out; }
     .scene-obj.hint-pulse  { animation: hintWiggle 0.72s ease-in-out infinite; }
+
+    /* Seamless foreground occlusion cutouts from bg_bakery_street.webp */
+    .scene-fg {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .scene-fg img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
 
     @keyframes objBounce {
       0%, 100% { transform: translate(-50%, -50%) scale(1); }
@@ -526,46 +548,92 @@
       70%      { transform: translate(-50%, -52%) rotate(7deg) scale(1.08); }
     }
 
-    /* Interactive Foreground Containers (bush, crate, mailbox, window, bucket) */
-    .scene-container {
+    /* Interactive Foreground Containers: strictly proportional to bg (NO min-width: 60px!), in-place scaleX/scaleY hinge */
+    .scene-cont-cavity {
       position: absolute;
-      z-index: 4;
-      transform: translate(-50%, -50%);
-      min-width: 60px;
-      min-height: 60px;
-      background: transparent;
-      padding: 0;
-      transition: transform 0.28s ease;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
     }
-    .scene-container img {
+    .scene-cont-cavity.is-open {
+      opacity: 1;
+    }
+    .scene-cont-cavity img {
+      display: block;
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: fill;
       pointer-events: none;
       -webkit-user-drag: none;
     }
-    .scene-container.is-open {
-      transform: translate(-50%, -44%) rotate(-8deg) scale(0.95);
-      opacity: 0.78;
-    }
-    .scene-container.nudge-hint {
-      animation: contNudge 1.1s ease-in-out infinite;
-    }
-    @keyframes contNudge {
-      0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
-      30%      { transform: translate(-50%, -50%) rotate(-5deg) scale(1.04); }
-      65%      { transform: translate(-50%, -50%) rotate(4.5deg) scale(1.03); }
-    }
-
-    /* Original Animal Residents (top layer z:5, subtle 2-beat bobbing) */
-    .scene-resident {
+    .scene-container {
       position: absolute;
-      z-index: 5;
-      transform: translate(-50%, -50%);
-      min-width: 60px;
-      min-height: 60px;
+      z-index: 7;
       background: transparent;
       padding: 0;
+      pointer-events: none;
+      transition: transform 0.30s cubic-bezier(0.32, 0.08, 0.24, 1);
+    }
+    .scene-container img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+    .scene-container.is-open.axis-X {
+      transform: scaleX(0.16);
+    }
+    .scene-container.is-open.axis-Y {
+      transform: scaleY(0.18);
+    }
+    .scene-container.nudge-hint {
+      animation: contNudgeInPlace 1.1s ease-in-out infinite;
+    }
+    @keyframes contNudgeInPlace {
+      0%, 100% { transform: scaleX(1); }
+      45%      { transform: scaleX(0.88); }
+    }
+    .scene-container.axis-Y.nudge-hint {
+      animation: contNudgeInPlaceY 1.1s ease-in-out infinite;
+    }
+    @keyframes contNudgeInPlaceY {
+      0%, 100% { transform: scaleY(1); }
+      45%      { transform: scaleY(0.84); }
+    }
+
+    /* Floating -3s penalty popup (Brother/Daily wrong-object taps) */
+    .penalty-pop {
+      position: absolute;
+      z-index: 19;
+      transform: translate(-50%, -50%);
+      background: var(--paper);
+      border: 2.2px solid var(--found);
+      border-radius: 12px;
+      padding: 3px 10px;
+      font-family: var(--font-title);
+      font-size: 18px;
+      color: var(--found);
+      white-space: nowrap;
+      pointer-events: none;
+      animation: penaltyRise 0.95s ease-out forwards;
+    }
+    @keyframes penaltyRise {
+      0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.92); }
+      25%  { opacity: 1; transform: translate(-50%, -95%) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -150%) scale(1.0); }
+    }
+
+    /* Original Animal Residents (top layer z:8, subtle 2-beat bobbing, pointer-events:none) */
+    .scene-resident {
+      position: absolute;
+      z-index: 8;
+      transform: translate(-50%, -50%);
+      background: transparent;
+      padding: 0;
+      pointer-events: none;
       animation: resBob 3.2s ease-in-out infinite;
     }
     .scene-resident img {
@@ -587,12 +655,11 @@
 
     .scene-mole {
       position: absolute;
-      z-index: 5;
+      z-index: 8;
       transform: translate(-50%, -50%);
-      min-width: 56px;
-      min-height: 56px;
       background: transparent;
       padding: 0;
+      pointer-events: none;
       animation: resBob 2.6s ease-in-out infinite;
     }
     .scene-mole img {
@@ -1326,16 +1393,21 @@
       }
       .side-dock.mode-brother .sketch-card.compact .card-title,
       .side-dock.mode-brother .sketch-card.compact .card-riddle {
-        font-size: 16px;
-        line-height: 1.12;
+        font-size: 14px;
+        line-height: 1.18;
         overflow: hidden;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
-        word-break: break-all;
+        word-break: break-word;
+      }
+      .side-dock.mode-brother .sketch-card.compact.shrink-text .card-title,
+      .side-dock.mode-brother .sketch-card.compact.shrink-text .card-riddle {
+        font-size: 13px;
+        line-height: 1.14;
       }
       .side-dock.mode-brother .sketch-card.compact .card-progress {
-        font-size: 16px;
+        font-size: 14px;
         line-height: 1.05;
       }
       .side-dock.mode-brother .sketch-card.compact .pencil-star {
@@ -1348,7 +1420,7 @@
       .side-dock.mode-brother .dock-footer-actions { display: none; }
     }
 
-    /* Narrow phones (<= 400px wide, e.g. 360x780, 375x667, 384x832, 393x852) */
+    /* Narrow phones (<= 400px wide, e.g. 360x780, 375x553, 384x720, 393x852) */
     @media (max-width: 400px) {
       #view-start { padding-left: 8px; padding-right: 8px; }
       .start-topbar { gap: 4px; }
@@ -1363,13 +1435,75 @@
       .start-topbar .pencil-btn .ico { width: 15px; height: 15px; }
     }
 
-    /* Extra-compact phones (375x667 iPhone SE) */
+    /* Extra-compact phones (iPhone SE 375x553 & 375x667 portrait -> scene >= 55% height!) */
     @media (max-height: 680px) and (orientation: portrait) {
       .cover-title { font-size: 25px; }
       .mode-choice-btn { min-height: 46px; font-size: 16px; }
       .pencil-btn.primary { min-height: 52px; font-size: 19px; }
-      .side-dock.mode-sister { height: 116px; }
-      .side-dock.mode-brother { height: 164px; }
+      .play-topbar { height: 48px; }
+      .ptop-btn { min-height: 44px; min-width: 48px; padding: 2px 7px; }
+      .side-dock.mode-sister { height: 112px; }
+      .side-dock.mode-sister .sketch-card { height: 98px; }
+      .side-dock.mode-brother { height: 166px; }
+    }
+    @media (max-height: 580px) and (orientation: portrait) {
+      .play-topbar { height: 46px; }
+      .ptop-btn { min-height: 42px; }
+      .side-dock.mode-sister { height: 106px; }
+      .side-dock.mode-sister .sketch-card { height: 92px; padding: 8px 8px 4px; }
+      .side-dock.mode-sister .card-thumb { width: 72px; height: 72px; }
+      .side-dock.mode-brother { height: 162px; }
+    }
+
+    /* Short-height mobile landscape (360px to 430px height): 2-column x 3-row 6 cards visible without scroll! */
+    @media (orientation: landscape) and (max-height: 440px) {
+      .stage-panel { padding: 6px 6px 6px 8px; }
+      .side-dock {
+        width: 268px;
+        padding: 6px 8px 6px 4px;
+        gap: 5px;
+      }
+      .side-dock.mode-brother {
+        width: 288px;
+      }
+      .dock-nav-row { gap: 4px; }
+      .mini-square-btn { min-width: 52px; min-height: 40px; padding: 2px 6px; font-size: 14px; }
+      .status-strip { padding: 2px 8px; font-size: 16px; }
+      .minimap-bar { height: 18px; }
+      .cards-zone.brother-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        overflow: hidden;
+        align-content: stretch;
+      }
+      .cards-zone.brother-grid .sketch-card.compact {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 4px 18px 4px 5px;
+        gap: 4px;
+        text-align: left;
+        overflow: hidden;
+        height: 100%;
+        min-height: 0;
+      }
+      .cards-zone.brother-grid .sketch-card.compact .spiral-holes { display: none; }
+      .cards-zone.brother-grid .sketch-card.compact .card-thumb { width: 32px; height: 32px; border: none; }
+      .cards-zone.brother-grid .sketch-card.compact .card-thumb img.card-res-badge { width: 16px; height: 16px; }
+      .cards-zone.brother-grid .sketch-card.compact .card-body-wrap { flex: 1; min-width: 0; align-items: flex-start; gap: 1px; }
+      .cards-zone.brother-grid .sketch-card.compact .card-title,
+      .cards-zone.brother-grid .sketch-card.compact .card-riddle {
+        font-size: 13px;
+        line-height: 1.14;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+      .cards-zone.brother-grid .sketch-card.compact .card-progress { font-size: 13px; }
+      .cards-zone.brother-grid .sketch-card.compact .pencil-star { position: absolute; top: 2px; right: 2px; width: 15px; height: 15px; }
+      .dock-footer-actions .pencil-btn { min-height: 40px; padding: 4px 8px; font-size: 14px; }
     }
   </style>
 </head>
@@ -1470,6 +1604,7 @@
         <div id="scene-world" class="scene-world">
           <img id="scene-bg-img" class="layer-bg" src="assets/picture_town/bg_bakery_street.webp" alt="晨光麵包街" draggable="false" />
           <div id="objects-layer"></div>
+          <div id="fg-layer"></div>
           <div id="containers-layer"></div>
           <div id="residents-layer"></div>
           <div id="fx-layer"></div>
@@ -1630,12 +1765,14 @@
     const SAVE_KEY = 'fg_picture_town_v1';
     const COLOR_LABELS = {
       red:    { name: '紅色', hex: '#D9402F' },
+      orange: { name: '橘色', hex: '#C65A46' },
       yellow: { name: '黃色', hex: '#F0C24B' },
       blue:   { name: '藍色', hex: '#9CC3DE' },
       green:  { name: '綠色', hex: '#6E9E57' },
       purple: { name: '紫色', hex: '#8B79BE' },
       pink:   { name: '粉紅色', hex: '#E58FA0' },
       brown:  { name: '咖啡色', hex: '#A9764A' },
+      white:  { name: '白色', hex: '#F7F6F0' },
     };
     const PLACE_LABELS = {
       roof: '屋頂上', window: '窗台邊', tree: '樹叢花間',
@@ -1668,6 +1805,8 @@
       wood:          'audio/picture_town/sfx/wood.m4a',
       door:          'audio/picture_town/sfx/door.m4a',
       bell:          'audio/picture_town/sfx/bell.m4a',
+      frog:          'audio/picture_town/sfx/frog.m4a',
+      keys:          'audio/picture_town/sfx/keys.m4a',
       star_win:      'audio/picture_town/sfx/star_win.m4a',
     };
     audio.preload({
@@ -1884,7 +2023,8 @@
     function preloadAllImages(data) {
       const urls = new Set([data.bgImg, data.storyImg]);
       data.objects.forEach(o => urls.add(o.img));
-      data.containers.forEach(c => urls.add(c.img));
+      data.containers.forEach(c => { urls.add(c.img); if (c.openImg) urls.add(c.openImg); });
+      (data.foregrounds || []).forEach(fg => urls.add(fg.img));
       data.residents.forEach(r => urls.add(r.img));
       urls.add(data.mole.img);
       const list = [...urls];
@@ -1915,19 +2055,47 @@
       });
     }
 
-    function isOpaqueHit(imgUrl, el, clientX, clientY) {
+    function isOpaqueHit(imgUrl, el, clientX, clientY, radiusPx = 1) {
       const entry = alphaCanvasCache.get(imgUrl);
-      if (!entry) return true;
+      if (!entry || !el) return false;
       const rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) return true;
+      if (!rect.width || !rect.height) return false;
       const nx = (clientX - rect.left) / rect.width;
       const ny = (clientY - rect.top) / rect.height;
       if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return false;
       const px = Math.min(entry.w - 1, Math.max(0, Math.floor(nx * entry.w)));
       const py = Math.min(entry.h - 1, Math.max(0, Math.floor(ny * entry.h)));
-      // Check 3x3 neighborhood so thin colored-pencil stems/handles remain forgiving!
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -radiusPx; dy <= radiusPx; dy++) {
+        for (let dx = -radiusPx; dx <= radiusPx; dx++) {
+          const sx = Math.min(entry.w - 1, Math.max(0, px + dx));
+          const sy = Math.min(entry.h - 1, Math.max(0, py + dy));
+          if (entry.ctx.getImageData(sx, sy, 1, 1).data[3] > 20) return true;
+        }
+      }
+      return false;
+    }
+
+    // Sister mode 25% forgiving opaque halo check: expands bounding check by 25% around opaque pixels
+    function isOpaqueHitExpanded(imgUrl, el, clientX, clientY, expandRatio = 0.25) {
+      const entry = alphaCanvasCache.get(imgUrl);
+      if (!entry || !el) return false;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return false;
+      const padX = rect.width * (expandRatio * 0.5);
+      const padY = rect.height * (expandRatio * 0.5);
+      if (clientX < rect.left - padX || clientX > rect.right + padX ||
+          clientY < rect.top - padY || clientY > rect.bottom + padY) {
+        return false;
+      }
+      const clampedX = Math.min(rect.right - 1, Math.max(rect.left + 1, clientX));
+      const clampedY = Math.min(rect.bottom - 1, Math.max(rect.top + 1, clientY));
+      const nx = (clampedX - rect.left) / rect.width;
+      const ny = (clampedY - rect.top) / rect.height;
+      const px = Math.min(entry.w - 1, Math.max(0, Math.floor(nx * entry.w)));
+      const py = Math.min(entry.h - 1, Math.max(0, Math.floor(ny * entry.h)));
+      const r = Math.max(2, Math.round(entry.w * (expandRatio * 0.5)));
+      for (let dy = -r; dy <= r; dy += 2) {
+        for (let dx = -r; dx <= r; dx += 2) {
           const sx = Math.min(entry.w - 1, Math.max(0, px + dx));
           const sy = Math.min(entry.h - 1, Math.max(0, py + dy));
           if (entry.ctx.getImageData(sx, sy, 1, 1).data[3] > 20) return true;
@@ -1955,7 +2123,8 @@
       hintsUsed: 0,
       hintStage: 0,           // 0, 1, 2, 3
       hintIdleSec: 0,
-      wrongTapTimes: [],
+      wrongBgTimes: [],       // empty background taps (4 in 2s -> 1.5s fog)
+      wrongObjTimes: [],      // wrong object taps (3 in 30s -> -3s penalty)
       fogUntil: 0,
       // Camera / Pan / Zoom
       worldW: 0, worldH: 0, zoom: 1, panX: 0, panY: 0,
@@ -2144,7 +2313,8 @@
       st.hintsUsed = 0;
       st.hintStage = 0;
       st.hintIdleSec = 0;
-      st.wrongTapTimes = [];
+      st.wrongBgTimes = [];
+      st.wrongObjTimes = [];
       st.fogUntil = 0;
       st.zoom = 1.0;
 
@@ -2156,7 +2326,8 @@
       }
 
       const isSister = mode === 'sister';
-      const totalObjs = isSister ? 12 : 20;
+      // Sister: 12 objects; Brother / Daily: 28 objects (within 26-28 range! 3 hidden + 25 visible or 2 hidden + 26 visible)
+      const totalObjs = isSister ? 12 : 28;
       const quizBank = SCENE_DATA.objects.filter(o => o.inQuiz);
       const extraBank = SCENE_DATA.objects.filter(o => !o.inQuiz);
 
@@ -2171,15 +2342,18 @@
 
       const chosenObjs = isSister
         ? [...orderedQuiz.slice(0, 9), ...shuffleRng(extraBank).slice(0, totalObjs - 9)]
-        : [...orderedQuiz.slice(0, 15), ...shuffleRng(extraBank).slice(0, totalObjs - 15)];
+        : [...orderedQuiz.slice(0, 20), ...shuffleRng(extraBank).slice(0, totalObjs - 20)];
 
       // Assign spots respecting place compatibility, depth rules, and NOT repeating lastObjSpots!
       const usedSpots = new Set();
-      const easySpots = SCENE_DATA.spots.filter(s => s.depth === 'easy');
-      const hardSpots = SCENE_DATA.spots.filter(s => s.depth === 'hard');
-      const maskSpots = SCENE_DATA.spots.filter(s => s.layer === 'behind_mask');
+      const activeSpots = SCENE_DATA.spots.filter(s => !s.disabled);
+      const easySpots = activeSpots.filter(s => s.depth === 'easy' && s.layer !== 'behind_mask');
+      const hardFgSpots = activeSpots.filter(s => s.depth === 'hard' && s.layer === 'behind_fg');
+      const hardOtherSpots = activeSpots.filter(s => s.depth === 'hard' && s.layer === 'normal');
+      const hardSpots = [...shuffleRng(hardFgSpots), ...shuffleRng(hardOtherSpots)];
+      const maskSpots = activeSpots.filter(s => s.layer === 'behind_mask');
 
-      // Guarantee 2 objects in interactive containers so "open to find" is always possible!
+      // Guarantee 2 hidden objects in Sister mode, 3 hidden objects in Brother/Daily mode!
       const containerSpots = shuffleRng(maskSpots).slice(0, isSister ? 2 : 3);
 
       chosenObjs.forEach((obj, idx) => {
@@ -2193,10 +2367,11 @@
         }
 
         if (!spot) {
-          const wantHard = !isSister && (idx % 2 === 1);
+          // Brother/Daily: fill all hard spots (including behind_fg!) first so >= 50% of task targets are ALWAYS hard!
+          const wantHard = !isSister;
           const primaryPool = isSister ? easySpots : (wantHard ? hardSpots : easySpots);
           const pickFrom = (pool, matchPlace) => {
-            const cands = shuffleRng(pool).filter(s =>
+            const cands = pool.filter(s =>
               !usedSpots.has(s.id) &&
               s.id !== lastSpotId &&
               s.layer !== 'behind_mask' &&
@@ -2205,9 +2380,9 @@
             return cands[0] || null;
           };
           spot = pickFrom(primaryPool, true)
-              || pickFrom(SCENE_DATA.spots, true)
+              || pickFrom(isSister ? easySpots : [...hardSpots, ...easySpots], true)
               || pickFrom(primaryPool, false)
-              || pickFrom(SCENE_DATA.spots, false);
+              || pickFrom(activeSpots.filter(s => s.layer !== 'behind_mask'), false);
         }
 
         if (spot) {
@@ -2293,8 +2468,28 @@
       }
       if (resTask) tasks.push(resTask);
 
-      // Task 3: Listen-to-sound find!
-      const soundItem = st.placed.find(p => !usedObjIds.has(p.obj.id) && !p.containerId && p.obj.tags.includes('makes_sound'));
+      // Task 3: Listen-to-sound find! Guarantee NO OTHER placed object on the scene shares the same sound!
+      const soundCounts = {};
+      st.placed.forEach(p => { soundCounts[p.obj.sound] = (soundCounts[p.obj.sound] || 0) + 1; });
+      let soundItem = st.placed.find(p =>
+        !usedObjIds.has(p.obj.id) && !p.containerId && p.obj.tags.includes('makes_sound') && soundCounts[p.obj.sound] === 1
+      );
+      if (!soundItem) {
+        // Fallback: pick any makes_sound item and swap out duplicate-sound distractors if any exist
+        soundItem = st.placed.find(p => !usedObjIds.has(p.obj.id) && !p.containerId && p.obj.tags.includes('makes_sound'));
+        if (soundItem) {
+          const placedIds = new Set(st.placed.map(x => x.obj.id));
+          st.placed.forEach(other => {
+            if (other !== soundItem && other.obj.sound === soundItem.obj.sound) {
+              const replacement = SCENE_DATA.objects.find(o => !placedIds.has(o.id) && o.sound !== soundItem.obj.sound);
+              if (replacement) {
+                placedIds.add(replacement.id);
+                other.obj = replacement;
+              }
+            }
+          });
+        }
+      }
       if (soundItem) {
         usedObjIds.add(soundItem.obj.id);
         tasks.push({
@@ -2375,121 +2570,50 @@
     }
 
     function buildBrotherTasks() {
-      // 6 simultaneous cards: strictly disjoint reservations so every single card is 100% solvable in any order!
+      // 6 simultaneous cards:
+      // - Count task picks random need in 5..7 (picked first so 5, 6, AND 7 all occur naturally!)
+      // - Two riddle cards NEVER share colorKey, placeKey, or tagKey, and NO object matches both
+      // - At least half (>= 3) of targets sit on hard spots (70% scale & behind foreground occluders)
+      // - Total visible objects matching ANY of the 6 cards at round start <= 35% of visible objects!
       const usedObjIds = new Set();
       const tasks = [];
       const visiblePlaced = st.placed.filter(p => !p.containerId);
+      const hiddenPlaced = shuffleRng(st.placed.filter(p => p.containerId));
+      const maxMatchingVisible = Math.floor(visiblePlaced.length * 0.35); // e.g. 25 visible -> max 8 matches!
 
-      // 1. Open-to-find hidden object
-      const hiddenEntry = st.placed.find(p => p.containerId);
-      if (hiddenEntry) {
-        usedObjIds.add(hiddenEntry.obj.id);
-        const cont = SCENE_DATA.containers.find(c => c.id === hiddenEntry.containerId);
-        tasks.push({
-          id: 'bt_open', type: 'open_find',
-          label: `躲在${cont ? cont.name : '裡面'}的東西`,
-          subText: '點開遮罩找出來',
-          targetObjId: hiddenEntry.obj.id,
-          containerId: hiddenEntry.containerId,
-          needCount: 1, foundIds: [], done: false,
-          fallbackSfx: hiddenEntry.obj.sound
-        });
-      }
-
-      // 2. Auto-composed Condition Riddles (tag + place or color + tag, strictly verified solvable!)
-      const riddlePool = [];
-      for (const p of visiblePlaced) {
-        if (usedObjIds.has(p.obj.id)) continue;
-        for (const tag of p.obj.tags) {
-          if (!TAG_LABELS[tag]) continue;
-          const placeTxt = PLACE_LABELS[p.spot.place];
-          if (placeTxt) {
-            riddlePool.push({
-              score: p.spot.depth === 'hard' ? 2 : 1,
-              obj: p.obj,
-              tagKey: tag,
-              placeKey: p.spot.place,
-              label: `在${placeTxt}的${TAG_LABELS[tag]}`
-            });
-          }
-          const col = p.obj.colors[0];
-          if (col && COLOR_LABELS[col]) {
-            riddlePool.push({
-              score: p.spot.depth === 'hard' ? 2 : 1,
-              obj: p.obj,
-              tagKey: tag,
-              colorKey: col,
-              label: `${COLOR_LABELS[col].name}的${TAG_LABELS[tag]}`
-            });
-          }
+      const countUniqueVisibleMatches = (taskList) => {
+        const matched = new Set();
+        for (const p of visiblePlaced) {
+          if (taskList.some(t => matchesTask(t, p))) matched.add(p.obj.id);
         }
-      }
-      riddlePool.sort((a, b) => b.score - a.score);
-      const usedRiddleLabels = new Set();
-      for (const r of shuffleRng(riddlePool.slice(0, 24))) {
-        if (tasks.filter(t => t.type === 'riddle').length >= 2) break;
-        if (usedObjIds.has(r.obj.id) || usedRiddleLabels.has(r.label)) continue;
-        usedObjIds.add(r.obj.id);
-        usedRiddleLabels.add(r.label);
-        tasks.push({
-          id: `bt_rid_${r.obj.id}`, type: 'riddle',
-          label: r.label,
-          tagKey: r.tagKey,
-          placeKey: r.placeKey || null,
-          colorKey: r.colorKey || null,
-          targetObjId: r.obj.id,
-          needCount: 1, foundIds: [], done: false,
-          fallbackSfx: r.obj.sound
-        });
-      }
+        return matched.size;
+      };
 
-      // 3. Resident Lost-Item Silhouette Quest
-      for (const res of shuffleRng(SCENE_DATA.residents)) {
-        const match = visiblePlaced.find(p => !usedObjIds.has(p.obj.id) && res.lostPool.includes(p.obj.id));
-        if (match) {
-          usedObjIds.add(match.obj.id);
-          tasks.push({
-            id: `bt_res_${match.obj.id}`, type: 'silhouette',
-            label: `幫${res.name}找`,
-            targetObjId: match.obj.id,
-            residentId: res.id,
-            needCount: 1, foundIds: [], done: false,
-            fallbackSfx: match.obj.sound
-          });
-          break;
-        }
-      }
-
-      // 4. One Hard-Spot Silhouette (before count, so count checks strictly unreserved items!)
-      const silCandidates = shuffleRng(visiblePlaced).sort((a, b) => (b.spot.depth === 'hard' ? 1 : 0) - (a.spot.depth === 'hard' ? 1 : 0));
-      for (const p of silCandidates) {
-        if (tasks.length >= 5) break;
-        if (usedObjIds.has(p.obj.id)) continue;
-        usedObjIds.add(p.obj.id);
-        tasks.push({
-          id: `bt_sil_${p.obj.id}`, type: 'silhouette',
-          label: '剪影尋物',
-          targetObjId: p.obj.id,
-          needCount: 1, foundIds: [], done: false,
-          fallbackSfx: p.obj.sound
-        });
-      }
-
-      // 5. Count 5–7 matching items from STRICTLY UNRESERVED visible objects (so specific tasks never steal them!)
-      const freeVisible = visiblePlaced.filter(p => !usedObjIds.has(p.obj.id));
+      // 1. Pick Count task (random need 5..7) from categories whose total visible matches fit under 35% budget
+      //    (leave at least 2 slots for 2 disjoint riddles -> category total matches <= maxMatchingVisible - 2, or <= 7!)
+      const countCap = Math.min(7, maxMatchingVisible - 1);
       const countCandidates = [];
       Object.keys(TAG_LABELS).forEach(tag => {
-        const list = freeVisible.filter(p => p.obj.tags.includes(tag));
-        if (list.length >= 5) countCandidates.push({ kind: 'tag', key: tag, label: TAG_LABELS[tag], list });
+        const list = visiblePlaced.filter(p => p.obj.tags.includes(tag));
+        if (list.length >= 5 && list.length <= countCap) {
+          countCandidates.push({ kind: 'tag', key: tag, label: TAG_LABELS[tag], list });
+        }
       });
       Object.keys(COLOR_LABELS).forEach(col => {
-        const list = freeVisible.filter(p => p.obj.colors.includes(col));
-        if (list.length >= 5) countCandidates.push({ kind: 'color', key: col, label: `${COLOR_LABELS[col].name}東西`, list });
+        const list = visiblePlaced.filter(p => p.obj.colors.includes(col));
+        if (list.length >= 5 && list.length <= countCap) {
+          countCandidates.push({ kind: 'color', key: col, label: `${COLOR_LABELS[col].name}東西`, list });
+        }
       });
-      if (countCandidates.length && tasks.length < 6) {
-        const pick = pickRand(countCandidates);
-        const need = Math.min(7, Math.max(5, Math.min(pick.list.length, 5)));
-        pick.list.slice(0, need).forEach(p => usedObjIds.add(p.obj.id));
+      if (countCandidates.length) {
+        // Weight slightly toward 6/7-item categories with >= 2 hard spots so 5, 6, 7 all appear AND >= 50% targets are hard!
+        const hardRich = countCandidates.filter(c => c.list.filter(p => p.spot.depth === 'hard').length >= 2);
+        const poolC = hardRich.length ? hardRich : countCandidates;
+        const rich = poolC.filter(c => c.list.length >= 6);
+        const pick = (rich.length && st.rng() < 0.72) ? pickRand(rich) : pickRand(poolC);
+        const maxNeed = Math.min(7, pick.list.length);
+        const need = 5 + Math.floor(st.rng() * (maxNeed - 4)); // uniform random in [5..maxNeed]
+        pick.list.forEach(p => usedObjIds.add(p.obj.id));
         tasks.push({
           id: 'bt_count', type: 'count',
           label: `找 ${need} 個${pick.label}`,
@@ -2500,21 +2624,166 @@
         });
       }
 
-      // 6. Fill any remaining slot up to 6 with Hard-Spot Silhouettes
+      // 2. Two strictly disjoint, narrow Condition Riddles (preferring hard/behind_fg spots & uniquely matching 1 object!)
+      const riddlePool = [];
+      for (const p of visiblePlaced) {
+        if (usedObjIds.has(p.obj.id)) continue;
+        const hardBonus = p.spot.depth === 'hard' ? (p.spot.layer === 'behind_fg' ? 4 : 3) : 0;
+        for (const tag of p.obj.tags) {
+          if (!TAG_LABELS[tag]) continue;
+          const placeTxt = PLACE_LABELS[p.spot.place];
+          if (placeTxt) {
+            const matchCnt = visiblePlaced.filter(x => x.obj.tags.includes(tag) && x.spot.place === p.spot.place).length;
+            if (matchCnt === 1) {
+              riddlePool.push({
+                score: hardBonus + 2, obj: p.obj, tagKey: tag, placeKey: p.spot.place, colorKey: null,
+                label: `在${placeTxt}的${TAG_LABELS[tag]}`
+              });
+            }
+          }
+          const col = p.obj.colors[0];
+          if (col && COLOR_LABELS[col]) {
+            const matchCnt = visiblePlaced.filter(x => x.obj.tags.includes(tag) && x.obj.colors.includes(col)).length;
+            if (matchCnt === 1) {
+              riddlePool.push({
+                score: hardBonus + 2, obj: p.obj, tagKey: tag, placeKey: null, colorKey: col,
+                label: `${COLOR_LABELS[col].name}的${TAG_LABELS[tag]}`
+              });
+            }
+          }
+        }
+        // Also allow unique place + color riddles on hard spots!
+        const col0 = p.obj.colors[0];
+        const plTxt = PLACE_LABELS[p.spot.place];
+        if (col0 && COLOR_LABELS[col0] && plTxt) {
+          const pcCnt = visiblePlaced.filter(x => x.spot.place === p.spot.place && x.obj.colors.includes(col0)).length;
+          if (pcCnt === 1) {
+            riddlePool.push({
+              score: hardBonus + 1, obj: p.obj, tagKey: null, placeKey: p.spot.place, colorKey: col0,
+              label: `在${plTxt}的${COLOR_LABELS[col0].name}東西`
+            });
+          }
+        }
+      }
+      riddlePool.sort((a, b) => b.score - a.score);
+      const chosenRiddles = [];
+      for (const r of [...shuffleRng(riddlePool.filter(x => x.score >= 4)), ...shuffleRng(riddlePool.filter(x => x.score < 4))]) {
+        if (chosenRiddles.length >= 2) break;
+        if (usedObjIds.has(r.obj.id)) continue;
+        const candTask = {
+          id: `bt_rid_${r.obj.id}`, type: 'riddle',
+          label: r.label,
+          tagKey: r.tagKey, placeKey: r.placeKey || null, colorKey: r.colorKey || null,
+          targetObjId: r.obj.id, needCount: 1, foundIds: [], done: false, fallbackSfx: r.obj.sound
+        };
+        if (countUniqueVisibleMatches([...tasks, candTask]) > maxMatchingVisible) continue;
+        const conflicts = chosenRiddles.some(prev =>
+          (prev.colorKey && r.colorKey && prev.colorKey === r.colorKey) ||
+          (prev.placeKey && r.placeKey && prev.placeKey === r.placeKey) ||
+          (prev.tagKey && r.tagKey && prev.tagKey === r.tagKey) ||
+          visiblePlaced.some(x => matchesTask(prev, x) && matchesTask(candTask, x))
+        );
+        if (conflicts) continue;
+        usedObjIds.add(r.obj.id);
+        chosenRiddles.push(candTask);
+        tasks.push(candTask);
+      }
+
+      // 3. Hidden-behind-container tasks (3 hidden container cards so blind visible tapping cannot sweep the round!)
+      //    If one of the hidden items belongs to a resident's lostPool, frame it as a Resident Silhouette quest!
+      let addedRes = false;
+      for (const h of hiddenPlaced.slice(0, 3)) {
+        if (tasks.length >= 6) break;
+        if (usedObjIds.has(h.obj.id)) continue;
+        usedObjIds.add(h.obj.id);
+        const cont = SCENE_DATA.containers.find(c => c.id === h.containerId);
+        const matchRes = !addedRes ? SCENE_DATA.residents.find(r => r.lostPool.includes(h.obj.id)) : null;
+        if (matchRes) {
+          addedRes = true;
+          const shortResName = matchRes.id === 'goose' ? '白鵝' : (matchRes.id === 'sheep' ? '老綿羊' : '貓頭鷹');
+          tasks.push({
+            id: `bt_res_${h.obj.id}`, type: 'silhouette',
+            label: `幫${shortResName}找`,
+            subText: '可能躲在遮罩裡喔',
+            targetObjId: h.obj.id,
+            residentId: matchRes.id,
+            containerId: h.containerId,
+            needCount: 1, foundIds: [], done: false,
+            fallbackSfx: h.obj.sound
+          });
+        } else {
+          tasks.push({
+            id: `bt_open_${h.obj.id}`, type: 'open_find',
+            label: `躲在${cont ? cont.name : '裡面'}的東西`,
+            subText: '點開遮罩找出來',
+            targetObjId: h.obj.id,
+            containerId: h.containerId,
+            needCount: 1, foundIds: [], done: false,
+            fallbackSfx: h.obj.sound
+          });
+        }
+      }
+
+      // 4. Resident Lost-Item Silhouette Quest (only if not yet added and still < 6 cards, strictly within 35% cap!)
+      if (!addedRes && tasks.length < 6) {
+        for (const res of shuffleRng(SCENE_DATA.residents)) {
+          const resMatches = visiblePlaced
+            .filter(p => !usedObjIds.has(p.obj.id) && res.lostPool.includes(p.obj.id))
+            .sort((a, b) => (b.spot.depth === 'hard' ? 1 : 0) - (a.spot.depth === 'hard' ? 1 : 0));
+          const match = resMatches.find(m => countUniqueVisibleMatches([...tasks, { type: 'silhouette', targetObjId: m.obj.id, foundIds: [], done: false }]) <= maxMatchingVisible);
+          if (match) {
+            usedObjIds.add(match.obj.id);
+            const shortResName = res.id === 'goose' ? '白鵝' : (res.id === 'sheep' ? '老綿羊' : '貓頭鷹');
+            tasks.push({
+              id: `bt_res_${match.obj.id}`, type: 'silhouette',
+              label: `幫${shortResName}找`,
+              targetObjId: match.obj.id,
+              residentId: res.id,
+              needCount: 1, foundIds: [], done: false,
+              fallbackSfx: match.obj.sound
+            });
+            break;
+          }
+        }
+      }
+
+      // 5. Fill remaining slots up to 6: prefer Hard-Spot Silhouettes within 35% cap, else remaining hidden open_find!
+      const silCandidates = shuffleRng(visiblePlaced).sort((a, b) => {
+        const sc = (p) => (p.spot.layer === 'behind_fg' ? 3 : (p.spot.depth === 'hard' ? 2 : 0));
+        return sc(b) - sc(a);
+      });
       for (const p of silCandidates) {
         if (tasks.length >= 6) break;
         if (usedObjIds.has(p.obj.id)) continue;
-        usedObjIds.add(p.obj.id);
-        tasks.push({
+        const cand = {
           id: `bt_sil_${p.obj.id}`, type: 'silhouette',
           label: '剪影尋物',
           targetObjId: p.obj.id,
           needCount: 1, foundIds: [], done: false,
           fallbackSfx: p.obj.sound
+        };
+        if (countUniqueVisibleMatches([...tasks, cand]) > maxMatchingVisible) continue;
+        usedObjIds.add(p.obj.id);
+        tasks.push(cand);
+      }
+
+      for (const h of hiddenPlaced) {
+        if (tasks.length >= 6) break;
+        if (usedObjIds.has(h.obj.id)) continue;
+        usedObjIds.add(h.obj.id);
+        const cont = SCENE_DATA.containers.find(c => c.id === h.containerId);
+        tasks.push({
+          id: `bt_open_${h.obj.id}`, type: 'open_find',
+          label: `躲在${cont ? cont.name : '裡面'}的東西`,
+          subText: '點開遮罩找出來',
+          targetObjId: h.obj.id,
+          containerId: h.containerId,
+          needCount: 1, foundIds: [], done: false,
+          fallbackSfx: h.obj.sound
         });
       }
 
-      st.tasks = tasks.slice(0, 6);
+      st.tasks = shuffleRng(tasks.slice(0, 6));
     }
 
     // =========================================================================
@@ -2522,23 +2791,30 @@
     // =========================================================================
     function renderSceneEntities() {
       const objLayer = document.getElementById('objects-layer');
+      const fgLayer = document.getElementById('fg-layer');
       const contLayer = document.getElementById('containers-layer');
       const resLayer = document.getElementById('residents-layer');
       document.getElementById('fx-layer').innerHTML = '';
       objLayer.innerHTML = '';
+      fgLayer.innerHTML = '';
       contLayer.innerHTML = '';
       resLayer.innerHTML = '';
 
       const isSister = st.mode === 'sister';
       const aspect = SCENE_DATA.bgWidth / SCENE_DATA.bgHeight;
 
-      // 1. Placed Objects
+      // 1. Placed Objects (all pointer-events:none; soft elliptical ground/roof shadow underneath!)
       st.placed.forEach((p, idx) => {
-        const btn = document.createElement('button');
-        const hitCls = isSister ? 'sister-hit' : 'brother-hit';
-        btn.className = `scene-obj ${hitCls}${!p.revealed ? ' is-hidden-inside' : ''}`;
-        // Sister mode displays >= 72px & hitbox 25% larger; Brother uses spot size
-        const wPct = isSister ? Math.max(8.8, p.spot.size * 1.18) : p.spot.size;
+        const btn = document.createElement('div');
+        const isBehindFg = p.spot.layer === 'behind_fg';
+        btn.className = `scene-obj${isBehindFg ? ' is-behind-fg' : ''}${!p.revealed ? ' is-hidden-inside' : ''}`;
+        // Sister: generous size; Brother hard spots: scaled down to 70%!
+        let wPct;
+        if (isSister) {
+          wPct = Math.max(7.6, p.spot.size * 1.15);
+        } else {
+          wPct = p.spot.depth === 'hard' && !p.containerId ? +(p.spot.size * 0.70).toFixed(2) : p.spot.size;
+        }
         const hPct = wPct * aspect;
         btn.style.left = `${p.spot.x}%`;
         btn.style.top = `${p.spot.y}%`;
@@ -2546,30 +2822,54 @@
         btn.style.height = `${hPct}%`;
         btn.dataset.placedIdx = String(idx);
         btn.setAttribute('aria-label', p.obj.name);
-        btn.innerHTML = `<img src="${p.obj.img}" alt="${p.obj.name}" />`;
-        btn.addEventListener('click', (e) => onTapPlacedObject(p, btn, e));
+        const shadowRot = (p.spot.place === 'roof' && p.spot.slope) ? `transform:rotate(${p.spot.slope}deg);` : '';
+        btn.innerHTML = `<span class="obj-shadow" style="${shadowRot}" aria-hidden="true"></span><img src="${p.obj.img}" alt="${p.obj.name}" />`;
         p.el = btn;
         objLayer.appendChild(btn);
       });
 
-      // 2. Five Interactive Containers (bush, crate, mailbox, window, bucket)
+      // 1b. Seamless Foreground Occlusion Cutouts (for Brother hard spots: planter, bench, awning)
+      (SCENE_DATA.foregrounds || []).forEach((fg) => {
+        const d = document.createElement('div');
+        d.className = 'scene-fg';
+        d.dataset.fgId = fg.id;
+        d.style.left = `${fg.x0}%`;
+        d.style.top = `${fg.y0}%`;
+        d.style.width = `${fg.w}%`;
+        d.style.height = `${fg.h}%`;
+        d.innerHTML = `<img src="${fg.img}" alt="" />`;
+        fgLayer.appendChild(d);
+      });
+
+      // 2. Five Seamless Background-Cropped Containers (in-place scaleX/scaleY door hinge, strictly proportional!)
       SCENE_DATA.containers.forEach((c) => {
-        const btn = document.createElement('button');
-        btn.className = 'scene-container';
+        if (c.openImg) {
+          const cav = document.createElement('div');
+          cav.className = 'scene-cont-cavity';
+          cav.dataset.contCavity = c.id;
+          cav.style.left = `${c.x0}%`;
+          cav.style.top = `${c.y0}%`;
+          cav.style.width = `${c.w}%`;
+          cav.style.height = `${c.h}%`;
+          cav.innerHTML = `<img src="${c.openImg}" alt="" />`;
+          contLayer.appendChild(cav);
+        }
+        const btn = document.createElement('div');
+        btn.className = `scene-container axis-${c.openAxis || 'X'}`;
         btn.dataset.contId = c.id;
-        btn.style.left = `${c.x}%`;
-        btn.style.top = `${c.y}%`;
-        btn.style.width = `${c.size}%`;
-        btn.style.height = `${c.size * aspect}%`;
+        btn.style.left = `${c.x0}%`;
+        btn.style.top = `${c.y0}%`;
+        btn.style.width = `${c.w}%`;
+        btn.style.height = `${c.h}%`;
+        btn.style.transformOrigin = c.openOrigin || '10% 50%';
         btn.setAttribute('aria-label', c.name);
         btn.innerHTML = `<img src="${c.img}" alt="${c.name}" />`;
-        btn.addEventListener('click', (e) => { e.stopPropagation(); onTapContainer(c, btn); });
         contLayer.appendChild(btn);
       });
 
-      // 3. Three Original Animal Residents
+      // 3. Three Original Animal Residents (pointer-events:none; unified alpha hit-test!)
       SCENE_DATA.residents.forEach((res) => {
-        const btn = document.createElement('button');
+        const btn = document.createElement('div');
         btn.className = 'scene-resident';
         btn.dataset.resId = res.id;
         btn.style.left = `${res.x}%`;
@@ -2578,14 +2878,13 @@
         btn.style.height = `${res.size * aspect}%`;
         btn.setAttribute('aria-label', res.name);
         btn.innerHTML = `<img src="${res.img}" alt="${res.name}" />`;
-        btn.addEventListener('click', (e) => { e.stopPropagation(); onTapResident(res, btn); });
         resLayer.appendChild(btn);
       });
 
       // 4. Leaf-Hat Mole Easter Egg
       if (st.moleSpot) {
         const m = SCENE_DATA.mole;
-        const mBtn = document.createElement('button');
+        const mBtn = document.createElement('div');
         mBtn.id = 'scene-mole-btn';
         mBtn.className = 'scene-mole';
         mBtn.style.left = `${st.moleSpot.x}%`;
@@ -2594,7 +2893,6 @@
         mBtn.style.height = `${m.size * aspect}%`;
         mBtn.setAttribute('aria-label', m.name);
         mBtn.innerHTML = `<img src="${m.img}" alt="${m.name}" />`;
-        mBtn.addEventListener('click', (e) => { e.stopPropagation(); onTapMole(mBtn); });
         resLayer.appendChild(mBtn);
       }
 
@@ -2660,6 +2958,15 @@
         zone.innerHTML = buildCardHtml(t, false);
       } else {
         zone.innerHTML = st.tasks.map(t => buildCardHtml(t, true)).join('');
+        // Auto-shrink portrait/compact card font from 14px -> 13px if any 2-line text would clip!
+        requestAnimationFrame(() => {
+          zone.querySelectorAll('.sketch-card.compact').forEach(card => {
+            const tx = card.querySelector('.card-title, .card-riddle');
+            if (tx && tx.scrollHeight > tx.clientHeight + 2) {
+              card.classList.add('shrink-text');
+            }
+          });
+        });
       }
       updateMinimapViewport();
     }
@@ -2776,20 +3083,136 @@
       setTimeout(() => ghost.remove(), 480);
     }
 
-    function onTapPlacedObject(p, btn, e) {
-      e.stopPropagation();
+    // =========================================================================
+    // UNIFIED TOP-TO-BOTTOM 64x64 ALPHA HIT-TESTING DISPATCHER ON frameEl
+    // =========================================================================
+    function handleSceneTap(clientX, clientY) {
       if (!st.active || st.editMode || dragMoved || performance.now() < st.fogUntil) return;
-      if (!p.revealed) return;
       audio.unlockSync();
 
-      // Brother mode: alpha-channel hit check on the actual sprite image
-      if (st.mode !== 'sister') {
-        const imgEl = btn.querySelector('img');
-        if (imgEl && !isOpaqueHit(p.obj.img, imgEl, e.clientX, e.clientY)) {
-          registerBrotherWrongTap();
+      // PASS 1: Exact opaque alpha hit from top z-index down to bottom!
+      // 1a. Leaf-Hat Mole (z:8)
+      if (st.moleSpot && !st.moleFound) {
+        const mBtn = document.getElementById('scene-mole-btn');
+        const mImg = mBtn?.querySelector('img');
+        if (mImg && isOpaqueHit(SCENE_DATA.mole.img, mImg, clientX, clientY)) {
+          onTapMole(mBtn);
           return;
         }
       }
+
+      // 1b. Animal Residents (z:8, top-to-bottom reverse DOM)
+      const resEls = [...document.querySelectorAll('#residents-layer .scene-resident')].reverse();
+      for (const rEl of resEls) {
+        const res = SCENE_DATA.residents.find(r => r.id === rEl.dataset.resId);
+        const rImg = rEl.querySelector('img');
+        if (res && rImg && isOpaqueHit(res.img, rImg, clientX, clientY)) {
+          onTapResident(res, rEl);
+          return;
+        }
+      }
+
+      // 1c. Revealed Hidden Objects inside open containers (z:6 — checked BEFORE open container door!)
+      for (let i = st.placed.length - 1; i >= 0; i--) {
+        const p = st.placed[i];
+        if (!p.containerId || !p.revealed || p.found || !p.el) continue;
+        const imgEl = p.el.querySelector('img');
+        if (imgEl && isOpaqueHit(p.obj.img, imgEl, clientX, clientY)) {
+          onTapPlacedObject(p, p.el, clientX, clientY);
+          return;
+        }
+      }
+
+      // 1d. Interactive Containers (z:7 door / z:5 cavity)
+      const contEls = [...document.querySelectorAll('#containers-layer .scene-container')].reverse();
+      for (const cEl of contEls) {
+        const c = SCENE_DATA.containers.find(x => x.id === cEl.dataset.contId);
+        if (!c) continue;
+        const isOpen = st.openContainers.has(c.id);
+        const cImg = cEl.querySelector('img');
+        if (cImg && isOpaqueHit(c.img, cImg, clientX, clientY)) {
+          onTapContainer(c, cEl);
+          return;
+        }
+        if (isOpen && c.openImg) {
+          const cavEl = document.querySelector(`.scene-cont-cavity[data-cont-cavity="${c.id}"] img`);
+          if (cavEl && isOpaqueHit(c.openImg, cavEl, clientX, clientY)) {
+            onTapContainer(c, cEl);
+            return;
+          }
+        }
+      }
+
+      // 1e. Normal Visible Objects (z:4, not behind foreground occluder)
+      for (let i = st.placed.length - 1; i >= 0; i--) {
+        const p = st.placed[i];
+        if (p.containerId || p.spot.layer === 'behind_fg' || p.found || !p.el) continue;
+        const imgEl = p.el.querySelector('img');
+        if (imgEl && isOpaqueHit(p.obj.img, imgEl, clientX, clientY)) {
+          onTapPlacedObject(p, p.el, clientX, clientY);
+          return;
+        }
+      }
+
+      // 1f. Check if tap is blocked by an opaque Foreground Occluder cutout (z:3)
+      let blockedByFg = false;
+      for (const fg of (SCENE_DATA.foregrounds || [])) {
+        const fgImg = document.querySelector(`.scene-fg[data-fg-id="${fg.id}"] img`);
+        if (fgImg && isOpaqueHit(fg.img, fgImg, clientX, clientY, 0)) {
+          blockedByFg = true;
+          break;
+        }
+      }
+
+      // 1g. Hard Objects tucked behind Foreground Occluders (z:2 — clickable ONLY on peeking visible area!)
+      if (!blockedByFg) {
+        for (let i = st.placed.length - 1; i >= 0; i--) {
+          const p = st.placed[i];
+          if (p.spot.layer !== 'behind_fg' || p.found || !p.el) continue;
+          const imgEl = p.el.querySelector('img');
+          if (imgEl && isOpaqueHit(p.obj.img, imgEl, clientX, clientY)) {
+            onTapPlacedObject(p, p.el, clientX, clientY);
+            return;
+          }
+        }
+      }
+
+      // PASS 2: Forgiving touch assist ONLY when Pass 1 hit nothing opaque!
+      // 2a. Sister mode: 25% forgiving opaque halo around visible objects
+      if (st.mode === 'sister') {
+        for (let i = st.placed.length - 1; i >= 0; i--) {
+          const p = st.placed[i];
+          if (!p.revealed || p.found || !p.el) continue;
+          if (p.spot.layer === 'behind_fg' && blockedByFg) continue;
+          const imgEl = p.el.querySelector('img');
+          if (imgEl && isOpaqueHitExpanded(p.obj.img, imgEl, clientX, clientY, 0.25)) {
+            onTapPlacedObject(p, p.el, clientX, clientY);
+            return;
+          }
+        }
+      }
+
+      // 2b. Small-phone container touch assist (enlarge invisible touch zone to 56px ONLY, never enlarge image!)
+      for (const cEl of contEls) {
+        const c = SCENE_DATA.containers.find(x => x.id === cEl.dataset.contId);
+        if (!c) continue;
+        const r = cEl.getBoundingClientRect();
+        if (r.width < 56 || r.height < 56) {
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          if (Math.abs(clientX - cx) <= 28 && Math.abs(clientY - cy) <= 28) {
+            onTapContainer(c, cEl);
+            return;
+          }
+        }
+      }
+
+      // PASS 3: Empty background tap -> Brother/Daily fog rule (4 taps in 2s -> 1.5s fog)
+      registerBrotherBgTap();
+    }
+
+    function onTapPlacedObject(p, btn, clientX, clientY) {
+      if (!st.active || st.editMode || !p.revealed) return;
 
       // Check active tasks (prioritize exact-object tasks before broad riddle/count/color tasks!)
       const activeTasks = st.mode === 'sister'
@@ -2877,17 +3300,54 @@
         void btn.offsetWidth;
         btn.classList.add(`anim-${p.obj.tapAnim || 'wiggle'}`);
         audio.playSfx(p.obj.sound || 'pop');
-        registerBrotherWrongTap();
+        registerBrotherWrongObjTap(clientX, clientY);
       }
     }
 
-    function registerBrotherWrongTap() {
-      if (st.mode === 'sister') return; // Sister mode has ZERO wrong-tap penalty!
+    function spawnPenaltyPop(clientX, clientY, text) {
+      const fr = frameEl.getBoundingClientRect();
+      const pop = document.createElement('div');
+      pop.className = 'penalty-pop';
+      pop.style.left = `${clamp(clientX - fr.left, 44, fr.width - 44)}px`;
+      pop.style.top = `${clamp(clientY - fr.top, 36, fr.height - 36)}px`;
+      pop.textContent = text;
+      frameEl.appendChild(pop);
+      setTimeout(() => pop.remove(), 980);
+    }
+
+    // Wrong-object tap penalty (Brother/Daily):
+    // - 3 wrong objects within 30s -> -3 seconds + floating "-3 秒"
+    // - Rapid blind spam (3 wrong objects within 3.5s) -> also brief 2.5s fog mist so 0.7s spam tapping is never rewarding!
+    function registerBrotherWrongObjTap(clientX, clientY) {
+      if (st.mode === 'sister') return;
       const now = performance.now();
-      st.wrongTapTimes.push(now);
-      st.wrongTapTimes = st.wrongTapTimes.filter(t => now - t <= 2000);
-      if (st.wrongTapTimes.length >= 4) {
-        st.wrongTapTimes = [];
+      st.wrongObjTimes.push(now);
+      st.wrongObjTimes = st.wrongObjTimes.filter(t => now - t <= 30000);
+      if (st.wrongObjTimes.length >= 3) {
+        const isRapidSpam = (now - st.wrongObjTimes[0]) <= 3500;
+        st.wrongObjTimes = [];
+        st.timeLeft = Math.max(0, st.timeLeft - 3);
+        updateTimerDisplays();
+        spawnPenaltyPop(clientX, clientY, '-3 秒');
+        showToast('點錯 3 次！時間 -3 秒', 1400);
+        if (isRapidSpam && st.timeLeft > 0) {
+          st.fogUntil = now + 4200;
+          const fog = document.getElementById('fog-overlay');
+          fog.classList.remove('hidden');
+          setTimeout(() => fog.classList.add('hidden'), 4200);
+        }
+        if (st.timeLeft <= 0) finishRound(false);
+      }
+    }
+
+    // Empty background tap anti-spam (Brother/Daily): 4 taps within 2s -> 1.5s magnifying glass fog
+    function registerBrotherBgTap() {
+      if (st.mode === 'sister') return;
+      const now = performance.now();
+      st.wrongBgTimes.push(now);
+      st.wrongBgTimes = st.wrongBgTimes.filter(t => now - t <= 2000);
+      if (st.wrongBgTimes.length >= 4) {
+        st.wrongBgTimes = [];
         st.fogUntil = now + 1500;
         const fog = document.getElementById('fog-overlay');
         fog.classList.remove('hidden');
@@ -2901,10 +3361,12 @@
       audio.playSfx(c.sound || 'door');
       btn.classList.remove('nudge-hint');
 
+      const cavEl = document.querySelector(`.scene-cont-cavity[data-cont-cavity="${c.id}"]`);
       const opened = !st.openContainers.has(c.id);
       if (opened) {
         st.openContainers.add(c.id);
         btn.classList.add('is-open');
+        if (cavEl) cavEl.classList.add('is-open');
         // Reveal any object hidden behind this container!
         st.placed.forEach(p => {
           if (p.containerId === c.id && !p.revealed) {
@@ -2913,13 +3375,14 @@
               p.el.classList.remove('is-hidden-inside');
               p.el.classList.add('is-revealed', 'anim-hop');
               p.el.style.left = `${p.spot.x + (c.revealDx || 0)}%`;
-              p.el.style.top = `${p.spot.y + (c.revealDy || -4)}%`;
+              p.el.style.top = `${p.spot.y + (c.revealDy || 0)}%`;
             }
           }
         });
       } else {
         st.openContainers.delete(c.id);
         btn.classList.remove('is-open');
+        if (cavEl) cavEl.classList.remove('is-open');
       }
     }
 
@@ -3114,15 +3577,18 @@
       st.active = false;
       clearInterval(st.timerHandle);
       clearHints();
-      audio.playSfx('star_win');
-      save.totalClears = (save.totalClears || 0) + 1;
+      if (allFound) {
+        audio.playSfx('star_win');
+        save.totalClears = (save.totalClears || 0) + 1;
+      }
 
       const doneCnt = st.tasks.filter(t => t.done).length;
       let stars = 3;
       if (st.mode !== 'sister') {
-        if (allFound && st.timeLeft >= 20 && st.hintsUsed === 0) stars = 3;
-        else if (doneCnt >= 4 || (allFound && st.timeLeft >= 8)) stars = 2;
-        else stars = 1;
+        if (doneCnt === 0) stars = 0;
+        else if (doneCnt <= 3) stars = 1;
+        else if (allFound && st.timeLeft >= 20 && st.hintsUsed === 0) stars = 3;
+        else stars = 2;
         if (st.mode === 'daily' && allFound) {
           const dk = todayKey();
           const prev = save.dailyBestSec[dk];
@@ -3134,7 +3600,11 @@
       document.getElementById('res-stars').innerHTML = [1, 2, 3].map(i =>
         pencilStarHtml(i <= stars, `res_${i}`)
       ).join('');
-      document.getElementById('res-title').textContent = allFound ? '太棒了，全找到了！' : '時間到，表現很棒！';
+      let resTitle = '太棒了，全找到了！';
+      if (!allFound) {
+        resTitle = (st.mode !== 'sister' && doneCnt === 0) ? '時間到！再來一次？' : '時間到，表現很棒！';
+      }
+      document.getElementById('res-title').textContent = resTitle;
       document.getElementById('res-desc').textContent = st.mode === 'sister'
         ? `你在晨光麵包街完成了全部 ${st.tasks.length} 題尋寶，還收集到新貼紙喔！`
         : `完成 ${doneCnt} / ${st.tasks.length} 張案件卡・耗時 ${st.timeElapsed} 秒・使用提示 ${st.hintsUsed} 次。`;
@@ -3395,11 +3865,11 @@
         layoutCamera(null, null);
       };
 
-      // Tap empty background in Brother/Daily mode counts toward 4-tap anti-spam fog!
+      // Unified alpha hit-testing tap handler on frameEl (all scene sprites have pointer-events:none!)
       frameEl.addEventListener('click', (e) => {
         if (!st.active || st.editMode || dragMoved || performance.now() < st.fogUntil) return;
-        if (e.target.closest('button')) return;
-        registerBrotherWrongTap();
+        if (e.target.closest('.zoom-dock, .edge-hint-arrow, .fog-overlay')) return;
+        handleSceneTap(e.clientX, e.clientY);
       });
 
       // Tap minimap to jump horizontally
@@ -3431,7 +3901,8 @@
       await preloadAllImages(SCENE_DATA);
 
       const params = new URLSearchParams(window.location.search);
-      if (params.get('edit') === '1') {
+      const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      if (params.get('edit') === '1' && isLocalHost) {
         startSpotEditor();
       }
     }
@@ -3444,6 +3915,9 @@
       advanceHint,
       renderAlbum,
       switchView,
+      handleSceneTap,
+      isOpaqueHit,
+      finishRound,
     };
   </script>
 </body>

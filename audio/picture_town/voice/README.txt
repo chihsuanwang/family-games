@@ -23,17 +23,19 @@
 
 ---
 
-## 二、顏色詞（找顏色題型用，7 句）
+## 二、顏色詞（找顏色題型用，9 句）
 
 | 檔名 | 要唸的句子 |
 | --- | --- |
 | `color_red.m4a` | 紅色的東西 |
+| `color_orange.m4a` | 橘色的東西 |
 | `color_yellow.m4a` | 黃色的東西 |
 | `color_blue.m4a` | 藍色的東西 |
 | `color_green.m4a` | 綠色的東西 |
 | `color_purple.m4a` | 紫色的東西 |
 | `color_pink.m4a` | 粉紅色的東西 |
 | `color_brown.m4a` | 咖啡色的東西 |
+| `color_white.m4a` | 白色的東西 |
 
 ---
 
