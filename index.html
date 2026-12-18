@@ -347,6 +347,31 @@
     </header>
 
     <section class="grid" aria-label="遊戲列表">
+      <!-- 新遊戲：繪本小鎮尋寶 -->
+      <a href="picture_town.html" class="card">
+        <div class="card-banner" style="background: url('assets/picture_town/bg_bakery_street.webp') center/cover #F7F6F0; overflow: hidden;">
+          <div style="position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-top:8px;">
+            <img src="assets/picture_town/resident_goose.webp" alt="白鵝麵包師" style="height:106px;width:auto;object-fit:contain;" />
+            <img src="assets/picture_town/obj_yellow_cat.webp" alt="小黃貓" style="height:82px;width:auto;object-fit:contain;" />
+            <img src="assets/picture_town/obj_croissant.webp" alt="可頌麵包" style="height:68px;width:auto;object-fit:contain;" />
+          </div>
+          <span class="orient-pill">手機直立 · iPad 橫放</span>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="title">繪本小鎮尋寶</h2>
+            <span class="play-chip">尋寶 ▶</span>
+          </div>
+          <p class="desc">色鉛筆手繪晨光麵包街！妹妹玩「小小探險家」看圖聽聲不限時、點開樹叢窗戶找寶藏；哥哥挑戰「神探挑戰」與「今日案件」剪影謎語 60 秒衝連擊，集滿貼紙解鎖 4 格無字小故事！</p>
+          <div id="picture-town-record" class="record-pill"></div>
+          <div class="tags">
+            <span class="tag tag-amber">色鉛筆繪本風</span>
+            <span class="tag tag-mint">妹妹不識字也能玩</span>
+            <span class="tag tag-sky">哥哥限時神探＋今日案件</span>
+          </div>
+        </div>
+      </a>
+
       <!-- 新遊戲：小石塔守衛隊 -->
       <a href="towers.html" class="card">
         <div class="card-banner" style="background: url('assets/towers/banner_preview.webp') center/cover #22223B;">
@@ -850,6 +875,13 @@
         const icnt = mdSave.collectedIdioms ? mdSave.collectedIdioms.length : 0;
         mdel.textContent = `🏆 ${mdSave.wins || 0} 勝 · 📖 成語 ${icnt}/300 · ♾️ 最高 ${Math.max(mdSave.endlessBestMath || 0, mdSave.endlessBestIdiom || 0)} 層`;
         mdel.style.display = 'inline-block';
+      }
+      const ptSave = JSON.parse(localStorage.getItem('fg_picture_town_v1') || 'null');
+      if (ptSave && ((ptSave.collected && ptSave.collected.length > 0) || (ptSave.totalClears || 0) > 0)) {
+        const ptel = document.getElementById('picture-town-record');
+        const scnt = ptSave.collected ? ptSave.collected.filter(id => id !== 'mole_leaf').length : 0;
+        ptel.textContent = `已收集貼紙 ${scnt}/20 · 過關 ${ptSave.totalClears || 0} 次`;
+        ptel.style.display = 'inline-block';
       }
     } catch (_) {}
   </script>
