@@ -8,8 +8,11 @@
   <meta name="theme-color" content="#fdf6ec" />
   <title>森林動物乒乓大賽 | 體感與觸控乒乓</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Huninn&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --pp-coral: #e86b58;
+    }
     * {
       box-sizing: border-box;
       user-select: none;
@@ -24,7 +27,7 @@
       height: 100%;
       height: 100dvh;
       overflow: hidden;
-      font-family: 'Zen Maru Gothic', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Huninn', 'Baloo 2', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #fdf6ec;
       color: #4a3728;
       touch-action: none;
@@ -277,10 +280,10 @@
       <div id="guide-d3" class="hidden sm:block">• 連續對拉 6 拍觸發彩虹球尾跡</div>
     </div>
 
-    <!-- Serve Prompt Pill (Positioned clear of guide-card & near table) -->
-    <div id="serve-prompt" class="pointer-events-none fixed inset-x-0 bottom-[84px] sm:bottom-6 z-20 flex justify-center hidden px-4">
+    <!-- Serve Prompt Pill (Above net on mobile portrait, top-right on short landscape, bottom on desktop) -->
+    <div id="serve-prompt" class="pointer-events-none fixed inset-x-0 top-[41%] bottom-auto sm:top-auto sm:bottom-6 z-20 flex justify-center hidden px-4">
       <div id="serve-prompt-text" class="animate-bounce rounded-full bg-amber-200 px-4 py-1.5 text-xs sm:text-sm font-black text-[#4a3728] story-card text-center">
-        對著鏡頭舉手並明確揮拍即可發球！
+        對著鏡頭舉手揮拍，或點一下畫面發球！
       </div>
     </div>
 
@@ -450,63 +453,67 @@
         name: '小兔 LuLu',
         shortName: 'LuLu',
         badgeClass: 'bg-emerald-200',
-        aiSpeed: 1.32,           // 慢速移動：把球打向左右兩側真的追不到！
-        aiReactDelay: 0.26,      // 反應較慢，給小朋友明顯的進攻回饋
-        aiReach: 0.19,
-        aiBaseErr: 0.01,         // 基礎失誤極低，主要靠玩家打角／提速／拉鋸造成失誤
-        aiPressureScale: 0.37,
-        returnSpeedFactor: 0.77, // 溫和球速，5 歲小孩也能開心連打
-        smashChance: 0.05,
-        cornerBias: 0.26,        // 偶爾微調動左右，讓 5 歲小孩需要移動接球
-        spreadFactor: 0.65,
+        aiSpeed: 1.25,           // 慢速移動：打向左右兩側真的追不到
+        aiReactDelay: 0.28,      // 反應溫和，讓 5 歲小朋友有明確進攻回饋
+        aiReach: 0.18,
+        aiBaseErr: 0.012,        // 基礎失誤極低，靠玩家移動／拉鋸創造得分
+        aiPressureScale: 0.52,
+        returnSpeedFactor: 0.68, // 更溫和球速，5 歲小孩輕鬆跟上
+        smashChance: 0.03,
+        cornerBias: 0.06,        // 落點多半在舒適中央區
+        spreadFactor: 0.38,
         ballVisualScale: 1.24,
-        hitR: 0.26,              // 簡單難度寬容擊球範圍（畫淡色可擊球圈一致顯示）
-        hitBonus: 0.08,
-        playerErrScale: 0.46
+        hitR: 0.32,              // 簡單難度放大可擊球範圍（虛線圈自動同步放大）
+        hitBonus: 0.10,
+        playerEdgeOutChance: 0.0 // LuLu 難度玩家幾乎不失誤
       },
       medium: {
         id: 'medium',
         name: '小狐狸阿福',
         shortName: '阿福',
         badgeClass: 'bg-amber-200',
-        aiSpeed: 1.38,           // 中等速度：大角度快球追不到
-        aiReactDelay: 0.22,
+        aiSpeed: 1.52,           // 中等速度：大角度快球追不到
+        aiReactDelay: 0.20,
         aiReach: 0.19,
-        aiBaseErr: 0.009,
-        aiPressureScale: 0.35,
-        returnSpeedFactor: 0.785,
-        smashChance: 0.09,
-        cornerBias: 0.275,       // 活潑左右調動
-        spreadFactor: 0.66,
+        aiBaseErr: 0.01,
+        aiPressureScale: 0.34,
+        returnSpeedFactor: 0.86,
+        smashChance: 0.16,
+        cornerBias: 0.34,        // 活潑左右調動
+        spreadFactor: 0.64,
         ballVisualScale: 1.12,
-        hitR: 0.25,
-        hitBonus: 0.06,
-        playerErrScale: 0.47
+        hitR: 0.24,
+        hitBonus: 0.05,
+        playerEdgeOutChance: 0.0 // 阿福難度玩家維持幾乎不失誤
       },
       hard: {
         id: 'hard',
         name: '熊貓師父',
         shortName: '熊貓',
         badgeClass: 'bg-rose-200',
-        aiSpeed: 1.92,           // 敏捷但仍有上限，打到極限對角還是追不到
-        aiReactDelay: 0.14,
-        aiReach: 0.19,
-        aiBaseErr: 0.006,
-        aiPressureScale: 0.21,
-        returnSpeedFactor: 1.00, // 球速快、節奏緊湊
-        smashChance: 0.29,       // 主動進攻殺球，讓玩家也會漏接
-        cornerBias: 0.63,        // 專門挑玩家遠端邊角進攻
-        spreadFactor: 0.81,
+        aiSpeed: 1.95,           // 敏捷但仍有上限，打到極限對角還是追不到
+        aiReactDelay: 0.12,
+        aiReach: 0.20,
+        aiBaseErr: 0.008,
+        aiPressureScale: 0.27,
+        returnSpeedFactor: 1.30, // 高威脅快球節奏
+        smashChance: 0.60,       // 主動進攻殺球，讓 12 歲玩家也要全神貫注
+        cornerBias: 0.85,        // 強力鎖定玩家遠端邊角進攻
+        spreadFactor: 0.88,
         ballVisualScale: 1.0,
         hitR: 0.175,
         hitBonus: 0.0,
-        playerErrScale: 0.82
+        playerEdgeOutChance: 0.15 // 僅熊貓難度：拍子外圈 20% 擊球約 15% 機率出界／掛網
       }
     };
 
     let savedBestRally = 0;
+    let savedSfxMuted = false;
+    let savedBgmMuted = false;
     try {
       savedBestRally = parseInt(localStorage.getItem('pingpong_best_rally') || '0', 10) || 0;
+      savedSfxMuted = localStorage.getItem('pingpong_sfx_muted') === '1';
+      savedBgmMuted = localStorage.getItem('pingpong_bgm_muted') === '1';
     } catch (_) {}
 
     const state = {
@@ -520,8 +527,8 @@
       sensitivity: 1.0,
       isPlaying: false,
       isPaused: false,
-      muted: false,
-      bgmMuted: false,
+      muted: savedSfxMuted,
+      bgmMuted: savedBgmMuted,
       pipCollapsed: false,
       gameOver: false,
 
@@ -583,19 +590,73 @@
     };
 
     // ----------------------------------------------------------------------------
-    // 2. 擬真木質音效 + 輕快無縫循環 BGM 引擎（支援預載 audio/pingpong/*.mp3 與 iPad 首次點擊解鎖）
+    // 2. 森林乒乓專用真實錄音音效 + 無縫循環背景音樂引擎（全數使用 audio/pingpong/ 專屬 CC0 音檔）
     // ----------------------------------------------------------------------------
+    const PINGPONG_AUDIO_FILES = {
+      hit: 'audio/pingpong/sfx/hit.wav',
+      bounce: 'audio/pingpong/sfx/bounce.wav',
+      net: 'audio/pingpong/sfx/net.wav',
+      score: 'audio/pingpong/sfx/score.mp3',
+      ai_score: 'audio/pingpong/sfx/ai_score.mp3',
+      combo: 'audio/pingpong/sfx/combo.mp3',
+      win: 'audio/pingpong/sfx/win.mp3',
+      lose: 'audio/pingpong/sfx/lose.wav',
+      bgm: 'audio/pingpong/bgm/bgm_forest.mp3'
+    };
+
     class CozySoundFX {
       constructor() {
         this.ctx = null;
         this.sfxGain = null;
         this.bgmGain = null;
-        this.noiseBuf = null;
         this.samples = {};
-        this.bgmBuffer = null;
+        this._rawBuffers = {};
+        this._fetchPromises = {};
+        this._decoding = {};
         this.bgmSource = null;
         this.bgmPlaying = false;
-        this.preloaded = false;
+        this.bgmWanted = false;
+        this._prefetchAll();
+      }
+
+      _getSampleMap() {
+        return window.PINGPONG_AUDIO_SAMPLES || PINGPONG_AUDIO_FILES;
+      }
+
+      _prefetchAll() {
+        if (typeof fetch !== 'function') return;
+        const map = this._getSampleMap();
+        Object.entries(map).forEach(([name, url]) => {
+          if (!url || this._fetchPromises[name]) return;
+          this._fetchPromises[name] = fetch(url)
+            .then(r => (r.ok ? r.arrayBuffer() : null))
+            .then(ab => {
+              if (ab) this._rawBuffers[name] = ab;
+              if (this.ctx) this._decodeSample(name);
+              return ab;
+            })
+            .catch(() => null);
+        });
+      }
+
+      _decodeSample(name) {
+        if (!this.ctx || this.samples[name] || this._decoding[name]) return;
+        const raw = this._rawBuffers[name];
+        if (!raw) return;
+        this._decoding[name] = true;
+        const copy = raw.slice(0);
+        this.ctx.decodeAudioData(copy)
+          .then(decoded => {
+            if (!decoded) return;
+            this.samples[name] = decoded;
+            if (name === 'bgm' && this.bgmWanted && !this.bgmPlaying) {
+              this._launchBgmLoop();
+            }
+          })
+          .catch(() => {})
+          .finally(() => {
+            this._decoding[name] = false;
+          });
       }
 
       unlock() {
@@ -603,126 +664,26 @@
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
           this.ctx = new AudioCtx();
+          // 音量一律以 Web Audio GainNode 控制（相容 iPad）：音效 0.8、背景音樂 0.4
           this.sfxGain = this.ctx.createGain();
-          this.sfxGain.gain.value = state.muted ? 0 : 0.85;
+          this.sfxGain.gain.value = state.muted ? 0 : 0.8;
           this.sfxGain.connect(this.ctx.destination);
 
-          // 背景音樂音量約為音效一半（~0.42）
           this.bgmGain = this.ctx.createGain();
-          this.bgmGain.gain.value = state.bgmMuted ? 0 : 0.38;
+          this.bgmGain.gain.value = state.bgmMuted ? 0 : 0.4;
           this.bgmGain.connect(this.ctx.destination);
-
-          this._buildNoiseBuffer();
-          this._preloadOptionalSamples();
         }
         if (this.ctx && this.ctx.state === 'suspended') {
           this.ctx.resume().catch(() => {});
         }
+        this._prefetchAll();
+        Object.keys(this._getSampleMap()).forEach(name => this._decodeSample(name));
       }
 
-      _buildNoiseBuffer() {
-        if (!this.ctx) return;
-        const len = Math.floor(this.ctx.sampleRate * 0.15);
-        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-        this.noiseBuf = buf;
-      }
-
-      _preloadOptionalSamples() {
-        if (this.preloaded || !this.ctx || typeof fetch !== 'function') return;
-        this.preloaded = true;
-        // 預先載入專案內 CC0 / CC BY 4.0 真實錄音（來源皆已註明於 credits.html），解碼完成後自動無縫啟用
-        const sampleMap = window.PINGPONG_AUDIO_SAMPLES || {
-          hit: 'audio/magic_duel/sfx/woodfish.m4a',
-          bounce: 'audio/towers/sfx/wood.m4a',
-          net: 'audio/sweets/sfx/pop.m4a',
-          score: 'audio/picture_town/sfx/star_win.m4a',
-          win: 'audio/magic_duel/sfx/victory.m4a',
-          bgm: 'audio/sweets/bgm/bgm_main.m4a'
-        };
-        Object.entries(sampleMap).forEach(([name, url]) => {
-          if (!url) return;
-          fetch(url)
-            .then(r => (r.ok ? r.arrayBuffer() : null))
-            .then(ab => (ab && this.ctx ? this.ctx.decodeAudioData(ab) : null))
-            .then(decoded => {
-              if (!decoded) return;
-              this.samples[name] = decoded;
-              if (name === 'bgm' && this.bgmPlaying) {
-                this.stopBgm();
-                this.startBgm();
-              }
-            })
-            .catch(() => {});
-        });
-      }
-
-      _buildCheerfulBgmBuffer() {
-        if (!this.ctx) return null;
-        if (this.bgmBuffer) return this.bgmBuffer;
-        // 預先離線合成 8 小節輕快森林圓舞／彈跳背景樂 AudioBuffer，確保 iPad 與各裝置 100% 無縫循環！
-        const sr = this.ctx.sampleRate;
-        const bpm = 116;
-        const beat = 60 / bpm;
-        const totalBeats = 16;
-        const dur = totalBeats * beat;
-        const len = Math.floor(sr * dur);
-        const buf = this.ctx.createBuffer(1, len, sr);
-        const ch = buf.getChannelData(0);
-
-        // 明亮溫馨的 C 大調森林主題旋律（Hz）與溫和低音伴奏
-        const melody = [
-          [0, 523.25, 0.45], [0.5, 659.25, 0.45], [1, 783.99, 0.45], [1.5, 659.25, 0.45],
-          [2, 880.0, 0.9], [3, 783.99, 0.85],
-          [4, 698.46, 0.45], [4.5, 659.25, 0.45], [5, 587.33, 0.45], [5.5, 659.25, 0.45],
-          [6, 523.25, 1.4],
-          [8, 523.25, 0.45], [8.5, 659.25, 0.45], [9, 783.99, 0.45], [9.5, 880.0, 0.45],
-          [10, 1046.5, 0.9], [11, 880.0, 0.85],
-          [12, 783.99, 0.45], [12.5, 659.25, 0.45], [13, 587.33, 0.45], [13.5, 659.25, 0.45],
-          [14, 523.25, 1.5]
-        ];
-        const bass = [
-          [0, 261.63], [1, 392.0], [2, 220.0], [3, 329.63],
-          [4, 174.61], [5, 261.63], [6, 196.0], [7, 293.66],
-          [8, 261.63], [9, 392.0], [10, 220.0], [11, 329.63],
-          [12, 174.61], [13, 196.0], [14, 261.63], [15, 196.0]
-        ];
-
-        const addMarimba = (startBeat, freq, durBeats, amp) => {
-          const s0 = Math.floor(startBeat * beat * sr);
-          const n = Math.floor(durBeats * beat * sr);
-          for (let i = 0; i < n; i++) {
-            const idx = s0 + i;
-            if (idx >= len) break;
-            const t = i / sr;
-            const env = Math.min(1, t / 0.012) * Math.exp(-t * 5.2);
-            const wave = Math.sin(2 * Math.PI * freq * t) + 0.22 * Math.sin(2 * Math.PI * freq * 2 * t) * Math.exp(-t * 14);
-            ch[idx] += wave * env * amp;
-          }
-        };
-
-        melody.forEach(([b, f, d]) => addMarimba(b, f, d, 0.14));
-        bass.forEach(([b, f]) => addMarimba(b, f, 0.85, 0.085));
-
-        // 頭尾微淡入淡出避免接縫爆音
-        const fade = Math.min(256, Math.floor(len * 0.01));
-        for (let i = 0; i < fade; i++) {
-          const g = i / fade;
-          ch[i] *= g;
-          ch[len - 1 - i] *= g;
-        }
-        this.bgmBuffer = buf;
-        return buf;
-      }
-
-      startBgm() {
-        this.unlock();
-        if (!this.ctx || !this.bgmGain || this.bgmPlaying) return;
-        const buf = this.samples.bgm || this._buildCheerfulBgmBuffer();
-        if (!buf) return;
+      _launchBgmLoop() {
+        if (!this.ctx || !this.bgmGain || this.bgmPlaying || !this.samples.bgm) return;
         const src = this.ctx.createBufferSource();
-        src.buffer = buf;
+        src.buffer = this.samples.bgm;
         src.loop = true;
         src.connect(this.bgmGain);
         src.start(0);
@@ -731,7 +692,17 @@
         this.syncVolumes();
       }
 
+      startBgm() {
+        this.bgmWanted = true;
+        this.unlock();
+        if (!this.ctx || !this.bgmGain || this.bgmPlaying) return;
+        if (this.samples.bgm) {
+          this._launchBgmLoop();
+        }
+      }
+
       stopBgm() {
+        this.bgmWanted = false;
         if (this.bgmSource) {
           try { this.bgmSource.stop(); } catch (_) {}
           this.bgmSource = null;
@@ -741,15 +712,15 @@
 
       syncVolumes() {
         if (this.sfxGain && this.ctx) {
-          this.sfxGain.gain.setTargetAtTime(state.muted ? 0 : 0.85, this.ctx.currentTime, 0.02);
+          this.sfxGain.gain.setTargetAtTime(state.muted ? 0 : 0.8, this.ctx.currentTime, 0.02);
         }
         if (this.bgmGain && this.ctx) {
-          this.bgmGain.gain.setTargetAtTime(state.bgmMuted ? 0 : 0.38, this.ctx.currentTime, 0.03);
+          this.bgmGain.gain.setTargetAtTime(state.bgmMuted ? 0 : 0.4, this.ctx.currentTime, 0.03);
         }
       }
 
       _playSample(name, rate = 1.0, vol = 1.0) {
-        if (!this.ctx || !this.sfxGain || !this.samples[name]) return false;
+        if (!this.ctx || state.muted || !this.sfxGain || !this.samples[name]) return false;
         const src = this.ctx.createBufferSource();
         const g = this.ctx.createGain();
         src.buffer = this.samples[name];
@@ -761,196 +732,32 @@
         return true;
       }
 
-      // 擬真乒乓木拍擊球聲（短促噪音衝擊＋雙木質共振峰，不再只是單純嗶聲！）
       playPaddleHit(style = 'normal', rally = 1) {
-        if (!this.ctx || state.muted || !this.sfxGain) return;
-        const pitchBoost = Math.min(1.25, 1 + rally * 0.022);
-        if (this._playSample('hit', pitchBoost, style === 'drive' ? 1.0 : 0.85)) return;
-
-        const now = this.ctx.currentTime;
-        // 1. 球拍木面瞬間清脆「啪」聲（帶通濾波短噪音）
-        if (this.noiseBuf) {
-          const nSrc = this.ctx.createBufferSource();
-          nSrc.buffer = this.noiseBuf;
-          const bp = this.ctx.createBiquadFilter();
-          bp.type = 'bandpass';
-          bp.frequency.setValueAtTime((style === 'drive' ? 2400 : 1850) * pitchBoost, now);
-          bp.Q.value = 2.2;
-          const nGain = this.ctx.createGain();
-          nGain.gain.setValueAtTime(style === 'drive' ? 0.55 : 0.38, now);
-          nGain.gain.exponentialRampToValueAtTime(0.004, now + 0.026);
-          nSrc.connect(bp);
-          bp.connect(nGain);
-          nGain.connect(this.sfxGain);
-          nSrc.start(now);
-          nSrc.stop(now + 0.03);
-        }
-
-        // 2. 空心木拍共鳴體（主頻＋高泛音快速衰減）
-        const bodyF = (style === 'drive' ? 490 : style === 'slice' ? 610 : 420) * pitchBoost;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(bodyF, now);
-        osc.frequency.exponentialRampToValueAtTime(bodyF * 0.58, now + 0.055);
-        gain.gain.setValueAtTime(style === 'drive' ? 0.42 : 0.32, now);
-        gain.gain.exponentialRampToValueAtTime(0.004, now + 0.065);
-        osc.connect(gain);
-        gain.connect(this.sfxGain);
-        osc.start(now);
-        osc.stop(now + 0.07);
-
-        if (style === 'drive') {
-          this._playSparklePing(now + 0.015, 1046.5 * pitchBoost);
-        }
+        const baseRate = style === 'drive' ? 1.08 : style === 'slice' ? 0.94 : 1.0;
+        const rate = Math.min(1.24, baseRate + rally * 0.015);
+        const vol = style === 'drive' ? 1.0 : style === 'slice' ? 0.78 : 0.88;
+        this._playSample('hit', rate, vol);
       }
 
-      _playSparklePing(t, freq) {
-        if (!this.ctx || !this.sfxGain) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.11, t);
-        gain.gain.exponentialRampToValueAtTime(0.003, t + 0.14);
-        osc.connect(gain);
-        gain.connect(this.sfxGain);
-        osc.start(t);
-        osc.stop(t + 0.15);
-      }
-
-      // 擬真乒乓球落桌空心「嗒」聲（高頻塑膠球殼共振＋短促木桌回響）
       playTableBounce(speed = 4) {
-        if (!this.ctx || state.muted || !this.sfxGain) return;
-        const vol = Math.min(0.95, Math.max(0.3, speed * 0.14));
-        if (this._playSample('bounce', 0.96 + Math.random() * 0.08, vol)) return;
-
-        const now = this.ctx.currentTime;
-        const f1 = 1380 + Math.random() * 90;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(f1, now);
-        osc.frequency.exponentialRampToValueAtTime(760, now + 0.028);
-        gain.gain.setValueAtTime(vol * 0.32, now);
-        gain.gain.exponentialRampToValueAtTime(0.003, now + 0.036);
-        osc.connect(gain);
-        gain.connect(this.sfxGain);
-        osc.start(now);
-        osc.stop(now + 0.04);
-
-        if (this.noiseBuf) {
-          const nSrc = this.ctx.createBufferSource();
-          nSrc.buffer = this.noiseBuf;
-          const hp = this.ctx.createBiquadFilter();
-          hp.type = 'bandpass';
-          hp.frequency.value = 3200;
-          hp.Q.value = 3.0;
-          const ng = this.ctx.createGain();
-          ng.gain.setValueAtTime(vol * 0.28, now);
-          ng.gain.exponentialRampToValueAtTime(0.003, now + 0.018);
-          nSrc.connect(hp);
-          hp.connect(ng);
-          ng.connect(this.sfxGain);
-          nSrc.start(now);
-          nSrc.stop(now + 0.022);
-        }
+        const vol = Math.min(0.95, Math.max(0.35, speed * 0.14));
+        this._playSample('bounce', 0.95 + Math.random() * 0.1, vol);
       }
 
-      // 球網悶聲阻尼「噗」
       playNetHit() {
-        if (!this.ctx || state.muted || !this.sfxGain) return;
-        if (this._playSample('net', 1.0, 0.9)) return;
-
-        const now = this.ctx.currentTime;
-        if (this.noiseBuf) {
-          const nSrc = this.ctx.createBufferSource();
-          nSrc.buffer = this.noiseBuf;
-          const lp = this.ctx.createBiquadFilter();
-          lp.type = 'lowpass';
-          lp.frequency.value = 520;
-          const ng = this.ctx.createGain();
-          ng.gain.setValueAtTime(0.38, now);
-          ng.gain.exponentialRampToValueAtTime(0.004, now + 0.09);
-          nSrc.connect(lp);
-          lp.connect(ng);
-          ng.connect(this.sfxGain);
-          nSrc.start(now);
-          nSrc.stop(now + 0.1);
-        }
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(165, now);
-        osc.frequency.exponentialRampToValueAtTime(75, now + 0.1);
-        gain.gain.setValueAtTime(0.24, now);
-        gain.gain.exponentialRampToValueAtTime(0.004, now + 0.11);
-        osc.connect(gain);
-        gain.connect(this.sfxGain);
-        osc.start(now);
-        osc.stop(now + 0.12);
+        this._playSample('net', 1.0, 0.95);
       }
 
       playScoreSound(playerWon) {
-        if (!this.ctx || state.muted || !this.sfxGain) return;
-        if (playerWon && this._playSample('score', 1.0, 0.9)) return;
-
-        const now = this.ctx.currentTime;
-        const notes = playerWon ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 329.63];
-        notes.forEach((f, idx) => {
-          const t = now + idx * 0.07;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(f, t);
-          gain.gain.setValueAtTime(0.22, t);
-          gain.gain.exponentialRampToValueAtTime(0.003, t + 0.22);
-          osc.connect(gain);
-          gain.connect(this.sfxGain);
-          osc.start(t);
-          osc.stop(t + 0.24);
-        });
+        this._playSample(playerWon ? 'score' : 'ai_score', 1.0, playerWon ? 0.92 : 0.78);
       }
 
       playWinFanfare(playerWon) {
-        if (!this.ctx || state.muted || !this.sfxGain) return;
-        if (playerWon && this._playSample('win', 1.0, 0.95)) return;
-
-        const now = this.ctx.currentTime;
-        const seq = playerWon
-          ? [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5]
-          : [440, 392, 349.23];
-        seq.forEach((f, idx) => {
-          const t = now + idx * 0.09;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(f, t);
-          gain.gain.setValueAtTime(0.24, t);
-          gain.gain.exponentialRampToValueAtTime(0.003, t + 0.34);
-          osc.connect(gain);
-          gain.connect(this.sfxGain);
-          osc.start(t);
-          osc.stop(t + 0.36);
-        });
+        this._playSample(playerWon ? 'win' : 'lose', 1.0, playerWon ? 0.95 : 0.85);
       }
 
       playComboMilestone() {
-        if (!this.ctx || state.muted || !this.sfxGain) return;
-        const now = this.ctx.currentTime;
-        [659.25, 880, 1174.66].forEach((f, i) => {
-          const t = now + i * 0.055;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, t);
-          gain.gain.setValueAtTime(0.14, t);
-          gain.gain.exponentialRampToValueAtTime(0.003, t + 0.16);
-          osc.connect(gain);
-          gain.connect(this.sfxGain);
-          osc.start(t);
-          osc.stop(t + 0.18);
-        });
+        this._playSample('combo', 1.0, 0.88);
       }
     }
 
@@ -1025,7 +832,7 @@
         this.filterY = new OneEuroFilter(1.7, 0.025, 1.0);
 
         this.normX = 0.5;
-        this.normY = 0.55;
+        this.normY = 0.85;
         this.velX = 0;
         this.velY = 0;
         this.handVisible = false;
@@ -1209,7 +1016,8 @@
           // 按鈕文字顯示「按下去會變成的模式」
           modeBtn.textContent = '改用觸控';
           modeBtn.className = 'story-btn min-w-[44px] min-h-[44px] rounded-xl bg-sky-200 px-3 py-2 text-xs sm:text-sm font-black text-[#4a3728] hover:bg-sky-100 flex items-center justify-center gap-1.5 whitespace-nowrap';
-          promptText.textContent = '對著鏡頭舉手並明確揮拍即可發球！';
+          state.cameraServeNoHandSec = 0;
+          promptText.textContent = '對著鏡頭舉手揮拍，或點一下畫面發球！';
           guideTitle.textContent = '鏡頭體感玩法：';
           if (gm1) gm1.textContent = '• 鏡頭前舉手／左右揮控拍';
           if (gm2) gm2.textContent = '• 明確揮拍發球，快揮加速';
@@ -1613,7 +1421,33 @@
       const fByWidth = (cam.cw * widthFrac * nearVz) / (TABLE.WIDTH / 2);
       cam.focal = Math.min(fByHeight, fByWidth);
       cam.cy = cam.ch * (isMobilePortrait ? 0.535 : (isPortrait ? 0.50 : 0.485));
+      if (!state.isPlaying || (controller.lastPointerMoveAt === 0 && !controller.handVisible)) {
+        resetDefaultPaddlePosition();
+      }
     }
+
+    function resetDefaultPaddlePosition() {
+      controller.normX = 0.5;
+      controller.normY = 0.85;
+      controller.velX = 0;
+      controller.velY = 0;
+      if (cam.focal > 0) {
+        const padZ = playerPaddle.z;
+        const targetSy = 0.85 * cam.ch - 36 * (cam.dpr || 1);
+        const rz = cam.camZ - padZ;
+        const k = (cam.cy - targetSy) / Math.max(1, cam.focal);
+        const denom = cam.cosP + k * cam.sinP;
+        const exactY = Math.abs(denom) > 0.05
+          ? cam.camY + (rz * (k * cam.cosP - cam.sinP)) / denom
+          : TABLE.HEIGHT + 0.12;
+        const clampedY = Math.max(TABLE.HEIGHT - 0.16, Math.min(TABLE.HEIGHT + 0.58, exactY));
+        playerPaddle.x = 0;
+        playerPaddle.targetX = 0;
+        playerPaddle.y = clampedY;
+        playerPaddle.targetY = clampedY;
+      }
+    }
+
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
@@ -2614,6 +2448,7 @@
       state.rallyCount = 0;
       state.bounceCountOnSide = 0;
       state.aiMistakeType = null;
+      state.cameraServeNoHandSec = 0;
       ball.spinX = 0;
       ball.alpha = 1;
       ball.shotStyle = 'normal';
@@ -2621,9 +2456,15 @@
       updateScoreUI();
 
       const prompt = document.getElementById('serve-prompt');
+      const promptText = document.getElementById('serve-prompt-text');
       if (state.server === 'player') {
+        if (promptText) {
+          promptText.textContent = state.inputMode === 'camera'
+            ? '對著鏡頭舉手揮拍，或點一下畫面發球！'
+            : '點一下畫面發球，左右滑動控拍！';
+        }
         prompt.classList.remove('hidden');
-        showBanner(state.inputMode === 'camera' ? '輪到你發球！舉手揮拍開球' : '輪到你發球！點一下畫面開球', 1400);
+        showBanner(state.inputMode === 'camera' ? '輪到你發球！揮拍或點一下畫面開球' : '輪到你發球！點一下畫面開球', 1400);
       } else {
         prompt.classList.add('hidden');
         state.aiServeTimer = 1.05;
@@ -2676,6 +2517,23 @@
       updateScoreUI();
     }
 
+    // 動態難度調整（DDA）：依目前比分差柔和微調電腦（每分差約 10%，上限 ±30%），不讓人感覺被放水
+    function getDynamicDifficultyModifiers() {
+      const scoreDiff = state.scorePlayer - state.scoreAI; // >0 玩家領先, <0 電腦領先
+      if (Math.abs(scoreDiff) < 2) {
+        return { speedMul: 1, cornerMul: 1, spreadMul: 1, errMul: 1, aiSpeedMul: 1 };
+      }
+      const steps = Math.sign(scoreDiff) * Math.min(3, Math.abs(scoreDiff) - 1);
+      const delta = steps * 0.10; // ±10% per point lead beyond 1, capped at ±30%
+      return {
+        speedMul: 1 + delta * 0.85,
+        cornerMul: 1 + delta * 1.0,
+        spreadMul: 1 + delta * 0.9,
+        errMul: Math.max(0.65, 1 - delta * 1.0),
+        aiSpeedMul: 1 + delta * 0.65
+      };
+    }
+
     function executeAIServe() {
       state.ballState = 'in_play';
       state.lastHitter = 'ai';
@@ -2685,12 +2543,14 @@
       ball.alpha = 1;
 
       const cfg = DIFFICULTY_CONFIG[state.difficulty];
+      const dda = getDynamicDifficultyModifiers();
       ball.x = (Math.random() - 0.5) * 0.55;
       ball.y = TABLE.HEIGHT + 0.20;
       ball.z = -TABLE.LENGTH / 2 + 0.08;
 
-      const targetX = (Math.random() - 0.5) * (TABLE.WIDTH * cfg.spreadFactor);
-      const speedZ = 3.85 * cfg.returnSpeedFactor;
+      const effSpread = Math.min(0.92, Math.max(0.24, cfg.spreadFactor * dda.spreadMul));
+      const targetX = (Math.random() - 0.5) * (TABLE.WIDTH * effSpread);
+      const speedZ = 3.85 * cfg.returnSpeedFactor * dda.speedMul;
       const targetZ = 0.86;
       const spinX = 2;
       ball.shotStyle = 'normal';
@@ -2768,7 +2628,7 @@
       }
     }
 
-    function handlePlayerHitBall(edgeRatio = 0, timingRatio = 0, signedEdge = 0, signedTiming = 0) {
+    function handlePlayerHitBall(edgeRatio = 0, timingRatio = 0, signedEdge = 0, signedTiming = 0, isTouchControl = false) {
       dismissGuideCard();
       state.lastHitter = 'player';
       state.bounceCountOnSide = 0;
@@ -2805,33 +2665,32 @@
         ball.shotStyle = 'normal';
       }
 
-      // 依拍子擊中位置（邊緣誤差）與擊球時機（太早／太晚或過低過高）計算落點偏移：
-      // 拍子正中擊中幾乎不失誤，簡單難度失誤極少；邊緣或太早／太晚時有機會出界或掛網！
-      const inSweetSpot = edgeRatio < 0.45 && timingRatio < 0.45;
+      // 玩家回球失誤：僅在熊貓（hard）難度時，用拍子最外圈 20% 擊球才有約 15% 小機率出界或掛網；
+      // LuLu（easy）與阿福（medium）維持幾乎不失誤，且觸控模式不以球高度當失誤原因！
       let forceNetShot = false;
-      if (!inSweetSpot) {
-        const edgeErr = Math.max(0, edgeRatio - 0.42);
-        const timeErr = Math.max(0, timingRatio - 0.44);
-        const shotRisk = style === 'drive' ? 1.25 : style === 'slice' ? 0.92 : 1.0;
-        const missStrength = (edgeErr * 0.95 + timeErr * 0.72) * (cfg.playerErrScale ?? 0.85) * shotRisk;
-
-        if (missStrength > 0.04) {
+      const edgeOutProb = cfg.playerEdgeOutChance || 0;
+      if (edgeOutProb > 0 && edgeRatio >= 0.80) {
+        const edgeDepth = (edgeRatio - 0.80) / 0.20; // 0..1 within outer 20%
+        const effectiveProb = edgeOutProb * (0.85 + edgeDepth * 0.30); // avg ~15%
+        if (Math.random() < effectiveProb) {
           const dirX = signedEdge !== 0 ? Math.sign(signedEdge) : (Math.random() < 0.5 ? 1 : -1);
-          aimX += dirX * missStrength * 0.78 + (Math.random() - 0.5) * missStrength * 0.24;
-          if (signedTiming < -0.02) {
-            // 太早擊球：容易打太長出底線
-            targetZ -= missStrength * 0.85;
-          } else if (signedTiming > 0.02) {
-            // 太晚擊球：容易打太短或直接掛網
-            targetZ += missStrength * 0.55;
-            minClear -= missStrength * 0.15;
-            if (missStrength > 0.34 && Math.random() < Math.min(0.82, missStrength * 1.15)) {
-              forceNetShot = true;
-            }
+          const errRoll = Math.random();
+          if (errRoll < 0.55) {
+            // 拍邊擊球偏出邊線
+            aimX = dirX * (TABLE.WIDTH / 2 + 0.28 + Math.random() * 0.18);
+            targetZ = -0.85;
+          } else if (errRoll < 0.85) {
+            // 拍邊擊球打長出底線
+            aimX += dirX * 0.18;
+            targetZ = -TABLE.LENGTH / 2 - 0.36 - Math.random() * 0.22;
           } else {
-            targetZ -= (Math.random() - 0.35) * missStrength * 0.68;
+            // 偶爾拍邊蹭網掛網
+            forceNetShot = true;
           }
         }
+      } else if (!isTouchControl && edgeOutProb > 0 && timingRatio >= 0.88 && Math.random() < 0.08) {
+        // 鏡頭模式下極端過早／過晚且為熊貓難度時，偶爾輕微出底線
+        targetZ = -TABLE.LENGTH / 2 - 0.30;
       }
 
       let vel;
@@ -2871,17 +2730,16 @@
 
     function handleAIHitBall(hitDx = 0) {
       const cfg = DIFFICULTY_CONFIG[state.difficulty];
-      // 依情況計算電腦失誤率：打到邊角、球速快、電腦跑很遠／勉強伸拍、或來回越久才容易失誤！
+      const dda = getDynamicDifficultyModifiers();
+      // 依情況＋比分差動態難度計算電腦失誤率：打到邊角、球速快、電腦跑很遠／勉強伸拍、或來回越久才容易失誤！
       const cornerFactor = Math.max(0, Math.abs(ball.x) / (TABLE.WIDTH / 2) - 0.35);
       const speedFactor = Math.max(0, (Math.abs(ball.vz) - 3.5) / 3.0) + (ball.shotStyle === 'drive' ? 0.32 : 0);
       const travelDist = Math.abs(aiPlayer.x - aiPlayer.shotStartX);
       const stretchRatio = Math.max(0, hitDx / Math.max(0.08, cfg.aiReach) - 0.45);
       const moveFactor = Math.max(0, travelDist - 0.22) * 0.7 + stretchRatio * 0.75;
       const rallyFactor = Math.max(0, state.rallyCount - 8) * 0.018;
-      const effErr = Math.min(
-        0.65,
-        cfg.aiBaseErr + (cornerFactor * 0.24 + speedFactor * 0.20 + moveFactor * 0.28 + rallyFactor) * cfg.aiPressureScale
-      );
+      const baseAndPressure = cfg.aiBaseErr + (cornerFactor * 0.24 + speedFactor * 0.20 + moveFactor * 0.28 + rallyFactor) * cfg.aiPressureScale;
+      const effErr = Math.min(0.65, baseAndPressure * dda.errMul);
 
       if (Math.random() < effErr) {
         // 明顯失誤：掛網，或明顯飛出邊線／底線（不可被玩家回擊），直接判玩家得分！
@@ -2928,30 +2786,33 @@
       recordRally();
       updateScoreUI();
 
-      // 戰術落點：熊貓（困難）專門鎖定玩家遠端邊角進攻；LuLu（簡單）較溫和置中
+      // 戰術落點（結合比分差 DDA：電腦領先時稍微收斂偏中，玩家領先時多拉邊角）
       let targetX;
+      const effCornerBias = Math.min(0.95, Math.max(0.02, cfg.cornerBias * dda.cornerMul));
+      const effSpread = Math.min(0.94, Math.max(0.24, cfg.spreadFactor * dda.spreadMul));
       const awaySide = playerPaddle.x > 0.06 ? -1 : playerPaddle.x < -0.06 ? 1 : (Math.random() < 0.5 ? -1 : 1);
-      if (Math.random() < cfg.cornerBias) {
-        const minCorner = state.difficulty === 'hard' ? 0.34 : state.difficulty === 'medium' ? 0.19 : 0.16;
-        const maxCorner = state.difficulty === 'hard' ? 0.46 : state.difficulty === 'medium' ? 0.31 : 0.28;
+      if (Math.random() < effCornerBias) {
+        const minCorner = state.difficulty === 'hard' ? 0.34 : state.difficulty === 'medium' ? 0.20 : 0.14;
+        const maxCorner = state.difficulty === 'hard' ? 0.46 : state.difficulty === 'medium' ? 0.32 : 0.24;
         targetX = awaySide * TABLE.WIDTH * (minCorner + Math.random() * (maxCorner - minCorner));
       } else {
-        targetX = (Math.random() - 0.5) * (TABLE.WIDTH * cfg.spreadFactor);
+        targetX = (Math.random() - 0.5) * (TABLE.WIDTH * effSpread);
       }
 
-      const smashHeight = state.difficulty === 'hard' ? TABLE.HEIGHT + 0.15 : TABLE.HEIGHT + 0.24;
+      const smashHeight = state.difficulty === 'hard' ? TABLE.HEIGHT + 0.14 : TABLE.HEIGHT + 0.24;
       const isHigh = ball.y > smashHeight;
-      const doSmash = isHigh && Math.random() < cfg.smashChance;
+      const effSmashChance = Math.min(0.82, Math.max(0.0, cfg.smashChance * dda.cornerMul));
+      const doSmash = isHigh && Math.random() < effSmashChance;
 
       let speedZ, targetZ, spinX, minClear;
       if (doSmash) {
-        speedZ = (state.difficulty === 'hard' ? 5.35 : 4.95) * cfg.returnSpeedFactor;
+        speedZ = (state.difficulty === 'hard' ? 5.35 : 4.95) * cfg.returnSpeedFactor * dda.speedMul;
         targetZ = state.difficulty === 'hard' ? 1.08 : 0.98;
         spinX = state.difficulty === 'hard' ? 15 : 12;
         minClear = 0.045;
         ball.shotStyle = 'drive';
       } else {
-        speedZ = 4.15 * cfg.returnSpeedFactor;
+        speedZ = 4.15 * cfg.returnSpeedFactor * dda.speedMul;
         targetZ = 0.86 + (state.difficulty === 'hard' ? 0.10 : 0);
         spinX = state.difficulty === 'hard' ? 6 : 3;
         minClear = 0.07;
@@ -3042,14 +2903,17 @@
         const verticalOk = isTouchControl ? true : (dy < hitR + 0.10);
         if ((crossed || dz < 0.075) && dx < hitR && verticalOk) {
           const edgeRatio = Math.min(1, dx / Math.max(0.05, hitR));
-          // 時機判定：球剛好在舒適擊球高度 (TABLE.HEIGHT+0.24) 時為最佳時機；
-          // 球還太低剛起跳（太早）或掉太低（太晚）才會有時機誤差
-          const idealY = TABLE.HEIGHT + 0.24;
-          const heightDiff = ball.y - idealY;
-          const timingRatio = Math.min(1, Math.abs(heightDiff) / 0.26 + (ball.vy < -2.2 ? 0.28 : 0));
+          // 觸控模式無法控制拍子高度，故不以球高度當失誤原因；鏡頭模式才計算高度時機
+          let timingRatio = 0;
+          let signedTiming = 0;
+          if (!isTouchControl) {
+            const idealY = TABLE.HEIGHT + 0.24;
+            const heightDiff = ball.y - idealY;
+            timingRatio = Math.min(1, Math.abs(heightDiff) / 0.26 + (ball.vy < -2.2 ? 0.28 : 0));
+            signedTiming = ball.vy > 0.6 ? -Math.abs(heightDiff) : Math.abs(heightDiff);
+          }
           const signedEdge = ball.x - playerPaddle.x;
-          const signedTiming = ball.vy > 0.6 ? -Math.abs(heightDiff) : Math.abs(heightDiff);
-          handlePlayerHitBall(edgeRatio, timingRatio, signedEdge, signedTiming);
+          handlePlayerHitBall(edgeRatio, timingRatio, signedEdge, signedTiming, isTouchControl);
           return false;
         }
       }
@@ -3121,8 +2985,10 @@
       playerPaddle.y += (playerPaddle.targetY - playerPaddle.y) * lerpP;
       if (playerPaddle.swingTimer > 0) playerPaddle.swingTimer = Math.max(0, playerPaddle.swingTimer - dt);
 
-      // 更新動物對手移動與動畫（含真實反應延遲與移動速度上限，打太遠會追不到！）
+      // 更新動物對手移動與動畫（含真實反應延遲、移動速度上限與比分差 DDA）
       const cfg = DIFFICULTY_CONFIG[state.difficulty];
+      const dda = getDynamicDifficultyModifiers();
+      const effAiSpeed = cfg.aiSpeed * dda.aiSpeedMul;
       if (state.ballState === 'in_play' && ball.vz < 0) {
         if (aiPlayer.reactTimer > 0) {
           aiPlayer.reactTimer = Math.max(0, aiPlayer.reactTimer - dt);
@@ -3134,14 +3000,14 @@
           aiPlayer.targetY = Math.max(TABLE.HEIGHT + 0.12, Math.min(TABLE.HEIGHT + 0.55, ball.y));
         }
         const dxAI = aiPlayer.targetX - aiPlayer.x;
-        const stepAI = cfg.aiSpeed * dt;
+        const stepAI = effAiSpeed * dt;
         aiPlayer.x += Math.abs(dxAI) > stepAI ? Math.sign(dxAI) * stepAI : dxAI;
         aiPlayer.bobPhase += dt * (7 + Math.abs(dxAI) * 10);
       } else {
         aiPlayer.targetX = 0;
         aiPlayer.targetY = TABLE.HEIGHT + 0.24;
         const dxAI = aiPlayer.targetX - aiPlayer.x;
-        const recoverStep = cfg.aiSpeed * 0.20 * dt;
+        const recoverStep = effAiSpeed * 0.20 * dt;
         aiPlayer.x += Math.abs(dxAI) > recoverStep ? Math.sign(dxAI) * recoverStep : dxAI;
         aiPlayer.bobPhase += dt * (5 + Math.abs(dxAI) * 6);
       }
@@ -3176,19 +3042,33 @@
           ball.y = playerPaddle.y + 0.04;
           ball.z = playerPaddle.z - 0.10;
           // 觸控模式只在點一下時發球；鏡頭模式必須真的偵測到手掌（非背景動態 motion）並做出明確揮拍動作才發球！
-          if (state.inputMode === 'camera' && controller.trackingSource === 'hand' && controller.handVisible) {
-            const handSpeed = Math.hypot(controller.velX, controller.velY);
-            if (handSpeed > 1.9) {
-              state.handServeSwingSec = (state.handServeSwingSec || 0) + dt;
-              if (state.handServeSwingSec >= 0.05) {
+          if (state.inputMode === 'camera') {
+            const promptText = document.getElementById('serve-prompt-text');
+            if (controller.trackingSource === 'hand' && controller.handVisible) {
+              if (state.cameraServeNoHandSec >= 5.0 && promptText) {
+                promptText.textContent = '對著鏡頭舉手揮拍，或點一下畫面發球！';
+              }
+              state.cameraServeNoHandSec = 0;
+              const handSpeed = Math.hypot(controller.velX, controller.velY);
+              if (handSpeed > 1.9) {
+                state.handServeSwingSec = (state.handServeSwingSec || 0) + dt;
+                if (state.handServeSwingSec >= 0.05) {
+                  state.handServeSwingSec = 0;
+                  executePlayerServe();
+                }
+              } else {
                 state.handServeSwingSec = 0;
-                executePlayerServe();
               }
             } else {
               state.handServeSwingSec = 0;
+              state.cameraServeNoHandSec = (state.cameraServeNoHandSec || 0) + dt;
+              if (state.cameraServeNoHandSec >= 5.0 && promptText && promptText.textContent !== '認不到手，點一下畫面也可以發球') {
+                promptText.textContent = '認不到手，點一下畫面也可以發球';
+              }
             }
           } else {
             state.handServeSwingSec = 0;
+            state.cameraServeNoHandSec = 0;
           }
         } else {
           state.handServeSwingSec = 0;
@@ -3360,6 +3240,8 @@
       state.aiMood = 'normal';
       controller.filterX.reset();
       controller.filterY.reset();
+      controller.lastPointerMoveAt = 0;
+      resetDefaultPaddlePosition();
 
       document.getElementById('gameover-box').classList.add('hidden');
       document.getElementById('resume-box').classList.add('hidden');
@@ -3441,19 +3323,27 @@
     }
 
     const ICON_SFX_ON = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
-    const ICON_SFX_OFF = '<svg class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+    const ICON_SFX_OFF = '<svg class="w-4 h-4" style="color: var(--pp-coral);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
     const ICON_BGM_ON = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
-    const ICON_BGM_OFF = '<svg class="w-4 h-4 text-rose-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
+    const ICON_BGM_OFF = '<svg class="w-4 h-4" style="color: var(--pp-coral);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
+
+    function syncAudioToggleIcons() {
+      const bgmIcon = document.getElementById('bgm-btn-icon');
+      if (bgmIcon) bgmIcon.innerHTML = state.bgmMuted ? ICON_BGM_OFF : ICON_BGM_ON;
+      const sfxIcon = document.getElementById('mute-btn-icon');
+      if (sfxIcon) sfxIcon.innerHTML = state.muted ? ICON_SFX_OFF : ICON_SFX_ON;
+    }
+    syncAudioToggleIcons();
 
     const bgmBtn = document.getElementById('bgm-btn');
     if (bgmBtn) {
       bgmBtn.addEventListener('click', () => {
         sfx.unlock();
         state.bgmMuted = !state.bgmMuted;
+        try { localStorage.setItem('pingpong_bgm_muted', state.bgmMuted ? '1' : '0'); } catch (_) {}
         if (!state.bgmMuted && !sfx.bgmPlaying) sfx.startBgm();
         sfx.syncVolumes();
-        const iconEl = document.getElementById('bgm-btn-icon');
-        if (iconEl) iconEl.innerHTML = state.bgmMuted ? ICON_BGM_OFF : ICON_BGM_ON;
+        syncAudioToggleIcons();
         showBanner(state.bgmMuted ? '已關閉背景音樂' : '已開啟背景音樂', 850);
         closeMobileHudMenu();
       });
@@ -3462,9 +3352,9 @@
     document.getElementById('mute-btn').addEventListener('click', () => {
       sfx.unlock();
       state.muted = !state.muted;
+      try { localStorage.setItem('pingpong_sfx_muted', state.muted ? '1' : '0'); } catch (_) {}
       sfx.syncVolumes();
-      const iconEl = document.getElementById('mute-btn-icon');
-      if (iconEl) iconEl.innerHTML = state.muted ? ICON_SFX_OFF : ICON_SFX_ON;
+      syncAudioToggleIcons();
       showBanner(state.muted ? '已關閉音效' : '已開啟音效', 850);
       closeMobileHudMenu();
     });
