@@ -276,18 +276,18 @@
       opacity: 0.72;
     }
 
-    /* Interactive Fluffy Cut-Paper Cloud (centered in open sky; tap -> sparkle rain -> 8s rainbow!) */
+    /* Interactive Fluffy Cut-Paper Cloud (2-layer AI matte cardstock WebP; tap -> sparkle rain -> 8s rainbow!) */
     .garden-cloud-prop {
       position: absolute;
-      left: 492px;
-      top: 50px;
-      width: 210px;
-      height: 118px;
+      left: 486px;
+      top: 48px;
+      width: 214px;
+      height: 122px;
       z-index: 8;
       cursor: pointer;
       touch-action: none;
       transform-origin: center center;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 3s ease;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 3s ease, opacity 3s ease;
     }
     /* Generous touch target bigger than the cloud graphic! */
     .garden-cloud-prop::after {
@@ -295,32 +295,36 @@
       position: absolute;
       inset: -24px;
     }
-    .garden-cloud-prop svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
+    .prop-paper-img {
+      position: absolute;
       pointer-events: none;
+      -webkit-user-drag: none;
+      user-select: none;
+      filter: drop-shadow(3px 4px 5px rgba(74, 59, 92, 0.15));
     }
-    .garden-cloud-prop .cloud-puff-back {
-      fill: var(--paper-cream);
-      transition: fill 3s ease;
+    .cloud-layer-back {
+      left: 0;
+      top: 0;
+      width: 204px;
+      height: 204px;
+      top: -40px;
+      left: 4px;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .garden-cloud-prop .cloud-puff-front {
-      fill: var(--paper-cream);
-      transition: fill 3s ease;
+    .cloud-layer-front {
+      left: 28px;
+      top: -12px;
+      width: 158px;
+      height: 158px;
+      transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.45s ease;
     }
     .garden-stage.is-night .garden-cloud-prop {
-      opacity: 0.62;
+      filter: brightness(0.32) sepia(0.38) hue-rotate(196deg) saturate(1.45);
+      opacity: 0.78;
     }
-    .garden-stage.is-night .garden-cloud-prop .cloud-puff-back {
-      fill: var(--plum-ink);
-    }
-    .garden-stage.is-night .garden-cloud-prop .cloud-puff-front {
-      fill: var(--lilac);
-    }
-    .garden-cloud-prop.is-raining .cloud-puff-front {
-      fill: var(--sky-day);
-      transition: fill 0.45s ease;
+    .garden-cloud-prop.is-raining .cloud-layer-front {
+      transform: translateY(4px) scale(1.04, 0.94);
+      filter: drop-shadow(3px 4px 5px rgba(74, 59, 92, 0.16)) brightness(0.92) sepia(0.18) hue-rotate(175deg) saturate(1.35);
     }
     @keyframes cloudBounce {
       0%   { transform: scale(1) translateY(0); }
@@ -330,6 +334,9 @@
     }
     .garden-cloud-prop.is-bouncing {
       animation: cloudBounce 0.55s ease;
+    }
+    .garden-cloud-prop.is-bouncing .cloud-layer-front {
+      transform: translateY(7px) scale(1.06, 0.92);
     }
 
     /* Raindrop shower container */
@@ -362,13 +369,13 @@
       100% { transform: translate3d(-46px, 470px, 0) rotate(12deg) scale(1); opacity: 0; }
     }
 
-    /* Interactive Top-Right Sun <-> Moon Toggle (3s smooth Day <-> Night!) */
+    /* Interactive Top-Right Sun <-> Moon Toggle (2-layer AI matte cardstock WebP; 3s smooth Day <-> Night!) */
     .garden-celestial-prop {
       position: absolute;
-      right: 30px;
-      top: 22px;
-      width: 112px;
-      height: 112px;
+      right: 28px;
+      top: 20px;
+      width: 118px;
+      height: 118px;
       z-index: 38;
       cursor: pointer;
       touch-action: none;
@@ -403,52 +410,129 @@
       opacity: 1;
       transform: rotate(0deg) scale(1);
     }
+    @keyframes sunSlowSpin {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .sun-layer-rays {
+      inset: 0;
+      width: 118px;
+      height: 118px;
+      animation: sunSlowSpin 48s linear infinite;
+    }
+    .sun-layer-core {
+      left: 22px;
+      top: 22px;
+      width: 74px;
+      height: 74px;
+    }
+    .moon-glow-aura {
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 224, 138, 0.32) 0%, rgba(255, 224, 138, 0.08) 54%, transparent 74%);
+      pointer-events: none;
+    }
+    .moon-layer-base {
+      left: 8px;
+      top: 8px;
+      width: 102px;
+      height: 102px;
+      filter: drop-shadow(3px 4px 8px rgba(44, 46, 90, 0.28));
+    }
+    .moon-layer-stars {
+      left: 8px;
+      top: 4px;
+      width: 104px;
+      height: 104px;
+      animation: skyStarTwinkle 3.2s ease-in-out infinite;
+    }
 
-    /* Interactive Layered Cut-Paper Apple Tree (mid-right hill, cleanly above Easel!) */
+    /* Interactive Layered Cut-Paper Apple Tree (3 cardstock layers + 4 apple cutouts; mid-right hill cleanly above Easel!) */
     .garden-tree-prop {
       position: absolute;
-      left: 822px;
-      top: 210px;
-      width: 266px;
-      height: 368px;
+      left: 818px;
+      top: 204px;
+      width: 274px;
+      height: 374px;
       z-index: 12;
       cursor: pointer;
       touch-action: none;
       transform-origin: 50% 92%;
+      transition: filter 3s ease;
     }
     .garden-tree-prop::after {
       content: "";
       position: absolute;
       inset: -20px;
     }
-    .garden-tree-prop svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
+    .tree-ground-shadow {
+      position: absolute;
+      left: 62px;
+      bottom: 8px;
+      width: 150px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(74, 59, 92, 0.14);
       pointer-events: none;
     }
-    .garden-tree-prop .tree-trunk { fill: var(--apricot); transition: fill 3s ease; }
-    .garden-tree-prop .tree-bark  { fill: var(--plum-ink); opacity: 0.24; transition: opacity 3s ease; }
-    .garden-tree-prop .tree-leaf-back  { fill: var(--meadow-deep); transition: fill 3s ease; }
-    .garden-tree-prop .tree-leaf-mid   { fill: var(--meadow); transition: fill 3s ease; }
-    .garden-tree-prop .tree-leaf-front { fill: var(--hill-far); transition: fill 3s ease; }
-    .garden-tree-prop .tree-apple      { fill: var(--petal-coral); transition: fill 3s ease; }
-
-    .garden-stage.is-night .garden-tree-prop .tree-trunk      { fill: var(--plum-ink); }
-    .garden-stage.is-night .garden-tree-prop .tree-leaf-back  { fill: var(--sky-night); }
-    .garden-stage.is-night .garden-tree-prop .tree-leaf-mid   { fill: var(--meadow-deep); }
-    .garden-stage.is-night .garden-tree-prop .tree-leaf-front { fill: var(--meadow); opacity: 0.26; }
-    .garden-stage.is-night .garden-tree-prop .tree-apple      { fill: var(--apricot); }
+    .tree-layer-trunk {
+      left: 52px;
+      top: 154px;
+      width: 170px;
+      height: 214px;
+      object-fit: contain;
+      transform-origin: 50% 95%;
+    }
+    .tree-layer-back {
+      left: 8px;
+      top: 4px;
+      width: 258px;
+      height: 258px;
+      transform-origin: 50% 78%;
+    }
+    .tree-layer-front {
+      left: 28px;
+      top: 26px;
+      width: 222px;
+      height: 222px;
+      transform-origin: 50% 78%;
+    }
+    .tree-layer-apple {
+      width: 40px;
+      height: 40px;
+      transform-origin: 50% 15%;
+    }
+    .garden-stage.is-night .garden-tree-prop {
+      filter: brightness(0.58) saturate(0.76) hue-rotate(18deg);
+    }
 
     @keyframes treeShake {
       0%   { transform: rotate(0deg) scale(1); }
-      20%  { transform: rotate(-3.5deg) scale(1.02, 0.98); }
-      45%  { transform: rotate(3.2deg) scale(0.99, 1.02); }
-      70%  { transform: rotate(-2deg) scale(1.01, 0.99); }
+      20%  { transform: rotate(-3.2deg) scale(1.02, 0.98); }
+      45%  { transform: rotate(2.8deg) scale(0.99, 1.02); }
+      70%  { transform: rotate(-1.8deg) scale(1.01, 0.99); }
       100% { transform: rotate(0deg) scale(1); }
+    }
+    @keyframes canopyFrontBounce {
+      0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+      30%  { transform: translate(-5px, -3px) rotate(-3.5deg) scale(1.04, 0.97); }
+      62%  { transform: translate(4px, 2px) rotate(3deg) scale(0.98, 1.03); }
+      100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    }
+    @keyframes appleJiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-14deg) translateY(2px); }
+      60% { transform: rotate(12deg) translateY(-1px); }
     }
     .garden-tree-prop.is-shaking {
       animation: treeShake 0.55s ease;
+    }
+    .garden-tree-prop.is-shaking .tree-layer-front {
+      animation: canopyFrontBounce 0.6s ease;
+    }
+    .garden-tree-prop.is-shaking .tree-layer-apple {
+      animation: appleJiggle 0.52s ease;
     }
 
     /* Dropped Apples on Grass (max 2 simultaneously!) */
@@ -460,61 +544,96 @@
     }
     .garden-apple {
       position: absolute;
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
       transform-origin: center center;
       pointer-events: none;
       will-change: transform, opacity;
+      transition: filter 3s ease;
     }
-    .garden-apple svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
+    .garden-stage.is-night .garden-apple {
+      filter: brightness(0.60) saturate(0.78) hue-rotate(16deg);
+    }
+    .garden-apple-shadow {
+      position: absolute;
+      left: 9px;
+      bottom: 0px;
+      width: 32px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(74, 59, 92, 0.16);
+    }
+    .garden-apple img {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      left: 2px;
+      top: 0px;
+      display: block;
+      filter: drop-shadow(2px 3px 4px rgba(74, 59, 92, 0.14));
     }
 
-    /* Three Interactive Cut-Paper Flower Bushes */
+    /* Three Interactive Cut-Paper Flower Bushes (2 cardstock leaf layers + 3 paper flowers!) */
     .garden-flower-bush {
       position: absolute;
-      width: 138px;
-      height: 110px;
+      width: 150px;
+      height: 118px;
       z-index: 14;
       cursor: pointer;
       touch-action: none;
       transform-origin: center bottom;
+      transition: filter 3s ease;
     }
     .garden-flower-bush::after {
       content: "";
       position: absolute;
       inset: -24px;
     }
-    .garden-flower-bush svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      pointer-events: none;
+    .bush-layer-back {
+      left: -4px;
+      top: -8px;
+      width: 158px;
+      height: 158px;
+      transform-origin: 50% 75%;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .bush-leaf-back  { fill: var(--meadow-deep); transition: fill 3s ease; }
-    .bush-leaf-front { fill: var(--meadow); transition: fill 3s ease; }
-    .garden-stage.is-night .bush-leaf-back  { fill: var(--sky-night); }
-    .garden-stage.is-night .bush-leaf-front { fill: var(--meadow-deep); }
-
-    .flower-bloom {
-      transform-box: fill-box;
-      transform-origin: center;
-      transform: scale(0.54);
+    .bush-layer-front {
+      left: 6px;
+      top: 2px;
+      width: 138px;
+      height: 138px;
+      transform-origin: 50% 80%;
       transition: transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+    /* Uniform night dimming & cool moonlit shift matching bg_garden_day night tint (ZERO dark-blue outlines!) */
+    .garden-stage.is-night .garden-flower-bush {
+      filter: brightness(0.60) saturate(0.78) hue-rotate(16deg);
+    }
+
+    .flower-bloom {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      transform-origin: center center;
+      transform: scale(0.56) rotate(-14deg);
+      transition: transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .flower-bloom:nth-of-type(4) { transition-delay: 0.05s; }
+    .flower-bloom:nth-of-type(5) { transition-delay: 0.10s; }
     .garden-flower-bush.is-bloomed .flower-bloom {
-      transform: scale(1.12);
+      transform: scale(1.12) rotate(8deg);
     }
     @keyframes bushPop {
       0%   { transform: scale(1); }
-      40%  { transform: scale(1.12, 0.90); }
+      40%  { transform: scale(1.11, 0.90); }
       75%  { transform: scale(0.96, 1.06); }
       100% { transform: scale(1); }
     }
     .garden-flower-bush.is-popping {
       animation: bushPop 0.45s ease;
+    }
+    .garden-flower-bush.is-popping .bush-layer-front {
+      transform: scale(1.08, 0.92) translateY(3px);
     }
 
     /* Floating Cut-Paper Flower Petals */
@@ -877,6 +996,10 @@
     .char-canvas-host svg [data-region] {
       cursor: pointer;
     }
+    .char-canvas-host svg .layer-detail,
+    .char-canvas-host svg .layer-detail * {
+      pointer-events: none;
+    }
 
     .fill-sparkle-fx {
       position: absolute;
@@ -1094,132 +1217,61 @@
             <path d="M 190 390 A 260 230 0 0 1 710 390" stroke="#C7B6E6" stroke-width="26" stroke-linecap="round"/>
           </svg>
 
-          <!-- Interactive Fluffy Cloud (tap -> sparkle rain -> 8s rainbow!) -->
+          <!-- Interactive Fluffy Cloud (2-layer cut-paper WebP; tap -> sparkle rain -> 8s rainbow!) -->
           <div id="prop-cloud" class="garden-cloud-prop" role="button" aria-label="點雲朵下雨出彩虹">
-            <svg viewBox="0 0 220 120" fill="none">
-              <g style="filter: drop-shadow(4px 4px 8px rgba(74,59,92,0.15));">
-                <path class="cloud-puff-back" d="M 48 92 C 26 92, 16 74, 28 58 C 28 38, 48 26, 68 32 C 80 12, 114 8, 134 24 C 154 18, 180 30, 182 52 C 202 58, 202 88, 178 92 Z"/>
-                <path class="cloud-puff-front" d="M 60 98 C 42 98, 34 84, 44 72 C 48 56, 66 48, 82 54 C 94 38, 122 38, 136 52 C 154 48, 172 60, 170 76 C 184 82, 180 98, 162 98 Z" opacity="0.92"/>
-              </g>
-            </svg>
+            <img class="prop-paper-img cloud-layer-back" src="assets/unicorn_garden/prop_cloud_back.webp" alt="" draggable="false" />
+            <img class="prop-paper-img cloud-layer-front" src="assets/unicorn_garden/prop_cloud_front.webp" alt="" draggable="false" />
           </div>
           <div id="garden-rain-layer" aria-hidden="true"></div>
 
-          <!-- Interactive Top-Right Sun <-> Moon (3s smooth Day <-> Night!) -->
+          <!-- Interactive Top-Right Sun <-> Moon (2-layer cut-paper WebP; 3s smooth Day <-> Night!) -->
           <div id="prop-celestial" class="garden-celestial-prop" role="button" aria-label="切換白天與夜晚">
-            <svg class="celestial-sun" viewBox="0 0 120 120" fill="none">
-              <g style="filter: drop-shadow(4px 4px 8px rgba(74,59,92,0.15));">
-                <polygon points="60,4 68,22 86,11 84,30 105,28 94,45 114,52 96,63 111,78 91,79 98,98 79,90 77,111 63,97 53,115 47,96 30,108 34,88 14,91 25,74 6,68 23,57 9,42 29,41 22,22 41,30 43,9 57,23" fill="#FFE08A"/>
-                <circle cx="60" cy="60" r="32" fill="#FFE08A"/>
-                <circle cx="56" cy="56" r="24" fill="#F4B183" opacity="0.32"/>
-              </g>
-            </svg>
-            <svg class="celestial-moon" viewBox="0 0 120 120" fill="none">
-              <circle cx="60" cy="60" r="52" fill="#FFE08A" opacity="0.18"/>
-              <g style="filter: drop-shadow(4px 4px 8px rgba(44,46,90,0.28));">
-                <path d="M 74 20 C 48 22, 30 44, 34 70 C 38 92, 60 106, 84 98 C 66 96, 54 80, 56 60 C 58 42, 64 28, 74 20 Z" fill="#FFE08A"/>
-                <polygon points="88,30 91,37 98,38 92.5,42.5 94,49.5 88,45.8 82,49.5 83.5,42.5 78,38 85,37" fill="#FFE08A"/>
-                <circle cx="96" cy="64" r="3.5" fill="#FBF4E6" opacity="0.9"/>
-              </g>
-            </svg>
+            <div class="celestial-sun">
+              <img class="prop-paper-img sun-layer-rays" src="assets/unicorn_garden/prop_sun_rays.webp" alt="" draggable="false" />
+              <img class="prop-paper-img sun-layer-core" src="assets/unicorn_garden/prop_sun_core.webp" alt="" draggable="false" />
+            </div>
+            <div class="celestial-moon">
+              <div class="moon-glow-aura"></div>
+              <img class="prop-paper-img moon-layer-base" src="assets/unicorn_garden/prop_moon_base.webp" alt="" draggable="false" />
+              <img class="prop-paper-img moon-layer-stars" src="assets/unicorn_garden/prop_moon_stars.webp" alt="" draggable="false" />
+            </div>
           </div>
 
-          <!-- Interactive Layered Cut-Paper Apple Tree (tap -> drop apple, max 2!) -->
+          <!-- Interactive Layered Cut-Paper Apple Tree (3 cardstock layers + 4 separate paper apple cutouts!) -->
           <div id="prop-apple-tree" class="garden-tree-prop" role="button" aria-label="點蘋果樹掉蘋果">
-            <svg viewBox="0 0 266 368" fill="none">
-              <g style="filter: drop-shadow(4px 4px 8px rgba(74,59,92,0.16));">
-                <!-- Soft ground shadow -->
-                <ellipse cx="134" cy="350" rx="74" ry="14" fill="rgba(74,59,92,0.14)"/>
-                <!-- Trunk & branches -->
-                <path class="tree-trunk" d="M 114 218 C 116 266, 108 318, 96 348 L 172 348 C 160 318, 152 266, 154 218 Z"/>
-                <path class="tree-bark" d="M 122 228 C 122 268, 118 308, 112 346 L 132 346 C 134 308, 134 268, 134 228 Z"/>
-                <path class="tree-trunk" d="M 126 244 L 84 198 L 96 188 L 134 224 Z"/>
-                <path class="tree-trunk" d="M 142 238 L 188 194 L 176 184 L 134 220 Z"/>
-                <!-- Back foliage layer -->
-                <circle class="tree-leaf-back" cx="84"  cy="152" r="64"/>
-                <circle class="tree-leaf-back" cx="186" cy="156" r="62"/>
-                <circle class="tree-leaf-back" cx="136" cy="96"  r="72"/>
-                <!-- Middle foliage layer -->
-                <circle class="tree-leaf-mid" cx="102" cy="144" r="56"/>
-                <circle class="tree-leaf-mid" cx="168" cy="146" r="54"/>
-                <circle class="tree-leaf-mid" cx="134" cy="106" r="58"/>
-                <!-- Top-left sunlit highlight puff -->
-                <circle class="tree-leaf-front" cx="108" cy="96" r="36" opacity="0.65"/>
-                <circle class="tree-leaf-front" cx="166" cy="128" r="28" opacity="0.45"/>
-                <!-- Plump cut-paper apples nestled in tree -->
-                <g class="tree-apple-item">
-                  <circle class="tree-apple" cx="84" cy="154" r="15"/>
-                  <ellipse cx="90" cy="138" rx="6" ry="3.5" transform="rotate(-24 90 138)" fill="#5F9A6B"/>
-                </g>
-                <g class="tree-apple-item">
-                  <circle class="tree-apple" cx="144" cy="116" r="16"/>
-                  <ellipse cx="151" cy="99" rx="6" ry="3.5" transform="rotate(-20 151 99)" fill="#5F9A6B"/>
-                </g>
-                <g class="tree-apple-item">
-                  <circle class="tree-apple" cx="184" cy="162" r="15"/>
-                  <ellipse cx="190" cy="146" rx="6" ry="3.5" transform="rotate(-22 190 146)" fill="#5F9A6B"/>
-                </g>
-                <g class="tree-apple-item">
-                  <circle class="tree-apple" cx="122" cy="176" r="14"/>
-                  <ellipse cx="128" cy="161" rx="5.5" ry="3.2" transform="rotate(-18 128 161)" fill="#5F9A6B"/>
-                </g>
-              </g>
-            </svg>
+            <div class="tree-ground-shadow"></div>
+            <img class="prop-paper-img tree-layer-trunk" src="assets/unicorn_garden/prop_tree_trunk.webp" alt="" draggable="false" />
+            <img class="prop-paper-img tree-layer-back" src="assets/unicorn_garden/prop_tree_canopy_back.webp" alt="" draggable="false" />
+            <img class="prop-paper-img tree-layer-front" src="assets/unicorn_garden/prop_tree_canopy_front.webp" alt="" draggable="false" />
+            <img class="prop-paper-img tree-layer-apple" src="assets/unicorn_garden/prop_apple.webp" alt="" draggable="false" style="left: 68px; top: 132px;" />
+            <img class="prop-paper-img tree-layer-apple" src="assets/unicorn_garden/prop_apple.webp" alt="" draggable="false" style="left: 126px; top: 82px;" />
+            <img class="prop-paper-img tree-layer-apple" src="assets/unicorn_garden/prop_apple.webp" alt="" draggable="false" style="left: 168px; top: 136px;" />
+            <img class="prop-paper-img tree-layer-apple" src="assets/unicorn_garden/prop_apple.webp" alt="" draggable="false" style="left: 112px; top: 158px; width: 36px; height: 36px;" />
           </div>
 
-          <!-- Three Interactive Cut-Paper Flower Bushes (tap -> pop bloom + petals + call butterfly!) -->
-          <div id="prop-flower-0" class="garden-flower-bush" data-bush="0" style="left: 72px; top: 534px;" role="button" aria-label="點花叢開花">
-            <svg viewBox="0 0 140 112" fill="none">
-              <g style="filter: drop-shadow(4px 4px 8px rgba(74,59,92,0.15));">
-                <path class="bush-leaf-back" d="M 16 96 C 12 66, 36 46, 56 58 C 66 36, 98 38, 104 60 C 122 52, 134 72, 126 96 Z"/>
-                <path class="bush-leaf-front" d="M 28 100 C 26 78, 46 64, 62 72 C 74 54, 100 58, 104 76 C 118 72, 124 86, 118 100 Z"/>
-                <g class="flower-bloom">
-                  <circle cx="42" cy="64" r="10" fill="#F2928A"/><circle cx="52" cy="54" r="10" fill="#F2928A"/><circle cx="62" cy="64" r="10" fill="#F2928A"/><circle cx="52" cy="74" r="10" fill="#F2928A"/><circle cx="52" cy="64" r="7" fill="#FFE08A"/>
-                </g>
-                <g class="flower-bloom">
-                  <circle cx="88" cy="54" r="9" fill="#C7B6E6"/><circle cx="98" cy="46" r="9" fill="#C7B6E6"/><circle cx="106" cy="54" r="9" fill="#C7B6E6"/><circle cx="98" cy="62" r="9" fill="#C7B6E6"/><circle cx="97" cy="54" r="6" fill="#FFE08A"/>
-                </g>
-                <g class="flower-bloom">
-                  <circle cx="78" cy="80" r="8" fill="#F4B183"/><circle cx="86" cy="74" r="8" fill="#F4B183"/><circle cx="94" cy="80" r="8" fill="#F4B183"/><circle cx="86" cy="88" r="8" fill="#F4B183"/><circle cx="86" cy="80" r="5.5" fill="#FBF4E6"/>
-                </g>
-              </g>
-            </svg>
+          <!-- Three Interactive Cut-Paper Flower Bushes (2 cardstock leaf layers + 3 blooming paper flower layers!) -->
+          <div id="prop-flower-0" class="garden-flower-bush" data-bush="0" style="left: 66px; top: 530px;" role="button" aria-label="點花叢開花">
+            <img class="prop-paper-img bush-layer-back" src="assets/unicorn_garden/prop_bush_back.webp" alt="" draggable="false" />
+            <img class="prop-paper-img bush-layer-front" src="assets/unicorn_garden/prop_bush_front.webp" alt="" draggable="false" />
+            <img class="prop-paper-img flower-bloom" src="assets/unicorn_garden/prop_flower_coral.webp" alt="" draggable="false" style="left: 26px; top: 44px; width: 42px; height: 42px;" />
+            <img class="prop-paper-img flower-bloom" src="assets/unicorn_garden/prop_flower_lilac.webp" alt="" draggable="false" style="left: 74px; top: 34px; width: 38px; height: 38px;" />
+            <img class="prop-paper-img flower-bloom" src="assets/unicorn_garden/prop_flower_apricot.webp" alt="" draggable="false" style="left: 64px; top: 66px; width: 34px; height: 34px;" />
           </div>
 
-          <div id="prop-flower-1" class="garden-flower-bush" data-bush="1" style="left: 356px; top: 458px;" role="button" aria-label="點花叢開花">
-            <svg viewBox="0 0 140 112" fill="none">
-              <g style="filter: drop-shadow(4px 4px 8px rgba(74,59,92,0.15));">
-                <path class="bush-leaf-back" d="M 18 96 C 14 68, 38 48, 58 60 C 68 38, 98 40, 104 60 C 122 54, 134 74, 124 96 Z"/>
-                <path class="bush-leaf-front" d="M 30 100 C 28 78, 48 66, 64 74 C 76 56, 100 60, 104 78 C 118 74, 122 86, 116 100 Z"/>
-                <g class="flower-bloom">
-                  <circle cx="46" cy="60" r="9.5" fill="#C7B6E6"/><circle cx="56" cy="50" r="9.5" fill="#C7B6E6"/><circle cx="66" cy="60" r="9.5" fill="#C7B6E6"/><circle cx="56" cy="70" r="9.5" fill="#C7B6E6"/><circle cx="56" cy="60" r="6.5" fill="#FFE08A"/>
-                </g>
-                <g class="flower-bloom">
-                  <circle cx="86" cy="58" r="9" fill="#FFE08A"/><circle cx="96" cy="50" r="9" fill="#FFE08A"/><circle cx="104" cy="58" r="9" fill="#FFE08A"/><circle cx="96" cy="66" r="9" fill="#FFE08A"/><circle cx="95" cy="58" r="6" fill="#F2928A"/>
-                </g>
-                <g class="flower-bloom">
-                  <circle cx="72" cy="80" r="8" fill="#F2928A"/><circle cx="80" cy="74" r="8" fill="#F2928A"/><circle cx="88" cy="80" r="8" fill="#F2928A"/><circle cx="80" cy="88" r="8" fill="#F2928A"/><circle cx="80" cy="80" r="5" fill="#FBF4E6"/>
-                </g>
-              </g>
-            </svg>
+          <div id="prop-flower-1" class="garden-flower-bush" data-bush="1" style="left: 350px; top: 454px;" role="button" aria-label="點花叢開花">
+            <img class="prop-paper-img bush-layer-back" src="assets/unicorn_garden/prop_bush_back.webp" alt="" draggable="false" />
+            <img class="prop-paper-img bush-layer-front" src="assets/unicorn_garden/prop_bush_front.webp" alt="" draggable="false" />
+            <img class="prop-paper-img flower-bloom" src="assets/unicorn_garden/prop_flower_lilac.webp" alt="" draggable="false" style="left: 28px; top: 40px; width: 40px; height: 40px;" />
+            <img class="prop-paper-img flower-bloom" src="assets/unicorn_garden/prop_flower_apricot.webp" alt="" draggable="false" style="left: 76px; top: 38px; width: 38px; height: 38px;" />
+            <img class="prop-paper-img flower-bloom" src="assets/unicorn_garden/prop_flower_coral.webp" alt="" draggable="false" style="left: 58px; top: 66px; width: 36px; height: 36px;" />
           </div>
 
-          <div id="prop-flower-2" class="garden-flower-bush" data-bush="2" style="left: 1004px; top: 534px;" role="button" aria-label="點花叢開花">
-            <svg viewBox="0 0 140 112" fill="none">
-              <g style="filter: drop-shadow(4px 4px 8px rgba(74,59,92,0.15));">
-                <path class="bush-leaf-back" d="M 16 96 C 12 66, 36 46, 56 58 C 66 36, 98 38, 104 60 C 122 52, 134 72, 126 96 Z"/>
-                <path class="bush-leaf-front" d="M 28 100 C 26 78, 46 64, 62 72 C 74 54, 100 58, 104 76 C 118 72, 124 86, 118 100 Z"/>
-                <g class="flower-bloom">
-                  <circle cx="44" cy="62" r="9.5" fill="#F4B183"/><circle cx="54" cy="52" r="9.5" fill="#F4B183"/><circle cx="64" cy="62" r="9.5" fill="#F4B183"/><circle cx="54" cy="72" r="9.5" fill="#F4B183"/><circle cx="54" cy="62" r="6.5" fill="#FBF4E6"/>
-                </g>
-                <g class="flower-bloom">
-                  <circle cx="86" cy="54" r="9.5" fill="#F2928A"/><circle cx="96" cy="44" r="9.5" fill="#F2928A"/><circle cx="106" cy="54" r="9.5" fill="#F2928A"/><circle cx="96" cy="64" r="9.5" fill="#F2928A"/><circle cx="96" cy="54" r="6.5" fill="#FFE08A"/>
-                </g>
-                <g class="flower-bloom">
-                  <circle cx="76" cy="80" r="8" fill="#C7B6E6"/><circle cx="84" cy="74" r="8" fill="#C7B6E6"/><circle cx="92" cy="80" r="8" fill="#C7B6E6"/><circle cx="84" cy="88" r="8" fill="#C7B6E6"/><circle cx="84" cy="80" r="5" fill="#FFE08A"/>
-                </g>
-              </g>
-            </svg>
+          <div id="prop-flower-2" class="garden-flower-bush" data-bush="2" style="left: 998px; top: 530px;" role="button" aria-label="點花叢開花">
+            <img class="prop-paper-img bush-layer-back" src="assets/unicorn_garden/prop_bush_back.webp" alt="" draggable="false" />
+            <img class="prop-paper-img bush-layer-front" src="assets/unicorn_garden/prop_bush_front.webp" alt="" draggable="false" />
+            <img class="prop-paper-img flower-bloom" src="assets/unicorn_garden/prop_flower_apricot.webp" alt="" draggable="false" style="left: 26px; top: 44px; width: 40px; height: 40px;" />
+            <img class="prop-paper-img flower-bloom" src="assets/unicorn_garden/prop_flower_coral.webp" alt="" draggable="false" style="left: 74px; top: 34px; width: 40px; height: 40px;" />
+            <img class="prop-paper-img flower-bloom" src="assets/unicorn_garden/prop_flower_lilac.webp" alt="" draggable="false" style="left: 62px; top: 66px; width: 35px; height: 35px;" />
           </div>
 
           <!-- Dropped Apples Layer -->
@@ -1436,7 +1488,7 @@
         id: 'unicorn',
         file: 'assets/unicorn_garden/unicorn_rig.svg',
         featured: true,
-        regions: ['coat', 'ear-inner', 'cheek', 'horn', 'mane-1', 'mane-2', 'mane-3', 'tail-1', 'tail-2', 'tail-3', 'hoof-front', 'hoof-back'],
+        regions: ['coat', 'ear-inner', 'cheek', 'horn', 'mane-1', 'mane-2', 'tail', 'hoof-front', 'hoof-back'],
         smallRegions: ['cheek', 'ear-inner', 'horn', 'hoof-front', 'hoof-back'],
         zone: 'meadow',
         gardenW: 256,
@@ -1595,12 +1647,15 @@
       }
     }
 
-    function playVoiceSafe(key) {
+    function playVoiceSafe(key, opts = {}) {
       if (!VOICE_APPROVED) return;
       const now = performance.now();
       const last = voiceLastPlayed.get(key) || -1e9;
       if (now - last < VOICE_COOLDOWN_MS) return;
       voiceLastPlayed.set(key, now);
+      if (!opts.keepPrevious) {
+        audio.stopVoices(0.15);
+      }
       audio.playVoice(key);
     }
 
@@ -1686,6 +1741,7 @@
       rainbowTimer: 0,        // > 0 means rainbow visible (8s) & everyone looks up!
       apples: [],             // [{ id, x, y, targetX, targetY, fallT, state:'falling'|'ground'|'eating', bites:0, eaterUid:null, el }]
       appleUid: 1,
+      exitingActors: [],      // Actors waving goodbye for 0.6s then walking/flying off-screen when 11th joins!
       fireflies: [],
       boopCooldown: 0,
       raf: null,
@@ -2014,7 +2070,7 @@
       const svg = btn.querySelector('svg');
       if (svg) { svg.removeAttribute('id'); svg.classList.add('card-preview-svg'); }
       btn.addEventListener('pointerdown', (e) => {
-        if (isPalmEvent(e)) return;
+        if (state.isFlying || isPalmEvent(e)) return;
         e.preventDefault();
         audio.unlockSync();
         audio.playSfx('page_flip');
@@ -2131,32 +2187,58 @@
     }
     function findHitRegion(clientX, clientY) {
       if (!studioSvg) return null;
+
+      // 1. Direct hit on a colorable fill path -> always use it!
       const directEl = document.elementFromPoint(clientX, clientY);
       if (directEl && directEl.closest('#studio-char-svg')) {
         const reg = directEl.getAttribute('data-region');
         if (reg) return reg;
       }
+
+      // Helper: sample 12 evenly spaced points on a circle of given radius (stage px * stageScale)
+      const sampleRing = (radiusPx, samples = 12) => {
+        const r = radiusPx * stageScale;
+        const counts = new Map();
+        for (let i = 0; i < samples; i++) {
+          const ang = (i / samples) * Math.PI * 2;
+          const el = document.elementFromPoint(clientX + Math.cos(ang) * r, clientY + Math.sin(ang) * r);
+          if (el && el.closest('#studio-char-svg')) {
+            const reg = el.getAttribute('data-region');
+            if (reg) counts.set(reg, (counts.get(reg) || 0) + 1);
+          }
+        }
+        if (!counts.size) return null;
+        let bestReg = null, bestCnt = 0;
+        counts.forEach((cnt, reg) => {
+          if (cnt > bestCnt) { bestCnt = cnt; bestReg = reg; }
+        });
+        return bestReg;
+      };
+
+      // 2. When tapping a stroke line or nearby paper, sample concentric rings (8, 16, 24px * stageScale):
+      //    pick the most frequent region on the innermost ring that finds a hit!
+      for (const rad of [8, 16, 24]) {
+        const hit = sampleRing(rad, 12);
+        if (hit) return hit;
+      }
+
+      // 3. Only if nothing within 24px: 48px generous assist for naturally tiny regions (cheek, horn, hoof, nose, feet, antennae...)
       const cfg = CHAR_MAP[state.currentCharId];
       const assistRadius = 48 * stageScale;
       let bestReg = null, bestDist = assistRadius;
       for (const reg of cfg.smallRegions) {
         studioSvg.querySelectorAll(`.layer-fill path[data-region="${reg}"]`).forEach(p => {
           const r = p.getBoundingClientRect();
-          const d = Math.hypot(clientX - (r.left + r.width * 0.5), clientY - (r.top + r.height * 0.5));
+          const cx = Math.max(r.left, Math.min(clientX, r.right));
+          const cy = Math.max(r.top, Math.min(clientY, r.bottom));
+          const d = Math.hypot(clientX - cx, clientY - cy);
           if (d < bestDist) { bestDist = d; bestReg = reg; }
         });
       }
       if (bestReg) return bestReg;
-      const strokeRadius = 22 * stageScale;
-      let nearReg = null, nearDist = strokeRadius;
-      studioSvg.querySelectorAll('.layer-fill path[data-region]').forEach(p => {
-        const r = p.getBoundingClientRect();
-        const cx = Math.max(r.left, Math.min(clientX, r.right));
-        const cy = Math.max(r.top, Math.min(clientY, r.bottom));
-        const d = Math.hypot(clientX - cx, clientY - cy);
-        if (d < nearDist) { nearDist = d; nearReg = p.getAttribute('data-region'); }
-      });
-      return nearReg;
+
+      // 4. Final outer 32px ring so white paper within 30px of any character outline still paints the nearest touching region!
+      return sampleRing(32, 16);
     }
     function spawnFillSparkle(clientX, clientY) {
       const sheet = document.getElementById('paper-sheet');
@@ -2200,6 +2282,10 @@
         if (!reg) return;
         const draft = getDraft(state.currentCharId);
         if (state.tool === 'bucket') {
+          const curFill = draft.regionFills[reg];
+          const hasRegionStrokes = draft.crayonStrokes.some(s => s.region === reg);
+          const sameFill = curFill && curFill.kind === state.color.kind && curFill.value === state.color.value;
+          if (sameFill && !hasRegionStrokes) return;
           const hadAnyColor = Object.values(draft.regionFills).some(f => f.kind !== 'solid' || f.value !== '#FFFFFF');
           pushUndo();
           draft.regionFills[reg] = { kind: state.color.kind, value: state.color.value };
@@ -2212,6 +2298,10 @@
           }
           resetStudioWandHintTimer();
         } else if (state.tool === 'eraser') {
+          const curFill = draft.regionFills[reg];
+          const hasRegionStrokes = draft.crayonStrokes.some(s => s.region === reg);
+          const alreadyWhite = !curFill || (curFill.kind === 'solid' && curFill.value === '#FFFFFF');
+          if (alreadyWhite && !hasRegionStrokes) return;
           pushUndo();
           draft.regionFills[reg] = { kind: 'solid', value: '#FFFFFF' };
           draft.crayonStrokes = draft.crayonStrokes.filter(s => s.region !== reg);
@@ -2486,13 +2576,7 @@
 
       const el = document.createElement('div');
       el.className = 'garden-apple';
-      el.innerHTML = `<svg viewBox="0 0 56 56" fill="none">
-        <ellipse cx="28" cy="48" rx="16" ry="5.5" fill="rgba(74,59,92,0.16)"/>
-        <circle cx="28" cy="30" r="18" fill="#F2928A"/>
-        <circle cx="22" cy="24" r="5" fill="#FBF4E6" opacity="0.45"/>
-        <path d="M 28 13 C 29 7, 32 5, 34 5" stroke="#4A3B5C" stroke-width="3" stroke-linecap="round"/>
-        <ellipse cx="36" cy="11" rx="7" ry="4" transform="rotate(-24 36 11)" fill="#9CCB8A"/>
-      </svg>`;
+      el.innerHTML = `<div class="garden-apple-shadow"></div><img src="assets/unicorn_garden/prop_apple.webp" alt="蘋果" draggable="false" />`;
       document.getElementById('garden-apples-layer').appendChild(el);
 
       const apple = {
@@ -2760,21 +2844,25 @@
       if (m === 'happy') {
         const u = Math.min(1, a.happyElapsed / a.happyDuration);
         const arc = Math.sin(u * Math.PI);
+        const hd = -arc * 9 + lookUpDeg * 0.5;
         setBone(a, 'rig-body', -arc * 12, 0, -arc * 96);
-        setBone(a, 'rig-neck-head', -arc * 9 + lookUpDeg * 0.5);
+        setBone(a, 'rig-neck-head', hd);
+        setBone(a, 'rig-mane-2', hd * 0.8);
         setBone(a, 'rig-leg-fl', -arc * 36);
         setBone(a, 'rig-leg-fr', -arc * 28);
         setBone(a, 'rig-leg-bl', arc * 26);
         setBone(a, 'rig-leg-br', arc * 20);
-        setBone(a, 'rig-tail', arc * 22);
+        setBone(a, 'rig-tail', arc * 20);
         a.shadowScale = 1 - arc * 0.34;
         return;
       }
       if (m === 'eat' || (m === 'snack' && a.snackPhase === 'munch')) {
         const p = a.modeTimer;
         const dip = Math.sin(Math.min(1, p / 0.4) * Math.PI * 0.5);
+        const hd = 26 * dip + Math.sin(p * 12) * 5;
         setBone(a, 'rig-body', 6 * dip, 0, 10 * dip);
-        setBone(a, 'rig-neck-head', 26 * dip + Math.sin(p * 12) * 5);
+        setBone(a, 'rig-neck-head', hd);
+        setBone(a, 'rig-mane-2', hd * 0.72);
         ['fl', 'fr', 'bl', 'br'].forEach(k => setBone(a, `rig-leg-${k}`, 0));
         setBone(a, 'rig-tail', Math.sin(t * 4) * 12);
         a.shadowScale = 1;
@@ -2782,20 +2870,23 @@
       }
       if (m === 'nose_boop') {
         const lean = Math.sin(Math.min(1, a.modeTimer / 2.1) * Math.PI);
+        const hd = 14 * lean;
         setBone(a, 'rig-body', 2 * lean, 0, -Math.sin(t * 3.5) * 3);
-        setBone(a, 'rig-neck-head', 14 * lean);
+        setBone(a, 'rig-neck-head', hd);
+        setBone(a, 'rig-mane-2', hd * 0.75);
         ['fl', 'fr', 'bl', 'br'].forEach(k => setBone(a, `rig-leg-${k}`, 0));
-        setBone(a, 'rig-tail', Math.sin(t * 6) * 16);
+        setBone(a, 'rig-tail', Math.sin(t * 6) * 15);
         a.shadowScale = 1;
         return;
       }
       if (m === 'move' || (m === 'snack' && a.snackPhase === 'approach')) {
         const w = a.gaitCycle;
         const sA = Math.sin(w), sB = Math.sin(w + Math.PI);
+        const hd = Math.sin(w * 2 - 0.4) * 4.5 + lookUpDeg;
         setBone(a, 'rig-body', Math.sin(w * 2) * 2.2, 0, -Math.abs(Math.sin(w)) * 18);
-        setBone(a, 'rig-neck-head', Math.sin(w * 2 - 0.4) * 4.5 + lookUpDeg);
+        setBone(a, 'rig-neck-head', hd);
         setBone(a, 'rig-mane-1', Math.sin(w * 2 - 0.8) * 4);
-        setBone(a, 'rig-mane-2', Math.sin(w * 2 - 1.1) * 5);
+        setBone(a, 'rig-mane-2', hd * 0.75 + Math.sin(w * 2 - 1.1) * 3.5);
         setBone(a, 'rig-leg-fl', sA * 24);
         setBone(a, 'rig-leg-br', sA * 22);
         setBone(a, 'rig-leg-fr', sB * 24);
@@ -2805,8 +2896,10 @@
         return;
       }
       const breath = Math.sin(t * 2.4 + a.phase);
+      const hd = breath * 2.8 + lookUpDeg;
       setBone(a, 'rig-body', 0, 0, breath * 3.5, 1, 1 + breath * 0.015);
-      setBone(a, 'rig-neck-head', breath * 2.8 + lookUpDeg);
+      setBone(a, 'rig-neck-head', hd);
+      setBone(a, 'rig-mane-2', hd * 0.75);
       ['fl', 'fr', 'bl', 'br'].forEach(k => setBone(a, `rig-leg-${k}`, 0));
       setBone(a, 'rig-tail', Math.sin(t * 2.8 + a.phase) * 11);
       a.shadowScale = 1;
@@ -2979,6 +3072,11 @@
       // 2. Dropped Apples Physics & Auto-Assign Nearest Eater!
       for (let i = world.apples.length - 1; i >= 0; i--) {
         const ap = world.apples[i];
+        // Safety guard: if the assigned eater is no longer in the garden, release the apple cleanly!
+        if (ap.eaterUid !== null && !state.gardenActors.some(a => a.uid === ap.eaterUid)) {
+          ap.eaterUid = null;
+          if (ap.state === 'eating') ap.state = 'ground';
+        }
         if (ap.state === 'falling') {
           ap.fallT += dt / 0.72;
           const u = Math.min(1, ap.fallT);
@@ -3283,6 +3381,55 @@
         }
       });
 
+      // 4b. Update Exiting Actors (0.6s happy wave goodbye in place -> turn around & walk/fly cleanly off-screen!)
+      for (let i = world.exitingActors.length - 1; i >= 0; i--) {
+        const a = world.exitingActors[i];
+        const cfg = CHAR_MAP[a.charId];
+        if (a.exitPhase === 'wave') {
+          a.mode = 'happy';
+          a.happyElapsed += dt;
+          a.exitTimer -= dt;
+          if (a.exitTimer <= 0) {
+            a.exitPhase = 'walk_out';
+            a.mode = 'move';
+            a.dir = a.cx >= STAGE_W * 0.5 ? 1 : -1;
+          }
+        } else {
+          a.mode = 'move';
+          const spd = Math.max(cfg.speedPx * 1.45, a.charId === 'snail' ? 68 : 135);
+          a.cx += a.dir * spd * dt;
+          const freq = a.charId === 'bunny' ? 6.0 : (a.charId === 'snail' ? 3.2 : (a.charId === 'baby_unicorn' ? 7.2 : 5.4));
+          a.gaitCycle += dt * freq;
+          // Gentle fade only right past the screen margin
+          const edgeDist = a.dir > 0 ? (STAGE_W + a.w * 0.65 - a.cx) : (a.cx + a.w * 0.65);
+          if (edgeDist < 120) {
+            a.el.style.opacity = String(Math.max(0, edgeDist / 120).toFixed(2));
+          }
+          if (a.cx > STAGE_W + a.w * 0.75 || a.cx < -a.w * 0.75) {
+            if (a.el) a.el.remove();
+            world.exitingActors.splice(i, 1);
+            continue;
+          }
+        }
+        if (a.charId === 'unicorn') poseUnicorn(a, world.elapsed, 0);
+        else if (a.charId === 'baby_unicorn') poseBabyUnicorn(a, world.elapsed, 0);
+        else if (a.charId === 'butterfly') poseButterfly(a, world.elapsed, 0);
+        else if (a.charId === 'bird') poseBird(a, world.elapsed, 0);
+        else if (a.charId === 'bunny') poseBunny(a, world.elapsed, 0);
+        else if (a.charId === 'snail') poseSnail(a, world.elapsed, 0);
+
+        const leftPx = a.cx - a.w * 0.5;
+        const topPx = a.cy - a.h * 0.92;
+        a.leftPx = leftPx; a.topPx = topPx;
+        a.el.style.transform = `translate3d(${leftPx.toFixed(1)}px, ${topPx.toFixed(1)}px, 0)`;
+        if (a.charId !== 'butterfly') {
+          a.innerEl.style.transform = `scaleX(${a.dir})`;
+        }
+        if (a.shadowEl) {
+          a.shadowEl.style.transform = `translateX(-50%) scale(${(a.shadowScale || 1).toFixed(2)})`;
+        }
+      }
+
       // 5. Update Night Fireflies (pure GPU transform!)
       if (world.isNight) {
         const t = world.elapsed;
@@ -3331,14 +3478,29 @@
       const uid = state.actorUidCounter++;
       const layer = document.getElementById('garden-actors-layer');
 
-      // Max 10 characters: 11th makes oldest wave & glide off-screen!
+      // Max 10 characters: 11th makes oldest release any apple, do a 0.6s happy wave goodbye, then turn & walk/fly off-screen!
       if (state.gardenActors.length >= MAX_GARDEN_ACTORS) {
         const oldest = state.gardenActors.shift();
-        if (oldest && oldest.el) {
-          oldest.el.style.transition = 'transform 0.9s ease-in, opacity 0.8s ease-in';
-          oldest.el.style.transform = `translate3d(${oldest.dir > 0 ? STAGE_W + 180 : -320}px, ${oldest.topPx}px, 0) rotate(${oldest.dir * 8}deg)`;
-          oldest.el.style.opacity = '0';
-          setTimeout(() => oldest.el.remove(), 950);
+        if (oldest) {
+          // 1. Release any apple reserved or being eaten by the departing actor
+          world.apples.forEach(ap => {
+            if (ap.eaterUid === oldest.uid) {
+              ap.eaterUid = null;
+              if (ap.state === 'eating') ap.state = 'ground';
+            }
+          });
+          oldest.snackAppleId = null;
+          oldest.hostUid = null;
+          if (oldest.el) {
+            oldest.el.style.pointerEvents = 'none';
+            oldest.exitPhase = 'wave';
+            oldest.exitTimer = 0.6;
+            oldest.mode = 'happy';
+            oldest.happyElapsed = 0;
+            oldest.happyDuration = 0.6;
+            spawnGardenStars(oldest.cx + oldest.dir * (oldest.w * 0.12), oldest.cy - oldest.h * 0.82, 4);
+            world.exitingActors.push(oldest);
+          }
         }
       }
 
@@ -3485,7 +3647,7 @@
         state.isFlying = false;
         const willCelebrateSix = new Set(state.gardenActors.map(a => a.charId)).size === CHARACTERS.length && !state.celebratedAllSix;
         if (!willCelebrateSix) {
-          setTimeout(() => playVoiceSafe('v07_arrived'), 350);
+          setTimeout(() => playVoiceSafe('v07_arrived', { keepPrevious: true }), 350);
         }
         checkAllSixCelebration();
       }, 1120);
@@ -3570,7 +3732,7 @@
 
       // Navigation & Studio Controls
       document.getElementById('btn-open-album').addEventListener('pointerdown', (e) => {
-        if (isPalmEvent(e)) return;
+        if (state.isFlying || isPalmEvent(e)) return;
         e.preventDefault();
         audio.unlockSync();
         audio.playSfx('page_flip');
@@ -3656,12 +3818,15 @@
       window.__UG = {
         state,
         world,
+        audio,
         CHARACTERS,
         PALETTE_ITEMS,
         showView,
         openStudioFor,
         selectTool,
         getDraft,
+        findHitRegion,
+        playVoiceSafe,
         applyCurrent: () => {
           const d = getDraft(state.currentCharId);
           if (studioSvg) applyAppearanceToSvg(studioSvg, d.regionFills, d.crayonStrokes);

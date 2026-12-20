@@ -42,6 +42,7 @@ export class FamilyAudioEngine {
     this.wantsBgm = false;
     this.currentBgmKey = 'main';
     this.activeVoices = 0;
+    this._activeVoiceNodes = new Set();
     this.activeSfxCount = 0;
     this._loopSfx = new Map();     // name -> { src, gain }
     this.maxConcurrentSfx = opts.maxConcurrentSfx ?? 8;
@@ -505,6 +506,33 @@ export class FamilyAudioEngine {
     src.start(0);
   }
 
+  /**
+   * 淡出並停止目前正在播放的所有語音（預設 0.15 秒淡出，避免兩句語音重疊）
+   */
+  stopVoices(fadeSec = 0.15) {
+    if (!this.ctx || !this._activeVoiceNodes.size) return;
+    const now = this.ctx.currentTime;
+    const dur = Math.max(0.02, fadeSec);
+    const entries = [...this._activeVoiceNodes];
+    this._activeVoiceNodes.clear();
+    entries.forEach((entry) => {
+      if (entry.stopped) return;
+      entry.stopped = true;
+      this.activeVoices = Math.max(0, this.activeVoices - 1);
+      try {
+        entry.gain.gain.cancelScheduledValues(now);
+        entry.gain.gain.setValueAtTime(entry.gain.gain.value, now);
+        entry.gain.gain.linearRampToValueAtTime(0.0001, now + dur);
+      } catch (_) {}
+      setTimeout(() => {
+        try { entry.src.stop(); } catch (_) {}
+        try { entry.src.disconnect(); } catch (_) {}
+        try { entry.gain.disconnect(); } catch (_) {}
+      }, Math.round(dur * 1000) + 30);
+    });
+    this._updateBgmGain(0.2);
+  }
+
   playVoice(name, onEnded = null) {
     if (!this.ctx || !this.voiceGain) {
       if (onEnded) onEnded();
@@ -518,10 +546,22 @@ export class FamilyAudioEngine {
     this.activeVoices += 1;
     this._updateBgmGain(0.15);
 
+    const vGain = this.ctx.createGain();
+    vGain.gain.setValueAtTime(1.0, this.ctx.currentTime);
+    vGain.connect(this.voiceGain);
+
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
-    src.connect(this.voiceGain);
+    src.connect(vGain);
+
+    const entry = { src, gain: vGain, stopped: false };
+    this._activeVoiceNodes.add(entry);
+
     src.onended = () => {
+      if (entry.stopped) return;
+      entry.stopped = true;
+      this._activeVoiceNodes.delete(entry);
+      try { vGain.disconnect(); } catch (_) {}
       this.activeVoices = Math.max(0, this.activeVoices - 1);
       this._updateBgmGain(0.25);
       if (onEnded) onEnded();
