@@ -1,0 +1,32 @@
+{
+  "id": "part_jade_torso",
+  "name": "關羽青虎・巨神軀幹",
+  "role": "torso",
+  "image": "part_jade_torso.png",
+  "size": {
+    "width": 512,
+    "height": 512
+  },
+  "sockets": {
+    "head": {
+      "x": 256,
+      "y": 40
+    },
+    "leftShoulder": {
+      "x": 100,
+      "y": 114
+    },
+    "rightShoulder": {
+      "x": 412,
+      "y": 114
+    },
+    "leftHip": {
+      "x": 162,
+      "y": 356
+    },
+    "rightHip": {
+      "x": 350,
+      "y": 356
+    }
+  }
+}

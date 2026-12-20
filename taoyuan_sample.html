@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#F3EBDD" />
+  <title>桃園神將｜風格樣張</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ivory: #F3EBDD;
+      --jade: #2F8F5B;
+      --sapphire: #1F4E8C;
+      --rouge: #B83A2E;
+      --glaze: #E3A82B;
+      --ink: #211C18;
+      --ash: #6E6A66;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--ivory);
+      color: var(--ink);
+      font-family: 'Chiron Hei HK', sans-serif;
+    }
+
+    .sample-stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--ivory);
+    }
+
+    /* 背景：長坂橋（左彩繪、右灰墨、中間墨暈交界） */
+    .stage-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 56%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 溫潤門板邊角柔光壓暗，凸顯廟宇彩繪層次（僅使用規範色票） */
+    .stage-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(243, 235, 221, 0.18) 0%, rgba(243, 235, 221, 0) 48%),
+        linear-gradient(180deg, rgba(33, 28, 24, 0.14) 0%, rgba(33, 28, 24, 0) 18%, rgba(33, 28, 24, 0) 76%, rgba(33, 28, 24, 0.28) 100%);
+    }
+
+    /* 左上角廟宇匾額：桃園神將 */
+    .plaque-wrap {
+      position: absolute;
+      top: max(22px, env(safe-area-inset-top, 22px));
+      left: max(26px, env(safe-area-inset-left, 26px));
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px;
+      background: linear-gradient(155deg, var(--glaze) 0%, var(--rouge) 140%);
+      border-radius: 8px;
+      box-shadow:
+        0 10px 24px rgba(33, 28, 24, 0.36),
+        inset 0 1px 0 rgba(243, 235, 221, 0.65);
+    }
+
+    .plaque-board {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 24px 12px;
+      background: linear-gradient(145deg, rgba(47, 143, 91, 0.14) 0%, rgba(33, 28, 24, 0.96) 36%, var(--ink) 100%);
+      border: 2px solid var(--glaze);
+      border-radius: 4px;
+      box-shadow: inset 0 0 0 2px rgba(184, 58, 46, 0.55);
+    }
+
+    .plaque-seal {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background-color: var(--rouge);
+      border: 1.5px solid var(--glaze);
+      border-radius: 3px;
+      color: var(--ivory);
+      font-family: 'LXGW WenKai TC', serif;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1;
+      box-shadow: inset 0 1px 2px rgba(243, 235, 221, 0.25);
+    }
+
+    .plaque-title {
+      font-family: 'LXGW WenKai TC', serif;
+      font-weight: 700;
+      font-size: clamp(26px, 2.7vw, 34px);
+      letter-spacing: 0.18em;
+      padding-left: 0.18em;
+      line-height: 1.1;
+      color: var(--ivory);
+      text-shadow:
+        0 1px 0 var(--glaze),
+        0 3px 8px rgba(33, 28, 24, 0.85);
+      white-space: nowrap;
+    }
+
+    .plaque-corner {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--glaze);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .plaque-corner.tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; }
+    .plaque-corner.tr { top: 4px; right: 4px; border-width: 2px 2px 0 0; }
+    .plaque-corner.bl { bottom: 4px; left: 4px; border-width: 0 0 2px 2px; }
+    .plaque-corner.br { bottom: 4px; right: 4px; border-width: 0 2px 2px 0; }
+
+    /* 角色舞台層 */
+    .cast-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .actor {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transform-origin: center bottom;
+    }
+
+    .actor img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(8px 12px 14px rgba(33, 28, 24, 0.34));
+    }
+
+    .actor-shadow {
+      position: absolute;
+      bottom: 3%;
+      width: 66%;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(33, 28, 24, 0.44) 0%, rgba(33, 28, 24, 0) 72%);
+      z-index: -1;
+    }
+
+    /* 橫向配置（iPad 1180×820 主視角） */
+    .actor-tiger {
+      left: 7%;
+      bottom: 10%;
+      width: min(290px, 26vw);
+      z-index: 12;
+    }
+    .actor-tiger .actor-shadow {
+      width: 78%;
+      bottom: 4%;
+    }
+
+    .actor-giant {
+      left: 50%;
+      bottom: 12%;
+      width: min(460px, 41vw);
+      transform: translateX(-52%);
+      z-index: 14;
+    }
+    .actor-giant .actor-shadow {
+      width: 52%;
+      height: 24px;
+      bottom: 2.5%;
+    }
+
+    .actor-enemy {
+      right: 9%;
+      bottom: 11%;
+      width: min(310px, 27vw);
+      z-index: 13;
+    }
+    .actor-enemy img {
+      filter: drop-shadow(6px 10px 14px rgba(33, 28, 24, 0.48));
+    }
+    .actor-enemy .actor-shadow {
+      width: 54%;
+      bottom: 2.5%;
+    }
+
+    /* 唯一互動按鈕：青龍斬（圓形瓷片、金邊、楷書字，≥60px） */
+    .skill-dock {
+      position: absolute;
+      right: max(36px, env(safe-area-inset-right, 36px));
+      bottom: max(28px, env(safe-area-inset-bottom, 28px));
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .skill-btn {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      border: 4px solid var(--glaze);
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 28% 24%, rgba(243, 235, 221, 0.42) 0%, rgba(243, 235, 221, 0) 38%),
+        radial-gradient(circle at 38% 36%, var(--jade) 0%, rgba(47, 143, 91, 0.96) 52%, var(--sapphire) 118%);
+      box-shadow:
+        0 8px 0 var(--ink),
+        0 14px 24px rgba(33, 28, 24, 0.42),
+        inset 0 0 0 3px rgba(243, 235, 221, 0.32),
+        inset 0 -8px 14px rgba(33, 28, 24, 0.34);
+      transition: transform 95ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 95ms cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: manipulation;
+    }
+
+    .skill-btn:focus-visible {
+      box-shadow:
+        0 0 0 4px var(--ivory),
+        0 8px 0 var(--ink),
+        0 14px 24px rgba(33, 28, 24, 0.42);
+    }
+
+    /* 按下時往下沉一點 */
+    .skill-btn:active,
+    .skill-btn.is-pressed {
+      transform: translateY(5px) scale(0.975);
+      box-shadow:
+        0 3px 0 var(--ink),
+        0 6px 12px rgba(33, 28, 24, 0.38),
+        inset 0 0 0 3px rgba(227, 168, 43, 0.55),
+        inset 0 3px 10px rgba(33, 28, 24, 0.35);
+    }
+
+    /* 瓷片幾何拼紋與金邊內環（純幾何 SVG 線條） */
+    .skill-shards {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .skill-label {
+      position: relative;
+      z-index: 2;
+      font-family: 'LXGW WenKai TC', serif;
+      font-weight: 700;
+      font-size: 27px;
+      line-height: 1.1;
+      letter-spacing: 0.06em;
+      color: var(--ivory);
+      text-shadow:
+        0 1px 0 var(--ink),
+        0 2px 6px rgba(33, 28, 24, 0.78);
+      pointer-events: none;
+    }
+
+    /* 擊鑼時單次溫和金環擴散特效（無高頻閃爍） */
+    .gong-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 3px solid var(--glaze);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .gong-ring.is-ringing {
+      animation: gongWave 760ms ease-out forwards;
+    }
+
+    @keyframes gongWave {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.85;
+      }
+      100% {
+        transform: scale(1.48);
+        opacity: 0;
+      }
+    }
+
+    /* 直向手機佈局（412×915 與各直放機型） */
+    @media (orientation: portrait) {
+      .stage-bg {
+        object-position: 50% 52%;
+      }
+
+      .plaque-wrap {
+        top: max(18px, env(safe-area-inset-top, 18px));
+        left: max(16px, env(safe-area-inset-left, 16px));
+        padding: 4px;
+      }
+
+      .plaque-board {
+        gap: 9px;
+        padding: 8px 16px 9px;
+      }
+
+      .plaque-seal {
+        width: 20px;
+        height: 20px;
+        font-size: 11px;
+      }
+
+      .plaque-title {
+        font-size: 24px;
+        letter-spacing: 0.14em;
+        padding-left: 0.14em;
+      }
+
+      /* 巨神居中站高處，青虎在左前景、墨盾兵在右前景，三位完整不裁切、不擋下方按鈕 */
+      .actor-giant {
+        left: 50%;
+        bottom: 31%;
+        width: min(315px, 76vw);
+        transform: translateX(-50%);
+        z-index: 12;
+      }
+
+      .actor-tiger {
+        left: 2%;
+        bottom: 19%;
+        width: min(192px, 46vw);
+        z-index: 14;
+      }
+
+      .actor-enemy {
+        right: 1%;
+        bottom: 19%;
+        width: min(196px, 47vw);
+        z-index: 13;
+      }
+
+      .skill-dock {
+        left: 50%;
+        right: auto;
+        bottom: max(30px, env(safe-area-inset-bottom, 30px));
+        transform: translateX(-50%);
+      }
+
+      .skill-btn {
+        width: 100px;
+        height: 100px;
+      }
+
+      .skill-label {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="sample-stage" aria-label="桃園神將風格樣張">
+    <!-- 1. 背景：長坂橋（左半已修好上色彩繪、右半灰墨水墨、中間墨暈交界） -->
+    <img
+      class="stage-bg"
+      src="assets/taoyuan/bg_changban.webp"
+      alt="長坂橋彩繪與水墨交界場景"
+      width="2048"
+      height="1152"
+    />
+    <div class="stage-vignette" aria-hidden="true"></div>
+
+    <!-- 5. 左上角匾額：桃園神將 -->
+    <header class="plaque-wrap">
+      <div class="plaque-board">
+        <span class="plaque-corner tl" aria-hidden="true"></span>
+        <span class="plaque-corner tr" aria-hidden="true"></span>
+        <span class="plaque-corner bl" aria-hidden="true"></span>
+        <span class="plaque-corner br" aria-hidden="true"></span>
+        <span class="plaque-seal" aria-hidden="true">桃</span>
+        <h1 class="plaque-title">桃園神將</h1>
+      </div>
+    </header>
+
+    <!-- 2. 左側關羽青虎、3. 中央合體巨神、6. 右側墨化盾兵 -->
+    <section class="cast-layer" aria-label="角色與敵人配置">
+      <div class="actor actor-tiger">
+        <span class="actor-shadow" aria-hidden="true"></span>
+        <img
+          src="assets/taoyuan/tiger_guan.png"
+          alt="關羽青虎"
+          width="512"
+          height="512"
+        />
+      </div>
+
+      <div class="actor actor-giant">
+        <span class="actor-shadow" aria-hidden="true"></span>
+        <img
+          src="assets/taoyuan/giant_taoyuan.png"
+          alt="桃園神將合體巨神"
+          width="512"
+          height="512"
+        />
+      </div>
+
+      <div class="actor actor-enemy">
+        <span class="actor-shadow" aria-hidden="true"></span>
+        <img
+          src="assets/taoyuan/enemy_ink_shield.png"
+          alt="墨化盾兵"
+          width="512"
+          height="512"
+        />
+      </div>
+    </section>
+
+    <!-- 4. 單一按鈕：青龍斬（圓形瓷片、金邊、楷書字、按下下沉並播放真實大鑼） -->
+    <div class="skill-dock">
+      <span id="gong-ring" class="gong-ring" aria-hidden="true"></span>
+      <button id="btn-slash" class="skill-btn" type="button" aria-label="青龍斬">
+        <svg class="skill-shards" viewBox="0 0 120 120" aria-hidden="true">
+          <!-- 幾何瓷片分割線與釉面金邊細圈 -->
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#E3A82B" stroke-width="1.4" stroke-opacity="0.72" />
+          <path d="M18 42 L44 36 L60 12 M44 36 L58 58 L88 46 L104 28 M12 72 L40 68 L58 58 L54 88 L30 102 M54 88 L82 84 L106 76 M88 46 L82 84"
+                fill="none" stroke="#E3A82B" stroke-width="1.15" stroke-opacity="0.46" stroke-linejoin="round" />
+          <path d="M24 30 A44 44 0 0 1 68 17" fill="none" stroke="#F3EBDD" stroke-width="3" stroke-linecap="round" stroke-opacity="0.48" />
+        </svg>
+        <span class="skill-label">青龍斬</span>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const GONG_URL = 'audio/taoyuan/sfx/gong.mp3';
+      const btn = document.getElementById('btn-slash');
+      const ring = document.getElementById('gong-ring');
+
+      let audioCtx = null;
+      let sfxGain = null;
+      let rawBuffer = null;
+      let decodedGong = null;
+      let decoding = false;
+
+      // 頁面載入即預先抓取真實大鑼音檔（CC0 錄音，零程式合成音）
+      const prefetchPromise = fetch(GONG_URL)
+        .then(res => (res.ok ? res.arrayBuffer() : null))
+        .then(ab => {
+          rawBuffer = ab;
+          return ab;
+        })
+        .catch(() => null);
+
+      async function ensureAudioUnlocked() {
+        if (!audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return false;
+          audioCtx = new AudioCtx();
+          // 音量一律透過 Web Audio GainNode 控制（相容 iPad）
+          sfxGain = audioCtx.createGain();
+          sfxGain.gain.value = 0.8;
+          sfxGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume().catch(() => {});
+        }
+        if (!decodedGong && !decoding) {
+          decoding = true;
+          try {
+            const ab = rawBuffer || (await prefetchPromise);
+            if (ab) {
+              decodedGong = await audioCtx.decodeAudioData(ab.slice(0));
+            }
+          } catch (_) {
+            decodedGong = null;
+          } finally {
+            decoding = false;
+          }
+        }
+        return Boolean(audioCtx && decodedGong);
+      }
+
+      async function strikeGong() {
+        const ready = await ensureAudioUnlocked();
+        if (!ready) return;
+        const src = audioCtx.createBufferSource();
+        src.buffer = decodedGong;
+        src.connect(sfxGain);
+        src.start(0);
+      }
+
+      function triggerRingVisual() {
+        ring.classList.remove('is-ringing');
+        void ring.offsetWidth;
+        ring.classList.add('is-ringing');
+      }
+
+      btn.addEventListener('pointerdown', () => {
+        btn.classList.add('is-pressed');
+      });
+
+      const releasePress = () => btn.classList.remove('is-pressed');
+      btn.addEventListener('pointerup', releasePress);
+      btn.addEventListener('pointerleave', releasePress);
+      btn.addEventListener('pointercancel', releasePress);
+
+      btn.addEventListener('click', () => {
+        triggerRingVisual();
+        strikeGong();
+      });
+    })();
+  </script>
+</body>
+</html>

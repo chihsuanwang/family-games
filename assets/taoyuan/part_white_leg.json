@@ -1,0 +1,17 @@
+{
+  "id": "part_white_leg",
+  "name": "趙雲白虎・巨神右腿",
+  "role": "leg",
+  "attachTo": "leftHip",
+  "image": "part_white_leg.png",
+  "size": {
+    "width": 512,
+    "height": 512
+  },
+  "sockets": {
+    "hip": {
+      "x": 266,
+      "y": 66
+    }
+  }
+}

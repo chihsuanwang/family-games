@@ -1,0 +1,17 @@
+{
+  "id": "part_white_arm",
+  "name": "趙雲白虎・巨神右臂",
+  "role": "arm",
+  "attachTo": "leftShoulder",
+  "image": "part_white_arm.png",
+  "size": {
+    "width": 512,
+    "height": 512
+  },
+  "sockets": {
+    "shoulder": {
+      "x": 322,
+      "y": 93
+    }
+  }
+}
