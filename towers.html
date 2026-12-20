@@ -1165,9 +1165,519 @@
       #insp-close-btn { width: 100%; }
 
       .hud-bottom { bottom: max(6px, env(safe-area-inset-bottom)); }
+      #zoom-in-btn, #zoom-out-btn { display: none; }
       .tower-dock { padding: 4px 6px; gap: 5px; }
-      .tower-btn { min-height: 60px; min-width: 82px; padding: 4px 6px; }
+      .tower-btn { min-height: 60px; min-width: 102px; padding: 4px 8px; }
       .tower-thumb { width: 34px; height: 34px; }
+    }
+
+    /* ================= 征戰世界地圖、新敵人介紹卡、星星結算與調數值面板 ================= */
+    #world-map-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      background: rgba(34, 34, 59, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .wm-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .wm-header-left, .wm-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .wm-title-box {
+      padding: 8px 16px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 60px;
+    }
+
+    .wm-title {
+      margin: 0;
+      font-size: clamp(19px, 2.4vw, 26px);
+      color: var(--sand);
+      white-space: nowrap;
+    }
+
+    .wm-star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(61, 90, 128, 0.55);
+      border: 1.5px solid var(--gold-border);
+      color: var(--gold);
+      font-size: 16px;
+      white-space: nowrap;
+    }
+
+    .wm-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: min(1040px, 100%);
+      margin: 0 auto;
+      padding-bottom: 6px;
+    }
+
+    .world-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .world-card {
+      position: relative;
+      min-height: 156px;
+      padding: 10px;
+      border-radius: 20px;
+      border: 1.5px solid var(--stone-border);
+      background: rgba(61, 90, 128, 0.28);
+      color: var(--sand);
+      font-family: 'Chiron GoRound TC', sans-serif;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .world-card:active { transform: scale(0.98); }
+    .world-card.active {
+      border-color: var(--gold);
+      background: rgba(61, 90, 128, 0.65);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .world-card.is-locked {
+      opacity: 0.54;
+      background: rgba(34, 34, 59, 0.72);
+      border-style: dashed;
+      cursor: not-allowed;
+    }
+
+    .world-card-thumb-wrap {
+      position: relative;
+      width: 100%;
+      height: 88px;
+      border-radius: 13px;
+      overflow: hidden;
+      background: rgba(34, 34, 59, 0.72);
+      border: 1px solid var(--stone-border);
+      flex-shrink: 0;
+    }
+
+    .world-card-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .world-card.is-locked .world-card-thumb {
+      filter: brightness(0.45) saturate(0.35);
+    }
+
+    .world-lock-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(34, 34, 59, 0.35);
+      color: var(--gold);
+    }
+
+    .world-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .world-card-name {
+      font-size: 16px;
+      color: var(--sand);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .world-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--stone);
+    }
+
+    .world-card.active .world-card-meta { color: var(--gold); }
+
+    .levels-panel {
+      padding: 16px 18px;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .levels-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .levels-panel-title {
+      font-size: 19px;
+      color: var(--sand);
+    }
+
+    .levels-panel-sub {
+      font-size: 13px;
+      color: var(--stone);
+    }
+
+    .level-nodes-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+
+    .level-node-btn {
+      position: relative;
+      min-height: 118px;
+      padding: 10px 6px;
+      border-radius: 18px;
+      border: 1.5px solid var(--stone-border);
+      background: rgba(34, 34, 59, 0.72);
+      color: var(--sand);
+      font-family: 'Chiron GoRound TC', sans-serif;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .level-node-btn:active { transform: scale(0.96); }
+    .level-node-btn:hover:not(.is-locked) { border-color: var(--gold); background: rgba(61, 90, 128, 0.56); }
+    .level-node-btn.is-next {
+      border-color: var(--gold);
+      background: rgba(61, 90, 128, 0.55);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+    .level-node-btn.is-cleared {
+      border-color: rgba(127, 176, 105, 0.72);
+      background: rgba(61, 90, 128, 0.42);
+    }
+    .level-node-btn.is-locked {
+      opacity: 0.46;
+      border-style: dashed;
+      cursor: not-allowed;
+    }
+
+    .level-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--tower-blue);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      color: var(--sand);
+      flex-shrink: 0;
+    }
+
+    .level-node-btn.is-locked .level-circle {
+      background: var(--slate);
+      border-color: var(--stone-border);
+      color: var(--stone);
+    }
+
+    .level-node-btn.is-boss .level-circle {
+      background: var(--enemy-purple);
+    }
+
+    .level-node-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .level-node-name {
+      font-size: 14px;
+      color: var(--sand);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .level-node-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* 結算星星列 */
+    .result-stars-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 2px 0;
+    }
+
+    /* 新敵人介紹小卡 */
+    .intro-sheet {
+      width: min(400px, 100%);
+      padding: 22px 20px;
+      border-radius: 24px;
+      background: var(--slate-panel-deep);
+      border: 2px solid var(--gold);
+      box-shadow: 0 20px 48px rgba(34, 34, 59, 0.62);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .intro-tag {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(106, 76, 147, 0.62);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      font-size: 13px;
+      letter-spacing: 0.05em;
+    }
+
+    .intro-enemy-img {
+      width: 96px;
+      height: 96px;
+      border-radius: 20px;
+      background: rgba(61, 90, 128, 0.35);
+      border: 1.5px solid var(--stone-border);
+      object-fit: contain;
+    }
+
+    .intro-enemy-name {
+      margin: 0;
+      font-size: 24px;
+      color: var(--sand);
+    }
+
+    .intro-enemy-desc {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--sand);
+      opacity: 0.92;
+    }
+
+    /* ?tune=1 調數值右側面板（沒有 ?tune=1 完全不顯示） */
+    #tune-panel {
+      position: absolute;
+      top: max(76px, calc(env(safe-area-inset-top) + 68px));
+      right: max(10px, env(safe-area-inset-right));
+      bottom: max(100px, calc(env(safe-area-inset-bottom) + 92px));
+      width: min(300px, calc(100% - 20px));
+      z-index: 45;
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .tune-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tune-title {
+      font-size: 15px;
+      color: var(--gold);
+    }
+
+    .tune-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      touch-action: pan-y;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .tune-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: rgba(61, 90, 128, 0.25);
+      border: 1px solid var(--stone-border);
+    }
+
+    .tune-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--sand);
+    }
+
+    .tune-row-val { color: var(--gold); }
+
+    .tune-row input[type="range"] {
+      width: 100%;
+      accent-color: #F2C14E;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) and (min-width: 601px) {
+      .world-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .level-nodes-track {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      #world-map-overlay {
+        padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+        gap: 10px;
+      }
+      .wm-header-right { display: none; }
+      .wm-title-box { flex: 1; padding: 6px 12px; justify-content: space-between; }
+      .wm-title { font-size: 18px; }
+      .wm-star-pill { font-size: 14px; padding: 3px 10px; }
+
+      /* 寬度 <= 600px：世界卡和關卡改成上下排列的大按鈕，每個至少 60px 高 */
+      .world-cards-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .world-card {
+        min-height: 68px;
+        flex-direction: row;
+        align-items: center;
+        padding: 8px 12px;
+        gap: 12px;
+      }
+      .world-card-thumb-wrap {
+        width: 84px;
+        height: 52px;
+      }
+      .world-card-info { flex: 1; }
+      .levels-panel { padding: 12px; gap: 10px; }
+      .level-nodes-track {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .level-node-btn {
+        min-height: 64px;
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 8px 14px;
+        gap: 12px;
+      }
+      .level-circle { width: 44px; height: 44px; font-size: 15px; }
+      .level-node-text {
+        flex: 1;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .level-node-name { font-size: 16px; }
+    }
+
+    @media (max-height: 500px) {
+      #world-map-overlay {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .wm-header { gap: 8px; }
+      .wm-title-box { min-height: 60px; padding: 4px 12px; }
+      .wm-body { gap: 8px; }
+      .world-cards-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .world-card {
+        min-height: 64px;
+        padding: 6px 8px;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+      .world-card-thumb-wrap { width: 58px; height: 46px; }
+      .world-card-name { font-size: 13px; }
+      .world-card-meta { font-size: 11px; }
+      .levels-panel { padding: 8px 12px; gap: 6px; }
+      .levels-panel-title { font-size: 15px; }
+      .level-nodes-track {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .level-node-btn {
+        min-height: 76px;
+        padding: 6px 4px;
+        gap: 3px;
+      }
+      .level-circle { width: 34px; height: 34px; font-size: 13px; }
+      .level-node-name { font-size: 12px; }
+      .intro-sheet {
+        width: min(560px, calc(100% - 16px));
+        flex-direction: row;
+        text-align: left;
+        padding: 14px 16px;
+      }
     }
   </style>
 </head>
@@ -1222,9 +1732,9 @@
 
         <div class="start-right-col">
           <div class="mode-grid" role="radiogroup" aria-label="選擇遊戲模式">
-            <button class="mode-card active" type="button" data-mode="solo" role="radio" aria-checked="true">
-              <span class="mode-title">單人守衛</span>
-              <span class="mode-sub">15 波 · 每 5 波石頭大王</span>
+            <button class="mode-card active" type="button" data-mode="campaign" role="radio" aria-checked="true">
+              <span class="mode-title">征戰模式</span>
+              <span class="mode-sub">世界地圖 · 6 關三星挑戰</span>
             </button>
             <button class="mode-card" type="button" data-mode="coop" role="radio" aria-checked="false">
               <span class="mode-title">雙人合作</span>
@@ -1237,7 +1747,7 @@
           </div>
           <div class="phone-coop-note">雙人合作模式請使用 iPad 遊玩</div>
 
-          <div class="map-select-row" role="radiogroup" aria-label="選擇地圖">
+          <div id="map-select-row" class="map-select-row hidden" role="radiogroup" aria-label="選擇地圖">
             <button class="map-pill active" type="button" data-map="valley" role="radio" aria-checked="true">地圖一：蜿蜒溪谷</button>
             <button class="map-pill" type="button" data-map="fortress" role="radio" aria-checked="false">地圖二：雙環古堡</button>
           </div>
@@ -1248,9 +1758,41 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <polygon points="6,4 20,12 6,20" />
               </svg>
-              <span id="start-play-label">開始守衛</span>
+              <span id="start-play-label">進入世界地圖</span>
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 征戰世界地圖 ================= -->
+    <div id="world-map-overlay" class="hidden" aria-label="征戰世界地圖">
+      <div class="wm-header">
+        <div class="wm-header-left">
+          <button id="wm-back-btn" class="slate-icon-btn" type="button" aria-label="返回開始畫面">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <div class="wm-title-box slate-panel">
+            <h2 class="wm-title">征戰世界地圖</h2>
+            <div id="wm-total-stars" class="wm-star-pill num">0 / 18</div>
+          </div>
+        </div>
+        <div class="wm-header-right">
+          <button id="wm-bgm-btn" class="slate-icon-btn" type="button" aria-label="切換背景音樂"></button>
+          <button id="wm-sfx-btn" class="slate-icon-btn" type="button" aria-label="切換音效"></button>
+        </div>
+      </div>
+
+      <div class="wm-body">
+        <div id="world-cards-grid" class="world-cards-grid" role="list" aria-label="世界列表"></div>
+        <div id="levels-panel" class="levels-panel slate-panel">
+          <div class="levels-panel-head">
+            <div id="levels-panel-title" class="levels-panel-title">第 1 世界・青草溪谷</div>
+            <div id="levels-panel-sub" class="levels-panel-sub">點擊關卡立即出擊</div>
+          </div>
+          <div id="level-nodes-track" class="level-nodes-track"></div>
         </div>
       </div>
     </div>
@@ -1411,11 +1953,25 @@
       </div>
     </div>
 
+    <!-- ================= 新敵人介紹小卡 ================= -->
+    <div id="enemy-intro-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="intro-enemy-name">
+      <div class="intro-sheet" id="enemy-intro-card">
+        <img id="intro-enemy-img" class="intro-enemy-img" alt="新敵人圖示" />
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;">
+          <span class="intro-tag">新敵人登場</span>
+          <h2 id="intro-enemy-name" class="intro-enemy-name">分裂泥巴</h2>
+          <p id="intro-enemy-desc" class="intro-enemy-desc">分裂泥巴被打倒會分成兩隻，用投石車一次打一群！</p>
+          <button id="intro-continue-btn" class="primary-btn" type="button" style="width:100%;">繼續守衛</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= 結算彈窗（矮螢幕左右兩欄） ================= -->
     <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
       <div class="modal-sheet">
         <div class="modal-col-left">
           <img id="result-hero-img" class="modal-hero-img" alt="徽章" />
+          <div id="result-stars-row" class="result-stars-row hidden" aria-label="過關星等"></div>
           <h2 id="result-title" class="modal-title">守衛成功</h2>
           <div id="result-sub" class="modal-sub">成功擊退石頭大王，守護小石城！</div>
         </div>
@@ -1431,12 +1987,23 @@
             </div>
           </div>
           <div class="modal-btns">
+            <button id="result-next-btn" class="primary-btn hidden" type="button">下一關</button>
             <button id="result-replay-btn" class="primary-btn" type="button">再守一局</button>
+            <button id="result-world-btn" class="secondary-btn hidden" type="button">世界地圖</button>
             <button id="result-menu-btn" class="secondary-btn" type="button">回到選單</button>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- ================= ?tune=1 調數值面板（預設完全隱藏） ================= -->
+    <aside id="tune-panel" class="slate-panel hidden" aria-label="數值調整面板">
+      <div class="tune-head">
+        <span id="tune-title" class="tune-title">調數值面板</span>
+        <button id="tune-copy-btn" class="secondary-btn" type="button" style="min-width:110px;min-height:60px;font-size:14px;padding:0 12px;">複製 JSON</button>
+      </div>
+      <div id="tune-list" class="tune-list"></div>
+    </aside>
   </div>
 
   <script type="module">
@@ -1469,6 +2036,9 @@
     const ICON_SFX_ON = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>`;
     const ICON_SFX_OFF = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
     const ICON_LOCK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+    const ICON_LOCK_LG = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+    const makeStarSvg = (filled, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? '#F2C14E' : 'none'}" stroke="${filled ? '#F2C14E' : '#8D99AE'}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="12,2.5 15,8.6 21.7,9.6 16.8,14.3 18,21 12,17.8 6,21 7.2,14.3 2.3,9.6 9,8.6"/></svg>`;
+    const IS_TUNE_MODE = new URLSearchParams(window.location.search).get('tune') === '1';
 
     const GRID_W = 10;
     const GRID_H = 7;
@@ -1482,139 +2052,156 @@
       );
     }
 
-    // 兩張不同路線的 10x7 地圖（精準對齊 Kenney 道路方向）
-    const MAP_CONFIGS = {
-      valley: {
-        id: 'valley',
-        name: '地圖一：蜿蜒溪谷',
-        castleTile: [9, 5],
-        pathTiles: [
-          { gx: 0, gz: 1, model: 'tile-spawn-end-round.glb', rot: Math.PI / 2 },
-          { gx: 1, gz: 1, model: 'tile-straight.glb',        rot: Math.PI / 2 },
-          { gx: 2, gz: 1, model: 'tile-straight.glb',        rot: Math.PI / 2 },
-          { gx: 3, gz: 1, model: 'tile-corner-round.glb',    rot: -Math.PI / 2 },
-          { gx: 3, gz: 2, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 3, gz: 3, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 3, gz: 4, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 3, gz: 5, model: 'tile-corner-round.glb',    rot: Math.PI / 2 },
-          { gx: 4, gz: 5, model: 'tile-straight.glb',        rot: Math.PI / 2 },
-          { gx: 5, gz: 5, model: 'tile-straight.glb',        rot: Math.PI / 2 },
-          { gx: 6, gz: 5, model: 'tile-corner-round.glb',    rot: Math.PI },
-          { gx: 6, gz: 4, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 6, gz: 3, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 6, gz: 2, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 6, gz: 1, model: 'tile-corner-round.glb',    rot: 0 },
-          { gx: 7, gz: 1, model: 'tile-straight.glb',        rot: Math.PI / 2 },
-          { gx: 8, gz: 1, model: 'tile-straight.glb',        rot: Math.PI / 2 },
-          { gx: 9, gz: 1, model: 'tile-corner-round.glb',    rot: -Math.PI / 2 },
-          { gx: 9, gz: 2, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 9, gz: 3, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 9, gz: 4, model: 'tile-end-round.glb',       rot: Math.PI },
-        ],
-        waypoints: [[0,1], [3,1], [3,5], [6,5], [6,1], [9,1], [9,4]],
-        decor: [
-          { gx: 0, gz: 0, model: 'detail-tree-large.glb', s: 0.92, rot: 0.4 },
-          { gx: 1, gz: 0, model: 'detail-tree.glb',       s: 0.86, rot: 1.5 },
-          { gx: 0, gz: 6, model: 'detail-tree-large.glb', s: 0.95, rot: 2.2 },
-          { gx: 1, gz: 6, model: 'detail-rocks.glb',      s: 0.90, rot: 0.8 },
-          { gx: 0, gz: 3, model: 'detail-rocks-large.glb',s: 0.88, rot: 1.1 },
-          { gx: 4, gz: 0, model: 'detail-tree.glb',       s: 0.88, rot: 2.8 },
-          { gx: 5, gz: 0, model: 'detail-rocks.glb',      s: 0.86, rot: 0.3 },
-          { gx: 8, gz: 6, model: 'detail-tree-large.glb', s: 0.92, rot: 1.9 },
-          { gx: 9, gz: 0, model: 'detail-tree.glb',       s: 0.88, rot: 0.6 },
-          { gx: 9, gz: 6, model: 'detail-rocks.glb',      s: 0.88, rot: 2.1 },
-        ],
-        demoTowers: [[2, 2, 'slingshot'], [5, 3, 'windmill'], [7, 3, 'thunder']],
-      },
-      fortress: {
-        id: 'fortress',
-        name: '地圖二：雙環古堡',
-        castleTile: [9, 1],
-        pathTiles: [
-          { gx: 0, gz: 5, model: 'tile-spawn-end-round.glb', rot: Math.PI / 2 },
-          { gx: 1, gz: 5, model: 'tile-straight.glb',        rot: Math.PI / 2 },
-          { gx: 2, gz: 5, model: 'tile-corner-round.glb',    rot: Math.PI },
-          { gx: 2, gz: 4, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 2, gz: 3, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 2, gz: 2, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 2, gz: 1, model: 'tile-corner-round.glb',    rot: 0 },
-          { gx: 3, gz: 1, model: 'tile-straight.glb',        rot: Math.PI / 2 },
-          { gx: 4, gz: 1, model: 'tile-straight.glb',        rot: Math.PI / 2 },
-          { gx: 5, gz: 1, model: 'tile-corner-round.glb',    rot: -Math.PI / 2 },
-          { gx: 5, gz: 2, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 5, gz: 3, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 5, gz: 4, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 5, gz: 5, model: 'tile-corner-round.glb',    rot: Math.PI / 2 },
-          { gx: 6, gz: 5, model: 'tile-straight.glb',        rot: Math.PI / 2 },
-          { gx: 7, gz: 5, model: 'tile-corner-round.glb',    rot: Math.PI },
-          { gx: 7, gz: 4, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 7, gz: 3, model: 'tile-straight.glb',        rot: 0 },
-          { gx: 7, gz: 2, model: 'tile-corner-round.glb',    rot: 0 },
-          { gx: 8, gz: 2, model: 'tile-straight.glb',        rot: Math.PI / 2 },
-          { gx: 9, gz: 2, model: 'tile-end-round.glb',       rot: -Math.PI / 2 },
-        ],
-        waypoints: [[0,5], [2,5], [2,1], [5,1], [5,5], [7,5], [7,2], [9,2]],
-        decor: [
-          { gx: 0, gz: 0, model: 'detail-tree-large.glb', s: 0.94, rot: 0.5 },
-          { gx: 0, gz: 1, model: 'detail-rocks.glb',      s: 0.88, rot: 1.2 },
-          { gx: 0, gz: 6, model: 'detail-tree.glb',       s: 0.88, rot: 2.1 },
-          { gx: 4, gz: 6, model: 'detail-rocks-large.glb',s: 0.90, rot: 0.4 },
-          { gx: 6, gz: 0, model: 'detail-tree-large.glb', s: 0.92, rot: 1.7 },
-          { gx: 7, gz: 0, model: 'detail-tree.glb',       s: 0.85, rot: 0.9 },
-          { gx: 9, gz: 0, model: 'detail-rocks.glb',      s: 0.88, rot: 2.4 },
-          { gx: 9, gz: 5, model: 'detail-tree-large.glb', s: 0.92, rot: 1.3 },
-          { gx: 9, gz: 6, model: 'detail-rocks.glb',      s: 0.90, rot: 0.7 },
-          { gx: 3, gz: 6, model: 'detail-tree.glb',       s: 0.86, rot: 2.8 },
-        ],
-        demoTowers: [[3, 3, 'slingshot'], [6, 3, 'beehive'], [8, 4, 'catapult']],
-      },
-    };
+    // 所有地圖、敵人、頭目、關卡與曲線數值皆由 data/towers-campaign.json 載入，不寫死於程式中
+    let CAMPAIGN_DATA = null;
+    const MAP_CONFIGS = {};
+    const ENEMY_DEFS = {};
+    const BOSS_DEFS = {};
 
-    // 5 座原創砲塔（解鎖為可預期的單人過關進度；輕鬆模式全開）
+    function applyCampaignData(data) {
+      CAMPAIGN_DATA = data;
+      for (const k of Object.keys(MAP_CONFIGS)) delete MAP_CONFIGS[k];
+      Object.assign(MAP_CONFIGS, data.maps || {});
+
+      for (const k of Object.keys(ENEMY_DEFS)) delete ENEMY_DEFS[k];
+      for (const [k, v] of Object.entries(data.enemies || {})) {
+        ENEMY_DEFS[k] = v;
+      }
+      for (const k of Object.keys(BOSS_DEFS)) delete BOSS_DEFS[k];
+      for (const [k, v] of Object.entries(data.bosses || {})) {
+        BOSS_DEFS[k] = v;
+      }
+      // 保留 boss 鍵以相容雙人合作與輕鬆模式的既有波次表
+      if (BOSS_DEFS.stoneKing) {
+        ENEMY_DEFS.boss = { ...BOSS_DEFS.stoneKing, id: 'boss' };
+      }
+    }
+
+    // 5 座原創砲塔（征戰 1-3 解鎖投石車、1-5 解鎖雷雲塔；保留舊存檔單人勝場解鎖；輕鬆模式全開）
     const TOWER_DEFS = {
       slingshot: {
-        id: 'slingshot', name: '彈弓塔', cost: 40, unlockWins: 0,
+        id: 'slingshot', name: '彈弓塔', cost: 40, unlockWins: 0, unlockLevel: null,
         range: 2.55, cooldown: 0.90, damage: 13, armorPen: 0.62,
         kind: 'parabola', sfxFire: 'wood', sfxHit: 'stone',
       },
       windmill: {
-        id: 'windmill', name: '冰霧風車', cost: 65, unlockWins: 0,
+        id: 'windmill', name: '冰霧風車', cost: 65, unlockWins: 0, unlockLevel: null,
         range: 2.45, cooldown: 1.30, damage: 15, slowFactor: 0.52, slowDur: 2.7,
         kind: 'frost', sfxFire: 'frost', sfxHit: 'frost',
       },
       beehive: {
-        id: 'beehive', name: '蜂巢塔', cost: 85, unlockWins: 0,
+        id: 'beehive', name: '蜂巢塔', cost: 85, unlockWins: 0, unlockLevel: null,
         range: 3.15, cooldown: 1.02, damage: 25, airBonus: 1.45,
         kind: 'homing', sfxFire: 'buzz', sfxHit: 'buzz',
       },
       catapult: {
-        id: 'catapult', name: '投石車', cost: 110, unlockWins: 1,
+        id: 'catapult', name: '投石車', cost: 110, unlockWins: 1, unlockLevel: '1-3', unlockNeedClear: '1-2',
         range: 3.50, cooldown: 1.88, damage: 56, splashR: 1.36,
         kind: 'catapult', sfxFire: 'wood', sfxHit: 'stone',
       },
       thunder: {
-        id: 'thunder', name: '雷雲塔', cost: 140, unlockWins: 2,
+        id: 'thunder', name: '雷雲塔', cost: 140, unlockWins: 2, unlockLevel: '1-5', unlockNeedClear: '1-4',
         range: 3.05, cooldown: 1.38, damage: 45, chainCount: 3,
         kind: 'chain', sfxFire: 'zap', sfxHit: 'zap',
       },
     };
     const TOWER_ORDER = ['slingshot', 'windmill', 'beehive', 'catapult', 'thunder'];
 
-    // 4 種原創敵人（調整後經濟緊湊，單人過關結餘 <= 400）
-    const ENEMY_DEFS = {
-      mud:    { id: 'mud',    name: '泥巴球',   hp: 46,  speed: 1.18, reward: 6,  livesCost: 1, flying: false, armored: false, boss: false },
-      beetle: { id: 'beetle', name: '刺刺甲蟲', hp: 122, speed: 0.78, reward: 10, livesCost: 1, flying: false, armored: true,  boss: false },
-      plane:  { id: 'plane',  name: '紙飛機群', hp: 40,  speed: 1.68, reward: 5,  livesCost: 1, flying: true,  armored: false, boss: false },
-      boss:   { id: 'boss',   name: '石頭大王', hp: 860, speed: 0.55, reward: 55, livesCost: 3, flying: false, armored: true,  boss: true },
-    };
-
     const MODE_CFG = {
-      solo:    { name: '單人守衛', totalWaves: 15, startCoins: 150, lives: 12, hpMul: 1.0,  coop: false },
-      coop:    { name: '雙人合作', totalWaves: 15, startCoins: 170, lives: 15, hpMul: 1.10, coop: true  },
-      relaxed: { name: '輕鬆模式', totalWaves: 10, startCoins: 210, lives: 20, hpMul: 0.72, coop: false },
+      campaign: { name: '征戰模式', totalWaves: 10, startCoins: 150, lives: 12, hpMul: 1.0,  coop: false },
+      solo:     { name: '單人守衛', totalWaves: 15, startCoins: 150, lives: 12, hpMul: 1.0,  coop: false },
+      coop:     { name: '雙人合作', totalWaves: 15, startCoins: 170, lives: 15, hpMul: 1.10, coop: true  },
+      relaxed:  { name: '輕鬆模式', totalWaves: 10, startCoins: 210, lives: 20, hpMul: 0.72, coop: false },
     };
 
-    // 波次表：前 3 波溫和（第 2、3 波減量 ~20%），第 8 波起混入大量飛行紙飛機群，每 5 波石頭大王
+    // 固定種子亂數（供征戰模式每波依 seed 決定敵人組合）
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getLevelById(levelId) {
+      if (!CAMPAIGN_DATA) return null;
+      for (const w of CAMPAIGN_DATA.worlds) {
+        for (const lv of (w.levels || [])) {
+          if (lv.id === levelId) return lv;
+        }
+      }
+      return null;
+    }
+
+    function getAllWorld1Levels() {
+      if (!CAMPAIGN_DATA || !CAMPAIGN_DATA.worlds[0]) return [];
+      return CAMPAIGN_DATA.worlds[0].levels || [];
+    }
+
+    function getNextLevelId(levelId) {
+      const list = getAllWorld1Levels();
+      const idx = list.findIndex((lv) => lv.id === levelId);
+      return (idx >= 0 && idx + 1 < list.length) ? list[idx + 1].id : null;
+    }
+
+    function buildCampaignWavePlan(level, waveNum) {
+      const curve = CAMPAIGN_DATA.curve;
+      const worldIdx = Math.max(0, (level.world || 1) - 1);
+      const countMul = curve.worldCountMul[worldIdx] ?? 1.0;
+      const budget = (curve.budget.c + curve.budget.a * waveNum + curve.budget.b * waveNum * waveNum) * countMul;
+      const rng = mulberry32(((level.seed || 1000) * 1009 + waveNum * 97) >>> 0);
+      const entries = [];
+      const baseInterval = Math.max(0.42, 0.86 - waveNum * 0.026);
+
+      const isIntroWave = Boolean(level.introWave && level.introWave.wave === waveNum);
+      if (isIntroWave) {
+        const eType = level.introWave.enemy;
+        const eDef = ENEMY_DEFS[eType];
+        const pts = Math.max(0.5, Number(eDef?.points || 1));
+        const cnt = Math.max(2, Math.floor((budget * 0.5) / pts));
+        for (let i = 0; i < cnt; i++) {
+          entries.push({ type: eType, delay: Math.max(0.52, baseInterval * 1.15) });
+        }
+      } else {
+        const eligible = (level.roster || []).filter((r) => {
+          if (!ENEMY_DEFS[r.type]) return false;
+          if (level.introWave && waveNum < level.introWave.wave && r.type === level.introWave.enemy) return false;
+          return true;
+        });
+        const minPts = eligible.reduce((mn, r) => Math.min(mn, Number(ENEMY_DEFS[r.type]?.points || 1)), Infinity);
+        let rem = budget;
+        let guard = 0;
+        while (rem + 1e-6 >= minPts && guard < 180) {
+          guard++;
+          const afford = eligible.filter((r) => Number(ENEMY_DEFS[r.type]?.points || 1) <= rem + 1e-6);
+          if (!afford.length) break;
+          const totalW = afford.reduce((s, r) => s + Number(r.weight || 1), 0);
+          let roll = rng() * totalW;
+          let picked = afford[afford.length - 1];
+          for (const r of afford) {
+            roll -= Number(r.weight || 1);
+            if (roll <= 0) { picked = r; break; }
+          }
+          const pts = Number(ENEMY_DEFS[picked.type]?.points || 1);
+          rem -= pts;
+          const typeDelayMul = picked.type === 'plane' ? 0.78 : (picked.type === 'beetle' ? 1.18 : 1.0);
+          entries.push({ type: picked.type, delay: Math.max(0.36, baseInterval * typeDelayMul) });
+        }
+      }
+
+      if (level.miniBoss && Array.isArray(level.miniBoss.waves) && level.miniBoss.waves.includes(waveNum)) {
+        entries.push({ type: 'boss', bossId: level.miniBoss.bossId, delay: 1.5 });
+      }
+      if (level.bossWave === waveNum && level.bossId) {
+        entries.push({ type: 'boss', bossId: level.bossId, delay: 1.7 });
+      }
+      return entries;
+    }
+
+    // 既有波次表（雙人合作與輕鬆模式完全沿用原數值與流程，不動！）
     function buildWavePlan(waveNum) {
       const entries = [];
       const pushGroup = (type, count, interval) => {
@@ -1654,7 +2241,7 @@
     }
 
     // =========================================================================
-    // 2. 分模式存檔與解鎖進度（輸掉記打完波數 wave - 1）
+    // 2. 分模式存檔與解鎖進度（保留舊存檔單人勝場解鎖 + 新增 campaign 進度）
     // =========================================================================
     function loadSave() {
       const base = {
@@ -1662,6 +2249,11 @@
           solo: { bestWave: 0, wins: 0 },
           coop: { bestWave: 0, wins: 0 },
           relaxed: { bestWave: 0, wins: 0 },
+        },
+        campaign: {
+          levels: {},
+          introducedEnemies: [],
+          endlessBest: 0,
         },
       };
       try {
@@ -1675,8 +2267,17 @@
                 base.modes[m].wins = Number(p.modes[m].wins || 0);
               }
             }
-            return base;
           }
+          if (p && p.campaign) {
+            if (p.campaign.levels && typeof p.campaign.levels === 'object') {
+              base.campaign.levels = { ...p.campaign.levels };
+            }
+            if (Array.isArray(p.campaign.introducedEnemies)) {
+              base.campaign.introducedEnemies = [...p.campaign.introducedEnemies];
+            }
+            base.campaign.endlessBest = Number(p.campaign.endlessBest || 0);
+          }
+          return base;
         }
         // 相容遷移舊版存檔至單人模式
         const oldRaw = localStorage.getItem(SAVE_KEY_V1);
@@ -1689,31 +2290,106 @@
       return base;
     }
 
+    function writeSave(s) {
+      if (state.headless) return s;
+      try { localStorage.setItem(SAVE_KEY_V2, JSON.stringify(s)); } catch (_) {}
+      return s;
+    }
+
     function saveModeRecord(mode, completedWave, won) {
+      if (state.headless) return loadSave();
       const s = loadSave();
+      if (mode === 'campaign') return s;
       const rec = s.modes[mode] || { bestWave: 0, wins: 0 };
       rec.bestWave = Math.max(rec.bestWave, Math.max(0, completedWave));
       if (won) rec.wins += 1;
       s.modes[mode] = rec;
-      try { localStorage.setItem(SAVE_KEY_V2, JSON.stringify(s)); } catch (_) {}
-      return s;
+      return writeSave(s);
+    }
+
+    function saveCampaignLevelResult(levelId, stars) {
+      if (state.headless) return loadSave();
+      const s = loadSave();
+      const prev = s.campaign.levels[levelId] || { cleared: false, stars: 0, badge: null, ironCleared: false };
+      s.campaign.levels[levelId] = {
+        cleared: true,
+        stars: Math.max(Number(prev.stars || 0), stars),
+        badge: prev.badge || null,
+        ironCleared: Boolean(prev.ironCleared),
+      };
+      return writeSave(s);
+    }
+
+    function markEnemyIntroduced(enemyKey) {
+      if (state.headless) return;
+      const s = loadSave();
+      if (!s.campaign.introducedEnemies.includes(enemyKey)) {
+        s.campaign.introducedEnemies.push(enemyKey);
+        writeSave(s);
+      }
+    }
+
+    function isWorldUnlocked(worldId, save = loadSave()) {
+      if (worldId <= 1) return true;
+      const prevFinalId = `${worldId - 1}-6`;
+      return Boolean(save.campaign.levels[prevFinalId]?.cleared);
+    }
+
+    function isLevelUnlocked(levelId, save = loadSave()) {
+      const [wStr, nStr] = String(levelId).split('-');
+      const w = Number(wStr || 1), n = Number(nStr || 1);
+      if (!isWorldUnlocked(w, save)) return false;
+      if (n <= 1) return true;
+      return Boolean(save.campaign.levels[`${w}-${n - 1}`]?.cleared);
+    }
+
+    function getCampaignTotalStars(worldId = null, save = loadSave()) {
+      let sum = 0;
+      for (const [id, rec] of Object.entries(save.campaign.levels || {})) {
+        if (worldId !== null && !id.startsWith(`${worldId}-`)) continue;
+        sum += Number(rec.stars || 0);
+      }
+      return sum;
     }
 
     function isTowerUnlocked(tid, mode = state.mode) {
       if (mode === 'relaxed') return true;
       const def = TOWER_DEFS[tid];
       if (!def || def.unlockWins <= 0) return true;
-      const soloWins = loadSave().modes.solo.wins;
-      return soloWins >= def.unlockWins;
+      // 自動試玩模式依該關自然進度判定解鎖（1-3 開放投石車、1-5 開放雷雲塔）
+      if (state.headless && state.mode === 'campaign' && state.currentLevel) {
+        const ord = Number(state.currentLevel.order || 1);
+        const w = Number(state.currentLevel.world || 1);
+        if (w > 1) return true;
+        if (tid === 'catapult') return ord >= 3;
+        if (tid === 'thunder') return ord >= 5;
+        return true;
+      }
+      const s = loadSave();
+      // 保留舊存檔單人勝場解鎖（不收回）
+      if (s.modes.solo.wins >= def.unlockWins) return true;
+      // 征戰進度解鎖：1-2 過關開啟 1-3 即解鎖投石車；1-4 過關開啟 1-5 即解鎖雷雲塔
+      if (def.unlockNeedClear && s.campaign.levels[def.unlockNeedClear]?.cleared) return true;
+      // 若正在進行該解鎖關卡本身（例如已進入 1-3 或 1-5），也直接可用
+      if (state.mode === 'campaign' && state.currentLevel) {
+        const w = Number(state.currentLevel.world || 1);
+        const ord = Number(state.currentLevel.order || 1);
+        if (w > 1) return true;
+        if (tid === 'catapult' && ord >= 3) return true;
+        if (tid === 'thunder' && ord >= 5) return true;
+      }
+      return false;
     }
 
     function updateStartRecordBadge() {
-      const solo = loadSave().modes.solo;
-      const fullTxt = solo.wins > 0
-        ? `單人已守護 <span class="num">${solo.wins}</span> 次 · 最高第 <span class="num">${solo.bestWave}</span> 波`
-        : `單人最高防守波次 · <span class="num">${solo.bestWave}</span>`;
+      const s = loadSave();
+      const w1Stars = getCampaignTotalStars(1, s);
+      const clearedCount = Object.values(s.campaign.levels || {}).filter((x) => x.cleared).length;
+      const fullTxt = clearedCount > 0
+        ? `征戰已通關 <span class="num">${clearedCount}</span> 關 · 獲得 <span class="num">${w1Stars}</span> / 18 星`
+        : `征戰第 1 世界 · 6 關三星挑戰`;
       document.getElementById('start-record-text').innerHTML = fullTxt;
-      document.getElementById('start-record-compact').innerHTML = `單人最高 · <span class="num">${solo.bestWave}</span> 波`;
+      document.getElementById('start-record-compact').innerHTML = `征戰 · <span class="num">${w1Stars}</span>/18 星`;
     }
     updateStartRecordBadge();
 
@@ -1747,13 +2423,15 @@
     });
 
     function syncAudioButtons() {
-      for (const id of ['start-bgm-btn', 'hud-bgm-btn']) {
+      for (const id of ['start-bgm-btn', 'hud-bgm-btn', 'wm-bgm-btn']) {
         const b = document.getElementById(id);
+        if (!b) continue;
         b.innerHTML = audio.bgmEnabled ? ICON_BGM_ON : ICON_BGM_OFF;
         b.classList.toggle('is-off', !audio.bgmEnabled);
       }
-      for (const id of ['start-sfx-btn', 'hud-sfx-btn']) {
+      for (const id of ['start-sfx-btn', 'hud-sfx-btn', 'wm-sfx-btn']) {
         const b = document.getElementById(id);
+        if (!b) continue;
         b.innerHTML = audio.sfxEnabled ? ICON_SFX_ON : ICON_SFX_OFF;
         b.classList.toggle('is-off', !audio.sfxEnabled);
       }
@@ -2087,10 +2765,15 @@
     //    全部預先烘焙成 InstancedMesh 池 -> 38 座塔合計不到 30 個 Draw Calls！
     // =========================================================================
     const MAX_TOWERS = 44;
-    const towerInstPools = {}; // tid -> { staticParts: [{im}], animParts: [{im, pivotY}], activeSlots }
+    const MAX_ENEMIES = 72;
+    const ENEMY_TYPES = ['mud', 'beetle', 'plane', 'swiftRat', 'splitMud', 'boss'];
+    const towerInstPools = {}; // tid -> { staticIMs, animIMs, animPivotY, animOffsetZ }
+    const enemyInstPools = {}; // etype -> { normalIMs, flashIMs }
+    let bossSkillRingMesh = null;
     let upgradeRingIM = null;
     let upgradeGemIM = null;
     const thumbUrls = {};
+    const worldThumbUrls = {};
 
     const ZERO_MATRIX = new THREE.Matrix4().makeScale(0, 0, 0);
     const TMP_MAT4 = new THREE.Matrix4();
@@ -2385,11 +3068,89 @@
       upgradeGemIM.instanceMatrix.needsUpdate = true;
       diorama.add(upgradeGemIM);
 
-      // 金幣與石頭大王縮圖（共用同一個 offRenderer！）
+      // 金幣、全 6 種敵人 3D 縮圖（共用同一個 offRenderer！）
       const coinModel = createGoldCoinMesh();
       thumbUrls.coin = renderThumb(coinModel, [0.52, 0.34, 0.70], 0);
-      const bossModel = createEnemyMesh('boss');
-      thumbUrls.boss = renderThumb(bossModel, [1.55, 1.25, 1.85], 0.55);
+      const enemyThumbCam = {
+        mud:      [[0.92, 0.72, 1.08], 0.22],
+        plane:    [[1.05, 0.80, 1.15], 0.66],
+        beetle:   [[1.02, 0.78, 1.18], 0.22],
+        swiftRat: [[0.98, 0.72, 1.15], 0.22],
+        splitMud: [[1.05, 0.80, 1.22], 0.28],
+        boss:     [[1.55, 1.25, 1.85], 0.55],
+      };
+      for (const et of ENEMY_TYPES) {
+        const em = createEnemyMesh(et);
+        const [cp, ly] = enemyThumbCam[et];
+        thumbUrls[`enemy_${et}`] = renderThumb(em, cp, ly);
+        if (et === 'boss') thumbUrls.boss = thumbUrls.enemy_boss;
+        // 烘焙敵人 InstancedMesh 池（60 隻小怪僅需極少 Draw Calls！）
+        const bodyGrp = em.userData.bodyGroup;
+        const baked = bakeGroupByMaterial(bodyGrp);
+        const normalIMs = baked.map(({ mat, geo }) => {
+          const im = new THREE.InstancedMesh(geo, mat, MAX_ENEMIES);
+          im.castShadow = (et === 'boss');
+          im.receiveShadow = false;
+          im.frustumCulled = false;
+          for (let i = 0; i < MAX_ENEMIES; i++) im.setMatrixAt(i, ZERO_MATRIX);
+          im.instanceMatrix.needsUpdate = true;
+          diorama.add(im);
+          return im;
+        });
+        // 閃白專用合併 InstancedMesh（零額外材質配置）
+        const flashGrp = new THREE.Group();
+        for (const fm of em.userData.flashMeshes) {
+          const c = new THREE.Mesh(fm.geometry, SHARED_MAT.flashWhite);
+          c.position.copy(fm.position);
+          c.rotation.copy(fm.rotation);
+          c.scale.copy(fm.scale).multiplyScalar(1.018);
+          flashGrp.add(c);
+        }
+        const flashBaked = bakeGroupByMaterial(flashGrp);
+        const flashIMs = flashBaked.map(({ geo }) => {
+          const im = new THREE.InstancedMesh(geo, SHARED_MAT.flashWhite, MAX_ENEMIES);
+          im.castShadow = false;
+          im.receiveShadow = false;
+          im.frustumCulled = false;
+          for (let i = 0; i < MAX_ENEMIES; i++) im.setMatrixAt(i, ZERO_MATRIX);
+          im.instanceMatrix.needsUpdate = true;
+          diorama.add(im);
+          return im;
+        });
+        enemyInstPools[et] = { normalIMs, flashIMs };
+      }
+
+      // 頭目出招前 1 秒金色提示環（單一共享 Mesh）
+      bossSkillRingMesh = new THREE.Mesh(SHARED_GEO.rangeRing, SHARED_MAT.gold);
+      bossSkillRingMesh.rotation.x = -Math.PI / 2;
+      bossSkillRingMesh.visible = false;
+      diorama.add(bossSkillRingMesh);
+
+      // 用同一個離屏 renderer 為世界地圖 4 張世界卡算圖（該世界第一關地圖縮圖）
+      offRenderer.setSize(256, 160);
+      offCam.aspect = 256 / 160;
+      offCam.fov = 34;
+      offCam.updateProjectionMatrix();
+      const mapPreviewCache = new Map();
+      for (const w of (CAMPAIGN_DATA?.worlds || [])) {
+        const mid = w.previewMapId || 'valley';
+        if (mapPreviewCache.has(mid)) {
+          worldThumbUrls[w.id] = mapPreviewCache.get(mid);
+          continue;
+        }
+        const mcfg = MAP_CONFIGS[mid] || MAP_CONFIGS.valley;
+        if (!mcfg) continue;
+        const mini = await buildMapStaticMeshGroup(mcfg);
+        offScene.add(mini);
+        offCam.position.set(0.4, 11.4, 8.6);
+        offCam.lookAt(0, 0.1, 0.15);
+        offRenderer.render(offScene, offCam);
+        const url = offRenderer.domElement.toDataURL('image/png');
+        offScene.remove(mini);
+        mini.traverse((o) => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
+        mapPreviewCache.set(mid, url);
+        worldThumbUrls[w.id] = url;
+      }
 
       offRenderer.dispose();
 
@@ -2397,6 +3158,53 @@
       document.getElementById('hud-coin-img').src = thumbUrls.coin;
       document.getElementById('boss-thumb-img').src = thumbUrls.boss;
       document.getElementById('result-hero-img').src = thumbUrls.slingshot;
+    }
+
+    async function buildMapStaticMeshGroup(cfg) {
+      const tempStatic = new THREE.Group();
+      const pathLookup = new Map(cfg.pathTiles.map((p) => [`${p.gx},${p.gz}`, p]));
+      const grassCellGeo = new THREE.BoxGeometry(1.002, 0.20, 1.002);
+      for (let gz = 0; gz < GRID_H; gz++) {
+        for (let gx = 0; gx < GRID_W; gx++) {
+          const pSpec = pathLookup.get(`${gx},${gz}`);
+          if (pSpec) {
+            const tileObj = await loadKenneyRaw(pSpec.model);
+            tileObj.position.copy(gridToWorld(gx, gz, 0));
+            tileObj.rotation.y = pSpec.rot;
+            tempStatic.add(tileObj);
+          } else {
+            const gMesh = new THREE.Mesh(grassCellGeo, SHARED_MAT.grass);
+            gMesh.position.copy(gridToWorld(gx, gz, 0.10));
+            tempStatic.add(gMesh);
+          }
+        }
+      }
+      for (const dec of cfg.decor) {
+        const m = await loadKenneyRaw(dec.model);
+        m.position.copy(gridToWorld(dec.gx, dec.gz, 0.20));
+        m.scale.setScalar(dec.s);
+        m.rotation.y = dec.rot;
+        tempStatic.add(m);
+      }
+      const keepBase = await loadKenneyRaw('tower-square-build-b.glb');
+      keepBase.scale.setScalar(0.95);
+      keepBase.position.copy(gridToWorld(cfg.castleTile[0], cfg.castleTile[1], 0.20));
+      tempStatic.add(keepBase);
+      const keepRoof = await loadKenneyRaw('tower-square-roof-a.glb');
+      keepRoof.scale.setScalar(0.95);
+      keepRoof.position.copy(gridToWorld(cfg.castleTile[0], cfg.castleTile[1], 1.16));
+      tempStatic.add(keepRoof);
+
+      const baked = bakeGroupByMaterial(tempStatic);
+      grassCellGeo.dispose();
+      const out = new THREE.Group();
+      for (const { mat, geo } of baked) {
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = false;
+        mesh.receiveShadow = true;
+        out.add(mesh);
+      }
+      return out;
     }
 
     // 同步所有塔的 InstancedMesh 矩陣（零額外 Mesh、超低 Draw Calls！）
@@ -2539,6 +3347,23 @@
         addPart(SHARED_GEO.planeWing, SHARED_MAT.sand, [0.14, 0.02, -0.05], [0, -0.35, -0.12], null, true);
         addPart(SHARED_GEO.planeKeel, SHARED_MAT.enemyPurple, [0, -0.05, -0.02]);
         bodyGroup.position.y = 0.66;
+      } else if (type === 'swiftRat') {
+        // 疾風鼠：mudCore 拉長 (0.8, 0.75, 1.3)、頭上兩個沙土色圓錐耳、後面一條細圓柱尾巴
+        addPart(SHARED_GEO.mudCore, SHARED_MAT.enemyPurple, [0, 0.19, 0], null, [0.8, 0.75, 1.3], true);
+        for (const sx of [-0.10, 0.10]) {
+          addPart(SHARED_GEO.beetleSpike, SHARED_MAT.sand, [sx, 0.37, 0.12], [0.18, 0, -sx * 2.2], [0.95, 0.95, 0.95], true);
+          addPart(SHARED_GEO.eyeOcta, SHARED_MAT.slate, [sx * 0.85, 0.23, 0.26]);
+          addPart(SHARED_GEO.eyeBox, SHARED_MAT.gold, [sx * 0.85, 0.24, 0.295]);
+        }
+        addPart(SHARED_GEO.beeStripe, SHARED_MAT.sand, [0, 0.16, -0.36], [Math.PI / 2 + 0.15, 0, 0], [0.28, 4.4, 0.28], true);
+      } else if (type === 'splitMud') {
+        // 分裂泥巴：mudCore 放大 1.3 倍、淺紫 enemyLight、身上細金色環代表裂縫
+        addPart(SHARED_GEO.mudCore, SHARED_MAT.enemyLight, [0, 0.27, 0], null, [1.3, 1.18, 1.3], true);
+        addPart(SHARED_GEO.upgradeRing, SHARED_MAT.gold, [0, 0.27, 0], [Math.PI / 2, 0.22, 0], [0.78, 0.78, 0.55]);
+        for (const sx of [-0.10, 0.10]) {
+          addPart(SHARED_GEO.eyeOcta, SHARED_MAT.slate, [sx, 0.34, 0.27]);
+          addPart(SHARED_GEO.eyeBox, SHARED_MAT.gold, [sx + 0.012, 0.355, 0.31]);
+        }
       } else if (type === 'boss') {
         for (const sx of [-0.18, 0.18]) addPart(SHARED_GEO.bossFoot, SHARED_MAT.slate, [sx, 0.13, 0]);
         addPart(SHARED_GEO.bossTorso, SHARED_MAT.stone, [0, 0.50, 0], null, [1.12, 1.04, 0.94], true);
@@ -2558,6 +3383,77 @@
       root.add(bodyGroup);
       root.userData = { bodyGroup, flashMeshes, type };
       return root;
+    }
+
+    const TMP_BODY_MAT4 = new THREE.Matrix4();
+    const TMP_ROOT_MAT4 = new THREE.Matrix4();
+    function syncAllEnemyInstances() {
+      if (state.headless) return;
+      for (const et of ENEMY_TYPES) {
+        const pool = enemyInstPools[et];
+        if (!pool) continue;
+        for (const im of pool.normalIMs) {
+          for (let i = 0; i < MAX_ENEMIES; i++) im.setMatrixAt(i, ZERO_MATRIX);
+        }
+        for (const im of pool.flashIMs) {
+          for (let i = 0; i < MAX_ENEMIES; i++) im.setMatrixAt(i, ZERO_MATRIX);
+        }
+      }
+      const usedNormal = {};
+      const usedFlash = {};
+      for (const et of ENEMY_TYPES) { usedNormal[et] = 0; usedFlash[et] = 0; }
+
+      let bossWarningEn = null;
+      for (const en of state.enemies) {
+        if (en.hp <= 0) continue;
+        const et = enemyInstPools[en.type] ? en.type : 'mud';
+        const pool = enemyInstPools[et];
+        if (!pool) continue;
+        const sc = en.baseScale || 1.0;
+        // 組合 root (pos, rotY) * body (offsetY, rotX/Z, bodyScale * sc)
+        TMP_POS.copy(en.mesh.position);
+        TMP_EULER.set(0, en.mesh.rotation.y, 0);
+        TMP_QUAT.setFromEuler(TMP_EULER);
+        TMP_SCALE.set(sc, sc, sc);
+        TMP_ROOT_MAT4.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
+
+        TMP_POS.set(0, en.bodyOffsetY || 0, 0);
+        TMP_EULER.set(en.bodyRotX || 0, 0, en.bodyRotZ || 0);
+        TMP_QUAT.setFromEuler(TMP_EULER);
+        TMP_SCALE.set(en.bodyScaleX || 1, en.bodyScaleY || 1, en.bodyScaleZ || 1);
+        TMP_BODY_MAT4.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
+        TMP_MAT4.multiplyMatrices(TMP_ROOT_MAT4, TMP_BODY_MAT4);
+
+        const sIdx = usedNormal[et]++;
+        if (sIdx < MAX_ENEMIES) {
+          for (const im of pool.normalIMs) im.setMatrixAt(sIdx, TMP_MAT4);
+        }
+        if (en.flashTimer > 0) {
+          const fIdx = usedFlash[et]++;
+          if (fIdx < MAX_ENEMIES) {
+            for (const im of pool.flashIMs) im.setMatrixAt(fIdx, TMP_MAT4);
+          }
+        }
+        if (en.boss && en.bossSkillWindup > 0) bossWarningEn = en;
+      }
+
+      for (const et of ENEMY_TYPES) {
+        const pool = enemyInstPools[et];
+        if (!pool) continue;
+        for (const im of pool.normalIMs) im.instanceMatrix.needsUpdate = true;
+        for (const im of pool.flashIMs) im.instanceMatrix.needsUpdate = true;
+      }
+
+      if (bossSkillRingMesh) {
+        if (bossWarningEn) {
+          const pulse = 0.82 + Math.sin(performance.now() * 0.015) * 0.14;
+          bossSkillRingMesh.position.set(bossWarningEn.mesh.position.x, 0.27, bossWarningEn.mesh.position.z);
+          bossSkillRingMesh.scale.setScalar(pulse);
+          bossSkillRingMesh.visible = true;
+        } else {
+          bossSkillRingMesh.visible = false;
+        }
+      }
     }
 
     function createGoldCoinMesh() {
@@ -2820,21 +3716,26 @@
     // 9. 遊戲狀態機、兩步建塔防誤觸與鎖定建造中狀態
     // =========================================================================
     const state = {
-      screen: 'start', // 'start' | 'playing' | 'ended'
-      mode: 'solo',
-      mapId: 'valley',
+      screen: 'start', // 'start' | 'worldmap' | 'playing' | 'ended'
+      mode: 'campaign',
+      mapId: 'brook',
+      currentLevel: null,
+      selectedWorldId: 1,
       paused: false,
+      introPaused: false,
+      headless: false,
       speed: 1,
       coins: 150,
       lives: 12,
       maxLives: 12,
       wave: 0,
-      totalWaves: 15,
+      totalWaves: 10,
       waveActive: false,
       waveQueue: [],
       spawnTimer: 0,
       kills: 0,
       bossActive: false,
+      livesLostPerWave: [],
 
       selectedBuildP1: null, // 平常不選塔 -> 金色方框平常隱藏！
       selectedBuildP2: null,
@@ -2900,6 +3801,7 @@
       closeInspector();
       document.getElementById('boss-banner').classList.add('hidden');
       syncAllTowerInstances(0);
+      syncAllEnemyInstances();
     }
 
     function populateStartDemo() {
@@ -2908,7 +3810,8 @@
       syncCoopDividerOrientation();
       tileHighlightMeshes.forEach((m) => { m.visible = false; });
 
-      const cfg = MAP_CONFIGS[currentMapId];
+      const cfg = MAP_CONFIGS[currentMapId] || MAP_CONFIGS.valley;
+      if (!cfg) return;
       for (const [gx, gz, type] of cfg.demoTowers) {
         const p = gridToWorld(gx, gz, 0);
         state.towers.push({
@@ -2917,14 +3820,17 @@
         });
       }
       for (const [type, d] of [['mud', 2.5], ['beetle', 8.0], ['plane', 13.5]]) {
-        const m = createEnemyMesh(type);
-        dynamicGroup.add(m);
+        const m = new THREE.Object3D();
         state.enemies.push({
-          id: nextEntityId++, type, mesh: m, dist: d, speed: ENEMY_DEFS[type].speed * 0.72,
+          id: nextEntityId++, type, mesh: m, dist: d, speed: (ENEMY_DEFS[type]?.speed || 1.1) * 0.72,
           laneOffset: 0, hp: 999, maxHp: 999, slowTimer: 0, flashTimer: 0, lastFlashAt: 0, demo: true, hpEl: null,
+          baseScale: 1, bodyOffsetY: 0, bodyRotX: 0, bodyRotZ: 0, bodyScaleX: 1, bodyScaleY: 1, bodyScaleZ: 1,
         });
       }
-      if (myToken === sessionToken) syncAllTowerInstances(performance.now() / 1000);
+      if (myToken === sessionToken) {
+        syncAllTowerInstances(performance.now() / 1000);
+        syncAllEnemyInstances();
+      }
     }
 
     function renderTowerDocks() {
@@ -2955,7 +3861,7 @@
               <img class="tower-thumb" src="${thumbUrls[tid] || ''}" alt="${def.name}" />
               <div class="tower-btn-meta">
                 <span class="tower-btn-name">${def.name}</span>
-                <span class="tower-btn-cost num">${unlocked ? def.cost : `過${def.unlockWins}次`}</span>
+                <span class="tower-btn-cost num">${unlocked ? def.cost : (def.unlockLevel || `過${def.unlockWins}次`)}</span>
               </div>
             </button>
           `;
@@ -2974,7 +3880,7 @@
           const def = TOWER_DEFS[tid];
           if (!isTowerUnlocked(tid, state.mode)) {
             audio.playSfx('click', { gain: 0.65 });
-            showToast(`單人模式過關 ${def.unlockWins} 次即可解鎖「${def.name}」（輕鬆模式直接全開）`, 2200);
+            showToast(`征戰到達 ${def.unlockLevel} 即可解鎖「${def.name}」（輕鬆模式直接全開）`, 2200);
             return;
           }
           audio.playSfx('click', { gain: 0.75 });
@@ -3015,7 +3921,34 @@
       });
     }
 
+    function getEarlyCallBonus(waveNum) {
+      const ec = CAMPAIGN_DATA?.curve?.earlyCallBonus || { base: 5, perWave: 1 };
+      return Math.round(ec.base + ec.perWave * waveNum);
+    }
+
+    function canEarlyCallNextWave() {
+      return (
+        state.mode === 'campaign' &&
+        state.screen === 'playing' &&
+        state.waveActive &&
+        state.waveQueue.length === 0 &&
+        state.wave > 0 &&
+        state.wave < state.totalWaves
+      );
+    }
+
+    function isWaveBoss(waveNum) {
+      if (state.mode === 'campaign' && state.currentLevel) {
+        const lv = state.currentLevel;
+        if (lv.bossWave === waveNum) return true;
+        if (lv.miniBoss && Array.isArray(lv.miniBoss.waves) && lv.miniBoss.waves.includes(waveNum)) return true;
+        return false;
+      }
+      return waveNum % 5 === 0;
+    }
+
     function updateHudStats() {
+      if (state.headless) return;
       document.getElementById('hud-coins').textContent = String(state.coins);
       document.getElementById('hud-lives').textContent = String(state.lives);
       document.getElementById('hud-wave').textContent = `${state.wave}/${state.totalWaves}`;
@@ -3023,11 +3956,18 @@
       const nextBtn = document.getElementById('next-wave-btn');
       const nextLbl = document.getElementById('next-wave-label');
       const nextNum = state.wave + 1;
-      if (state.wave >= state.totalWaves || state.waveActive) {
+      if (state.wave >= state.totalWaves) {
+        nextBtn.classList.add('hidden');
+      } else if (canEarlyCallNextWave()) {
+        nextBtn.classList.remove('hidden');
+        const bonus = getEarlyCallBonus(state.wave);
+        nextBtn.classList.toggle('is-boss', isWaveBoss(nextNum));
+        nextLbl.textContent = `提早叫下一波 +${bonus}`;
+      } else if (state.waveActive) {
         nextBtn.classList.add('hidden');
       } else {
         nextBtn.classList.remove('hidden');
-        const isNextBoss = nextNum % 5 === 0;
+        const isNextBoss = isWaveBoss(nextNum);
         nextBtn.classList.toggle('is-boss', isNextBoss);
         nextLbl.textContent = isNextBoss
           ? `第 ${nextNum} 波魔王`
@@ -3100,8 +4040,8 @@
       document.getElementById('inspector-card').classList.add('hidden');
     }
 
-    // 建造前立刻標記 buildingKeys，杜絕重複蓋塔！
-    async function placeTowerAt(gx, gz, type, ownerOverride = null) {
+    // 同步建塔核心（供玩家與 headless autoPlay 共用！）
+    function placeTowerSync(gx, gz, type, ownerOverride = null) {
       const key = `${gx},${gz}`;
       if (currentPathSet.has(key) || currentDecorSet.has(key)) return false;
       if (state.towerByKey.has(key) || state.buildingKeys.has(key)) return false;
@@ -3109,7 +4049,7 @@
       const def = TOWER_DEFS[type];
       if (!def) return false;
       if (state.coins < def.cost) {
-        showToast('金幣不足，擊退小怪可獲得金幣');
+        if (!state.headless) showToast('金幣不足，擊退小怪可獲得金幣');
         return false;
       }
 
@@ -3119,10 +4059,12 @@
         const p = gridToWorld(gx, gz, 0);
         const owner = ownerOverride || tileOwner(gx, gz);
 
-        // 稍大隱形圓柱點擊碰撞體（讓點擊塔身優先選塔，不誤蓋旁格！）
-        const hitCyl = new THREE.Mesh(SHARED_GEO.towerHit, SHARED_MAT.clickHidden);
-        hitCyl.position.set(p.x, 1.05, p.z);
-        dynamicGroup.add(hitCyl);
+        let hitCyl = null;
+        if (!state.headless) {
+          hitCyl = new THREE.Mesh(SHARED_GEO.towerHit, SHARED_MAT.clickHidden);
+          hitCyl.position.set(p.x, 1.05, p.z);
+          dynamicGroup.add(hitCyl);
+        }
 
         const tower = {
           id: nextEntityId++,
@@ -3133,42 +4075,55 @@
           wx: p.x, wz: p.z,
           hitMesh: hitCyl,
           cd: 0.18,
-          popScale: 0.65,
+          popScale: state.headless ? 1 : 0.65,
           aimYaw: 0,
           spinAngle: 0,
           owner,
         };
-        hitCyl.userData.tower = tower;
-        towerHitMeshes.push(hitCyl);
+        if (hitCyl) {
+          hitCyl.userData.tower = tower;
+          towerHitMeshes.push(hitCyl);
+        }
         state.towers.push(tower);
         state.towerByKey.set(key, tower);
-        clearPendingBuild();
-        audio.playSfx('build', { gain: 0.85 });
-        syncAllTowerInstances(performance.now() / 1000);
-        updateHudStats();
+        if (!state.headless) {
+          clearPendingBuild();
+          audio.playSfx('build', { gain: 0.85 });
+          syncAllTowerInstances(performance.now() / 1000);
+          updateHudStats();
+        }
         return true;
       } finally {
         state.buildingKeys.delete(key);
       }
     }
 
-    function upgradeSelectedTower() {
-      const t = state.selectedTower;
+    async function placeTowerAt(gx, gz, type, ownerOverride = null) {
+      return placeTowerSync(gx, gz, type, ownerOverride);
+    }
+
+    function upgradeTower(t) {
       if (!t || t.level >= 3) return false;
       const stats = getTowerStats(t);
       if (state.coins < stats.upgradeCost) {
-        showToast('金幣不足');
+        if (!state.headless) showToast('金幣不足');
         return false;
       }
       state.coins -= stats.upgradeCost;
       t.invested += stats.upgradeCost;
       t.level += 1;
-      t.popScale = 0.78;
-      audio.playSfx('upgrade', { gain: 0.88, rate: 1.0 + (t.level - 2) * 0.14 });
-      showToast(`${TOWER_DEFS[t.type].name} 升級至 Lv.${t.level}！`);
-      selectTower(t);
-      updateHudStats();
+      t.popScale = state.headless ? 1 : 0.78;
+      if (!state.headless) {
+        audio.playSfx('upgrade', { gain: 0.88, rate: 1.0 + (t.level - 2) * 0.14 });
+        showToast(`${TOWER_DEFS[t.type].name} 升級至 Lv.${t.level}！`);
+        selectTower(t);
+        updateHudStats();
+      }
       return true;
+    }
+
+    function upgradeSelectedTower() {
+      return upgradeTower(state.selectedTower);
     }
 
     // 雙人模式中只有蓋這座塔的人 (actingPlayer === t.owner) 能賣它！
@@ -3196,95 +4151,240 @@
     }
 
     // =========================================================================
-    // 10. 波次、非線性難度成長與戰鬥模擬
+    // 10. 波次、征戰曲線成長、敵人能力與戰鬥模擬
     // =========================================================================
     function startNextWave() {
-      if (state.screen !== 'playing' || state.waveActive || state.wave >= state.totalWaves) return;
+      if (state.screen !== 'playing' || state.wave >= state.totalWaves) return;
+      const isEarly = canEarlyCallNextWave();
+      if (state.waveActive && !isEarly) return;
+
+      if (isEarly) {
+        const earlyBonus = getEarlyCallBonus(state.wave);
+        const clearBonus = 20 + 3 * state.wave;
+        state.coins += earlyBonus + clearBonus;
+        if (!state.headless) {
+          audio.playSfx('coin', { gain: 0.8 });
+          showToast(`提早叫下一波！獲得 +${earlyBonus} 獎勵金幣`, 1600);
+        }
+      }
+
       state.wave += 1;
       state.waveActive = true;
-      state.waveQueue = buildWavePlan(state.wave);
+      state.waveQueue = (state.mode === 'campaign' && state.currentLevel)
+        ? buildCampaignWavePlan(state.currentLevel, state.wave)
+        : buildWavePlan(state.wave);
       state.spawnTimer = 0.22;
 
-      const isBossWave = state.wave % 5 === 0;
-      state.bossActive = isBossWave;
-      if (isBossWave) {
-        audio.switchBgm('boss');
-        audio.playSfx('boss', { gain: 0.92 });
-        showToast(`第 ${state.wave} 波 · 石頭大王來襲！`, 2400);
-      } else {
-        audio.switchBgm('main');
-        audio.playSfx('click', { gain: 0.75 });
-        showToast(`第 ${state.wave} 波開始！`, 1400);
-      }
-      updateHudStats();
-    }
-
-    function spawnEnemy(type) {
-      const def = ENEMY_DEFS[type];
-      const cfg = MODE_CFG[state.mode];
-      const w = state.wave - 1;
-      // 非線性血量成長：1 + 0.12*(wave-1) + 0.02*(wave-1)^2；Boss 每次出現 x1.6！
-      const nonLinearScale = 1 + 0.12 * w + 0.024 * w * w;
-      const bossAppearIdx = Math.floor(w / 5);
-      const maxHp = Math.round(def.hp * cfg.hpMul * (def.boss ? Math.pow(1.6, bossAppearIdx) : nonLinearScale));
-
-      const mesh = createEnemyMesh(type);
-      const { pos } = samplePathAtDist(0);
-      mesh.position.copy(pos);
-      dynamicGroup.add(mesh);
-
-      const hpEl = document.createElement('div');
-      hpEl.className = 'enemy-hp hidden';
-      hpEl.innerHTML = '<div class="enemy-hp-fill"></div>';
-      document.getElementById('hp-overlay').appendChild(hpEl);
-
-      // 敵人左右微小偏移（避免重疊成一團）
-      const laneOffset = def.boss ? 0 : ((nextEntityId % 5) - 2) * 0.085;
-
-      state.enemies.push({
-        id: nextEntityId++,
-        type, mesh, dist: 0, laneOffset,
-        speed: def.speed * (state.mode === 'relaxed' ? 0.86 : 1.0),
-        hp: maxHp, maxHp,
-        reward: def.reward,
-        livesCost: def.livesCost,
-        flying: def.flying,
-        armored: def.armored,
-        boss: def.boss,
-        slowTimer: 0, slowFactor: 1,
-        flashTimer: 0, lastFlashAt: 0,
-        hpEl,
-      });
-    }
-
-    function spawnCoinPop(pos, amount) {
-      const mesh = createGoldCoinMesh();
-      mesh.position.copy(pos).add(new THREE.Vector3(0, 0.32, 0));
-      dynamicGroup.add(mesh);
-      state.coinsPop.push({ mesh, age: 0, maxAge: 0.8, startY: mesh.position.y });
-      state.coins += amount;
-    }
-
-    function damageEnemy(enemy, dmg, nowSec) {
-      if (enemy.hp <= 0) return;
-      enemy.hp -= dmg;
-      // 閃白節流 >= 0.38s（嚴格 <= 3Hz），使用共用 flashWhite 材質零配置！
-      if (nowSec - enemy.lastFlashAt >= 0.38) {
-        enemy.lastFlashAt = nowSec;
-        enemy.flashTimer = 0.11;
-        for (const m of enemy.mesh.userData.flashMeshes) m.material = SHARED_MAT.flashWhite;
-      }
-      if (enemy.hp <= 0) {
-        state.kills += 1;
-        spawnCoinPop(enemy.mesh.position, enemy.reward);
-        audio.playSfx('coin', { gain: 0.68, rate: 0.95 + Math.random() * 0.14 });
-        dynamicGroup.remove(enemy.mesh);
-        if (enemy.hpEl) enemy.hpEl.remove();
+      const isBossW = isWaveBoss(state.wave);
+      state.bossActive = isBossW;
+      if (!state.headless) {
+        if (isBossW) {
+          audio.switchBgm('boss');
+          audio.playSfx('boss', { gain: 0.92 });
+          showToast(`第 ${state.wave} 波 · 石頭大王來襲！`, 2400);
+        } else {
+          audio.switchBgm('main');
+          if (!isEarly) {
+            audio.playSfx('click', { gain: 0.75 });
+            showToast(`第 ${state.wave} 波開始！`, 1400);
+          }
+        }
         updateHudStats();
       }
     }
 
+    function showEnemyIntroCard(enemyKey, def) {
+      if (state.headless || !def) return;
+      const s = loadSave();
+      if (s.campaign.introducedEnemies.includes(enemyKey)) return;
+      markEnemyIntroduced(enemyKey);
+      state.introPaused = true;
+      state.paused = true;
+      const visualType = def.boss ? 'boss' : (def.id || enemyKey);
+      document.getElementById('intro-enemy-img').src = thumbUrls[`enemy_${visualType}`] || thumbUrls.boss || '';
+      document.getElementById('intro-enemy-name').textContent = def.name || enemyKey;
+      document.getElementById('intro-enemy-desc').textContent = def.desc || '注意新敵人的行動方式！';
+      document.getElementById('enemy-intro-modal').classList.remove('hidden');
+    }
+
+    function closeEnemyIntroCard() {
+      if (!state.introPaused) return;
+      state.introPaused = false;
+      state.paused = false;
+      document.getElementById('enemy-intro-modal').classList.add('hidden');
+      if (!state.headless) audio.playSfx('click', { gain: 0.75 });
+    }
+
+    function spawnEnemy(type, opts = {}) {
+      const maxOnField = CAMPAIGN_DATA?.curve?.maxEnemiesOnField || 60;
+      if (state.enemies.length >= maxOnField) return null;
+
+      const isBoss = (type === 'boss');
+      const bossDef = isBoss ? (BOSS_DEFS[opts.bossId] || BOSS_DEFS.stoneKing || ENEMY_DEFS.boss) : null;
+      const def = isBoss ? bossDef : ENEMY_DEFS[type];
+      if (!def) return null;
+
+      const cfg = MODE_CFG[state.mode] || MODE_CFG.solo;
+      let maxHp = 50;
+      let speed = def.speed;
+      let reward = def.reward;
+
+      if (opts.overrideHp != null) {
+        maxHp = Math.max(1, Math.round(opts.overrideHp));
+        if (opts.overrideSpeed != null) speed = opts.overrideSpeed;
+        if (opts.overrideReward != null) reward = opts.overrideReward;
+      } else if (state.mode === 'campaign' && state.currentLevel) {
+        const curve = CAMPAIGN_DATA.curve;
+        const lv = state.currentLevel;
+        const worldIdx = Math.max(0, (lv.world || 1) - 1);
+        const w = Math.max(1, state.wave);
+        const coopMul = cfg.coop ? 1.10 : 1.0;
+        if (isBoss) {
+          // 頭目血量直接用 bosses 裡的數字（只乘雙人 1.10），不乘世界倍率
+          maxHp = Math.round(def.hp * coopMul);
+        } else {
+          const wHpMul = curve.worldHpMul[worldIdx] ?? 1.0;
+          const lvMul = 1 + (curve.levelStep || 0) * Math.max(0, (lv.order || 1) - 1);
+          const waveMul = 1 + curve.waveCurve.a * (w - 1) + curve.waveCurve.b * (w - 1) * (w - 1);
+          maxHp = Math.round(def.hp * wHpMul * lvMul * waveMul * coopMul);
+        }
+        // 第 10 波以後速度每波 +1%，最多 +20%
+        if (w > 10) {
+          const spBonus = Math.min(curve.speedCap ?? 0.20, (curve.speedPerWaveAfter10 ?? 0.01) * (w - 10));
+          speed = def.speed * (1 + spBonus);
+        }
+      } else {
+        // 輕鬆模式與雙人合作：100% 維持原本數值與成長曲線！
+        const w = state.wave - 1;
+        const nonLinearScale = 1 + 0.12 * w + 0.024 * w * w;
+        const bossAppearIdx = Math.floor(w / 5);
+        maxHp = Math.round(def.hp * cfg.hpMul * (def.boss ? Math.pow(1.6, bossAppearIdx) : nonLinearScale));
+        speed = def.speed * (state.mode === 'relaxed' ? 0.86 : 1.0);
+      }
+
+      const startDist = Math.max(0, Math.min(currentTotalPathLen - 0.15, opts.dist || 0));
+      const { pos, dir } = samplePathAtDist(startDist);
+      const mesh = new THREE.Object3D();
+      mesh.position.copy(pos);
+      mesh.rotation.y = Math.atan2(dir.x, dir.z);
+
+      let hpEl = null;
+      if (!state.headless) {
+        hpEl = document.createElement('div');
+        hpEl.className = 'enemy-hp hidden';
+        hpEl.innerHTML = '<div class="enemy-hp-fill"></div>';
+        document.getElementById('hp-overlay').appendChild(hpEl);
+      }
+
+      // 敵人左右微小偏移（避免重疊成一團）
+      const laneOffset = def.boss ? 0 : ((nextEntityId % 5) - 2) * 0.085;
+      const en = {
+        id: nextEntityId++,
+        type: isBoss ? 'boss' : type,
+        bossId: opts.bossId || null,
+        name: def.name,
+        mesh,
+        dist: startDist,
+        laneOffset,
+        speed,
+        hp: maxHp,
+        maxHp,
+        reward,
+        livesCost: def.livesCost || 1,
+        flying: Boolean(def.flying),
+        armored: Boolean(def.armored),
+        boss: Boolean(def.boss),
+        baseScale: opts.scale || 1.0,
+        bodyOffsetY: 0,
+        bodyRotX: 0,
+        bodyRotZ: 0,
+        bodyScaleX: 1,
+        bodyScaleY: 1,
+        bodyScaleZ: 1,
+        slowTimer: 0,
+        slowFactor: 1,
+        flashTimer: 0,
+        lastFlashAt: 0,
+        // 敵人能力框架（第 1 段啟用前 3 項，其餘保留欄位給後續世界）
+        dashOnHit: def.dashOnHit ? { ...def.dashOnHit } : null,
+        dashTimer: 0,
+        dashCd: 0,
+        splitOnDeath: (!opts.isChild && def.splitOnDeath) ? { ...def.splitOnDeath } : null,
+        bossSkill: def.bossSkill ? { ...def.bossSkill } : null,
+        bossSkillWindup: 0,
+        bossSkillUsed: false,
+        flatArmor: Number(def.flatArmor || 0),
+        dropOnDeath: def.dropOnDeath || null,
+        healAura: def.healAura || null,
+        stealth: def.stealth || null,
+        stunTower: def.stunTower || null,
+        shieldAura: def.shieldAura || null,
+        hpEl,
+      };
+      state.enemies.push(en);
+
+      // 征戰模式：新敵人首次出現時暫停並彈出介紹卡（每種敵人僅介紹一次）
+      if (state.mode === 'campaign' && !state.headless && !opts.isChild) {
+        const introKey = isBoss ? 'boss' : type;
+        showEnemyIntroCard(introKey, def);
+      }
+      return en;
+    }
+
+    function spawnCoinPop(pos, amount) {
+      state.coins += amount;
+      if (state.headless) return;
+      const mesh = createGoldCoinMesh();
+      mesh.position.copy(pos).add(new THREE.Vector3(0, 0.32, 0));
+      dynamicGroup.add(mesh);
+      state.coinsPop.push({ mesh, age: 0, maxAge: 0.8, startY: mesh.position.y });
+    }
+
+    function damageEnemy(enemy, dmg, nowSec) {
+      if (enemy.hp <= 0) return;
+      const finalDmg = enemy.flatArmor > 0 ? Math.max(1, dmg - enemy.flatArmor) : dmg;
+      enemy.hp -= finalDmg;
+      // 疾風鼠：被打中後衝刺（受冷卻控制）
+      if (enemy.hp > 0 && enemy.dashOnHit && enemy.dashCd <= 0) {
+        enemy.dashTimer = enemy.dashOnHit.dur;
+        enemy.dashCd = enemy.dashOnHit.cd;
+      }
+      // 閃白節流 >= 0.38s（嚴格 <= 3Hz），透過 InstancedMesh flashIM 渲染零配置！
+      if (!state.headless && nowSec - enemy.lastFlashAt >= 0.38) {
+        enemy.lastFlashAt = nowSec;
+        enemy.flashTimer = 0.11;
+      }
+      if (enemy.hp <= 0) {
+        state.kills += 1;
+        spawnCoinPop(enemy.mesh.position, enemy.reward);
+        if (!state.headless) {
+          audio.playSfx('coin', { gain: 0.68, rate: 0.95 + Math.random() * 0.14 });
+        }
+        if (enemy.hpEl) enemy.hpEl.remove();
+
+        // 分裂泥巴：死掉時兩隻小泥巴從原地往前後各彈出 0.2 格（計入 maxEnemiesOnField）
+        if (enemy.splitOnDeath) {
+          const sp = enemy.splitOnDeath;
+          const cnt = sp.count || 2;
+          const childHp = Math.max(1, Math.round(enemy.maxHp * (sp.hpPct || 0.3)));
+          for (let k = 0; k < cnt; k++) {
+            const offset = cnt === 2 ? (k === 0 ? -0.2 : 0.2) : ((k - (cnt - 1) * 0.5) * 0.25);
+            spawnEnemy('mud', {
+              dist: enemy.dist + offset,
+              overrideHp: childHp,
+              overrideSpeed: sp.speed || 1.3,
+              overrideReward: sp.reward ?? 2,
+              scale: sp.scale || 0.6,
+              isChild: true,
+            });
+          }
+        }
+        if (!state.headless) updateHudStats();
+      }
+    }
+
     function spawnRingEffect(pos, colorHex, maxRadius, duration = 0.42) {
+      if (state.headless) return;
       const slot = FX_RING_POOL.find((x) => !x.active);
       if (!slot) return;
       slot.active = true;
@@ -3299,6 +4399,7 @@
     }
 
     function spawnLightningArc(pA, pB) {
+      if (state.headless) return;
       const slot = FX_LINE_POOL.find((x) => !x.active);
       if (!slot) return;
       const arr = slot.geo.attributes.position.array;
@@ -3326,13 +4427,16 @@
       const def = TOWER_DEFS[tower.type];
       const stats = getTowerStats(tower);
       const origin = new THREE.Vector3(tower.wx, 1.45, tower.wz);
-      audio.playSfx(def.sfxFire, { gain: 0.52, rate: 0.92 + Math.random() * 0.16 });
+      if (!state.headless) audio.playSfx(def.sfxFire, { gain: 0.52, rate: 0.92 + Math.random() * 0.16 });
 
       if (def.kind === 'parabola' || def.kind === 'catapult') {
         const isBoulder = def.kind === 'catapult';
-        const projMesh = new THREE.Mesh(isBoulder ? SHARED_GEO.boulder : SHARED_GEO.pebble, SHARED_MAT.stone);
-        projMesh.position.copy(origin);
-        dynamicGroup.add(projMesh);
+        let projMesh = null;
+        if (!state.headless) {
+          projMesh = new THREE.Mesh(isBoulder ? SHARED_GEO.boulder : SHARED_GEO.pebble, SHARED_MAT.stone);
+          projMesh.position.copy(origin);
+          dynamicGroup.add(projMesh);
+        }
 
         state.projectiles.push({
           kind: def.kind, mesh: projMesh, start: origin,
@@ -3357,11 +4461,15 @@
       } else if (def.kind === 'homing') {
         const count = tower.level >= 3 ? 2 : 1;
         for (let k = 0; k < count; k++) {
-          const bee = createBeeMesh();
-          bee.position.copy(origin).add(new THREE.Vector3((k - (count - 1) * 0.5) * 0.25, 0.05, 0));
-          dynamicGroup.add(bee);
+          let bee = null;
+          const startPos = origin.clone().add(new THREE.Vector3((k - (count - 1) * 0.5) * 0.25, 0.05, 0));
+          if (!state.headless) {
+            bee = createBeeMesh();
+            bee.position.copy(startPos);
+            dynamicGroup.add(bee);
+          }
           state.projectiles.push({
-            kind: 'homing', mesh: bee, target,
+            kind: 'homing', mesh: bee, pos: startPos, target,
             damage: Math.round(stats.damage * (target.flying ? def.airBonus : 1)),
             speed: 6.0, sfxHit: def.sfxHit,
           });
@@ -3390,26 +4498,77 @@
       }
     }
 
+    function computeCampaignStars(victory, livesLeft, maxLives) {
+      if (!victory) return 0;
+      const lost = Math.max(0, maxLives - livesLeft);
+      if (lost === 0) return 3;
+      if (lost <= maxLives / 4) return 2;
+      return 1;
+    }
+
     function finishGame(victory) {
       state.screen = 'ended';
       state.paused = false;
+      state.introPaused = false;
+      if (state.headless) return;
+
       clearPendingBuild();
       closeInspector();
+      document.getElementById('enemy-intro-modal').classList.add('hidden');
       audio.switchBgm('main');
       audio.playSfx(victory ? 'upgrade' : 'boss', { gain: 0.9 });
 
-      // 輸掉時記錄「打完的波數」(state.wave - 1)，並依模式分開存檔
       const completedWave = victory ? state.wave : Math.max(0, state.wave - 1);
-      const prevSoloWins = loadSave().modes.solo.wins;
-      const afterSave = saveModeRecord(state.mode, completedWave, victory);
-      updateStartRecordBadge();
+      const isCampaign = state.mode === 'campaign' && Boolean(state.currentLevel);
+      const starsRow = document.getElementById('result-stars-row');
+      const nextBtn = document.getElementById('result-next-btn');
+      const replayBtn = document.getElementById('result-replay-btn');
+      const worldBtn = document.getElementById('result-world-btn');
+      const menuBtn = document.getElementById('result-menu-btn');
 
       let subTxt = victory
-        ? '太棒了！你成功擊退石頭大王，守護了小石城！'
+        ? '太棒了！你成功擊退敵軍，守護了小石城！'
         : '怪物突破了防線，調整砲塔陣型再試一次吧！';
-      if (victory && state.mode === 'solo') {
-        if (prevSoloWins === 0 && afterSave.modes.solo.wins >= 1) subTxt = '恭喜過關！已解鎖新砲塔「投石車」！';
-        else if (prevSoloWins === 1 && afterSave.modes.solo.wins >= 2) subTxt = '二次守護成功！已解鎖終極砲塔「雷雲塔」！';
+
+      if (isCampaign) {
+        const lv = state.currentLevel;
+        const prevSave = loadSave();
+        const wasCleared = Boolean(prevSave.campaign.levels[lv.id]?.cleared);
+        const stars = computeCampaignStars(victory, state.lives, state.maxLives);
+        if (victory) saveCampaignLevelResult(lv.id, stars);
+        updateStartRecordBadge();
+
+        starsRow.innerHTML = [1, 2, 3].map((i) => makeStarSvg(i <= stars, 30)).join('');
+        starsRow.classList.remove('hidden');
+
+        if (victory) {
+          if (!wasCleared && lv.id === '1-2') subTxt = '過關 1-2！已解鎖新砲塔「投石車」，可在 1-3 使用！';
+          else if (!wasCleared && lv.id === '1-4') subTxt = '過關 1-4！已解鎖終極砲塔「雷雲塔」，可在 1-5 使用！';
+          else if (stars === 3) subTxt = `完美三星守住 ${lv.id} ${lv.name}！`;
+          else subTxt = `成功通過 ${lv.id} ${lv.name}，獲得 ${stars} 顆星！`;
+        }
+
+        const nextId = victory ? getNextLevelId(lv.id) : null;
+        nextBtn.classList.toggle('hidden', !nextId);
+        nextBtn.dataset.nextLevel = nextId || '';
+        replayBtn.textContent = '再玩一次';
+        replayBtn.className = nextId ? 'secondary-btn' : 'primary-btn';
+        worldBtn.classList.remove('hidden');
+        menuBtn.classList.add('hidden');
+      } else {
+        const prevSoloWins = loadSave().modes.solo.wins;
+        const afterSave = saveModeRecord(state.mode, completedWave, victory);
+        updateStartRecordBadge();
+        if (victory && state.mode === 'solo') {
+          if (prevSoloWins === 0 && afterSave.modes.solo.wins >= 1) subTxt = '恭喜過關！已解鎖新砲塔「投石車」！';
+          else if (prevSoloWins === 1 && afterSave.modes.solo.wins >= 2) subTxt = '二次守護成功！已解鎖終極砲塔「雷雲塔」！';
+        }
+        starsRow.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        replayBtn.textContent = '再守一局';
+        replayBtn.className = 'primary-btn';
+        worldBtn.classList.add('hidden');
+        menuBtn.classList.remove('hidden');
       }
 
       document.getElementById('result-title').textContent = victory ? '守衛成功' : '城堡失守';
@@ -3421,37 +4580,43 @@
     }
 
     function stepSimulation(dt, nowSec) {
-      if (state.screen === 'start') {
+      if (state.screen === 'start' || state.screen === 'worldmap') {
         for (const t of state.towers) {
           if (t.type === 'windmill' || t.type === 'beehive') t.spinAngle -= dt * 1.7;
         }
         syncAllTowerInstances(nowSec);
         for (const en of state.enemies) {
-          en.dist = (en.dist + en.speed * dt) % (currentTotalPathLen - 0.3);
+          en.dist = (en.dist + en.speed * dt) % Math.max(0.5, currentTotalPathLen - 0.3);
           const { pos, dir } = samplePathAtDist(en.dist);
           en.mesh.position.copy(pos);
           en.mesh.rotation.y = Math.atan2(dir.x, dir.z);
           const hop = Math.abs(Math.sin(nowSec * 5.2 + en.id));
-          if (en.type === 'mud') en.mesh.userData.bodyGroup.position.y = hop * 0.14;
-          else if (en.type === 'plane') en.mesh.userData.bodyGroup.position.y = 0.68 + Math.sin(nowSec * 3.5 + en.id) * 0.08;
+          if (en.type === 'mud') en.bodyOffsetY = hop * 0.14;
+          else if (en.type === 'plane') en.bodyOffsetY = Math.sin(nowSec * 3.5 + en.id) * 0.08;
         }
+        syncAllEnemyInstances();
         return;
       }
 
       if (state.screen !== 'playing' || state.paused) return;
       const simDt = dt * state.speed;
+      const maxOnField = CAMPAIGN_DATA?.curve?.maxEnemiesOnField || 60;
 
-      // 1) 波次生成
+      // 1) 波次生成（場上敵人達 maxEnemiesOnField 時暫停出怪！）
       if (state.waveActive && state.waveQueue.length > 0) {
-        state.spawnTimer -= simDt;
-        if (state.spawnTimer <= 0) {
-          const next = state.waveQueue.shift();
-          spawnEnemy(next.type);
-          state.spawnTimer = next.delay;
+        if (state.enemies.length < maxOnField) {
+          state.spawnTimer -= simDt;
+          if (state.spawnTimer <= 0) {
+            const next = state.waveQueue.shift();
+            spawnEnemy(next.type, { bossId: next.bossId });
+            state.spawnTimer = next.delay;
+            if (state.waveQueue.length === 0 && !state.headless) updateHudStats();
+            if (state.paused) return; // 若觸發新敵人介紹卡立刻暫停本幀
+          }
         }
       }
 
-      // 2) 敵人移動（含左右偏移）
+      // 2) 敵人移動、能力與頭目技能
       let activeBoss = null;
       for (let i = state.enemies.length - 1; i >= 0; i--) {
         const en = state.enemies[i];
@@ -3460,56 +4625,93 @@
           en.slowTimer -= simDt;
           if (en.slowTimer <= 0) en.slowFactor = 1;
         }
-        if (en.flashTimer > 0) {
-          en.flashTimer -= dt;
-          if (en.flashTimer <= 0) {
-            for (const m of en.mesh.userData.flashMeshes) m.material = m.userData.origMat;
+        if (en.dashCd > 0) en.dashCd = Math.max(0, en.dashCd - simDt);
+        if (en.dashTimer > 0) en.dashTimer = Math.max(0, en.dashTimer - simDt);
+        if (en.flashTimer > 0) en.flashTimer -= dt;
+
+        // 頭目技能：石頭大王血剩一半時先亮 1 秒金色提示環，再跺地叫出 4 隻泥巴球（只觸發一次）
+        if (en.boss && en.bossSkill) {
+          if (!en.bossSkillUsed && en.hp <= en.maxHp * (en.bossSkill.triggerHpPct ?? 0.5)) {
+            en.bossSkillUsed = true;
+            en.bossSkillWindup = en.bossSkill.windup ?? 1.0;
+            if (!state.headless) showToast(`${en.name} 準備跺地召喚小怪！`, 1400);
+          }
+          if (en.bossSkillWindup > 0) {
+            en.bossSkillWindup -= simDt;
+            if (en.bossSkillWindup <= 0) {
+              en.bossSkillWindup = 0;
+              if (!state.headless) {
+                audio.playSfx('boss', { gain: 0.85 });
+                spawnRingEffect(en.mesh.position, COLORS.gold, 1.85, 0.55);
+              }
+              const cnt = en.bossSkill.count || 4;
+              const sType = en.bossSkill.summonType || 'mud';
+              for (let k = 0; k < cnt; k++) {
+                const off = (k - (cnt - 1) * 0.5) * 0.22;
+                spawnEnemy(sType, { dist: en.dist + off, isChild: true });
+              }
+            }
           }
         }
 
-        en.dist += en.speed * en.slowFactor * simDt;
+        const dashMul = (en.dashTimer > 0 && en.dashOnHit) ? en.dashOnHit.mul : 1.0;
+        en.dist += en.speed * en.slowFactor * dashMul * simDt;
         if (en.dist >= currentTotalPathLen) {
+          const loss = Math.min(state.lives, en.livesCost);
           state.lives = Math.max(0, state.lives - en.livesCost);
-          audio.playSfx('boss', { gain: 0.85 });
-          dynamicGroup.remove(en.mesh);
+          const wIdx = Math.max(0, state.wave - 1);
+          state.livesLostPerWave[wIdx] = (state.livesLostPerWave[wIdx] || 0) + loss;
+          if (!state.headless) audio.playSfx('boss', { gain: 0.85 });
           if (en.hpEl) en.hpEl.remove();
           state.enemies.splice(i, 1);
-          updateHudStats();
+          if (!state.headless) updateHudStats();
           if (state.lives <= 0) { finishGame(false); return; }
           continue;
         }
 
         const { pos, dir } = samplePathAtDist(en.dist);
-        // 垂直於前進方向的左右微偏移
         const perpX = -dir.z, perpZ = dir.x;
         en.mesh.position.set(pos.x + perpX * en.laneOffset, pos.y, pos.z + perpZ * en.laneOffset);
         en.mesh.rotation.y = Math.atan2(dir.x, dir.z);
 
         const hop = Math.abs(Math.sin(nowSec * 5.6 * en.slowFactor + en.id));
-        const bg = en.mesh.userData.bodyGroup;
-        if (en.type === 'mud') {
-          bg.position.y = hop * 0.14;
-          bg.scale.set(1 + (1 - hop) * 0.1, 0.9 + hop * 0.15, 1 + (1 - hop) * 0.1);
+        en.bodyOffsetY = 0;
+        en.bodyRotX = 0;
+        en.bodyRotZ = 0;
+        en.bodyScaleX = 1; en.bodyScaleY = 1; en.bodyScaleZ = 1;
+
+        if (en.type === 'mud' || en.type === 'splitMud') {
+          en.bodyOffsetY = hop * 0.14;
+          en.bodyScaleX = 1 + (1 - hop) * 0.1;
+          en.bodyScaleY = 0.9 + hop * 0.15;
+          en.bodyScaleZ = 1 + (1 - hop) * 0.1;
+        } else if (en.type === 'swiftRat') {
+          en.bodyOffsetY = hop * (en.dashTimer > 0 ? 0.10 : 0.07);
+          en.bodyRotX = en.dashTimer > 0 ? 0.30 : 0.06; // 衝刺時身體往前傾！
+          en.bodyScaleZ = en.dashTimer > 0 ? 1.12 : 1.0;
         } else if (en.type === 'beetle') {
-          bg.position.y = hop * 0.04;
-          bg.rotation.z = Math.sin(nowSec * 10 + en.id) * 0.07;
+          en.bodyOffsetY = hop * 0.04;
+          en.bodyRotZ = Math.sin(nowSec * 10 + en.id) * 0.07;
         } else if (en.type === 'plane') {
-          bg.position.y = 0.68 + Math.sin(nowSec * 4.2 + en.id) * 0.08;
-          bg.rotation.z = Math.sin(nowSec * 3.1 + en.id) * 0.16;
+          en.bodyOffsetY = Math.sin(nowSec * 4.2 + en.id) * 0.08;
+          en.bodyRotZ = Math.sin(nowSec * 3.1 + en.id) * 0.16;
         } else if (en.type === 'boss') {
-          bg.position.y = hop * 0.09;
+          en.bodyOffsetY = hop * 0.09;
           activeBoss = en;
         }
       }
+      syncAllEnemyInstances();
 
-      const bossBanner = document.getElementById('boss-banner');
-      if (activeBoss) {
-        bossBanner.classList.remove('hidden');
-        const pct = Math.max(0, Math.min(100, (activeBoss.hp / activeBoss.maxHp) * 100));
-        document.getElementById('boss-hp-fill').style.width = `${pct}%`;
-        document.getElementById('boss-hp-num').textContent = `${Math.max(0, Math.ceil(activeBoss.hp))} / ${activeBoss.maxHp}`;
-      } else {
-        bossBanner.classList.add('hidden');
+      if (!state.headless) {
+        const bossBanner = document.getElementById('boss-banner');
+        if (activeBoss) {
+          bossBanner.classList.remove('hidden');
+          const pct = Math.max(0, Math.min(100, (activeBoss.hp / activeBoss.maxHp) * 100));
+          document.getElementById('boss-hp-fill').style.width = `${pct}%`;
+          document.getElementById('boss-hp-num').textContent = `${Math.max(0, Math.ceil(activeBoss.hp))} / ${activeBoss.maxHp}`;
+        } else {
+          bossBanner.classList.add('hidden');
+        }
       }
 
       // 3) 砲塔更新與開火
@@ -3532,28 +4734,29 @@
           fireTower(t, best, nowSec);
         }
       }
-      syncAllTowerInstances(nowSec);
+      if (!state.headless) syncAllTowerInstances(nowSec);
 
       // 4) 拋物線石彈 & 追蹤小蜜蜂
       for (let i = state.projectiles.length - 1; i >= 0; i--) {
         const p = state.projectiles[i];
         if (p.kind === 'homing') {
           if (!p.target || p.target.hp <= 0) {
-            dynamicGroup.remove(p.mesh);
+            if (p.mesh) dynamicGroup.remove(p.mesh);
             state.projectiles.splice(i, 1);
             continue;
           }
+          const curPos = p.mesh ? p.mesh.position : p.pos;
           const goal = p.target.mesh.position.clone().add(new THREE.Vector3(0, p.target.flying ? 0.68 : 0.28, 0));
-          const delta = goal.sub(p.mesh.position);
+          const delta = goal.sub(curPos);
           const dist = delta.length();
           if (dist <= p.speed * simDt + 0.14) {
             damageEnemy(p.target, p.damage, nowSec);
-            dynamicGroup.remove(p.mesh);
+            if (p.mesh) dynamicGroup.remove(p.mesh);
             state.projectiles.splice(i, 1);
           } else {
             delta.normalize();
-            p.mesh.position.addScaledVector(delta, p.speed * simDt);
-            p.mesh.rotation.y = Math.atan2(delta.x, delta.z);
+            curPos.addScaledVector(delta, p.speed * simDt);
+            if (p.mesh) p.mesh.rotation.y = Math.atan2(delta.x, delta.z);
           }
         } else {
           if (p.target && p.target.hp > 0 && p.progress < 0.72) {
@@ -3561,7 +4764,7 @@
           }
           p.progress += simDt / p.duration;
           if (p.progress >= 1) {
-            audio.playSfx(p.sfxHit, { gain: p.splashR > 0 ? 0.68 : 0.42, rate: 0.9 + Math.random() * 0.18 });
+            if (!state.headless) audio.playSfx(p.sfxHit, { gain: p.splashR > 0 ? 0.68 : 0.42, rate: 0.9 + Math.random() * 0.18 });
             if (p.splashR > 0) {
               spawnRingEffect(p.end, COLORS.sand, p.splashR, 0.36);
               for (const en of state.enemies) {
@@ -3573,9 +4776,9 @@
               const effDmg = p.target.armored ? Math.round(p.damage * (p.armorPen || 1)) : p.damage;
               damageEnemy(p.target, effDmg, nowSec);
             }
-            dynamicGroup.remove(p.mesh);
+            if (p.mesh) dynamicGroup.remove(p.mesh);
             state.projectiles.splice(i, 1);
-          } else {
+          } else if (p.mesh) {
             const u = p.progress;
             p.mesh.position.lerpVectors(p.start, p.end, u);
             p.mesh.position.y += Math.sin(u * Math.PI) * p.peak;
@@ -3586,34 +4789,36 @@
       }
 
       // 5) 物件池特效更新
-      for (const fx of FX_RING_POOL) {
-        if (!fx.active) continue;
-        fx.age += simDt;
-        const u = fx.age / fx.duration;
-        if (u >= 1) { fx.active = false; fx.mesh.visible = false; }
-        else {
-          fx.mesh.scale.setScalar(0.4 + u * (fx.maxRadius / 0.32));
-          fx.mat.opacity = (1 - u) * 0.78;
+      if (!state.headless) {
+        for (const fx of FX_RING_POOL) {
+          if (!fx.active) continue;
+          fx.age += simDt;
+          const u = fx.age / fx.duration;
+          if (u >= 1) { fx.active = false; fx.mesh.visible = false; }
+          else {
+            fx.mesh.scale.setScalar(0.4 + u * (fx.maxRadius / 0.32));
+            fx.mat.opacity = (1 - u) * 0.78;
+          }
         }
-      }
-      for (const fx of FX_LINE_POOL) {
-        if (!fx.active) continue;
-        fx.age += simDt;
-        const u = fx.age / fx.duration;
-        if (u >= 1) { fx.active = false; fx.line.visible = false; }
-        else fx.mat.opacity = 1 - u;
-      }
+        for (const fx of FX_LINE_POOL) {
+          if (!fx.active) continue;
+          fx.age += simDt;
+          const u = fx.age / fx.duration;
+          if (u >= 1) { fx.active = false; fx.line.visible = false; }
+          else fx.mat.opacity = 1 - u;
+        }
 
-      // 6) 掉金幣動畫
-      for (let i = state.coinsPop.length - 1; i >= 0; i--) {
-        const c = state.coinsPop[i];
-        c.age += dt;
-        const u = c.age / c.maxAge;
-        if (u >= 1) { dynamicGroup.remove(c.mesh); state.coinsPop.splice(i, 1); }
-        else {
-          c.mesh.position.y = c.startY + Math.sin(u * Math.PI) * 0.7 + u * 0.22;
-          c.mesh.rotation.y += dt * 8.5;
-          c.mesh.scale.setScalar(u < 0.7 ? 1 : Math.max(0.01, (1 - u) / 0.3));
+        // 6) 掉金幣動畫
+        for (let i = state.coinsPop.length - 1; i >= 0; i--) {
+          const c = state.coinsPop[i];
+          c.age += dt;
+          const u = c.age / c.maxAge;
+          if (u >= 1) { dynamicGroup.remove(c.mesh); state.coinsPop.splice(i, 1); }
+          else {
+            c.mesh.position.y = c.startY + Math.sin(u * Math.PI) * 0.7 + u * 0.22;
+            c.mesh.rotation.y += dt * 8.5;
+            c.mesh.scale.setScalar(u < 0.7 ? 1 : Math.max(0.01, (1 - u) / 0.3));
+          }
         }
       }
 
@@ -3622,16 +4827,18 @@
         state.waveActive = false;
         const bonus = 20 + 3 * state.wave;
         state.coins += bonus;
-        audio.playSfx('upgrade', { gain: 0.72 });
+        if (!state.headless) audio.playSfx('upgrade', { gain: 0.72 });
         if (state.bossActive) {
           state.bossActive = false;
-          audio.switchBgm('main');
+          if (!state.headless) audio.switchBgm('main');
         }
         saveModeRecord(state.mode, state.wave, false);
-        updateStartRecordBadge();
+        if (!state.headless) updateStartRecordBadge();
         if (state.wave >= state.totalWaves) { finishGame(true); return; }
-        showToast(`第 ${state.wave} 波過關！獎勵 +${bonus} 金幣`, 1900);
-        updateHudStats();
+        if (!state.headless) {
+          showToast(`第 ${state.wave} 波過關！獎勵 +${bonus} 金幣`, 1900);
+          updateHudStats();
+        }
       }
     }
 
@@ -3789,17 +4996,196 @@
     }, { passive: false });
 
     // =========================================================================
-    // 12. 流程切換、暫停音訊延遲暫停 (150ms) 與 UI 事件
+    // 12. 流程切換、征戰世界地圖、調數值面板 (?tune=1) 與 UI 事件
     // =========================================================================
-    function startSession(mode) {
+    function syncStartModeUi() {
+      const isCampaign = state.mode === 'campaign';
+      document.getElementById('map-select-row').classList.toggle('hidden', isCampaign);
+      const lbl = document.getElementById('start-play-label');
+      if (lbl && !startingLock) {
+        lbl.textContent = isCampaign ? '進入世界地圖' : '開始守衛';
+      }
+      document.querySelectorAll('.mode-card').forEach((c) => {
+        const active = c.dataset.mode === state.mode;
+        c.classList.toggle('active', active);
+        c.setAttribute('aria-checked', String(active));
+      });
+    }
+
+    function renderWorldMap() {
+      if (!CAMPAIGN_DATA) return;
+      const save = loadSave();
+      const totalStars = getCampaignTotalStars(null, save);
+      document.getElementById('wm-total-stars').innerHTML = `${makeStarSvg(true, 16)}<span>${totalStars} / 18</span>`;
+
+      const worldGrid = document.getElementById('world-cards-grid');
+      const worlds = CAMPAIGN_DATA.worlds || [];
+      worldGrid.innerHTML = worlds.map((w) => {
+        const unlocked = isWorldUnlocked(w.id, save);
+        const active = w.id === state.selectedWorldId;
+        const wStars = getCampaignTotalStars(w.id, save);
+        const maxStars = (w.levels && w.levels.length ? w.levels.length : 6) * 3;
+        const thumb = worldThumbUrls[w.id] || '';
+        const metaTxt = unlocked
+          ? `${wStars} / ${maxStars} 星`
+          : (w.levels && w.levels.length ? `通過 ${w.id - 1}-6 解鎖` : '敬請期待');
+        return `
+          <button class="world-card ${active ? 'active' : ''} ${unlocked ? '' : 'is-locked'}"
+            type="button" data-world="${w.id}" aria-label="第 ${w.id} 世界 ${w.name}">
+            <div class="world-card-thumb-wrap">
+              ${thumb ? `<img class="world-card-thumb" src="${thumb}" alt="第 ${w.id} 世界預覽" />` : ''}
+              ${unlocked ? '' : `<div class="world-lock-overlay" aria-hidden="true">${ICON_LOCK_LG}</div>`}
+            </div>
+            <div class="world-card-info">
+              <div class="world-card-name">${w.name}</div>
+              <div class="world-card-meta">
+                <span>${w.subtitle || ''}</span>
+                <span class="num">${metaTxt}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      worldGrid.querySelectorAll('.world-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const wid = Number(btn.dataset.world);
+          if (!isWorldUnlocked(wid, loadSave())) {
+            audio.playSfx('click', { gain: 0.6 });
+            showToast(`請先通過第 ${wid - 1} 世界第 6 關解鎖！`, 1800);
+            return;
+          }
+          state.selectedWorldId = wid;
+          audio.playSfx('click', { gain: 0.72 });
+          renderWorldMap();
+        });
+      });
+
+      const selWorld = worlds.find((w) => w.id === state.selectedWorldId) || worlds[0];
+      document.getElementById('levels-panel-title').textContent = selWorld.name;
+      const lvList = selWorld.levels || [];
+      const clearedInWorld = lvList.filter((lv) => save.campaign.levels[lv.id]?.cleared).length;
+      document.getElementById('levels-panel-sub').textContent = lvList.length
+        ? `已通關 ${clearedInWorld} / ${lvList.length} 關 · 點擊關卡立即出擊`
+        : '後續世界建設中';
+
+      const nextPlayable = lvList.find((lv) => isLevelUnlocked(lv.id, save) && !save.campaign.levels[lv.id]?.cleared);
+      const track = document.getElementById('level-nodes-track');
+      track.innerHTML = lvList.map((lv) => {
+        const unlocked = isLevelUnlocked(lv.id, save);
+        const rec = save.campaign.levels[lv.id];
+        const cleared = Boolean(rec?.cleared);
+        const stars = Number(rec?.stars || 0);
+        const isNext = nextPlayable && nextPlayable.id === lv.id;
+        const isBossLv = Boolean(lv.bossWave);
+        const starIcons = [1, 2, 3].map((k) => makeStarSvg(k <= stars, 15)).join('');
+        return `
+          <button class="level-node-btn ${unlocked ? '' : 'is-locked'} ${cleared ? 'is-cleared' : ''} ${isNext ? 'is-next' : ''} ${isBossLv ? 'is-boss' : ''}"
+            type="button" data-level="${lv.id}" aria-label="${lv.id} ${lv.name}">
+            <div class="level-circle num">${unlocked ? lv.id : ICON_LOCK}</div>
+            <div class="level-node-text">
+              <span class="level-node-name">${lv.name}</span>
+              <span class="level-node-stars" aria-label="獲得 ${stars} 顆星">${starIcons}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      track.querySelectorAll('.level-node-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lid = btn.dataset.level;
+          if (!isLevelUnlocked(lid, loadSave())) {
+            audio.playSfx('click', { gain: 0.6 });
+            showToast('請先通過前一關即可解鎖！', 1600);
+            return;
+          }
+          audio.unlockSync();
+          audio.playSfx('click', { gain: 0.78 });
+          startCampaignLevel(lid);
+        });
+      });
+    }
+
+    function openWorldMap() {
+      clearTimeout(pauseAudioTimer);
+      state.screen = 'worldmap';
+      state.paused = false;
+      state.introPaused = false;
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('game-hud').classList.add('hidden');
+      document.getElementById('pause-modal').classList.add('hidden');
+      document.getElementById('result-modal').classList.add('hidden');
+      document.getElementById('enemy-intro-modal').classList.add('hidden');
+      document.getElementById('world-map-overlay').classList.remove('hidden');
+      audio.stopBgm();
+      syncAudioButtons();
+      renderWorldMap();
+    }
+
+    async function startCampaignLevel(levelId) {
+      const lv = getLevelById(levelId);
+      if (!lv) return;
+      sessionToken += 1;
+      clearTimeout(pauseAudioTimer);
+      state.mode = 'campaign';
+      state.currentLevel = lv;
+      state.mapId = lv.mapId;
+      state.screen = 'playing';
+      state.paused = false;
+      state.introPaused = false;
+      state.speed = 1;
+      state.coins = lv.startCoins;
+      state.lives = lv.lives;
+      state.maxLives = lv.lives;
+      state.wave = 0;
+      state.totalWaves = lv.waves;
+      state.waveActive = false;
+      state.waveQueue = [];
+      state.kills = 0;
+      state.bossActive = false;
+      state.livesLostPerWave = new Array(lv.waves).fill(0);
+      state.selectedBuildP1 = null;
+      state.selectedBuildP2 = null;
+
+      clearDynamicWorld();
+      if (currentMapId !== lv.mapId) {
+        await loadMap(lv.mapId);
+      }
+
+      document.getElementById('speed-btn').textContent = '1X';
+      document.getElementById('speed-btn').classList.remove('is-active');
+      document.getElementById('pause-modal').classList.add('hidden');
+      document.getElementById('result-modal').classList.add('hidden');
+      document.getElementById('enemy-intro-modal').classList.add('hidden');
+      document.getElementById('world-map-overlay').classList.add('hidden');
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('game-hud').classList.remove('hidden');
+
+      renderTowerDocks();
+      updateHudStats();
+      syncCoopDividerOrientation();
+      if (IS_TUNE_MODE) renderTunePanel();
+      requestAnimationFrame(() => computeAutoFitCamera(true));
+      audio.resumeFromBackground();
+      audio.startBgm('main');
+      showToast(`${lv.id} ${lv.name}：選好砲塔後點兩下草地即可建造！`, 2200);
+    }
+
+    async function startSession(mode) {
+      if (mode === 'campaign') {
+        openWorldMap();
+        return;
+      }
       sessionToken += 1;
       clearTimeout(pauseAudioTimer);
       // 手機寬度 <= 600px 不開放雙人模式
-      const safeMode = (mode === 'coop' && window.innerWidth <= 600) ? 'solo' : (MODE_CFG[mode] ? mode : 'solo');
+      const safeMode = (mode === 'coop' && window.innerWidth <= 600) ? 'relaxed' : (MODE_CFG[mode] ? mode : 'relaxed');
       const cfg = MODE_CFG[safeMode];
       state.mode = safeMode;
+      state.currentLevel = null;
       state.screen = 'playing';
       state.paused = false;
+      state.introPaused = false;
       state.speed = 1;
       state.coins = cfg.startCoins;
       state.lives = cfg.lives;
@@ -3810,20 +5196,31 @@
       state.waveQueue = [];
       state.kills = 0;
       state.bossActive = false;
+      state.livesLostPerWave = new Array(cfg.totalWaves).fill(0);
       state.selectedBuildP1 = null; // 開始時不預選塔，保持草地清爽
       state.selectedBuildP2 = null;
 
       clearDynamicWorld();
+      // 雙人合作與輕鬆模式使用地圖一 (valley) 或地圖二 (fortress)
+      const targetMap = (state.mapId === 'valley' || state.mapId === 'fortress') ? state.mapId : 'valley';
+      state.mapId = targetMap;
+      if (currentMapId !== targetMap) {
+        await loadMap(targetMap);
+      }
+
       document.getElementById('speed-btn').textContent = '1X';
       document.getElementById('speed-btn').classList.remove('is-active');
       document.getElementById('pause-modal').classList.add('hidden');
       document.getElementById('result-modal').classList.add('hidden');
+      document.getElementById('enemy-intro-modal').classList.add('hidden');
+      document.getElementById('world-map-overlay').classList.add('hidden');
       document.getElementById('start-overlay').classList.add('hidden');
       document.getElementById('game-hud').classList.remove('hidden');
 
       renderTowerDocks();
       updateHudStats();
       syncCoopDividerOrientation();
+      if (IS_TUNE_MODE) renderTunePanel();
       requestAnimationFrame(() => computeAutoFitCamera(true));
       audio.resumeFromBackground();
       audio.startBgm('main');
@@ -3834,13 +5231,101 @@
       clearTimeout(pauseAudioTimer);
       state.screen = 'start';
       state.paused = false;
+      state.introPaused = false;
       document.getElementById('pause-modal').classList.add('hidden');
       document.getElementById('result-modal').classList.add('hidden');
+      document.getElementById('enemy-intro-modal').classList.add('hidden');
+      document.getElementById('world-map-overlay').classList.add('hidden');
       document.getElementById('game-hud').classList.add('hidden');
       document.getElementById('start-overlay').classList.remove('hidden');
       audio.stopBgm();
+      updateStartRecordBadge();
+      syncStartModeUi();
       populateStartDemo();
       requestAnimationFrame(() => computeAutoFitCamera(true));
+    }
+
+    // ================= ?tune=1 調數值面板（無參數時完全隱藏） =================
+    function renderTunePanel() {
+      if (!IS_TUNE_MODE || !CAMPAIGN_DATA) return;
+      const panel = document.getElementById('tune-panel');
+      panel.classList.remove('hidden');
+      const curve = CAMPAIGN_DATA.curve;
+      const lv = state.currentLevel || getLevelById('1-1');
+      const wIdx = Math.max(0, ((lv && lv.world) || 1) - 1);
+      document.getElementById('tune-title').textContent = lv ? `調數值 · ${lv.id} ${lv.name}` : '調數值面板';
+
+      const specs = [
+        { label: `worldHpMul[${wIdx}]`, min: 0.5, max: 3.5, step: 0.05, get: () => curve.worldHpMul[wIdx], set: (v) => { curve.worldHpMul[wIdx] = v; } },
+        { label: 'levelStep', min: 0, max: 0.25, step: 0.01, get: () => curve.levelStep, set: (v) => { curve.levelStep = v; } },
+        { label: 'waveCurve.a', min: 0, max: 0.30, step: 0.005, get: () => curve.waveCurve.a, set: (v) => { curve.waveCurve.a = v; } },
+        { label: 'waveCurve.b', min: 0, max: 0.06, step: 0.001, get: () => curve.waveCurve.b, set: (v) => { curve.waveCurve.b = v; } },
+        { label: 'speedAfter10', min: 0, max: 0.05, step: 0.002, get: () => curve.speedPerWaveAfter10, set: (v) => { curve.speedPerWaveAfter10 = v; } },
+        { label: 'budget.c', min: 1, max: 12, step: 0.5, get: () => curve.budget.c, set: (v) => { curve.budget.c = v; } },
+        { label: 'budget.a', min: 0.5, max: 5.0, step: 0.1, get: () => curve.budget.a, set: (v) => { curve.budget.a = v; } },
+        { label: 'budget.b', min: 0, max: 0.30, step: 0.01, get: () => curve.budget.b, set: (v) => { curve.budget.b = v; } },
+        { label: `worldCountMul[${wIdx}]`, min: 0.5, max: 2.0, step: 0.05, get: () => curve.worldCountMul[wIdx], set: (v) => { curve.worldCountMul[wIdx] = v; } },
+        { label: 'maxEnemiesOnField', min: 20, max: 60, step: 2, get: () => curve.maxEnemiesOnField, set: (v) => { curve.maxEnemiesOnField = Math.round(v); } },
+        { label: 'earlyCall.base', min: 0, max: 20, step: 1, get: () => curve.earlyCallBonus.base, set: (v) => { curve.earlyCallBonus.base = Math.round(v); } },
+        { label: 'earlyCall.perWave', min: 0, max: 5, step: 0.5, get: () => curve.earlyCallBonus.perWave, set: (v) => { curve.earlyCallBonus.perWave = v; } },
+      ];
+      if (lv) {
+        specs.push(
+          { label: `${lv.id} waves`, min: 5, max: 20, step: 1, get: () => lv.waves, set: (v) => { lv.waves = Math.round(v); if (state.currentLevel === lv) { state.totalWaves = lv.waves; updateHudStats(); } } },
+          { label: `${lv.id} lives`, min: 5, max: 25, step: 1, get: () => lv.lives, set: (v) => { lv.lives = Math.round(v); } },
+          { label: `${lv.id} startCoins`, min: 100, max: 300, step: 5, get: () => lv.startCoins, set: (v) => { lv.startCoins = Math.round(v); } }
+        );
+        for (const r of (lv.roster || [])) {
+          specs.push({
+            label: `比重 ${ENEMY_DEFS[r.type]?.name || r.type}`,
+            min: 0, max: 10, step: 0.5,
+            get: () => r.weight,
+            set: (v) => { r.weight = v; },
+          });
+        }
+      }
+
+      const listEl = document.getElementById('tune-list');
+      listEl.innerHTML = '';
+      for (const sp of specs) {
+        const row = document.createElement('div');
+        row.className = 'tune-row';
+        const val0 = Number(sp.get());
+        row.innerHTML = `
+          <div class="tune-row-top">
+            <span>${sp.label}</span>
+            <span class="tune-row-val num">${Number(val0.toFixed(3))}</span>
+          </div>
+          <input type="range" min="${sp.min}" max="${sp.max}" step="${sp.step}" value="${val0}" aria-label="${sp.label}" />
+        `;
+        const valSpan = row.querySelector('.tune-row-val');
+        const inp = row.querySelector('input');
+        inp.addEventListener('input', () => {
+          const nv = Number(inp.value);
+          sp.set(nv);
+          valSpan.textContent = String(Number(nv.toFixed(3)));
+        });
+        listEl.appendChild(row);
+      }
+    }
+
+    function initTunePanel() {
+      if (!IS_TUNE_MODE) return;
+      renderTunePanel();
+      document.getElementById('tune-copy-btn').addEventListener('click', async () => {
+        const txt = JSON.stringify(CAMPAIGN_DATA, null, 2);
+        try {
+          await navigator.clipboard.writeText(txt);
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast('已複製完整 JSON！', 1600);
+      });
     }
 
     // 暫停時先播完點擊音（約 150ms）再暫停音訊；暫停中不喚醒音訊！
@@ -3868,16 +5353,12 @@
     document.querySelectorAll('.mode-card').forEach((card) => {
       card.addEventListener('click', () => {
         state.mode = card.dataset.mode;
-        document.querySelectorAll('.mode-card').forEach((c) => {
-          const active = c === card;
-          c.classList.toggle('active', active);
-          c.setAttribute('aria-checked', String(active));
-        });
+        syncStartModeUi();
         if (audio.unlocked) audio.playSfx('click', { gain: 0.7 });
       });
     });
 
-    // 地圖選擇
+    // 地圖選擇（雙人合作與輕鬆模式使用）
     document.querySelectorAll('.map-pill').forEach((pill) => {
       pill.addEventListener('click', async () => {
         const mid = pill.dataset.map;
@@ -3908,16 +5389,28 @@
         lbl.textContent = '準備中';
         await Promise.race([audio.waitForSfxReady(), new Promise((r) => setTimeout(r, 2500))]);
         btn.classList.remove('is-loading');
-        lbl.textContent = '開始守衛';
+        lbl.textContent = state.mode === 'campaign' ? '進入世界地圖' : '開始守衛';
       }
       audio.playSfx('click', { gain: 0.8 });
       startingLock = false;
       startSession(state.mode);
     });
 
+    // 世界地圖返回開始畫面
+    document.getElementById('wm-back-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      audio.playSfx('click', { gain: 0.7 });
+      returnToMenu();
+    });
+
+    // 新敵人介紹小卡：點卡片任一處或按鈕繼續遊戲
+    document.getElementById('enemy-intro-modal').addEventListener('click', closeEnemyIntroCard);
+
     // 音樂／音效開關（暫停中按鈕只切狀態與儲存，絕不喚醒已暫停的 AudioContext！）
-    ['start-bgm-btn', 'hud-bgm-btn', 'pause-bgm-btn'].forEach((id) => {
-      document.getElementById(id).addEventListener('click', () => {
+    ['start-bgm-btn', 'hud-bgm-btn', 'pause-bgm-btn', 'wm-bgm-btn'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('click', () => {
         const inPauseMenu = (id === 'pause-bgm-btn' && state.paused);
         if (!inPauseMenu) audio.unlockSync();
         audio.toggleBgm();
@@ -3925,8 +5418,10 @@
         if (!inPauseMenu) audio.playSfx('click', { gain: 0.65 });
       });
     });
-    ['start-sfx-btn', 'hud-sfx-btn', 'pause-sfx-btn'].forEach((id) => {
-      document.getElementById(id).addEventListener('click', () => {
+    ['start-sfx-btn', 'hud-sfx-btn', 'pause-sfx-btn', 'wm-sfx-btn'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('click', () => {
         const inPauseMenu = (id === 'pause-sfx-btn' && state.paused);
         if (!inPauseMenu) audio.unlockSync();
         audio.toggleSfx();
@@ -3956,11 +5451,42 @@
     document.getElementById('hud-home-btn').addEventListener('click', () => setPaused(true, true));
     document.getElementById('hud-pause-btn').addEventListener('click', () => setPaused(true, true));
     document.getElementById('pause-resume-btn').addEventListener('click', () => { audio.unlockSync(); setPaused(false); });
-    document.getElementById('pause-restart-btn').addEventListener('click', () => { audio.unlockSync(); audio.playSfx('click', { gain: 0.7 }); startSession(state.mode); });
-    document.getElementById('pause-menu-btn').addEventListener('click', () => { audio.unlockSync(); audio.playSfx('click', { gain: 0.7 }); returnToMenu(); });
+    document.getElementById('pause-restart-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      audio.playSfx('click', { gain: 0.7 });
+      if (state.mode === 'campaign' && state.currentLevel) startCampaignLevel(state.currentLevel.id);
+      else startSession(state.mode);
+    });
+    document.getElementById('pause-menu-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      audio.playSfx('click', { gain: 0.7 });
+      if (state.mode === 'campaign') openWorldMap();
+      else returnToMenu();
+    });
 
-    document.getElementById('result-replay-btn').addEventListener('click', () => { audio.unlockSync(); audio.playSfx('click', { gain: 0.75 }); startSession(state.mode); });
-    document.getElementById('result-menu-btn').addEventListener('click', () => { audio.unlockSync(); audio.playSfx('click', { gain: 0.7 }); returnToMenu(); });
+    document.getElementById('result-next-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      audio.playSfx('click', { gain: 0.78 });
+      const nid = document.getElementById('result-next-btn').dataset.nextLevel;
+      if (nid) startCampaignLevel(nid);
+      else openWorldMap();
+    });
+    document.getElementById('result-replay-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      audio.playSfx('click', { gain: 0.75 });
+      if (state.mode === 'campaign' && state.currentLevel) startCampaignLevel(state.currentLevel.id);
+      else startSession(state.mode);
+    });
+    document.getElementById('result-world-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      audio.playSfx('click', { gain: 0.72 });
+      openWorldMap();
+    });
+    document.getElementById('result-menu-btn').addEventListener('click', () => {
+      audio.unlockSync();
+      audio.playSfx('click', { gain: 0.7 });
+      returnToMenu();
+    });
 
     document.getElementById('build-confirm-ok').addEventListener('click', () => {
       if (state.pendingBuild) {
@@ -3992,12 +5518,8 @@
     function handleViewportChange() {
       renderer.setSize(window.innerWidth, window.innerHeight);
       if (window.innerWidth <= 600 && state.mode === 'coop' && state.screen === 'start') {
-        state.mode = 'solo';
-        document.querySelectorAll('.mode-card').forEach((c) => {
-          const a = c.dataset.mode === 'solo';
-          c.classList.toggle('active', a);
-          c.setAttribute('aria-checked', String(a));
-        });
+        state.mode = 'campaign';
+        syncStartModeUi();
       }
       if (state.screen === 'playing') renderTowerDocks();
       computeAutoFitCamera(true);
@@ -4007,8 +5529,309 @@
     window.addEventListener('orientationchange', () => setTimeout(handleViewportChange, 140));
 
     // =========================================================================
-    // 13. 主渲染迴圈與測試檢查點
+    // 13. 自動試玩系統 (autoPlay / autoPlayAll) 與主渲染迴圈
     // =========================================================================
+    function applyMapGeometryOnly(mapId) {
+      const cfg = MAP_CONFIGS[mapId] || MAP_CONFIGS.valley;
+      currentMapId = cfg.id;
+      currentPathSet = new Set(cfg.pathTiles.map((p) => `${p.gx},${p.gz}`));
+      currentDecorSet = new Set([
+        ...cfg.decor.map((d) => `${d.gx},${d.gz}`),
+        `${cfg.castleTile[0]},${cfg.castleTile[1]}`,
+      ]);
+      currentWaypoints = cfg.waypoints.map(([gx, gz]) => gridToWorld(gx, gz, 0.22));
+      currentSegLens = [];
+      currentTotalPathLen = 0;
+      for (let i = 0; i < currentWaypoints.length - 1; i++) {
+        const len = currentWaypoints[i].distanceTo(currentWaypoints[i + 1]);
+        currentSegLens.push(len);
+        currentTotalPathLen += len;
+      }
+    }
+
+    function autoPlay({ levelId = '1-1', strategy = 'smart', difficulty = 'campaign' } = {}) {
+      // 保存現有現場狀態，跑完完整還原（零畫面干擾、不污染存檔）
+      const snap = {
+        screen: state.screen,
+        mode: state.mode,
+        mapId: state.mapId,
+        currentLevel: state.currentLevel,
+        paused: state.paused,
+        introPaused: state.introPaused,
+        headless: state.headless,
+        speed: state.speed,
+        coins: state.coins,
+        lives: state.lives,
+        maxLives: state.maxLives,
+        wave: state.wave,
+        totalWaves: state.totalWaves,
+        waveActive: state.waveActive,
+        waveQueue: state.waveQueue,
+        spawnTimer: state.spawnTimer,
+        kills: state.kills,
+        bossActive: state.bossActive,
+        livesLostPerWave: state.livesLostPerWave,
+        towers: state.towers,
+        towerByKey: state.towerByKey,
+        buildingKeys: state.buildingKeys,
+        enemies: state.enemies,
+        projectiles: state.projectiles,
+        coinsPop: state.coinsPop,
+        currentMapId,
+        currentPathSet,
+        currentDecorSet,
+        currentWaypoints,
+        currentSegLens,
+        currentTotalPathLen,
+      };
+
+      try {
+        const isCamp = (difficulty === 'campaign');
+        const lv = isCamp ? (getLevelById(levelId) || getLevelById('1-1')) : null;
+        const mapId = isCamp ? lv.mapId : (MAP_CONFIGS[levelId] ? levelId : 'valley');
+        applyMapGeometryOnly(mapId);
+
+        state.headless = true;
+        state.screen = 'playing';
+        state.mode = isCamp ? 'campaign' : (MODE_CFG[difficulty] ? difficulty : 'relaxed');
+        state.currentLevel = lv;
+        state.mapId = mapId;
+        state.paused = false;
+        state.introPaused = false;
+        state.speed = 1;
+        state.coins = isCamp ? lv.startCoins : MODE_CFG[state.mode].startCoins;
+        state.lives = isCamp ? lv.lives : MODE_CFG[state.mode].lives;
+        state.maxLives = state.lives;
+        state.wave = 0;
+        state.totalWaves = isCamp ? lv.waves : MODE_CFG[state.mode].totalWaves;
+        state.waveActive = false;
+        state.waveQueue = [];
+        state.spawnTimer = 0;
+        state.kills = 0;
+        state.bossActive = false;
+        state.livesLostPerWave = new Array(state.totalWaves).fill(0);
+        state.towers = [];
+        state.towerByKey = new Map();
+        state.buildingKeys = new Set();
+        state.enemies = [];
+        state.projectiles = [];
+        state.coinsPop = [];
+
+        // 預先取樣整條路線（每 0.1 格一點），快速精算各空格在射程內的路線長度
+        const pathSamples = [];
+        const sampleStep = 0.1;
+        for (let d = 0; d <= currentTotalPathLen; d += sampleStep) {
+          const { pos } = samplePathAtDist(d);
+          pathSamples.push({ x: pos.x, z: pos.z });
+        }
+
+        const allBuildTiles = [];
+        for (let gz = 0; gz < GRID_H; gz++) {
+          for (let gx = 0; gx < GRID_W; gx++) {
+            const key = `${gx},${gz}`;
+            if (!currentPathSet.has(key) && !currentDecorSet.has(key)) {
+              const w = gridToWorld(gx, gz, 0);
+              allBuildTiles.push({ gx, gz, key, wx: w.x, wz: w.z });
+            }
+          }
+        }
+
+        const getEmptyTiles = () => allBuildTiles.filter((t) => !state.towerByKey.has(t.key));
+        const pickBestTileForRange = (range) => {
+          const r2 = range * range;
+          let best = null;
+          let bestScore = -1;
+          for (const tile of allBuildTiles) {
+            if (state.towerByKey.has(tile.key)) continue;
+            let cnt = 0;
+            for (let i = 0; i < pathSamples.length; i++) {
+              const dx = pathSamples[i].x - tile.wx;
+              const dz = pathSamples[i].z - tile.wz;
+              if (dx * dx + dz * dz <= r2) cnt++;
+            }
+            if (cnt > bestScore) {
+              bestScore = cnt;
+              best = tile;
+            }
+          }
+          return best;
+        };
+
+        const smartOpening = ['slingshot', 'slingshot', 'beehive', 'windmill', 'catapult', 'thunder'];
+        const smartLoop = ['thunder', 'catapult', 'beehive', 'slingshot'];
+        let smartPtr = 0;
+        const nextSmartTowerType = () => {
+          for (let guard = 0; guard < 12; guard++) {
+            const idx = smartPtr + guard;
+            const cand = idx < smartOpening.length
+              ? smartOpening[idx]
+              : smartLoop[(idx - smartOpening.length) % smartLoop.length];
+            if (isTowerUnlocked(cand, state.mode)) {
+              return { type: cand, nextPtr: idx + 1 };
+            }
+          }
+          return { type: 'slingshot', nextPtr: smartPtr + 1 };
+        };
+
+        const randRng = mulberry32((((lv?.seed || 1001) ^ 0x5A3C19) + 17) >>> 0);
+
+        const spendSmart = () => {
+          for (let iter = 0; iter < 16; iter++) {
+            const { type: nextType, nextPtr } = nextSmartTowerType();
+            const nextCost = TOWER_DEFS[nextType].cost;
+            const empty = getEmptyTiles();
+
+            // 找等級最低且未滿級的塔
+            let lowestT = null;
+            for (const t of state.towers) {
+              if (t.level >= 3) continue;
+              if (!lowestT || t.level < lowestT.level) lowestT = t;
+            }
+            const upCost = lowestT ? getTowerStats(lowestT).upgradeCost : Infinity;
+
+            // 有 5 座塔以後，錢夠就把等級最低的塔升一級（塔數為偶數或錢不夠蓋下一座時才升級）
+            const shouldUpgrade = (
+              state.towers.length >= 5 &&
+              lowestT &&
+              state.coins >= upCost &&
+              (state.towers.length % 2 === 0 || state.coins < nextCost || empty.length === 0)
+            );
+            if (shouldUpgrade) {
+              if (upgradeTower(lowestT)) continue;
+            }
+
+            if (empty.length > 0 && state.coins >= nextCost) {
+              const tile = pickBestTileForRange(TOWER_DEFS[nextType].range);
+              if (tile && placeTowerSync(tile.gx, tile.gz, nextType, 1)) {
+                smartPtr = nextPtr;
+                continue;
+              }
+            }
+            break;
+          }
+        };
+
+        const spendSling = () => {
+          const cost = TOWER_DEFS.slingshot.cost;
+          for (let iter = 0; iter < 16; iter++) {
+            if (state.towers.length >= 8) {
+              let lowestT = null;
+              for (const t of state.towers) {
+                if (t.level >= 3) continue;
+                if (!lowestT || t.level < lowestT.level) lowestT = t;
+              }
+              if (lowestT) {
+                const upCost = getTowerStats(lowestT).upgradeCost;
+                if (state.coins >= upCost && upgradeTower(lowestT)) continue;
+                break;
+              }
+            }
+            if (state.coins >= cost) {
+              const tile = pickBestTileForRange(TOWER_DEFS.slingshot.range);
+              if (tile && placeTowerSync(tile.gx, tile.gz, 'slingshot', 1)) continue;
+            }
+            break;
+          }
+        };
+
+        const spendRandom = () => {
+          for (let iter = 0; iter < 20; iter++) {
+            const empty = getEmptyTiles();
+            if (!empty.length) break;
+            const affordable = TOWER_ORDER.filter(
+              (tid) => isTowerUnlocked(tid, state.mode) && TOWER_DEFS[tid].cost <= state.coins
+            );
+            if (!affordable.length) break;
+            const pickedType = affordable[Math.floor(randRng() * affordable.length)];
+            const pickedTile = empty[Math.floor(randRng() * empty.length)];
+            if (!placeTowerSync(pickedTile.gx, pickedTile.gz, pickedType, 1)) break;
+          }
+        };
+
+        const runSpend = (isBetweenWaves) => {
+          if (strategy === 'smart') spendSmart();
+          else if (strategy === 'sling') spendSling();
+          else if (strategy === 'random' && isBetweenWaves) spendRandom();
+        };
+
+        const dt = 0.05;
+        let simSeconds = 0;
+        let lastMidSpend = 0;
+
+        runSpend(true);
+        startNextWave();
+
+        while (state.screen === 'playing' && simSeconds < 3600) {
+          stepSimulation(dt, simSeconds);
+          simSeconds += dt;
+          if (state.screen !== 'playing') break;
+
+          if (!state.waveActive) {
+            runSpend(true);
+            if (state.wave < state.totalWaves) {
+              startNextWave();
+              lastMidSpend = simSeconds;
+            }
+          } else if (strategy !== 'random' && simSeconds - lastMidSpend >= 1.0 - 1e-6) {
+            lastMidSpend = simSeconds;
+            runSpend(false);
+          }
+        }
+
+        const won = state.lives > 0 && state.wave >= state.totalWaves && !state.waveActive;
+        const wavesCleared = won ? state.totalWaves : Math.max(0, state.wave - 1);
+        return {
+          result: won ? 'win' : 'lose',
+          wavesCleared,
+          livesLostPerWave: [...state.livesLostPerWave],
+          coinsEnd: state.coins,
+          towers: state.towers.map((t) => ({ type: t.type, level: t.level, gx: t.gx, gz: t.gz })),
+          simSeconds: Number(simSeconds.toFixed(2)),
+        };
+      } finally {
+        state.screen = snap.screen;
+        state.mode = snap.mode;
+        state.mapId = snap.mapId;
+        state.currentLevel = snap.currentLevel;
+        state.paused = snap.paused;
+        state.introPaused = snap.introPaused;
+        state.headless = snap.headless;
+        state.speed = snap.speed;
+        state.coins = snap.coins;
+        state.lives = snap.lives;
+        state.maxLives = snap.maxLives;
+        state.wave = snap.wave;
+        state.totalWaves = snap.totalWaves;
+        state.waveActive = snap.waveActive;
+        state.waveQueue = snap.waveQueue;
+        state.spawnTimer = snap.spawnTimer;
+        state.kills = snap.kills;
+        state.bossActive = snap.bossActive;
+        state.livesLostPerWave = snap.livesLostPerWave;
+        state.towers = snap.towers;
+        state.towerByKey = snap.towerByKey;
+        state.buildingKeys = snap.buildingKeys;
+        state.enemies = snap.enemies;
+        state.projectiles = snap.projectiles;
+        state.coinsPop = snap.coinsPop;
+        currentMapId = snap.currentMapId;
+        currentPathSet = snap.currentPathSet;
+        currentDecorSet = snap.currentDecorSet;
+        currentWaypoints = snap.currentWaypoints;
+        currentSegLens = snap.currentSegLens;
+        currentTotalPathLen = snap.currentTotalPathLen;
+      }
+    }
+
+    function autoPlayAll(strategy = 'smart') {
+      const levels = getAllWorld1Levels();
+      return levels.map((lv) => ({
+        levelId: lv.id,
+        name: lv.name,
+        ...autoPlay({ levelId: lv.id, strategy, difficulty: 'campaign' }),
+      }));
+    }
+
     let lastFrameMs = performance.now();
     function loop(nowMs) {
       requestAnimationFrame(loop);
@@ -4031,8 +5854,11 @@
       get buildTileMeshes() { return buildTileMeshes; },
       get MAP_BBOX_CORNERS() { return MAP_BBOX_CORNERS; },
       get panOffset() { return panOffset; },
+      get CAMPAIGN_DATA() { return CAMPAIGN_DATA; },
       computeAutoFitCamera,
       startSession,
+      openWorldMap,
+      startCampaignLevel,
       returnToMenu,
       loadMap,
       placeTowerAt,
@@ -4042,20 +5868,32 @@
       sellSelectedTower,
       selectTower,
       stepSimulation,
+      syncAllEnemyInstances,
       handleBoardTap,
       isTowerUnlocked,
+      isLevelUnlocked,
+      isWorldUnlocked,
+      autoPlay,
+      autoPlayAll,
       TOWER_DEFS,
       ENEMY_DEFS,
+      BOSS_DEFS,
       MAP_CONFIGS,
       gridToWorld,
     };
 
     (async () => {
+      const resp = await fetch('data/towers-campaign.json');
+      if (!resp.ok) throw new Error(`Failed to load campaign data: ${resp.status}`);
+      applyCampaignData(await resp.json());
+
       initPlinthAndHelpers();
       initFxPools();
       await initTowerInstancedPoolsAndThumbnails();
-      await loadMap('valley');
+      await loadMap('brook');
       populateStartDemo();
+      syncStartModeUi();
+      if (IS_TUNE_MODE) initTunePanel();
       computeAutoFitCamera(true);
       window.__TOWERS_READY = true;
       requestAnimationFrame(loop);

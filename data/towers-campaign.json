@@ -1,0 +1,2064 @@
+{
+  "version": 1,
+  "curve": {
+    "worldHpMul": [
+      1.0,
+      1.4,
+      1.9,
+      2.5
+    ],
+    "levelStep": 0.18,
+    "waveCurve": {
+      "a": 0.12,
+      "b": 0.02
+    },
+    "speedPerWaveAfter10": 0.01,
+    "speedCap": 0.2,
+    "budget": {
+      "c": 4,
+      "a": 2.2,
+      "b": 0.1
+    },
+    "worldCountMul": [
+      1.0,
+      1.1,
+      1.2,
+      1.3
+    ],
+    "maxEnemiesOnField": 60,
+    "earlyCallBonus": {
+      "base": 5,
+      "perWave": 1
+    }
+  },
+  "enemies": {
+    "mud": {
+      "id": "mud",
+      "name": "泥巴球",
+      "hp": 46,
+      "speed": 1.18,
+      "reward": 6,
+      "points": 1.0,
+      "livesCost": 1,
+      "flying": false,
+      "armored": false,
+      "boss": false,
+      "desc": "圓滾滾的泥巴球喜歡成群結隊前進，用彈弓塔就能穩穩擋住！"
+    },
+    "plane": {
+      "id": "plane",
+      "name": "紙飛機群",
+      "hp": 40,
+      "speed": 1.68,
+      "reward": 5,
+      "points": 1.0,
+      "livesCost": 1,
+      "flying": true,
+      "armored": false,
+      "boss": false,
+      "desc": "紙飛機在空中飛得又快又靈巧，蜂巢塔追蹤它們有額外傷害！"
+    },
+    "beetle": {
+      "id": "beetle",
+      "name": "刺刺甲蟲",
+      "hp": 122,
+      "speed": 0.78,
+      "reward": 10,
+      "points": 2.5,
+      "livesCost": 1,
+      "flying": false,
+      "armored": true,
+      "boss": false,
+      "desc": "刺刺甲蟲的硬殼能減免彈弓傷害，交給冰霧風車與重砲對付！"
+    },
+    "swiftRat": {
+      "id": "swiftRat",
+      "name": "疾風鼠",
+      "hp": 55,
+      "speed": 1.6,
+      "reward": 6,
+      "points": 2.0,
+      "livesCost": 1,
+      "flying": false,
+      "armored": false,
+      "boss": false,
+      "dashOnHit": {
+        "mul": 1.8,
+        "dur": 0.8,
+        "cd": 3.0
+      },
+      "desc": "疾風鼠被打中會瞬間往前衝刺，放一座冰霧風車讓牠慢下來！"
+    },
+    "splitMud": {
+      "id": "splitMud",
+      "name": "分裂泥巴",
+      "hp": 90,
+      "speed": 1.0,
+      "reward": 4,
+      "points": 2.5,
+      "livesCost": 1,
+      "flying": false,
+      "armored": false,
+      "boss": false,
+      "splitOnDeath": {
+        "count": 2,
+        "hpPct": 0.3,
+        "speed": 1.3,
+        "reward": 2,
+        "scale": 0.6
+      },
+      "desc": "分裂泥巴被打倒會分成兩隻，用投石車一次打一群！"
+    }
+  },
+  "bosses": {
+    "stoneKing": {
+      "id": "stoneKing",
+      "enemyType": "boss",
+      "name": "石頭大王",
+      "hp": 860,
+      "speed": 0.55,
+      "reward": 55,
+      "livesCost": 3,
+      "flying": false,
+      "armored": true,
+      "boss": true,
+      "bossSkill": {
+        "kind": "stompSummon",
+        "triggerHpPct": 0.5,
+        "windup": 1.0,
+        "summonType": "mud",
+        "count": 4,
+        "once": true
+      },
+      "desc": "石頭大王血剩一半會跺地叫出 4 隻泥巴球，記得留範圍火力！"
+    },
+    "stoneKingPlus": {
+      "id": "stoneKingPlus",
+      "enemyType": "boss",
+      "name": "石頭大王・改",
+      "hp": 1400,
+      "speed": 0.56,
+      "reward": 80,
+      "livesCost": 3,
+      "flying": false,
+      "armored": true,
+      "boss": true,
+      "bossSkill": {
+        "kind": "stompSummon",
+        "triggerHpPct": 0.5,
+        "windup": 1.0,
+        "summonType": "mud",
+        "count": 4,
+        "once": true
+      },
+      "desc": "更強壯的石頭大王，血剩一半同樣會跺地召喚泥巴球助陣！"
+    }
+  },
+  "worlds": [
+    {
+      "id": 1,
+      "name": "第 1 世界・青草溪谷",
+      "subtitle": "小溪與石頭大王",
+      "previewMapId": "brook",
+      "comingSoon": false,
+      "levels": [
+        {
+          "id": "1-1",
+          "world": 1,
+          "order": 1,
+          "name": "小溪起點",
+          "mapId": "brook",
+          "waves": 10,
+          "lives": 12,
+          "startCoins": 150,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 65
+            },
+            {
+              "type": "plane",
+              "weight": 35
+            }
+          ],
+          "seed": 1101,
+          "introWave": {
+            "wave": 3,
+            "enemy": "plane"
+          },
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "1-2",
+          "world": 1,
+          "order": 2,
+          "name": "蜿蜒溪谷",
+          "mapId": "valley",
+          "waves": 12,
+          "lives": 12,
+          "startCoins": 160,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 62
+            },
+            {
+              "type": "plane",
+              "weight": 30
+            },
+            {
+              "type": "beetle",
+              "weight": 8
+            }
+          ],
+          "seed": 1202,
+          "introWave": {
+            "wave": 3,
+            "enemy": "beetle"
+          },
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "1-3",
+          "world": 1,
+          "order": 3,
+          "name": "雙橋草原",
+          "mapId": "bridges",
+          "waves": 12,
+          "lives": 12,
+          "startCoins": 160,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 18
+            },
+            {
+              "type": "plane",
+              "weight": 20
+            },
+            {
+              "type": "beetle",
+              "weight": 26
+            },
+            {
+              "type": "swiftRat",
+              "weight": 36
+            }
+          ],
+          "seed": 1303,
+          "introWave": {
+            "wave": 3,
+            "enemy": "swiftRat"
+          },
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "1-4",
+          "world": 1,
+          "order": 4,
+          "name": "雙環古堡",
+          "mapId": "fortress",
+          "waves": 14,
+          "lives": 12,
+          "startCoins": 170,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 14
+            },
+            {
+              "type": "plane",
+              "weight": 18
+            },
+            {
+              "type": "beetle",
+              "weight": 24
+            },
+            {
+              "type": "swiftRat",
+              "weight": 20
+            },
+            {
+              "type": "splitMud",
+              "weight": 24
+            }
+          ],
+          "seed": 1404,
+          "introWave": {
+            "wave": 3,
+            "enemy": "splitMud"
+          },
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "1-5",
+          "world": 1,
+          "order": 5,
+          "name": "林間小徑",
+          "mapId": "forest",
+          "waves": 15,
+          "lives": 12,
+          "startCoins": 170,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 10
+            },
+            {
+              "type": "plane",
+              "weight": 18
+            },
+            {
+              "type": "beetle",
+              "weight": 26
+            },
+            {
+              "type": "swiftRat",
+              "weight": 24
+            },
+            {
+              "type": "splitMud",
+              "weight": 22
+            }
+          ],
+          "seed": 1505,
+          "introWave": null,
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "1-6",
+          "world": 1,
+          "order": 6,
+          "name": "石頭大王",
+          "mapId": "kingRoad",
+          "waves": 15,
+          "lives": 12,
+          "startCoins": 180,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 10
+            },
+            {
+              "type": "plane",
+              "weight": 16
+            },
+            {
+              "type": "beetle",
+              "weight": 28
+            },
+            {
+              "type": "swiftRat",
+              "weight": 22
+            },
+            {
+              "type": "splitMud",
+              "weight": 24
+            }
+          ],
+          "seed": 1606,
+          "introWave": null,
+          "bossWave": 15,
+          "bossId": "stoneKingPlus",
+          "miniBoss": {
+            "waves": [
+              5,
+              10
+            ],
+            "bossId": "stoneKing"
+          },
+          "challenge": null
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "第 2 世界・風沙峽谷",
+      "subtitle": "過關第 1 世界解鎖",
+      "previewMapId": "valley",
+      "comingSoon": true,
+      "levels": []
+    },
+    {
+      "id": 3,
+      "name": "第 3 世界・迷霧沼澤",
+      "subtitle": "過關第 2 世界解鎖",
+      "previewMapId": "forest",
+      "comingSoon": true,
+      "levels": []
+    },
+    {
+      "id": 4,
+      "name": "第 4 世界・黑曜王城",
+      "subtitle": "過關第 3 世界解鎖",
+      "previewMapId": "fortress",
+      "comingSoon": true,
+      "levels": []
+    }
+  ],
+  "maps": {
+    "brook": {
+      "id": "brook",
+      "name": "1-1 小溪起點",
+      "castleTile": [
+        9,
+        5
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "tile-spawn-end-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 1,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": -1.570796
+        },
+        {
+          "gx": 2,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 3,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 4,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 5,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 3.141593
+        },
+        {
+          "gx": 5,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 7,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 8,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": -1.570796
+        },
+        {
+          "gx": 8,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 4,
+          "model": "tile-corner-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 9,
+          "gz": 4,
+          "model": "tile-end-round.glb",
+          "rot": -1.570796
+        }
+      ],
+      "waypoints": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          9,
+          4
+        ]
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "detail-tree-large.glb",
+          "s": 0.92,
+          "rot": 0.5
+        },
+        {
+          "gx": 1,
+          "gz": 0,
+          "model": "detail-tree.glb",
+          "s": 0.86,
+          "rot": 1.4
+        },
+        {
+          "gx": 0,
+          "gz": 5,
+          "model": "detail-rocks-large.glb",
+          "s": 0.88,
+          "rot": 0.9
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-tree-large.glb",
+          "s": 0.94,
+          "rot": 2.1
+        },
+        {
+          "gx": 1,
+          "gz": 6,
+          "model": "detail-rocks.glb",
+          "s": 0.86,
+          "rot": 0.3
+        },
+        {
+          "gx": 3,
+          "gz": 0,
+          "model": "detail-tree.glb",
+          "s": 0.88,
+          "rot": 2.5
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "detail-rocks.glb",
+          "s": 0.85,
+          "rot": 1.1
+        },
+        {
+          "gx": 6,
+          "gz": 6,
+          "model": "detail-tree-large.glb",
+          "s": 0.92,
+          "rot": 1.8
+        },
+        {
+          "gx": 7,
+          "gz": 6,
+          "model": "detail-rocks.glb",
+          "s": 0.88,
+          "rot": 0.6
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "detail-tree-large.glb",
+          "s": 0.9,
+          "rot": 2.3
+        },
+        {
+          "gx": 9,
+          "gz": 1,
+          "model": "detail-rocks.glb",
+          "s": 0.86,
+          "rot": 1.6
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "detail-tree.glb",
+          "s": 0.86,
+          "rot": 0.8
+        }
+      ],
+      "demoTowers": [
+        [
+          3,
+          3,
+          "slingshot"
+        ],
+        [
+          6,
+          3,
+          "beehive"
+        ],
+        [
+          4,
+          4,
+          "windmill"
+        ]
+      ]
+    },
+    "valley": {
+      "id": "valley",
+      "name": "地圖一：蜿蜒溪谷",
+      "castleTile": [
+        9,
+        5
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "tile-spawn-end-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 1,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 3,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": -1.570796
+        },
+        {
+          "gx": 3,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 4,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 5,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 6,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 3.141593
+        },
+        {
+          "gx": 6,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 8,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 9,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": -1.570796
+        },
+        {
+          "gx": 9,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 9,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 9,
+          "gz": 4,
+          "model": "tile-end-round.glb",
+          "rot": 3.141593
+        }
+      ],
+      "waypoints": [
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          9,
+          4
+        ]
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "detail-tree-large.glb",
+          "s": 0.92,
+          "rot": 0.4
+        },
+        {
+          "gx": 1,
+          "gz": 0,
+          "model": "detail-tree.glb",
+          "s": 0.86,
+          "rot": 1.5
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-tree-large.glb",
+          "s": 0.95,
+          "rot": 2.2
+        },
+        {
+          "gx": 1,
+          "gz": 6,
+          "model": "detail-rocks.glb",
+          "s": 0.9,
+          "rot": 0.8
+        },
+        {
+          "gx": 0,
+          "gz": 3,
+          "model": "detail-rocks-large.glb",
+          "s": 0.88,
+          "rot": 1.1
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "detail-tree.glb",
+          "s": 0.88,
+          "rot": 2.8
+        },
+        {
+          "gx": 5,
+          "gz": 0,
+          "model": "detail-rocks.glb",
+          "s": 0.86,
+          "rot": 0.3
+        },
+        {
+          "gx": 8,
+          "gz": 6,
+          "model": "detail-tree-large.glb",
+          "s": 0.92,
+          "rot": 1.9
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "detail-tree.glb",
+          "s": 0.88,
+          "rot": 0.6
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "detail-rocks.glb",
+          "s": 0.88,
+          "rot": 2.1
+        }
+      ],
+      "demoTowers": [
+        [
+          2,
+          2,
+          "slingshot"
+        ],
+        [
+          5,
+          3,
+          "windmill"
+        ],
+        [
+          7,
+          3,
+          "thunder"
+        ]
+      ]
+    },
+    "bridges": {
+      "id": "bridges",
+      "name": "1-3 雙橋草原",
+      "castleTile": [
+        9,
+        4
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 3,
+          "model": "tile-spawn-end-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 1,
+          "gz": 3,
+          "model": "tile-corner-round.glb",
+          "rot": 3.141593
+        },
+        {
+          "gx": 1,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 3,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 4,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": -1.570796
+        },
+        {
+          "gx": 4,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 5,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 6,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 7,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 3.141593
+        },
+        {
+          "gx": 7,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 9,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": -1.570796
+        },
+        {
+          "gx": 9,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 9,
+          "gz": 3,
+          "model": "tile-end-round.glb",
+          "rot": 3.141593
+        }
+      ],
+      "waypoints": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          9,
+          3
+        ]
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "detail-tree-large.glb",
+          "s": 0.94,
+          "rot": 0.7
+        },
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "detail-rocks.glb",
+          "s": 0.88,
+          "rot": 1.3
+        },
+        {
+          "gx": 0,
+          "gz": 5,
+          "model": "detail-tree.glb",
+          "s": 0.88,
+          "rot": 2.0
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-tree-large.glb",
+          "s": 0.92,
+          "rot": 0.4
+        },
+        {
+          "gx": 2,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 1.7
+        },
+        {
+          "gx": 5,
+          "gz": 0,
+          "model": "detail-tree.glb",
+          "s": 0.86,
+          "rot": 2.6
+        },
+        {
+          "gx": 6,
+          "gz": 0,
+          "model": "detail-rocks.glb",
+          "s": 0.88,
+          "rot": 0.9
+        },
+        {
+          "gx": 8,
+          "gz": 6,
+          "model": "detail-tree-large.glb",
+          "s": 0.92,
+          "rot": 1.2
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "detail-tree.glb",
+          "s": 0.86,
+          "rot": 2.4
+        },
+        {
+          "gx": 9,
+          "gz": 5,
+          "model": "detail-rocks.glb",
+          "s": 0.88,
+          "rot": 0.5
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "detail-tree-large.glb",
+          "s": 0.9,
+          "rot": 1.8
+        }
+      ],
+      "demoTowers": [
+        [
+          2,
+          3,
+          "slingshot"
+        ],
+        [
+          5,
+          3,
+          "windmill"
+        ],
+        [
+          6,
+          3,
+          "catapult"
+        ]
+      ]
+    },
+    "fortress": {
+      "id": "fortress",
+      "name": "地圖二：雙環古堡",
+      "castleTile": [
+        9,
+        1
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 5,
+          "model": "tile-spawn-end-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 1,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 2,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 3.141593
+        },
+        {
+          "gx": 2,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 4,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 5,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": -1.570796
+        },
+        {
+          "gx": 5,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 6,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 7,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 3.141593
+        },
+        {
+          "gx": 7,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 2,
+          "model": "tile-corner-round.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 9,
+          "gz": 2,
+          "model": "tile-end-round.glb",
+          "rot": -1.570796
+        }
+      ],
+      "waypoints": [
+        [
+          0,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          9,
+          2
+        ]
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "detail-tree-large.glb",
+          "s": 0.94,
+          "rot": 0.5
+        },
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "detail-rocks.glb",
+          "s": 0.88,
+          "rot": 1.2
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-tree.glb",
+          "s": 0.88,
+          "rot": 2.1
+        },
+        {
+          "gx": 4,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 0.4
+        },
+        {
+          "gx": 6,
+          "gz": 0,
+          "model": "detail-tree-large.glb",
+          "s": 0.92,
+          "rot": 1.7
+        },
+        {
+          "gx": 7,
+          "gz": 0,
+          "model": "detail-tree.glb",
+          "s": 0.85,
+          "rot": 0.9
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "detail-rocks.glb",
+          "s": 0.88,
+          "rot": 2.4
+        },
+        {
+          "gx": 9,
+          "gz": 5,
+          "model": "detail-tree-large.glb",
+          "s": 0.92,
+          "rot": 1.3
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "detail-rocks.glb",
+          "s": 0.9,
+          "rot": 0.7
+        },
+        {
+          "gx": 3,
+          "gz": 6,
+          "model": "detail-tree.glb",
+          "s": 0.86,
+          "rot": 2.8
+        }
+      ],
+      "demoTowers": [
+        [
+          3,
+          3,
+          "slingshot"
+        ],
+        [
+          6,
+          3,
+          "beehive"
+        ],
+        [
+          8,
+          4,
+          "catapult"
+        ]
+      ]
+    },
+    "forest": {
+      "id": "forest",
+      "name": "1-5 林間小徑",
+      "castleTile": [
+        9,
+        5
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "tile-spawn-end-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 1,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 3,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 4,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": -1.570796
+        },
+        {
+          "gx": 4,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 3,
+          "model": "tile-corner-round.glb",
+          "rot": 3.141593
+        },
+        {
+          "gx": 3,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 2,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 1,
+          "gz": 3,
+          "model": "tile-corner-round.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 2,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 3,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 4,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 5,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 6,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 3.141593
+        },
+        {
+          "gx": 6,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 2,
+          "model": "tile-corner-round.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 8,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 9,
+          "gz": 2,
+          "model": "tile-corner-round.glb",
+          "rot": -1.570796
+        },
+        {
+          "gx": 9,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 9,
+          "gz": 4,
+          "model": "tile-end-round.glb",
+          "rot": 3.141593
+        }
+      ],
+      "waypoints": [
+        [
+          0,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          9,
+          2
+        ],
+        [
+          9,
+          4
+        ]
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "detail-tree-large.glb",
+          "s": 0.95,
+          "rot": 0.4
+        },
+        {
+          "gx": 2,
+          "gz": 0,
+          "model": "detail-tree.glb",
+          "s": 0.88,
+          "rot": 1.8
+        },
+        {
+          "gx": 5,
+          "gz": 0,
+          "model": "detail-tree-large.glb",
+          "s": 0.92,
+          "rot": 2.5
+        },
+        {
+          "gx": 8,
+          "gz": 0,
+          "model": "detail-tree.glb",
+          "s": 0.88,
+          "rot": 0.9
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "detail-tree-large.glb",
+          "s": 0.92,
+          "rot": 1.4
+        },
+        {
+          "gx": 0,
+          "gz": 4,
+          "model": "detail-rocks-large.glb",
+          "s": 0.88,
+          "rot": 0.6
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-tree-large.glb",
+          "s": 0.94,
+          "rot": 2.2
+        },
+        {
+          "gx": 4,
+          "gz": 6,
+          "model": "detail-rocks.glb",
+          "s": 0.86,
+          "rot": 1.1
+        },
+        {
+          "gx": 7,
+          "gz": 6,
+          "model": "detail-tree-large.glb",
+          "s": 0.92,
+          "rot": 1.9
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "detail-rocks.glb",
+          "s": 0.88,
+          "rot": 0.3
+        }
+      ],
+      "demoTowers": [
+        [
+          3,
+          4,
+          "slingshot"
+        ],
+        [
+          5,
+          3,
+          "catapult"
+        ],
+        [
+          7,
+          4,
+          "thunder"
+        ]
+      ]
+    },
+    "kingRoad": {
+      "id": "kingRoad",
+      "name": "1-6 石頭大王",
+      "castleTile": [
+        9,
+        5
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 5,
+          "model": "tile-spawn-end-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 1,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 3.141593
+        },
+        {
+          "gx": 1,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 3,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": -1.570796
+        },
+        {
+          "gx": 3,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 4,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 5,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 6,
+          "gz": 5,
+          "model": "tile-corner-round.glb",
+          "rot": 3.141593
+        },
+        {
+          "gx": 6,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 8,
+          "gz": 1,
+          "model": "tile-corner-round.glb",
+          "rot": -1.570796
+        },
+        {
+          "gx": 8,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 4,
+          "model": "tile-corner-round.glb",
+          "rot": 1.570796
+        },
+        {
+          "gx": 9,
+          "gz": 4,
+          "model": "tile-end-round.glb",
+          "rot": -1.570796
+        }
+      ],
+      "waypoints": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          9,
+          4
+        ]
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 0.5
+        },
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "detail-tree-large.glb",
+          "s": 0.94,
+          "rot": 1.5
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-rocks.glb",
+          "s": 0.88,
+          "rot": 2.3
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "detail-tree.glb",
+          "s": 0.88,
+          "rot": 0.9
+        },
+        {
+          "gx": 5,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 2.0
+        },
+        {
+          "gx": 4,
+          "gz": 6,
+          "model": "detail-rocks.glb",
+          "s": 0.86,
+          "rot": 1.2
+        },
+        {
+          "gx": 7,
+          "gz": 6,
+          "model": "detail-tree-large.glb",
+          "s": 0.92,
+          "rot": 0.7
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 1.7
+        },
+        {
+          "gx": 9,
+          "gz": 1,
+          "model": "detail-tree.glb",
+          "s": 0.88,
+          "rot": 2.6
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "detail-rocks.glb",
+          "s": 0.88,
+          "rot": 0.4
+        },
+        {
+          "gx": 2,
+          "gz": 6,
+          "model": "detail-tree.glb",
+          "s": 0.86,
+          "rot": 1.1
+        }
+      ],
+      "demoTowers": [
+        [
+          2,
+          3,
+          "slingshot"
+        ],
+        [
+          5,
+          3,
+          "catapult"
+        ],
+        [
+          7,
+          3,
+          "thunder"
+        ]
+      ]
+    }
+  }
+}
