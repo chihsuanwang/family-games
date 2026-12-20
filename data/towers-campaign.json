@@ -4,7 +4,7 @@
     "worldHpMul": [
       1.0,
       1.5,
-      1.9,
+      1.7,
       2.5
     ],
     "levelStep": 0.18,
@@ -22,7 +22,7 @@
     "worldCountMul": [
       1.0,
       1.1,
-      1.2,
+      1.15,
       1.3
     ],
     "maxEnemiesOnField": 60,
@@ -139,6 +139,42 @@
         "count": 3
       },
       "desc": "熱氣球飄在高空，打爆時會落下 3 隻泥巴球，記得配蜂巢塔與範圍火力！"
+    },
+    "mushroomDoc": {
+      "id": "mushroomDoc",
+      "name": "蘑菇醫生",
+      "hp": 120,
+      "speed": 0.8,
+      "reward": 12,
+      "points": 3.5,
+      "livesCost": 1,
+      "flying": false,
+      "armored": false,
+      "boss": false,
+      "healAura": {
+        "interval": 2.0,
+        "range": 1.4,
+        "healPct": 0.06,
+        "bossHealPct": 0.02
+      },
+      "desc": "蘑菇醫生每 2 秒替周圍敵人補血，點砲塔選「治療者優先」先解決牠！"
+    },
+    "mistGhost": {
+      "id": "mistGhost",
+      "name": "霧影幽靈",
+      "hp": 80,
+      "speed": 1.1,
+      "reward": 10,
+      "points": 2.0,
+      "livesCost": 1,
+      "flying": false,
+      "armored": false,
+      "boss": false,
+      "stealth": {
+        "revealDur": 3.0,
+        "thunderRange": 2.0
+      },
+      "desc": "霧影幽靈平常會隱身無法鎖定，靠近冰霧風車或雷雲塔就會現形 3 秒！"
     }
   },
   "bosses": {
@@ -224,6 +260,28 @@
         "once": true
       },
       "desc": "岩殼雙鉗蟹有超厚硬殼減傷；血剩一半時殼會碎裂並加速狂奔！"
+    },
+    "crystalGolem": {
+      "id": "crystalGolem",
+      "enemyType": "crystalGolem",
+      "name": "水晶巨像",
+      "hp": 4000,
+      "speed": 0.5,
+      "reward": 110,
+      "livesCost": 3,
+      "flying": false,
+      "armored": true,
+      "boss": true,
+      "bossSkill": {
+        "kind": "crystalGolem",
+        "crystalInterval": 8.0,
+        "crystalDur": 2.0,
+        "healPct": 0.05,
+        "summonInterval": 12.0,
+        "summonType": "mistGhost",
+        "summonCount": 2
+      },
+      "desc": "水晶巨像每 8 秒結晶無敵 2 秒並回血，每 12 秒召喚 2 隻霧影幽靈！"
     }
   },
   "worlds": [
@@ -709,10 +767,286 @@
     {
       "id": 3,
       "name": "第 3 世界・迷霧沼澤",
-      "subtitle": "過關第 2 世界解鎖",
-      "previewMapId": "forest",
-      "comingSoon": true,
-      "levels": []
+      "subtitle": "幽影水晶與巨像",
+      "previewMapId": "caveEntry",
+      "comingSoon": false,
+      "levels": [
+        {
+          "id": "3-1",
+          "world": 3,
+          "order": 1,
+          "name": "微光洞口",
+          "mapId": "caveEntry",
+          "waves": 14,
+          "lives": 10,
+          "startCoins": 280,
+          "roster": [
+            {
+              "type": "swiftRat",
+              "weight": 44
+            },
+            {
+              "type": "splitMud",
+              "weight": 16
+            },
+            {
+              "type": "ironBeetle",
+              "weight": 20
+            },
+            {
+              "type": "mushroomDoc",
+              "weight": 20
+            }
+          ],
+          "seed": 3121,
+          "introWave": {
+            "wave": 3,
+            "enemy": "mushroomDoc"
+          },
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "3-2",
+          "world": 3,
+          "order": 2,
+          "name": "迷霧水道",
+          "mapId": "mistStream",
+          "waves": 15,
+          "lives": 10,
+          "startCoins": 280,
+          "roster": [
+            {
+              "type": "swiftRat",
+              "weight": 22
+            },
+            {
+              "type": "splitMud",
+              "weight": 18
+            },
+            {
+              "type": "ironBeetle",
+              "weight": 20
+            },
+            {
+              "type": "mushroomDoc",
+              "weight": 16
+            },
+            {
+              "type": "mistGhost",
+              "weight": 24
+            }
+          ],
+          "seed": 3217,
+          "introWave": {
+            "wave": 3,
+            "enemy": "mistGhost"
+          },
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "3-3",
+          "world": 3,
+          "order": 3,
+          "name": "水晶迴廊",
+          "mapId": "crystalHall",
+          "waves": 16,
+          "lives": 10,
+          "startCoins": 280,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 22
+            },
+            {
+              "type": "plane",
+              "weight": 14
+            },
+            {
+              "type": "swiftRat",
+              "weight": 16
+            },
+            {
+              "type": "ironBeetle",
+              "weight": 16
+            },
+            {
+              "type": "balloon",
+              "weight": 10
+            },
+            {
+              "type": "mushroomDoc",
+              "weight": 10
+            },
+            {
+              "type": "mistGhost",
+              "weight": 12
+            }
+          ],
+          "seed": 3303,
+          "introWave": null,
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "3-4",
+          "world": 3,
+          "order": 4,
+          "name": "雙洞口",
+          "mapId": "twinCaves",
+          "waves": 16,
+          "lives": 10,
+          "startCoins": 280,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 28
+            },
+            {
+              "type": "plane",
+              "weight": 16
+            },
+            {
+              "type": "swiftRat",
+              "weight": 14
+            },
+            {
+              "type": "ironBeetle",
+              "weight": 14
+            },
+            {
+              "type": "balloon",
+              "weight": 12
+            },
+            {
+              "type": "mushroomDoc",
+              "weight": 8
+            },
+            {
+              "type": "mistGhost",
+              "weight": 8
+            }
+          ],
+          "seed": 3404,
+          "introWave": null,
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "3-5",
+          "world": 3,
+          "order": 5,
+          "name": "深洞長廊",
+          "mapId": "deepCorridor",
+          "waves": 18,
+          "lives": 10,
+          "startCoins": 280,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 10
+            },
+            {
+              "type": "plane",
+              "weight": 12
+            },
+            {
+              "type": "swiftRat",
+              "weight": 14
+            },
+            {
+              "type": "splitMud",
+              "weight": 14
+            },
+            {
+              "type": "ironBeetle",
+              "weight": 16
+            },
+            {
+              "type": "balloon",
+              "weight": 14
+            },
+            {
+              "type": "mushroomDoc",
+              "weight": 10
+            },
+            {
+              "type": "mistGhost",
+              "weight": 10
+            }
+          ],
+          "seed": 3505,
+          "introWave": null,
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": {
+            "waves": [
+              9
+            ],
+            "bossId": "stoneKing"
+          },
+          "challenge": null
+        },
+        {
+          "id": "3-6",
+          "world": 3,
+          "order": 6,
+          "name": "水晶巨像",
+          "mapId": "golemSanctum",
+          "waves": 18,
+          "lives": 10,
+          "startCoins": 280,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 42
+            },
+            {
+              "type": "plane",
+              "weight": 18
+            },
+            {
+              "type": "swiftRat",
+              "weight": 8
+            },
+            {
+              "type": "splitMud",
+              "weight": 8
+            },
+            {
+              "type": "ironBeetle",
+              "weight": 6
+            },
+            {
+              "type": "balloon",
+              "weight": 6
+            },
+            {
+              "type": "mushroomDoc",
+              "weight": 6
+            },
+            {
+              "type": "mistGhost",
+              "weight": 6
+            }
+          ],
+          "seed": 3643,
+          "introWave": null,
+          "bossWave": 18,
+          "bossId": "crystalGolem",
+          "miniBoss": null,
+          "challenge": null
+        }
+      ]
     },
     {
       "id": 4,
@@ -2533,7 +2867,7 @@
           "gz": 0,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 0.2
+          "rot": 0.0
         },
         {
           "gx": 1,
@@ -2561,21 +2895,21 @@
           "gz": 1,
           "model": "tile-rock.glb",
           "s": 0.95,
-          "rot": 2.1
+          "rot": 1.5708
         },
         {
           "gx": 7,
           "gz": 6,
           "model": "tile-hill.glb",
           "s": 1.0,
-          "rot": 1.57
+          "rot": 1.5708
         },
         {
           "gx": 9,
           "gz": 0,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 0.7
+          "rot": 0.0
         },
         {
           "gx": 1,
@@ -2610,7 +2944,7 @@
           "gz": 0,
           "model": "tile-rock.glb",
           "s": 0.95,
-          "rot": 1.8
+          "rot": 1.5708
         },
         {
           "gx": 0,
@@ -2624,14 +2958,14 @@
           "gz": 6,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 2.7
+          "rot": 3.1416
         },
         {
           "gx": 2,
           "gz": 6,
           "model": "tile-rock.glb",
           "s": 0.95,
-          "rot": 1.3
+          "rot": 1.5708
         },
         {
           "gx": 3,
@@ -2659,7 +2993,7 @@
           "gz": 5,
           "model": "tile-rock.glb",
           "s": 0.95,
-          "rot": 0.4
+          "rot": 0.0
         }
       ]
     },
@@ -2983,14 +3317,14 @@
           "gz": 0,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 1.2
+          "rot": 1.5708
         },
         {
           "gx": 4,
           "gz": 6,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 2.6
+          "rot": 3.1416
         },
         {
           "gx": 6,
@@ -3203,7 +3537,7 @@
           "gz": 6,
           "model": "tile-rock.glb",
           "s": 0.95,
-          "rot": 0.5
+          "rot": 0.0
         },
         {
           "gx": 4,
@@ -3224,7 +3558,7 @@
           "gz": 0,
           "model": "tile-hill.glb",
           "s": 1.0,
-          "rot": 1.57
+          "rot": 1.5708
         },
         {
           "gx": 8,
@@ -3238,7 +3572,7 @@
           "gz": 6,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 1.4
+          "rot": 1.5708
         },
         {
           "gx": 9,
@@ -3252,14 +3586,14 @@
           "gz": 6,
           "model": "tile-rock.glb",
           "s": 0.95,
-          "rot": 2.0
+          "rot": 1.5708
         },
         {
           "gx": 1,
           "gz": 1,
           "model": "tile-rock.glb",
           "s": 0.95,
-          "rot": 1.5
+          "rot": 1.5708
         },
         {
           "gx": 8,
@@ -3273,7 +3607,7 @@
           "gz": 0,
           "model": "tile-rock.glb",
           "s": 0.95,
-          "rot": 2.3
+          "rot": 1.5708
         }
       ]
     },
@@ -3459,7 +3793,7 @@
           "gz": 0,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 0.7
+          "rot": 0.0
         },
         {
           "gx": 0,
@@ -3473,14 +3807,14 @@
           "gz": 5,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 2.2
+          "rot": 1.5708
         },
         {
           "gx": 0,
           "gz": 6,
           "model": "tile-hill.glb",
           "s": 1.0,
-          "rot": 1.57
+          "rot": 1.5708
         },
         {
           "gx": 1,
@@ -3501,7 +3835,7 @@
           "gz": 0,
           "model": "tile-rock.glb",
           "s": 0.95,
-          "rot": 1.1
+          "rot": 1.5708
         },
         {
           "gx": 6,
@@ -3522,7 +3856,7 @@
           "gz": 0,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 0.6
+          "rot": 0.0
         },
         {
           "gx": 8,
@@ -3543,7 +3877,7 @@
           "gz": 6,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 0.9
+          "rot": 1.5708
         },
         {
           "gx": 4,
@@ -3557,7 +3891,7 @@
           "gz": 6,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 1.7
+          "rot": 1.5708
         },
         {
           "gx": 7,
@@ -3571,7 +3905,7 @@
           "gz": 6,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 2.5
+          "rot": 3.1416
         },
         {
           "gx": 9,
@@ -3606,7 +3940,7 @@
           "gz": 1,
           "model": "tile-rock.glb",
           "s": 0.95,
-          "rot": 2.9
+          "rot": 3.1416
         },
         {
           "gx": 8,
@@ -3620,7 +3954,7 @@
           "gz": 1,
           "model": "tile-rock.glb",
           "s": 0.95,
-          "rot": 2.1
+          "rot": 1.5708
         },
         {
           "gx": 4,
@@ -3981,21 +4315,21 @@
           "gz": 0,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 0.6
+          "rot": 0.0
         },
         {
           "gx": 4,
           "gz": 6,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 2.1
+          "rot": 1.5708
         },
         {
           "gx": 9,
           "gz": 0,
           "model": "tile-hill.glb",
           "s": 1.0,
-          "rot": 1.57
+          "rot": 1.5708
         },
         {
           "gx": 9,
@@ -4320,7 +4654,7 @@
           "gz": 3,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 0.4
+          "rot": 0.0
         },
         {
           "gx": 1,
@@ -4334,7 +4668,7 @@
           "gz": 0,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 2.2
+          "rot": 1.5708
         },
         {
           "gx": 9,
@@ -4348,7 +4682,7 @@
           "gz": 6,
           "model": "tile-rock.glb",
           "s": 1.0,
-          "rot": 1.1
+          "rot": 1.5708
         },
         {
           "gx": 9,
@@ -4370,6 +4704,1722 @@
           "model": "detail-rocks-large.glb",
           "s": 0.9,
           "rot": 1.9
+        }
+      ]
+    },
+    "caveEntry": {
+      "id": "caveEntry",
+      "name": "微光洞口",
+      "theme": "cave",
+      "castleTile": [
+        9,
+        3
+      ],
+      "waypoints": [
+        [
+          0,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            8,
+            3
+          ]
+        ]
+      ],
+      "spawnTiles": [
+        [
+          0,
+          2,
+          1.5708
+        ]
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        }
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "detail-crystal-large.glb",
+          "s": 1.1,
+          "rot": 0.4
+        },
+        {
+          "gx": 1,
+          "gz": 0,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 0.0
+        },
+        {
+          "gx": 0,
+          "gz": 5,
+          "model": "detail-crystal.glb",
+          "s": 1.05,
+          "rot": 1.2
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-crystal-large.glb",
+          "s": 1.0,
+          "rot": 2.3
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 0.8
+        },
+        {
+          "gx": 5,
+          "gz": 1,
+          "model": "detail-crystal-large.glb",
+          "s": 1.1,
+          "rot": 1.9
+        },
+        {
+          "gx": 8,
+          "gz": 0,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 1.57
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 0.5
+        },
+        {
+          "gx": 8,
+          "gz": 5,
+          "model": "detail-crystal-large.glb",
+          "s": 1.05,
+          "rot": 2.6
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 3.14
+        },
+        {
+          "gx": 4,
+          "gz": 6,
+          "model": "detail-crystal.glb",
+          "s": 0.95,
+          "rot": 2.1
+        },
+        {
+          "gx": 1,
+          "gz": 4,
+          "model": "detail-crystal-large.glb",
+          "s": 1.0,
+          "rot": 1.4
+        },
+        {
+          "gx": 4,
+          "gz": 3,
+          "model": "detail-crystal-large.glb",
+          "s": 1.05,
+          "rot": 0.7
+        },
+        {
+          "gx": 7,
+          "gz": 1,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 2.0
+        }
+      ]
+    },
+    "mistStream": {
+      "id": "mistStream",
+      "name": "迷霧水道",
+      "theme": "cave",
+      "castleTile": [
+        9,
+        3
+      ],
+      "waypoints": [
+        [
+          0,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            8,
+            3
+          ]
+        ]
+      ],
+      "spawnTiles": [
+        [
+          0,
+          4,
+          1.5708
+        ]
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        }
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 0,
+          "model": "detail-crystal-large.glb",
+          "s": 1.05,
+          "rot": 0.9
+        },
+        {
+          "gx": 0,
+          "gz": 2,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 1.7
+        },
+        {
+          "gx": 1,
+          "gz": 6,
+          "model": "detail-crystal-large.glb",
+          "s": 1.0,
+          "rot": 2.2
+        },
+        {
+          "gx": 3,
+          "gz": 6,
+          "model": "detail-crystal.glb",
+          "s": 0.95,
+          "rot": 0.4
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 2.8
+        },
+        {
+          "gx": 7,
+          "gz": 0,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 1.57
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 0.3
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 3.14
+        },
+        {
+          "gx": 7,
+          "gz": 6,
+          "model": "detail-crystal-large.glb",
+          "s": 1.0,
+          "rot": 2.5
+        },
+        {
+          "gx": 4,
+          "gz": 3,
+          "model": "detail-crystal-large.glb",
+          "s": 1.0,
+          "rot": 1.6
+        },
+        {
+          "gx": 7,
+          "gz": 5,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 0.8
+        },
+        {
+          "gx": 1,
+          "gz": 2,
+          "model": "detail-crystal.glb",
+          "s": 0.95,
+          "rot": 2.1
+        }
+      ]
+    },
+    "crystalHall": {
+      "id": "crystalHall",
+      "name": "水晶迴廊",
+      "theme": "cave",
+      "castleTile": [
+        9,
+        4
+      ],
+      "waypoints": [
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          8,
+          4
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            8,
+            4
+          ]
+        ]
+      ],
+      "spawnTiles": [
+        [
+          0,
+          3,
+          1.5708
+        ]
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        }
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "detail-crystal-large.glb",
+          "s": 1.1,
+          "rot": 0.5
+        },
+        {
+          "gx": 1,
+          "gz": 0,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 0.0
+        },
+        {
+          "gx": 0,
+          "gz": 5,
+          "model": "detail-crystal-large.glb",
+          "s": 1.05,
+          "rot": 1.8
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 1.57
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "detail-crystal-large.glb",
+          "s": 1.05,
+          "rot": 0.7
+        },
+        {
+          "gx": 7,
+          "gz": 0,
+          "model": "detail-crystal.glb",
+          "s": 0.95,
+          "rot": 1.3
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 3.14
+        },
+        {
+          "gx": 9,
+          "gz": 1,
+          "model": "detail-crystal-large.glb",
+          "s": 1.0,
+          "rot": 2.0
+        },
+        {
+          "gx": 3,
+          "gz": 6,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 0.2
+        },
+        {
+          "gx": 6,
+          "gz": 6,
+          "model": "detail-crystal-large.glb",
+          "s": 1.05,
+          "rot": 2.9
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 1.0
+        },
+        {
+          "gx": 4,
+          "gz": 3,
+          "model": "detail-crystal-large.glb",
+          "s": 1.05,
+          "rot": 1.5
+        },
+        {
+          "gx": 5,
+          "gz": 3,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 2.3
+        },
+        {
+          "gx": 1,
+          "gz": 5,
+          "model": "detail-crystal.glb",
+          "s": 0.95,
+          "rot": 0.9
+        }
+      ]
+    },
+    "twinCaves": {
+      "id": "twinCaves",
+      "name": "雙洞口",
+      "theme": "cave",
+      "castleTile": [
+        9,
+        3
+      ],
+      "waypoints": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          8,
+          1
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            7,
+            1
+          ],
+          [
+            8,
+            1
+          ],
+          [
+            8,
+            3
+          ]
+        ],
+        [
+          [
+            0,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            7,
+            5
+          ],
+          [
+            8,
+            5
+          ],
+          [
+            8,
+            3
+          ]
+        ]
+      ],
+      "spawnTiles": [
+        [
+          0,
+          1,
+          1.5708
+        ],
+        [
+          0,
+          5,
+          1.5708
+        ]
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 0,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        }
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 3,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 3,
+          "model": "detail-crystal-large.glb",
+          "s": 1.05,
+          "rot": 1.1
+        },
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 0.6
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 2.3
+        },
+        {
+          "gx": 6,
+          "gz": 0,
+          "model": "detail-crystal-large.glb",
+          "s": 1.0,
+          "rot": 1.7
+        },
+        {
+          "gx": 6,
+          "gz": 6,
+          "model": "detail-crystal-large.glb",
+          "s": 1.0,
+          "rot": 2.9
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 1.57
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 3.14
+        }
+      ]
+    },
+    "deepCorridor": {
+      "id": "deepCorridor",
+      "name": "深洞長廊",
+      "theme": "cave",
+      "castleTile": [
+        9,
+        2
+      ],
+      "waypoints": [
+        [
+          0,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          8,
+          2
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            8,
+            2
+          ]
+        ]
+      ],
+      "spawnTiles": [
+        [
+          0,
+          1,
+          1.5708
+        ]
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        }
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 0,
+          "model": "detail-crystal-large.glb",
+          "s": 1.05,
+          "rot": 0.8
+        },
+        {
+          "gx": 5,
+          "gz": 0,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 2.0
+        },
+        {
+          "gx": 7,
+          "gz": 0,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 1.57
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "detail-crystal-large.glb",
+          "s": 1.0,
+          "rot": 1.3
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-crystal-large.glb",
+          "s": 1.05,
+          "rot": 2.4
+        },
+        {
+          "gx": 3,
+          "gz": 6,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 0.5
+        },
+        {
+          "gx": 7,
+          "gz": 6,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 3.14
+        },
+        {
+          "gx": 9,
+          "gz": 5,
+          "model": "detail-crystal-large.glb",
+          "s": 1.0,
+          "rot": 1.9
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 2.7
+        }
+      ]
+    },
+    "golemSanctum": {
+      "id": "golemSanctum",
+      "name": "水晶聖殿",
+      "theme": "cave",
+      "castleTile": [
+        9,
+        3
+      ],
+      "waypoints": [
+        [
+          0,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          6,
+          5
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            8,
+            3
+          ]
+        ]
+      ],
+      "spawnTiles": [
+        [
+          0,
+          1,
+          1.5708
+        ]
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        }
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 0,
+          "model": "detail-crystal-large.glb",
+          "s": 1.1,
+          "rot": 0.9
+        },
+        {
+          "gx": 6,
+          "gz": 0,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 1.4
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-crystal-large.glb",
+          "s": 1.0,
+          "rot": 2.5
+        },
+        {
+          "gx": 4,
+          "gz": 6,
+          "model": "detail-crystal.glb",
+          "s": 1.05,
+          "rot": 0.4
+        },
+        {
+          "gx": 8,
+          "gz": 0,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 1.57
+        },
+        {
+          "gx": 9,
+          "gz": 1,
+          "model": "detail-crystal-large.glb",
+          "s": 1.05,
+          "rot": 2.1
+        },
+        {
+          "gx": 8,
+          "gz": 6,
+          "model": "tower-round-crystals.glb",
+          "s": 0.78,
+          "rot": 3.14
+        },
+        {
+          "gx": 9,
+          "gz": 5,
+          "model": "detail-crystal.glb",
+          "s": 1.0,
+          "rot": 1.2
+        },
+        {
+          "gx": 5,
+          "gz": 1,
+          "model": "detail-crystal-large.glb",
+          "s": 1.0,
+          "rot": 0.6
         }
       ]
     }

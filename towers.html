@@ -528,23 +528,23 @@
       color: var(--gold);
     }
 
-    /* 中央提示膠囊 */
+    /* 中央提示膠囊（B2: 手機長文字自動換兩行，絕不截斷！） */
     #toast-pill {
       position: absolute;
       top: max(142px, calc(env(safe-area-inset-top) + 132px));
       left: 50%;
       transform: translateX(-50%);
       padding: 8px 18px;
-      border-radius: 999px;
+      border-radius: 22px;
       background: var(--slate-panel-deep);
       border: 1.5px solid var(--gold);
       color: var(--gold);
-      font-size: 15px;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-      max-width: calc(100% - 24px);
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 14px;
+      line-height: 1.35;
+      letter-spacing: 0.03em;
+      text-align: center;
+      white-space: normal;
+      max-width: min(calc(100% - 24px), 440px);
       pointer-events: none;
       z-index: 25;
       opacity: 0;
@@ -740,7 +740,7 @@
     .hud-bottom.is-coop .tower-btn-name { font-size: 11px; }
     .hud-bottom.is-coop .tower-btn-cost { font-size: 12px; }
 
-    /* ================= 選中已建砲塔：升級／拆除深石板面板 ================= */
+    /* ================= 選中已建砲塔：升級／進化／目標設定／拆除深石板面板 ================= */
     #inspector-card {
       position: absolute;
       left: 50%;
@@ -750,11 +750,122 @@
       border-radius: 22px;
       border: 1.5px solid var(--gold-border);
       display: flex;
-      align-items: center;
-      gap: 12px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
       pointer-events: auto;
       z-index: 24;
       max-width: calc(100% - 20px);
+    }
+
+    .insp-main-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .insp-target-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .insp-target-btn {
+      flex: 1 1 0;
+      min-width: 72px;
+      min-height: 60px;
+      padding: 0 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--stone-border);
+      background: rgba(61, 90, 128, 0.25);
+      color: var(--sand);
+      font-family: 'Chiron GoRound TC', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .insp-target-btn.active {
+      border-color: var(--gold);
+      background: rgba(61, 90, 128, 0.72);
+      color: var(--gold);
+    }
+
+    .insp-target-cycle {
+      display: none;
+      width: 100%;
+      min-height: 60px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--gold-border);
+      background: rgba(61, 90, 128, 0.48);
+      color: var(--sand);
+      font-family: 'Chiron GoRound TC', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .insp-btn.evolve {
+      background: linear-gradient(180deg, #F2C14E 0%, #D9A234 100%);
+      color: var(--slate);
+      border-color: var(--sand);
+    }
+
+    .insp-btn.evolve .insp-btn-sub {
+      color: var(--slate);
+    }
+
+    .evolve-sheet {
+      width: min(560px, 100%);
+      max-height: calc(100dvh - 20px);
+      overflow-y: auto;
+      padding: 20px 18px;
+      border-radius: 24px;
+      background: var(--slate-panel-deep);
+      border: 2px solid var(--gold);
+      box-shadow: 0 20px 50px rgba(34, 34, 59, 0.62);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .evolve-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .evolve-choice-btn {
+      min-height: 112px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 2px solid var(--gold-border);
+      background: rgba(61, 90, 128, 0.42);
+      color: var(--sand);
+      font-family: 'Chiron GoRound TC', sans-serif;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .evolve-choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .evolve-choice-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .evolve-choice-name { font-size: 17px; color: var(--gold); }
+    .evolve-choice-cost { font-size: 15px; color: var(--sand); }
+    .evolve-choice-desc { font-size: 13px; line-height: 1.4; color: var(--sand); opacity: 0.92; font-weight: 700; }
+
+    @media (max-width: 600px), (max-height: 500px) {
+      .insp-target-btn { display: none; }
+      .insp-target-cycle { display: inline-flex; }
+      .evolve-grid { grid-template-columns: 1fr; }
+      .evolve-choice-btn { min-height: 76px; }
     }
 
     #inspector-card.owner-left {
@@ -1070,16 +1181,28 @@
       .tower-btn-cost { font-size: 13px; }
 
       #inspector-card {
-        bottom: max(92px, calc(env(safe-area-inset-bottom) + 86px));
+        width: calc(100% - 16px);
+        max-width: calc(100% - 16px);
+        bottom: max(90px, calc(env(safe-area-inset-bottom) + 84px));
         padding: 8px 10px;
-        gap: 8px;
+        gap: 6px;
       }
-      .insp-thumb { width: 42px; height: 42px; }
-      .insp-info { min-width: 84px; }
+      .insp-main-row {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .insp-thumb { width: 38px; height: 38px; }
+      .insp-info { flex: 1 1 0; min-width: 0; }
       .insp-title { font-size: 14px; }
-      .insp-stats { font-size: 11px; }
-      .insp-btn { min-width: 72px; padding: 0 8px; font-size: 13px; }
-      .insp-btn.sell { min-width: 64px; }
+      .insp-stats { font-size: 11px; white-space: normal; }
+      .insp-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) 60px;
+        gap: 6px;
+      }
+      .insp-btn, .insp-btn.sell { min-width: 0; width: 100%; padding: 0 6px; font-size: 13px; }
+      #insp-close-btn { width: 60px; min-width: 60px; }
     }
 
     /* ================= 手機橫放矮螢幕 (max-height: 500px，例如 832x352) ================= */
@@ -1152,18 +1275,27 @@
         top: max(74px, calc(env(safe-area-inset-top) + 66px));
         bottom: auto;
         transform: none;
-        width: 174px;
-        max-height: calc(100dvh - 156px);
+        width: 186px;
+        max-height: calc(100dvh - 152px);
         overflow-y: auto;
         flex-direction: column;
         align-items: stretch;
         padding: 8px 10px;
         gap: 6px;
       }
+      .insp-main-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        width: 100%;
+      }
       .insp-thumb { display: none; }
-      .insp-actions { flex-direction: column; width: 100%; }
+      .insp-info { min-width: 0; width: 100%; }
+      .insp-stats { white-space: normal; }
+      .insp-actions { display: flex; flex-direction: column; width: 100%; gap: 6px; }
       .insp-btn, .insp-btn.sell { width: 100%; min-width: 0; min-height: 60px; }
       #insp-close-btn { width: 100%; }
+      .insp-target-cycle { padding: 0 10px; font-size: 12px; }
 
       .hud-bottom { bottom: max(6px, env(safe-area-inset-bottom)); }
       #zoom-in-btn, #zoom-out-btn { display: none; }
@@ -1911,27 +2043,39 @@
         </button>
       </div>
 
-      <!-- 選中已建砲塔升級／拆除卡 -->
+      <!-- 選中已建砲塔升級／進化／目標設定／拆除卡 -->
       <div id="inspector-card" class="slate-panel hidden">
-        <img id="insp-img" class="insp-thumb" alt="砲塔圖示" />
-        <div class="insp-info">
-          <div id="insp-title" class="insp-title">彈弓塔 Lv.1</div>
-          <div id="insp-stats" class="insp-stats">傷害 19 · 射程 2.65</div>
-          <div id="insp-owner" class="insp-owner hidden">1P 建造</div>
+        <div class="insp-main-row">
+          <img id="insp-img" class="insp-thumb" alt="砲塔圖示" />
+          <div class="insp-info">
+            <div id="insp-title" class="insp-title">彈弓塔 Lv.1</div>
+            <div id="insp-stats" class="insp-stats">傷害 19 · 射程 2.65</div>
+            <div id="insp-owner" class="insp-owner hidden">1P 建造</div>
+          </div>
+          <div class="insp-actions">
+            <button id="insp-upgrade-btn" class="insp-btn" type="button">
+              <span id="insp-upgrade-label">升至 Lv.2</span>
+              <span id="insp-upgrade-cost" class="insp-btn-sub num">34</span>
+            </button>
+            <button id="insp-sell-btn" class="insp-btn sell" type="button">
+              <span>拆除</span>
+              <span id="insp-sell-refund" class="insp-btn-sub num">+24</span>
+            </button>
+            <button id="insp-close-btn" class="slate-icon-btn" type="button" aria-label="關閉面板">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" />
+              </svg>
+            </button>
+          </div>
         </div>
-        <div class="insp-actions">
-          <button id="insp-upgrade-btn" class="insp-btn" type="button">
-            <span id="insp-upgrade-label">升至 Lv.2</span>
-            <span id="insp-upgrade-cost" class="insp-btn-sub num">34</span>
-          </button>
-          <button id="insp-sell-btn" class="insp-btn sell" type="button">
-            <span>拆除</span>
-            <span id="insp-sell-refund" class="insp-btn-sub num">+24</span>
-          </button>
-          <button id="insp-close-btn" class="slate-icon-btn" type="button" aria-label="關閉面板">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-              <line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" />
-            </svg>
+        <div class="insp-target-row" role="group" aria-label="目標設定">
+          <button class="insp-target-btn active" type="button" data-tmode="first">最前面</button>
+          <button class="insp-target-btn" type="button" data-tmode="strong">血最多</button>
+          <button class="insp-target-btn" type="button" data-tmode="air">飛行優先</button>
+          <button class="insp-target-btn" type="button" data-tmode="healer">治療者優先</button>
+          <button id="insp-target-cycle-btn" class="insp-target-cycle" type="button" aria-label="切換目標優先順序">
+            <span>攻擊目標</span>
+            <span id="insp-target-cycle-val" style="color:var(--gold);">最前面 ›</span>
           </button>
         </div>
       </div>
@@ -1968,6 +2112,37 @@
             <button id="pause-restart-btn" class="secondary-btn" type="button">重新開始</button>
             <button id="pause-menu-btn" class="secondary-btn" type="button">回到選單</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 四級分支進化彈窗（3-3 解鎖，二選一） ================= -->
+    <div id="evolve-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="evolve-title">
+      <div class="evolve-sheet">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <h2 id="evolve-title" class="modal-title" style="font-size:22px;margin:0;">選擇四級進化</h2>
+          <button id="evolve-close-btn" class="slate-icon-btn" type="button" aria-label="取消進化">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div id="evolve-sub" class="modal-sub" style="text-align:left;">選定進化分支後不可更換</div>
+        <div class="evolve-grid">
+          <button id="evolve-btn-a" class="evolve-choice-btn" type="button">
+            <div class="evolve-choice-head">
+              <span id="evolve-a-name" class="evolve-choice-name">A 連發弩</span>
+              <span id="evolve-a-cost" class="evolve-choice-cost num">64 金</span>
+            </div>
+            <div id="evolve-a-desc" class="evolve-choice-desc">冷卻 ×0.55，極速連射</div>
+          </button>
+          <button id="evolve-btn-b" class="evolve-choice-btn" type="button">
+            <div class="evolve-choice-head">
+              <span id="evolve-b-name" class="evolve-choice-name">B 巨石彈弓</span>
+              <span id="evolve-b-cost" class="evolve-choice-cost num">64 金</span>
+            </div>
+            <div id="evolve-b-desc" class="evolve-choice-desc">傷害 ×2.2、破甲 100%</div>
+          </button>
         </div>
       </div>
     </div>
@@ -2125,6 +2300,37 @@
       },
     };
     const TOWER_ORDER = ['slingshot', 'windmill', 'beehive', 'catapult', 'thunder'];
+
+    const TARGET_MODES = [
+      { id: 'first',  label: '最前面' },
+      { id: 'strong', label: '血最多' },
+      { id: 'air',    label: '飛行優先' },
+      { id: 'healer', label: '治療者優先' },
+    ];
+
+    // 四級分支進化定義（3-3 解鎖，費用 = 建造價 × 1.6，選定後不可更換）
+    const EVOLUTION_DEFS = {
+      slingshot: {
+        A: { name: '連發弩',   desc: '冷卻 ×0.55，換裝高速連發弩砲' },
+        B: { name: '巨石彈弓', desc: '傷害 ×2.2、穿甲 100%、冷卻 ×1.3' },
+      },
+      windmill: {
+        A: { name: '冰封風車', desc: '減速至 35%，每 4 次凍住非頭目 1 秒' },
+        B: { name: '大風風車', desc: '射程 +30%，每次把小怪往回吹 0.4 格' },
+      },
+      beehive: {
+        A: { name: '狂蜂群',   desc: '一次射出 3 隻追蹤蜂，每隻 70% 傷害' },
+        B: { name: '毒蜂巢',   desc: '命中附加劇毒：3 秒內每秒扣 4% 血（頭目 1%）' },
+      },
+      catapult: {
+        A: { name: '重石砲',   desc: '單發巨石傷害 ×1.8' },
+        B: { name: '碎石雨',   desc: '落地分裂成 4 顆碎石（各 40% 傷害、範圍更大）' },
+      },
+      thunder: {
+        A: { name: '長鏈雷雲', desc: '多跳 3 隻目標，且每跳只衰減 10%' },
+        B: { name: '落雷塔',   desc: '單體傷害 ×2.5、暈眩小怪 0.3 秒，頂端加水晶' },
+      },
+    };
 
     const MODE_CFG = {
       campaign: { name: '征戰模式', totalWaves: 10, startCoins: 150, lives: 12, hpMul: 1.0,  coop: false },
@@ -2457,6 +2663,7 @@
       bgm: {
         main: 'audio/towers/bgm/bgm_main.m4a',
         boss: 'audio/towers/bgm/bgm_boss.m4a',
+        cave: 'audio/towers/bgm/bgm_cave.m4a',
       },
       sfx: {
         wood: 'audio/towers/sfx/wood.m4a',
@@ -2644,8 +2851,9 @@
       camera.lookAt(look);
     }
 
-    // 統一左上方主光源 + 1024 陰影貼圖（只讓塔與 Boss 投射陰影）
-    scene.add(new THREE.HemisphereLight(0xF7E8D0, 0x3D5A80, 0.84));
+    // 統一左上方主光源 + 1024 陰影貼圖（依世界主題切換溫暖日光／洞窟冷光）
+    const hemiLight = new THREE.HemisphereLight(0xF7E8D0, 0x3D5A80, 0.84);
+    scene.add(hemiLight);
     const sunLight = new THREE.DirectionalLight(0xFFF3DF, 1.85);
     sunLight.position.set(-10.5, 16.5, 8.5);
     sunLight.castShadow = true;
@@ -2664,6 +2872,20 @@
     const rimLight = new THREE.DirectionalLight(0x8D99AE, 0.44);
     rimLight.position.set(10, 6, -8);
     scene.add(rimLight);
+
+    function applyThemeLighting(theme) {
+      if (theme === 'cave') {
+        hemiLight.intensity = 0.62; // 環境光降低約 25%
+        hemiLight.color.setHex(0xCFE4FF);
+        sunLight.color.setHex(0xCBE2FF); // 主光偏冷色
+        sunLight.intensity = 1.55;
+      } else {
+        hemiLight.intensity = 0.84;
+        hemiLight.color.setHex(0xF7E8D0);
+        sunLight.color.setHex(0xFFF3DF);
+        sunLight.intensity = 1.85;
+      }
+    }
 
     // =========================================================================
     // 5. 共用 GPU 幾何體、材質與紋理池（零洩漏，連玩多局 geometries/textures 固定）
@@ -2685,9 +2907,12 @@
       gold:        new THREE.MeshStandardMaterial({ color: COLORS.gold, roughness: 0.36, metalness: 0.34, flatShading: true }),
       wood:        new THREE.MeshStandardMaterial({ color: COLORS.wood, roughness: 0.72, metalness: 0.05, flatShading: true }),
       woodDark:    new THREE.MeshStandardMaterial({ color: COLORS.woodDark, roughness: 0.76, metalness: 0.04, flatShading: true }),
+      sandRoad:    new THREE.MeshStandardMaterial({ color: 0xA87C4C, roughness: 0.78, metalness: 0.03, flatShading: true }),
       frost:       new THREE.MeshStandardMaterial({ color: COLORS.frost, roughness: 0.36, metalness: 0.10, flatShading: true }),
       wingWhite:   new THREE.MeshStandardMaterial({ color: 0xEEF4F8, roughness: 0.35, flatShading: true }),
       flashWhite:  new THREE.MeshStandardMaterial({ color: 0xFFFFFF, emissive: 0xFFFFFF, emissiveIntensity: 0.85, roughness: 0.3, flatShading: true }),
+      ghostStealth: new THREE.MeshStandardMaterial({ color: 0x886AB3, roughness: 0.45, transparent: true, opacity: 0.35, depthWrite: false, flatShading: true }),
+      crystalInvuln: new THREE.MeshStandardMaterial({ color: COLORS.frost, emissive: 0x6B9AC4, emissiveIntensity: 0.42, transparent: true, opacity: 0.58, roughness: 0.22, flatShading: true }),
       ghostOk:     new THREE.MeshBasicMaterial({ color: COLORS.gold, transparent: true, opacity: 0.45 }),
       highlight:   new THREE.MeshBasicMaterial({ color: COLORS.gold, transparent: true, opacity: 0.72, side: THREE.DoubleSide }),
       rangeRing:   new THREE.MeshBasicMaterial({ color: COLORS.gold, transparent: true, opacity: 0.74, side: THREE.DoubleSide }),
@@ -2816,7 +3041,7 @@
     // =========================================================================
     const MAX_TOWERS = 44;
     const MAX_ENEMIES = 72;
-    const ENEMY_TYPES = ['mud', 'beetle', 'plane', 'swiftRat', 'splitMud', 'ironBeetle', 'balloon', 'boss', 'rockCrab'];
+    const ENEMY_TYPES = ['mud', 'beetle', 'plane', 'swiftRat', 'splitMud', 'ironBeetle', 'balloon', 'mushroomDoc', 'mistGhost', 'boss', 'rockCrab', 'crystalGolem'];
     const towerInstPools = {}; // tid -> { staticIMs, animIMs, animPivotY, animOffsetZ }
     const enemyInstPools = {}; // etype -> { normalIMs, flashIMs, shellIMs?, leftClawIMs?, rightClawIMs? }
     let bossSkillRingMesh = null;
@@ -3102,7 +3327,40 @@
           diorama.add(im);
           return im;
         });
-        towerInstPools[tid] = { staticIMs, animIMs, animPivotY, animOffsetZ };
+        // 四級分支專屬外觀：彈弓塔 A 換 weapon-ballista.glb；雷雲塔 B 頂端加 tower-round-crystals.glb
+        let animAltA_IMs = null;
+        let animAltB_IMs = null;
+        if (tid === 'slingshot') {
+          const balGrp = new THREE.Group();
+          const balObj = await loadKenneyRaw('weapon-ballista.glb');
+          balObj.scale.setScalar(0.95);
+          balObj.position.set(0, 0.04, 0);
+          balGrp.add(balObj);
+          animAltA_IMs = bakeGroupByMaterial(balGrp).map(({ mat, geo }) => {
+            const im = new THREE.InstancedMesh(geo, mat, MAX_TOWERS);
+            im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+            for (let i = 0; i < MAX_TOWERS; i++) im.setMatrixAt(i, ZERO_MATRIX);
+            im.instanceMatrix.needsUpdate = true;
+            diorama.add(im);
+            return im;
+          });
+        } else if (tid === 'thunder') {
+          const bGrp = animGrp.clone(true);
+          const cry = await loadKenneyRaw('tower-round-crystals.glb');
+          applyMaterialToGroup(cry, SHARED_MAT.frost);
+          cry.scale.setScalar(0.52);
+          cry.position.set(0, 0.14, 0);
+          bGrp.add(cry);
+          animAltB_IMs = bakeGroupByMaterial(bGrp).map(({ mat, geo }) => {
+            const im = new THREE.InstancedMesh(geo, mat, MAX_TOWERS);
+            im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+            for (let i = 0; i < MAX_TOWERS; i++) im.setMatrixAt(i, ZERO_MATRIX);
+            im.instanceMatrix.needsUpdate = true;
+            diorama.add(im);
+            return im;
+          });
+        }
+        towerInstPools[tid] = { staticIMs, animIMs, animAltA_IMs, animAltB_IMs, animPivotY, animOffsetZ };
       }
 
       // 升級金環與金寶石共用 InstancedMesh
@@ -3118,19 +3376,22 @@
       upgradeGemIM.instanceMatrix.needsUpdate = true;
       diorama.add(upgradeGemIM);
 
-      // 金幣、全 9 種敵人 3D 縮圖（共用同一個 offRenderer！）
+      // 金幣、全 12 種敵人 3D 縮圖（共用同一個 offRenderer！）
       const coinModel = createGoldCoinMesh();
       thumbUrls.coin = renderThumb(coinModel, [0.52, 0.34, 0.70], 0);
       const enemyThumbCam = {
-        mud:        [[0.92, 0.72, 1.08], 0.22],
-        plane:      [[1.05, 0.80, 1.15], 0.66],
-        beetle:     [[1.02, 0.78, 1.18], 0.22],
-        swiftRat:   [[0.98, 0.72, 1.15], 0.22],
-        splitMud:   [[1.05, 0.80, 1.22], 0.28],
-        ironBeetle: [[1.05, 0.82, 1.22], 0.24],
-        balloon:    [[1.38, 1.02, 1.55], 0.90],
-        boss:       [[1.55, 1.25, 1.85], 0.55],
-        rockCrab:   [[2.15, 1.48, 2.35], 0.48],
+        mud:          [[0.92, 0.72, 1.08], 0.22],
+        plane:        [[1.05, 0.80, 1.15], 0.66],
+        beetle:       [[1.02, 0.78, 1.18], 0.22],
+        swiftRat:     [[0.98, 0.72, 1.15], 0.22],
+        splitMud:     [[1.05, 0.80, 1.22], 0.28],
+        ironBeetle:   [[1.05, 0.82, 1.22], 0.24],
+        balloon:      [[1.38, 1.02, 1.55], 0.90],
+        mushroomDoc:  [[1.05, 0.82, 1.18], 0.28],
+        mistGhost:    [[1.02, 0.80, 1.15], 0.34],
+        boss:         [[1.55, 1.25, 1.85], 0.55],
+        rockCrab:     [[2.15, 1.48, 2.35], 0.48],
+        crystalGolem: [[1.68, 1.32, 1.98], 0.58],
       };
       const bakeToIMs = (grp, castShadow) => {
         const baked = bakeGroupByMaterial(grp);
@@ -3150,7 +3411,7 @@
         const [cp, ly] = enemyThumbCam[et];
         thumbUrls[`enemy_${et}`] = renderThumb(em, cp, ly);
         if (et === 'boss') thumbUrls.boss = thumbUrls.enemy_boss;
-        const isBossVisual = (et === 'boss' || et === 'rockCrab');
+        const isBossVisual = (et === 'boss' || et === 'rockCrab' || et === 'crystalGolem');
         // 烘焙敵人 InstancedMesh 池（60 隻小怪僅需極少 Draw Calls！）
         const normalIMs = bakeToIMs(em.userData.bodyGroup, isBossVisual);
         const flashGrp = new THREE.Group();
@@ -3163,6 +3424,18 @@
         }
         const flashIMs = bakeToIMs(flashGrp, false);
         const poolObj = { normalIMs, flashIMs };
+        // 霧影幽靈隱身半透明池（opacity 0.35）
+        if (et === 'mistGhost') {
+          const stGrp = em.userData.bodyGroup.clone(true);
+          applyMaterialToGroup(stGrp, SHARED_MAT.ghostStealth);
+          poolObj.stealthIMs = bakeToIMs(stGrp, false);
+        }
+        // 水晶巨像結晶無敵半透明水晶池
+        if (et === 'crystalGolem') {
+          const crGrp = em.userData.bodyGroup.clone(true);
+          applyMaterialToGroup(crGrp, SHARED_MAT.crystalInvuln);
+          poolObj.crystalIMs = bakeToIMs(crGrp, false);
+        }
         if (em.userData.shellGroup) poolObj.shellIMs = bakeToIMs(em.userData.shellGroup, isBossVisual);
         if (em.userData.leftClawGroup) {
           em.userData.leftClawGroup.position.set(0, 0, 0);
@@ -3219,24 +3492,30 @@
       obj.traverse((o) => { if (o.isMesh) o.material = mat; });
     }
 
-    // 支援草原主題（第 1 世界）與風沙峽谷主題（第 2 世界，含雙出怪口／交會路無縫接合）
+    // 支援草原主題（第 1 世界）、風沙峽谷（第 2 世界，B1 連續無縫沙道）與水晶洞窟（第 3 世界）
     async function populateMapTempStatic(cfg, tempStatic) {
-      const isSand = cfg.theme === 'sand';
+      const theme = cfg.theme || 'grass';
+      const isCustomRoad = (theme === 'sand' || theme === 'cave');
+      const isSand = (theme === 'sand');
+      const isCave = (theme === 'cave');
       const pathLookup = new Map(cfg.pathTiles.map((p) => [`${p.gx},${p.gz}`, p]));
       const spawnMap = new Map();
       if (Array.isArray(cfg.spawnTiles)) {
         for (const [sx, sz, srot] of cfg.spawnTiles) spawnMap.set(`${sx},${sz}`, srot || 0);
       }
       const cellGeo = new THREE.BoxGeometry(1.002, 0.20, 1.002);
-      const roadSlabGeo = isSand ? new THREE.BoxGeometry(0.62, 0.036, 0.62) : null;
-      const roadArmXGeo = isSand ? new THREE.BoxGeometry(0.52, 0.036, 0.62) : null;
-      const roadArmZGeo = isSand ? new THREE.BoxGeometry(0.62, 0.036, 0.52) : null;
-      const curbHGeo = isSand ? new THREE.BoxGeometry(0.72, 0.055, 0.08) : null;
-      const curbVGeo = isSand ? new THREE.BoxGeometry(0.08, 0.055, 0.72) : null;
+      const tempGeos = [cellGeo];
+      const makeBox = (w, h, d, mat, x, y, z) => {
+        const g = new THREE.BoxGeometry(w, h, d);
+        tempGeos.push(g);
+        const m = new THREE.Mesh(g, mat);
+        m.position.set(x, y, z);
+        tempStatic.add(m);
+      };
 
-      // 為沙土主題自動計算每一格道路連通方向（支援直線、轉角、T 岔路與十字交會！）
+      // 為沙土／洞窟主題自動計算每一格道路連通方向（支援直線、轉角、T 岔路與十字交會 100% 連續無縫接合！）
       const connMap = new Map();
-      if (isSand) {
+      if (isCustomRoad) {
         const allPaths = (Array.isArray(cfg.paths) && cfg.paths.length > 0) ? cfg.paths : [cfg.waypoints];
         const link = (ax, az, bx, bz) => {
           const ka = `${ax},${az}`, kb = `${bx},${bz}`;
@@ -3258,46 +3537,75 @@
               x = nx; z = nz;
             }
           }
-          // 最後一格連到城堡方向
           const last = wps[wps.length - 1];
           link(last[0], last[1], cfg.castleTile[0], cfg.castleTile[1]);
         }
       }
+
+      const groundMat = isSand ? SHARED_MAT.sand : (isCave ? SHARED_MAT.stone : SHARED_MAT.grass);
+      const roadMat = isSand ? SHARED_MAT.sandRoad : SHARED_MAT.towerBlue;
+      const borderMat = isSand ? SHARED_MAT.woodDark : SHARED_MAT.slate;
 
       for (let gz = 0; gz < GRID_H; gz++) {
         for (let gx = 0; gx < GRID_W; gx++) {
           const key = `${gx},${gz}`;
           const pSpec = pathLookup.get(key);
           const pos = gridToWorld(gx, gz, 0);
-          if (pSpec && !isSand) {
+          if (pSpec && !isCustomRoad) {
             const tileObj = await loadKenneyRaw(pSpec.model);
             tileObj.position.copy(pos);
             tileObj.rotation.y = pSpec.rot;
             tempStatic.add(tileObj);
           } else {
-            const gMesh = new THREE.Mesh(cellGeo, isSand ? SHARED_MAT.sand : SHARED_MAT.grass);
+            const gMesh = new THREE.Mesh(cellGeo, groundMat);
             gMesh.position.set(pos.x, 0.10, pos.z);
             tempStatic.add(gMesh);
 
-            if (pSpec && isSand) {
-              // 沙土峽谷道路：深沙木色凹道 + 兩側岩邊，自然銜接雙出怪口與交會十字路
+            if (pSpec && isCustomRoad) {
+              // B1: 連續無縫路面（寬 0.66 延伸至格邊 ±0.502）＋連續深色邊線（內外轉角全部咬合，零縫隙！）
               const c = connMap.get(key) || { n: false, s: false, e: false, w: false };
-              const center = new THREE.Mesh(roadSlabGeo, SHARED_MAT.wood);
-              center.position.set(pos.x, 0.196, pos.z);
-              tempStatic.add(center);
-              if (c.e) { const a = new THREE.Mesh(roadArmXGeo, SHARED_MAT.wood); a.position.set(pos.x + 0.25, 0.196, pos.z); tempStatic.add(a); }
-              if (c.w) { const a = new THREE.Mesh(roadArmXGeo, SHARED_MAT.wood); a.position.set(pos.x - 0.25, 0.196, pos.z); tempStatic.add(a); }
-              if (c.s) { const a = new THREE.Mesh(roadArmZGeo, SHARED_MAT.wood); a.position.set(pos.x, 0.196, pos.z + 0.25); tempStatic.add(a); }
-              if (c.n) { const a = new THREE.Mesh(roadArmZGeo, SHARED_MAT.wood); a.position.set(pos.x, 0.196, pos.z - 0.25); tempStatic.add(a); }
-              if (!c.n) { const k = new THREE.Mesh(curbHGeo, SHARED_MAT.woodDark); k.position.set(pos.x, 0.205, pos.z - 0.34); tempStatic.add(k); }
-              if (!c.s) { const k = new THREE.Mesh(curbHGeo, SHARED_MAT.woodDark); k.position.set(pos.x, 0.205, pos.z + 0.34); tempStatic.add(k); }
-              if (!c.w) { const k = new THREE.Mesh(curbVGeo, SHARED_MAT.woodDark); k.position.set(pos.x - 0.34, 0.205, pos.z); tempStatic.add(k); }
-              if (!c.e) { const k = new THREE.Mesh(curbVGeo, SHARED_MAT.woodDark); k.position.set(pos.x + 0.34, 0.205, pos.z); tempStatic.add(k); }
+              const RW = 0.66, HALF = 0.33, BT = 0.075, BPOS = HALF + BT * 0.5, EDGE = 0.504;
+              // 路面主體與四向延展臂
+              makeBox(RW, 0.036, RW, roadMat, pos.x, 0.198, pos.z);
+              if (c.e) makeBox(EDGE - HALF + 0.01, 0.036, RW, roadMat, pos.x + (EDGE + HALF) * 0.5, 0.198, pos.z);
+              if (c.w) makeBox(EDGE - HALF + 0.01, 0.036, RW, roadMat, pos.x - (EDGE + HALF) * 0.5, 0.198, pos.z);
+              if (c.s) makeBox(RW, 0.036, EDGE - HALF + 0.01, roadMat, pos.x, 0.198, pos.z + (EDGE + HALF) * 0.5);
+              if (c.n) makeBox(RW, 0.036, EDGE - HALF + 0.01, roadMat, pos.x, 0.198, pos.z - (EDGE + HALF) * 0.5);
 
-              // 出怪口石環地標（用現有 tile-spawn-end-round.glb + stone 材質，清楚標記每個出怪口）
+              // 外側連續邊框（未連通邊自動依兩端是否連通延伸至 EDGE 或外角 HALF+BT）
+              const outLim = HALF + BT;
+              if (!c.n) {
+                const x0 = c.w ? -EDGE : -outLim, x1 = c.e ? EDGE : outLim;
+                makeBox(x1 - x0, 0.048, BT, borderMat, pos.x + (x0 + x1) * 0.5, 0.204, pos.z - BPOS);
+              }
+              if (!c.s) {
+                const x0 = c.w ? -EDGE : -outLim, x1 = c.e ? EDGE : outLim;
+                makeBox(x1 - x0, 0.048, BT, borderMat, pos.x + (x0 + x1) * 0.5, 0.204, pos.z + BPOS);
+              }
+              if (!c.w) {
+                const z0 = c.n ? -EDGE : -outLim, z1 = c.s ? EDGE : outLim;
+                makeBox(BT, 0.048, z1 - z0, borderMat, pos.x - BPOS, 0.204, pos.z + (z0 + z1) * 0.5);
+              }
+              if (!c.e) {
+                const z0 = c.n ? -EDGE : -outLim, z1 = c.s ? EDGE : outLim;
+                makeBox(BT, 0.048, z1 - z0, borderMat, pos.x + BPOS, 0.204, pos.z + (z0 + z1) * 0.5);
+              }
+
+              // 內轉角／岔路交界補邊（讓轉彎內側與 T／十字路口邊線 100% 接牢！）
+              const stub = EDGE - HALF;
+              const addInnerCorner = (sx, sz) => {
+                makeBox(stub + BT * 0.5, 0.048, BT, borderMat, pos.x + sx * (HALF + stub * 0.5), 0.204, pos.z + sz * BPOS);
+                makeBox(BT, 0.048, stub + BT * 0.5, borderMat, pos.x + sx * BPOS, 0.204, pos.z + sz * (HALF + stub * 0.5));
+              };
+              if (c.n && c.e) addInnerCorner(1, -1);
+              if (c.n && c.w) addInnerCorner(-1, -1);
+              if (c.s && c.e) addInnerCorner(1, 1);
+              if (c.s && c.w) addInnerCorner(-1, 1);
+
+              // 出怪口石環地標（清楚標示每個出怪口）
               if (spawnMap.has(key)) {
                 const sp = await loadKenneyRaw('tile-spawn-end-round.glb');
-                applyMaterialToGroup(sp, SHARED_MAT.stone);
+                applyMaterialToGroup(sp, isCave ? SHARED_MAT.slate : SHARED_MAT.stone);
                 sp.position.set(pos.x, 0.03, pos.z);
                 sp.rotation.y = spawnMap.get(key);
                 tempStatic.add(sp);
@@ -3312,11 +3620,22 @@
         if (isSand) {
           applyMaterialToGroup(m, dec.model === 'tile-hill.glb' ? SHARED_MAT.wood : SHARED_MAT.stone);
           m.position.copy(gridToWorld(dec.gx, dec.gz, dec.model.startsWith('tile-') ? 0.06 : 0.20));
+          // B1: 確保 tile-* 裝飾地磚旋轉只用 0 / 90 / 180 / 270 度對齊格子
+          m.rotation.y = dec.model.startsWith('tile-')
+            ? Math.round(dec.rot / (Math.PI / 2)) * (Math.PI / 2)
+            : dec.rot;
+        } else if (isCave) {
+          const cMat = dec.model === 'tower-round-crystals.glb'
+            ? SHARED_MAT.enemyPurple
+            : (dec.model === 'detail-crystal-large.glb' ? SHARED_MAT.frost : SHARED_MAT.enemyLight);
+          applyMaterialToGroup(m, cMat);
+          m.position.copy(gridToWorld(dec.gx, dec.gz, 0.20));
+          m.rotation.y = dec.rot;
         } else {
           m.position.copy(gridToWorld(dec.gx, dec.gz, 0.20));
+          m.rotation.y = dec.rot;
         }
         m.scale.setScalar(dec.s);
-        m.rotation.y = dec.rot;
         tempStatic.add(m);
       }
 
@@ -3330,8 +3649,7 @@
       tempStatic.add(keepRoof);
 
       const baked = bakeGroupByMaterial(tempStatic);
-      cellGeo.dispose();
-      if (roadSlabGeo) { roadSlabGeo.dispose(); roadArmXGeo.dispose(); roadArmZGeo.dispose(); curbHGeo.dispose(); curbVGeo.dispose(); }
+      tempGeos.forEach((g) => g.dispose());
       return baked;
     }
 
@@ -3353,17 +3671,19 @@
       // 先清空所有 slot
       for (const tid of TOWER_ORDER) {
         const pool = towerInstPools[tid];
-        for (const im of pool.staticIMs) {
-          for (let i = 0; i < MAX_TOWERS; i++) im.setMatrixAt(i, ZERO_MATRIX);
-        }
-        for (const im of pool.animIMs) {
-          for (let i = 0; i < MAX_TOWERS; i++) im.setMatrixAt(i, ZERO_MATRIX);
+        for (const arr of [pool.staticIMs, pool.animIMs, pool.animAltA_IMs, pool.animAltB_IMs]) {
+          if (!arr) continue;
+          for (const im of arr) {
+            for (let i = 0; i < MAX_TOWERS; i++) im.setMatrixAt(i, ZERO_MATRIX);
+          }
         }
       }
       for (let i = 0; i < MAX_TOWERS; i++) upgradeRingIM.setMatrixAt(i, ZERO_MATRIX);
       for (let i = 0; i < MAX_TOWERS * 4; i++) upgradeGemIM.setMatrixAt(i, ZERO_MATRIX);
 
       const usedPerType = { slingshot: 0, windmill: 0, beehive: 0, catapult: 0, thunder: 0 };
+      const usedAltA = { slingshot: 0, windmill: 0, beehive: 0, catapult: 0, thunder: 0 };
+      const usedAltB = { slingshot: 0, windmill: 0, beehive: 0, catapult: 0, thunder: 0 };
       let ringIdx = 0;
       let gemIdx = 0;
 
@@ -3381,7 +3701,7 @@
         TMP_MAT4.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
         for (const im of pool.staticIMs) im.setMatrixAt(slot, TMP_MAT4);
 
-        // 動態部位矩陣（轉向 / 旋轉葉片齒輪 / 浮動雷雲）
+        // 動態部位矩陣（轉向 / 旋轉葉片齒輪 / 浮動雷雲 / 四級進化專屬模型）
         let ay = 0.20 + pool.animPivotY * s;
         let az = wz + pool.animOffsetZ * s;
         if (t.type === 'windmill') {
@@ -3400,13 +3720,23 @@
         }
         TMP_POS.set(wx, ay, az);
         TMP_MAT4.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
-        for (const im of pool.animIMs) im.setMatrixAt(slot, TMP_MAT4);
+        if (t.level === 4 && t.branch === 'A' && pool.animAltA_IMs) {
+          const aSlot = usedAltA[t.type]++;
+          if (aSlot < MAX_TOWERS) for (const im of pool.animAltA_IMs) im.setMatrixAt(aSlot, TMP_MAT4);
+        } else if (t.level === 4 && t.branch === 'B' && pool.animAltB_IMs) {
+          const bSlot = usedAltB[t.type]++;
+          if (bSlot < MAX_TOWERS) for (const im of pool.animAltB_IMs) im.setMatrixAt(bSlot, TMP_MAT4);
+        } else {
+          for (const im of pool.animIMs) im.setMatrixAt(slot, TMP_MAT4);
+        }
 
-        // Lv.2+ 金環 & Lv.3 金寶石
+        // Lv.2+ 金環 & Lv.3+ 金寶石（Lv.4 進化稍微放大閃耀）
+        const decoScale = t.level >= 4 ? s * 1.18 : s;
         if (t.level >= 2 && ringIdx < MAX_TOWERS) {
           TMP_POS.set(wx, 0.36, wz);
           TMP_EULER.set(Math.PI / 2, 0, 0);
           TMP_QUAT.setFromEuler(TMP_EULER);
+          TMP_SCALE.set(decoScale, decoScale, decoScale);
           TMP_MAT4.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
           upgradeRingIM.setMatrixAt(ringIdx++, TMP_MAT4);
         }
@@ -3414,8 +3744,9 @@
           for (let k = 0; k < 4 && gemIdx < MAX_TOWERS * 4; k++) {
             const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
             TMP_POS.set(wx + Math.cos(a) * 0.42 * s, 0.46, wz + Math.sin(a) * 0.42 * s);
-            TMP_EULER.set(0, nowSec * 1.4 + k, 0);
+            TMP_EULER.set(0, nowSec * (t.level >= 4 ? 2.4 : 1.4) + k, 0);
             TMP_QUAT.setFromEuler(TMP_EULER);
+            TMP_SCALE.set(decoScale, decoScale, decoScale);
             TMP_MAT4.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
             upgradeGemIM.setMatrixAt(gemIdx++, TMP_MAT4);
           }
@@ -3424,8 +3755,10 @@
 
       for (const tid of TOWER_ORDER) {
         const pool = towerInstPools[tid];
-        for (const im of pool.staticIMs) im.instanceMatrix.needsUpdate = true;
-        for (const im of pool.animIMs) im.instanceMatrix.needsUpdate = true;
+        for (const arr of [pool.staticIMs, pool.animIMs, pool.animAltA_IMs, pool.animAltB_IMs]) {
+          if (!arr) continue;
+          for (const im of arr) im.instanceMatrix.needsUpdate = true;
+        }
       }
       upgradeRingIM.instanceMatrix.needsUpdate = true;
       upgradeGemIM.instanceMatrix.needsUpdate = true;
@@ -3441,7 +3774,7 @@
       let leftClawGroup = null;
       let rightClawGroup = null;
       const flashMeshes = [];
-      const castSh = (type === 'boss' || type === 'rockCrab'); // 僅 Boss 投射陰影，小怪不投射提升效能！
+      const castSh = (type === 'boss' || type === 'rockCrab' || type === 'crystalGolem'); // 僅 Boss 投射陰影，小怪不投射提升效能！
 
       const addPart = (geo, mat, pos, rot, sc, flash = false, targetGrp = bodyGroup) => {
         const m = new THREE.Mesh(geo, mat);
@@ -3549,6 +3882,48 @@
           addPart(SHARED_GEO.beeStripe, SHARED_MAT.woodDark, [rx, 0.72, rz], null, [0.18, 2.2, 0.18]);
         }
         addPart(SHARED_GEO.bossFoot, SHARED_MAT.wood, [0, 0.58, 0], null, [1.12, 0.72, 1.12], true);
+      } else if (type === 'mushroomDoc') {
+        // 蘑菇醫生：半球體菇傘（紫色加金色圓點）＋沙土色圓柱菇柄
+        addPart(SHARED_GEO.beetleBelly, SHARED_MAT.sand, [0, 0.14, 0], null, [0.58, 2.2, 0.58], true);
+        addPart(SHARED_GEO.beetleShell, SHARED_MAT.enemyPurple, [0, 0.27, 0], null, [1.26, 1.15, 1.26], true);
+        const dots = [
+          [0, 0.52, 0.02], [-0.18, 0.45, 0.12], [0.18, 0.45, 0.12],
+          [-0.16, 0.44, -0.14], [0.16, 0.44, -0.14],
+        ];
+        for (const [dx, dy, dz] of dots) {
+          addPart(SHARED_GEO.eyeOcta, SHARED_MAT.gold, [dx, dy, dz], null, [1.35, 0.72, 1.35]);
+        }
+        for (const sx of [-0.06, 0.06]) {
+          addPart(SHARED_GEO.eyeBox, SHARED_MAT.slate, [sx, 0.19, 0.145], null, [1.4, 1.4, 1.4]);
+        }
+      } else if (type === 'mistGhost') {
+        // 霧影幽靈：圓錐身體＋球形頭（隱身時改用 opacity 0.35 半透明池）
+        addPart(SHARED_GEO.planeNose, SHARED_MAT.enemyLight, [0, 0.28, 0], null, [1.18, 0.92, 1.18], true);
+        addPart(SHARED_GEO.mudCore, SHARED_MAT.enemyLight, [0, 0.52, 0], null, [0.78, 0.78, 0.78], true);
+        for (const sx of [-0.065, 0.065]) {
+          addPart(SHARED_GEO.eyeBox, SHARED_MAT.frost, [sx, 0.54, 0.175], null, [1.5, 1.5, 1.5]);
+        }
+      } else if (type === 'crystalGolem') {
+        // 水晶巨像：石頭大王軀幹，背上與手上的 bossCrystal 加到 8 顆
+        for (const sx of [-0.20, 0.20]) addPart(SHARED_GEO.bossFoot, SHARED_MAT.slate, [sx, 0.14, 0], null, [1.1, 1.1, 1.1]);
+        addPart(SHARED_GEO.bossTorso, SHARED_MAT.stone, [0, 0.54, 0], null, [1.22, 1.14, 1.02], true);
+        for (const sx of [-0.50, 0.50]) {
+          addPart(SHARED_GEO.bossArm, SHARED_MAT.stone, [sx, 0.48, 0.08], null, [1.08, 1.08, 1.08], true);
+          // 雙手各 2 顆水晶（共 4 顆）
+          addPart(SHARED_GEO.bossCrystal, SHARED_MAT.frost, [sx * 1.10, 0.68, 0.06], [0.15, 0, -sx * 0.45], [1.15, 1.25, 1.15], true);
+          addPart(SHARED_GEO.bossCrystal, SHARED_MAT.enemyPurple, [sx * 1.16, 0.44, 0.18], [0.35, 0, -sx * 0.65], [0.95, 1.05, 0.95], true);
+        }
+        // 背上 4 顆巨型水晶簇（合計 8 顆 bossCrystal！）
+        const backCrystals = [
+          [-0.22, 0.92, -0.22, -0.28, 0.25, SHARED_MAT.frost, 1.25],
+          [ 0.22, 0.92, -0.22, -0.28, -0.25, SHARED_MAT.frost, 1.25],
+          [ 0.00, 1.04, -0.18, -0.15, 0.00, SHARED_MAT.enemyPurple, 1.38],
+          [ 0.00, 0.78, -0.34, -0.58, 0.00, SHARED_MAT.frost, 1.12],
+        ];
+        for (const [cx, cy, cz, rx, rz, cm, cs] of backCrystals) {
+          addPart(SHARED_GEO.bossCrystal, cm, [cx, cy, cz], [rx, 0, rz], [cs, cs * 1.2, cs], true);
+        }
+        for (const ex of [-0.14, 0.14]) addPart(SHARED_GEO.bossEye, SHARED_MAT.frost, [ex, 0.62, 0.41], null, [1.25, 1.25, 1.25]);
       } else if (type === 'boss') {
         for (const sx of [-0.18, 0.18]) addPart(SHARED_GEO.bossFoot, SHARED_MAT.slate, [sx, 0.13, 0]);
         addPart(SHARED_GEO.bossTorso, SHARED_MAT.stone, [0, 0.50, 0], null, [1.12, 1.04, 0.94], true);
@@ -3613,7 +3988,7 @@
       for (const et of ENEMY_TYPES) {
         const pool = enemyInstPools[et];
         if (!pool) continue;
-        for (const arr of [pool.normalIMs, pool.flashIMs, pool.shellIMs, pool.leftClawIMs, pool.rightClawIMs]) {
+        for (const arr of [pool.normalIMs, pool.flashIMs, pool.stealthIMs, pool.crystalIMs, pool.shellIMs, pool.leftClawIMs, pool.rightClawIMs]) {
           if (!arr) continue;
           for (const im of arr) {
             for (let i = 0; i < MAX_ENEMIES; i++) im.setMatrixAt(i, ZERO_MATRIX);
@@ -3622,9 +3997,13 @@
       }
       const usedNormal = {};
       const usedFlash = {};
+      const usedStealth = {};
+      const usedCrystal = {};
       const usedShell = {};
       const usedClaw = {};
-      for (const et of ENEMY_TYPES) { usedNormal[et] = 0; usedFlash[et] = 0; usedShell[et] = 0; usedClaw[et] = 0; }
+      for (const et of ENEMY_TYPES) {
+        usedNormal[et] = 0; usedFlash[et] = 0; usedStealth[et] = 0; usedCrystal[et] = 0; usedShell[et] = 0; usedClaw[et] = 0;
+      }
 
       let bossWarningEn = null;
       for (const en of state.enemies) {
@@ -3633,7 +4012,6 @@
         const pool = enemyInstPools[et];
         if (!pool) continue;
         const sc = en.baseScale || 1.0;
-        // 組合 root (pos, rotY) * body (offsetY, rotX/Z, bodyScale * sc)
         TMP_POS.copy(en.mesh.position);
         TMP_EULER.set(0, en.mesh.rotation.y, 0);
         TMP_QUAT.setFromEuler(TMP_EULER);
@@ -3647,9 +4025,15 @@
         TMP_BODY_MAT4.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
         TMP_MAT4.multiplyMatrices(TMP_ROOT_MAT4, TMP_BODY_MAT4);
 
-        const sIdx = usedNormal[et]++;
-        if (sIdx < MAX_ENEMIES) {
-          for (const im of pool.normalIMs) im.setMatrixAt(sIdx, TMP_MAT4);
+        if (en.stealthed && pool.stealthIMs) {
+          const stIdx = usedStealth[et]++;
+          if (stIdx < MAX_ENEMIES) for (const im of pool.stealthIMs) im.setMatrixAt(stIdx, TMP_MAT4);
+        } else if (en.invulnTimer > 0 && pool.crystalIMs) {
+          const crIdx = usedCrystal[et]++;
+          if (crIdx < MAX_ENEMIES) for (const im of pool.crystalIMs) im.setMatrixAt(crIdx, TMP_MAT4);
+        } else {
+          const sIdx = usedNormal[et]++;
+          if (sIdx < MAX_ENEMIES) for (const im of pool.normalIMs) im.setMatrixAt(sIdx, TMP_MAT4);
         }
         // 岩殼雙鉗蟹：未破殼時繪製岩殼層；走路時左右大鉗子開合擺動！
         if (pool.shellIMs && !en.shellBroken) {
@@ -3690,7 +4074,7 @@
       for (const et of ENEMY_TYPES) {
         const pool = enemyInstPools[et];
         if (!pool) continue;
-        for (const arr of [pool.normalIMs, pool.flashIMs, pool.shellIMs, pool.leftClawIMs, pool.rightClawIMs]) {
+        for (const arr of [pool.normalIMs, pool.flashIMs, pool.stealthIMs, pool.crystalIMs, pool.shellIMs, pool.leftClawIMs, pool.rightClawIMs]) {
           if (!arr) continue;
           for (const im of arr) im.instanceMatrix.needsUpdate = true;
         }
@@ -3857,6 +4241,7 @@
     async function loadMap(mapId) {
       const cfg = MAP_CONFIGS[mapId] || MAP_CONFIGS.valley;
       currentMapId = cfg.id;
+      applyThemeLighting(cfg.theme || 'grass');
       disposeStaticMap();
 
       currentPathSet = new Set(cfg.pathTiles.map((p) => `${p.gx},${p.gz}`));
@@ -4271,14 +4656,56 @@
       if (state.selectedTower) renderInspector(state.selectedTower);
     }
 
+    function isEvolutionUnlocked() {
+      if (state.mode === 'campaign' && state.currentLevel) {
+        const w = Number(state.currentLevel.world || 1);
+        const ord = Number(state.currentLevel.order || 1);
+        if (w > 3 || (w === 3 && ord >= 3)) return true;
+        if (state.headless) return false;
+      } else if (state.headless) {
+        return false;
+      }
+      return Boolean(loadSave().campaign.levels['3-2']?.cleared);
+    }
+
+    function getNormalBgmKey() {
+      return (state.mode === 'campaign' && state.currentLevel?.world === 3) ? 'cave' : 'main';
+    }
+
     function getTowerStats(tower) {
       const def = TOWER_DEFS[tower.type];
-      const lv = tower.level;
+      const baseLv = Math.min(3, tower.level);
+      let damage = Math.round(def.damage * (1 + (baseLv - 1) * 0.55));
+      let range = +(def.range * (1 + (baseLv - 1) * 0.12)).toFixed(2);
+      let cooldown = +(def.cooldown * Math.pow(0.91, baseLv - 1)).toFixed(2);
+      let armorPen = def.armorPen || 1.0;
+
+      // 四級分支進化數值
+      if (tower.level >= 4 && tower.branch) {
+        const br = tower.branch;
+        if (tower.type === 'slingshot') {
+          if (br === 'A') cooldown = +(cooldown * 0.55).toFixed(2);
+          else if (br === 'B') { damage = Math.round(damage * 2.2); armorPen = 1.0; cooldown = +(cooldown * 1.3).toFixed(2); }
+        } else if (tower.type === 'windmill') {
+          if (br === 'B') range = +(range * 1.3).toFixed(2);
+        } else if (tower.type === 'catapult') {
+          if (br === 'A') damage = Math.round(damage * 1.8);
+        } else if (tower.type === 'thunder') {
+          if (br === 'B') damage = Math.round(damage * 2.5);
+        }
+      }
+
+      const evolveCost = Math.round(def.cost * 1.6);
+      const upgradeCost = tower.level === 1
+        ? Math.round(def.cost * 0.85)
+        : (tower.level === 2 ? Math.round(def.cost * 1.25) : (tower.level === 3 && isEvolutionUnlocked() ? evolveCost : 0));
       return {
-        damage: Math.round(def.damage * (1 + (lv - 1) * 0.55)),
-        range: +(def.range * (1 + (lv - 1) * 0.12)).toFixed(2),
-        cooldown: +(def.cooldown * Math.pow(0.91, lv - 1)).toFixed(2),
-        upgradeCost: lv === 1 ? Math.round(def.cost * 0.85) : (lv === 2 ? Math.round(def.cost * 1.25) : 0),
+        damage,
+        range,
+        cooldown,
+        armorPen,
+        evolveCost,
+        upgradeCost,
         sellRefund: Math.round(tower.invested * 0.60), // 賣塔退還 60%
       };
     }
@@ -4302,7 +4729,8 @@
       card.classList.toggle('owner-right', isCoop && tower.owner === 2);
 
       document.getElementById('insp-img').src = thumbUrls[tower.type] || '';
-      document.getElementById('insp-title').textContent = `${def.name} Lv.${tower.level}`;
+      const brDef = (tower.level >= 4 && tower.branch) ? EVOLUTION_DEFS[tower.type]?.[tower.branch] : null;
+      document.getElementById('insp-title').textContent = brDef ? `${brDef.name} Lv.4` : `${def.name} Lv.${tower.level}`;
       document.getElementById('insp-stats').textContent = `傷害 ${stats.damage} · 射程 ${stats.range}`;
 
       const ownerEl = document.getElementById('insp-owner');
@@ -4312,7 +4740,17 @@
       const upBtn = document.getElementById('insp-upgrade-btn');
       const upLbl = document.getElementById('insp-upgrade-label');
       const upCost = document.getElementById('insp-upgrade-cost');
-      if (tower.level >= 3) {
+      upBtn.classList.remove('evolve');
+      if (tower.level >= 4) {
+        upLbl.textContent = '已進化';
+        upCost.textContent = 'MAX';
+        upBtn.disabled = true;
+      } else if (tower.level === 3 && isEvolutionUnlocked()) {
+        upBtn.classList.add('evolve');
+        upLbl.textContent = '進化分支';
+        upCost.textContent = String(stats.evolveCost);
+        upBtn.disabled = state.coins < stats.evolveCost;
+      } else if (tower.level >= 3) {
         upLbl.textContent = '已滿級';
         upCost.textContent = 'MAX';
         upBtn.disabled = true;
@@ -4324,11 +4762,66 @@
       const sellBtn = document.getElementById('insp-sell-btn');
       sellBtn.dataset.owner = String(tower.owner);
       document.getElementById('insp-sell-refund').textContent = `+${stats.sellRefund}`;
+
+      // 目標設定按鈕狀態同步
+      const curMode = tower.targetMode || 'first';
+      const mInfo = TARGET_MODES.find((m) => m.id === curMode) || TARGET_MODES[0];
+      document.querySelectorAll('.insp-target-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tmode === curMode);
+      });
+      document.getElementById('insp-target-cycle-val').textContent = `${mInfo.label} ›`;
       card.classList.remove('hidden');
+    }
+
+    function openEvolveModal(tower) {
+      if (!tower || tower.level !== 3 || !isEvolutionUnlocked()) return;
+      const ev = EVOLUTION_DEFS[tower.type];
+      if (!ev) return;
+      const stats = getTowerStats(tower);
+      const canAfford = state.coins >= stats.evolveCost;
+      document.getElementById('evolve-title').textContent = `${TOWER_DEFS[tower.type].name} · 四級進化`;
+      document.getElementById('evolve-a-name').textContent = `A ${ev.A.name}`;
+      document.getElementById('evolve-a-cost').textContent = `${stats.evolveCost} 金`;
+      document.getElementById('evolve-a-desc').textContent = ev.A.desc;
+      document.getElementById('evolve-b-name').textContent = `B ${ev.B.name}`;
+      document.getElementById('evolve-b-cost').textContent = `${stats.evolveCost} 金`;
+      document.getElementById('evolve-b-desc').textContent = ev.B.desc;
+      document.getElementById('evolve-btn-a').disabled = !canAfford;
+      document.getElementById('evolve-btn-b').disabled = !canAfford;
+      document.getElementById('evolve-modal').classList.remove('hidden');
+    }
+
+    function closeEvolveModal() {
+      document.getElementById('evolve-modal').classList.add('hidden');
+    }
+
+    function evolveTower(t, branch) {
+      if (!t || t.level !== 3 || (branch !== 'A' && branch !== 'B') || !isEvolutionUnlocked()) return false;
+      const stats = getTowerStats(t);
+      if (state.coins < stats.evolveCost) {
+        if (!state.headless) showToast('金幣不足，無法進化');
+        return false;
+      }
+      state.coins -= stats.evolveCost;
+      t.invested += stats.evolveCost;
+      t.level = 4;
+      t.branch = branch;
+      t.popScale = state.headless ? 1 : 0.72;
+      if (!state.headless) {
+        closeEvolveModal();
+        audio.playSfx('upgrade', { gain: 0.95, rate: 1.28 });
+        const bName = EVOLUTION_DEFS[t.type]?.[branch]?.name || branch;
+        showToast(`進化完成！${bName} 啟動！`, 1800);
+        syncAllTowerInstances(performance.now() / 1000);
+        selectTower(t);
+        updateHudStats();
+      }
+      return true;
     }
 
     function closeInspector() {
       state.selectedTower = null;
+      closeEvolveModal();
       if (!state.pendingBuild && rangeCircleMesh) rangeCircleMesh.visible = false;
       document.getElementById('inspector-card').classList.add('hidden');
     }
@@ -4363,6 +4856,9 @@
           id: nextEntityId++,
           type,
           level: 1,
+          branch: null,
+          targetMode: 'first',
+          hitCount: 0,
           invested: def.cost,
           gx, gz, key,
           wx: p.x, wz: p.z,
@@ -4416,7 +4912,12 @@
     }
 
     function upgradeSelectedTower() {
-      return upgradeTower(state.selectedTower);
+      const t = state.selectedTower;
+      if (t && t.level === 3 && isEvolutionUnlocked()) {
+        openEvolveModal(t);
+        return true;
+      }
+      return upgradeTower(t);
     }
 
     // 雙人模式中只有蓋這座塔的人 (actingPlayer === t.owner) 能賣它！
@@ -4480,7 +4981,7 @@
           showToast(`第 ${state.wave} 波 · ${bDef?.name || '頭目'}來襲！`, 2400);
         }
       } else if (!state.headless) {
-        audio.switchBgm('main');
+        audio.switchBgm(getNormalBgmKey());
         if (!isEarly) {
           audio.playSfx('click', { gain: 0.75 });
           showToast(`第 ${state.wave} 波開始！`, 1400);
@@ -4629,8 +5130,18 @@
         shellBroken: false,
         flatArmor: Number(def.flatArmor || 0),
         dropOnDeath: (!opts.isChild && def.dropOnDeath) ? { ...def.dropOnDeath } : null,
-        healAura: def.healAura || null,
-        stealth: def.stealth || null,
+        healAura: def.healAura ? { ...def.healAura } : null,
+        healTimer: def.healAura ? (def.healAura.interval || 2.0) : 0,
+        stealth: def.stealth ? { ...def.stealth } : null,
+        stealthed: Boolean(def.stealth),
+        revealTimer: 0,
+        freezeTimer: 0,
+        stunTimer: 0,
+        poisonTimer: 0,
+        poisonPct: 0,
+        invulnTimer: 0,
+        crystalCd: def.bossSkill?.crystalInterval || 0,
+        summonCd: def.bossSkill?.summonInterval || 0,
         stunTower: def.stunTower || null,
         shieldAura: def.shieldAura || null,
         hpEl,
@@ -4639,7 +5150,9 @@
 
       // 征戰模式：新敵人首次出現時暫停並彈出介紹卡（每種敵人僅介紹一次）
       if (state.mode === 'campaign' && !state.headless && !opts.isChild) {
-        const introKey = isBoss ? (def.enemyType === 'rockCrab' ? 'rockCrab' : 'stoneKing') : type;
+        const introKey = isBoss
+          ? (def.enemyType === 'rockCrab' ? 'rockCrab' : (def.enemyType === 'crystalGolem' ? 'crystalGolem' : 'stoneKing'))
+          : type;
         showEnemyIntroCard(introKey, def);
       }
       return en;
@@ -4654,23 +5167,31 @@
       state.coinsPop.push({ mesh, age: 0, maxAge: 0.8, startY: mesh.position.y });
     }
 
-    function damageEnemy(enemy, dmg, nowSec) {
+    function damageEnemy(enemy, dmg, nowSec, opts = {}) {
       if (enemy.hp <= 0) return;
-      const hadFlatArmor = enemy.flatArmor > 0;
+      // 水晶巨像結晶無敵期間完全打不動！
+      if (enemy.invulnTimer > 0) {
+        if (!state.headless && !opts.silent && nowSec - enemy.lastFlashAt >= 0.4) {
+          enemy.lastFlashAt = nowSec;
+          audio.playSfx('frost', { gain: 0.35, rate: 1.5 });
+        }
+        return;
+      }
+      const hadFlatArmor = enemy.flatArmor > 0 && !opts.ignoreArmor;
       const finalDmg = hadFlatArmor ? Math.max(1, dmg - enemy.flatArmor) : dmg;
       enemy.hp -= finalDmg;
       // 鐵甲甲蟲／有岩殼頭目：受擊迸出小火花並播石頭撞擊音
-      if (hadFlatArmor && !state.headless && nowSec - enemy.lastFlashAt >= 0.36) {
+      if (hadFlatArmor && !state.headless && !opts.silent && nowSec - enemy.lastFlashAt >= 0.36) {
         spawnRingEffect(enemy.mesh.position, COLORS.gold, 0.44, 0.16);
         audio.playSfx('stone', { gain: 0.56, rate: 1.32 + Math.random() * 0.14 });
       }
       // 疾風鼠：被打中後衝刺（受冷卻控制）
-      if (enemy.hp > 0 && enemy.dashOnHit && enemy.dashCd <= 0) {
+      if (enemy.hp > 0 && !opts.silent && enemy.dashOnHit && enemy.dashCd <= 0) {
         enemy.dashTimer = enemy.dashOnHit.dur;
         enemy.dashCd = enemy.dashOnHit.cd;
       }
       // 閃白節流 >= 0.38s（嚴格 <= 3Hz），透過 InstancedMesh flashIM 渲染零配置！
-      if (!state.headless && nowSec - enemy.lastFlashAt >= 0.38) {
+      if (!state.headless && !opts.silent && nowSec - enemy.lastFlashAt >= 0.38) {
         enemy.lastFlashAt = nowSec;
         enemy.flashTimer = 0.11;
       }
@@ -4764,6 +5285,8 @@
       const def = TOWER_DEFS[tower.type];
       const stats = getTowerStats(tower);
       const origin = new THREE.Vector3(tower.wx, 1.45, tower.wz);
+      const isEvoA = (tower.level >= 4 && tower.branch === 'A');
+      const isEvoB = (tower.level >= 4 && tower.branch === 'B');
       if (!state.headless) audio.playSfx(def.sfxFire, { gain: 0.52, rate: 0.92 + Math.random() * 0.16 });
 
       if (def.kind === 'parabola' || def.kind === 'catapult') {
@@ -4775,28 +5298,37 @@
           dynamicGroup.add(projMesh);
         }
 
+        const baseLv = Math.min(3, tower.level);
         state.projectiles.push({
           kind: def.kind, mesh: projMesh, start: origin,
           end: target.mesh.position.clone().add(new THREE.Vector3(0, target.flying ? 0.68 : 0.24, 0)),
-          target, damage: stats.damage, armorPen: def.armorPen || 1.0,
-          splashR: isBoulder ? def.splashR * (1 + (tower.level - 1) * 0.15) : 0,
+          target, damage: stats.damage, armorPen: stats.armorPen,
+          splashR: isBoulder ? def.splashR * (1 + (baseLv - 1) * 0.15) * (isEvoB ? 1.25 : 1.0) : 0,
+          shatter: isBoulder && isEvoB, // 投石車 B 碎石雨：落地分裂 4 顆各 40% 傷害
           sfxHit: def.sfxHit, progress: 0,
           duration: isBoulder ? 0.62 : 0.42,
           peak: isBoulder ? 1.55 : 0.92,
         });
       } else if (def.kind === 'frost') {
+        tower.hitCount = (tower.hitCount || 0) + 1;
+        const doFreeze = isEvoA && (tower.hitCount % 4 === 0);
+        const slowF = isEvoA ? 0.35 : def.slowFactor;
+        const baseLv = Math.min(3, tower.level);
         spawnRingEffect(new THREE.Vector3(tower.wx, 0.28, tower.wz), COLORS.frost, stats.range, 0.46);
         for (const en of state.enemies) {
-          if (en.hp <= 0) continue;
+          if (en.hp <= 0 || en.stealthed) continue;
           const d = Math.hypot(en.mesh.position.x - tower.wx, en.mesh.position.z - tower.wz);
           if (d <= stats.range + 0.15) {
-            en.slowFactor = Math.min(en.slowFactor, def.slowFactor);
-            en.slowTimer = Math.max(en.slowTimer, def.slowDur + (tower.level - 1) * 0.6);
+            en.slowFactor = Math.min(en.slowFactor, slowF);
+            en.slowTimer = Math.max(en.slowTimer, def.slowDur + (baseLv - 1) * 0.6);
+            if (doFreeze && !en.boss) en.freezeTimer = Math.max(en.freezeTimer, 1.0);
+            if (isEvoB && !en.boss) en.dist = Math.max(0, en.dist - 0.4);
             damageEnemy(en, stats.damage, nowSec);
           }
         }
       } else if (def.kind === 'homing') {
-        const count = tower.level >= 3 ? 2 : 1;
+        const count = isEvoA ? 3 : (tower.level >= 3 ? 2 : 1);
+        const dmgScale = isEvoA ? 0.70 : 1.0;
         for (let k = 0; k < count; k++) {
           let bee = null;
           const startPos = origin.clone().add(new THREE.Vector3((k - (count - 1) * 0.5) * 0.25, 0.05, 0));
@@ -4807,12 +5339,15 @@
           }
           state.projectiles.push({
             kind: 'homing', mesh: bee, pos: startPos, target,
-            damage: Math.round(stats.damage * (target.flying ? def.airBonus : 1)),
+            damage: Math.round(stats.damage * dmgScale * (target.flying ? def.airBonus : 1)),
+            poison: isEvoB,
             speed: 6.0, sfxHit: def.sfxHit,
           });
         }
       } else if (def.kind === 'chain') {
-        const maxJumps = def.chainCount + (tower.level - 1);
+        const baseLv = Math.min(3, tower.level);
+        const maxJumps = isEvoB ? 1 : (def.chainCount + (baseLv - 1) + (isEvoA ? 3 : 0));
+        const decay = isEvoA ? 0.90 : 0.84;
         const hitSet = new Set();
         let cur = target;
         let prevPt = new THREE.Vector3(tower.wx, 2.02, tower.wz);
@@ -4821,12 +5356,13 @@
           hitSet.add(cur.id);
           const curPt = cur.mesh.position.clone().add(new THREE.Vector3(0, cur.flying ? 0.70 : 0.32, 0));
           spawnLightningArc(prevPt, curPt);
-          damageEnemy(cur, Math.round(stats.damage * Math.pow(0.84, j)), nowSec);
+          damageEnemy(cur, Math.round(stats.damage * Math.pow(decay, j)), nowSec);
+          if (isEvoB && !cur.boss && cur.hp > 0) cur.stunTimer = Math.max(cur.stunTimer, 0.3);
           prevPt = curPt;
 
           let best = null, bestD = 2.45;
           for (const cand of state.enemies) {
-            if (cand.hp <= 0 || hitSet.has(cand.id)) continue;
+            if (cand.hp <= 0 || cand.stealthed || hitSet.has(cand.id)) continue;
             const dd = Math.hypot(cand.mesh.position.x - cur.mesh.position.x, cand.mesh.position.z - cur.mesh.position.z);
             if (dd < bestD) { bestD = dd; best = cand; }
           }
@@ -4852,7 +5388,7 @@
       clearPendingBuild();
       closeInspector();
       document.getElementById('enemy-intro-modal').classList.add('hidden');
-      audio.switchBgm('main');
+      audio.switchBgm(getNormalBgmKey());
       audio.playSfx(victory ? 'upgrade' : 'boss', { gain: 0.9 });
 
       const completedWave = victory ? state.wave : Math.max(0, state.wave - 1);
@@ -4970,11 +5506,101 @@
         }
         if (en.dashCd > 0) en.dashCd = Math.max(0, en.dashCd - simDt);
         if (en.dashTimer > 0) en.dashTimer = Math.max(0, en.dashTimer - simDt);
+        if (en.freezeTimer > 0) en.freezeTimer = Math.max(0, en.freezeTimer - simDt);
+        if (en.stunTimer > 0) en.stunTimer = Math.max(0, en.stunTimer - simDt);
         if (en.flashTimer > 0) en.flashTimer -= dt;
 
-        // 頭目技能：石頭大王跺地召喚 / 岩殼雙鉗蟹半血破殼加速
+        // 毒蜂持續傷害（不疊加，每秒扣 4% 最大血量、頭目 1%）
+        if (en.poisonTimer > 0) {
+          en.poisonTimer = Math.max(0, en.poisonTimer - simDt);
+          const pDmg = en.maxHp * (en.poisonPct || 0.04) * simDt;
+          if (pDmg > 0) {
+            damageEnemy(en, pDmg, nowSec, { silent: true, ignoreArmor: true });
+            if (en.hp <= 0) { state.enemies.splice(i, 1); continue; }
+          }
+        }
+
+        // 霧影幽靈隱身偵測：進入任何冰霧風車射程內，或雷雲塔 2 格內 -> 現形 3 秒！
+        if (en.stealth) {
+          let detected = false;
+          const thRange = en.stealth.thunderRange ?? 2.0;
+          for (const t of state.towers) {
+            if (t.type === 'windmill') {
+              const wr = getTowerStats(t).range;
+              if (Math.hypot(en.mesh.position.x - t.wx, en.mesh.position.z - t.wz) <= wr) { detected = true; break; }
+            } else if (t.type === 'thunder') {
+              if (Math.hypot(en.mesh.position.x - t.wx, en.mesh.position.z - t.wz) <= thRange) { detected = true; break; }
+            }
+          }
+          if (detected) {
+            if (en.stealthed && !state.headless) {
+              audio.playSfx('frost', { gain: 0.36, rate: 1.52 }); // 現形輕「咻」聲
+              spawnRingEffect(en.mesh.position, COLORS.frost, 0.55, 0.25);
+            }
+            en.stealthed = false;
+            en.revealTimer = en.stealth.revealDur ?? 3.0;
+          } else if (en.revealTimer > 0) {
+            en.revealTimer = Math.max(0, en.revealTimer - simDt);
+            if (en.revealTimer <= 0) en.stealthed = true;
+          }
+        }
+
+        // 蘑菇醫生治療光環：每 2 秒替 1.4 範圍內其他敵人補 6% 最大血量（頭目 2%），腳下擴散 #7FB069 環
+        if (en.healAura) {
+          en.healTimer -= simDt;
+          if (en.healTimer <= 0) {
+            en.healTimer = en.healAura.interval || 2.0;
+            const hRange = en.healAura.range || 1.4;
+            let healedAny = false;
+            for (const other of state.enemies) {
+              if (other === en || other.hp <= 0 || other.hp >= other.maxHp) continue;
+              const d = Math.hypot(other.mesh.position.x - en.mesh.position.x, other.mesh.position.z - en.mesh.position.z);
+              if (d <= hRange) {
+                const pct = other.boss ? (en.healAura.bossHealPct ?? 0.02) : (en.healAura.healPct ?? 0.06);
+                other.hp = Math.min(other.maxHp, other.hp + other.maxHp * pct);
+                healedAny = true;
+              }
+            }
+            if (healedAny && !state.headless) {
+              spawnRingEffect(en.mesh.position, COLORS.grass, hRange, 0.45);
+            }
+          }
+        }
+
+        // 頭目技能：石頭大王跺地召喚 / 岩殼雙鉗蟹半血破殼 / 水晶巨像結晶無敵＋召喚幽靈
         if (en.boss && en.bossSkill) {
-          if (en.bossSkill.kind === 'shellBreak') {
+          if (en.bossSkill.kind === 'crystalGolem') {
+            if (en.invulnTimer > 0) {
+              en.invulnTimer = Math.max(0, en.invulnTimer - simDt);
+              const healPerSec = (en.maxHp * (en.bossSkill.healPct ?? 0.05)) / (en.bossSkill.crystalDur ?? 2.0);
+              en.hp = Math.min(en.maxHp, en.hp + healPerSec * simDt);
+            } else {
+              en.crystalCd -= simDt;
+              if (en.crystalCd <= 0) {
+                en.crystalCd = en.bossSkill.crystalInterval ?? 8.0;
+                en.invulnTimer = en.bossSkill.crystalDur ?? 2.0;
+                if (!state.headless) {
+                  audio.playSfx('frost', { gain: 0.72, rate: 0.85 });
+                  spawnRingEffect(en.mesh.position, COLORS.frost, 1.5, 0.5);
+                  showToast(`${en.name} 結晶護體！2 秒內免疫傷害並回血`, 1400);
+                }
+              }
+            }
+            en.summonCd -= simDt;
+            if (en.summonCd <= 0) {
+              en.summonCd = en.bossSkill.summonInterval ?? 12.0;
+              const cnt = en.bossSkill.summonCount || 2;
+              const sType = en.bossSkill.summonType || 'mistGhost';
+              if (!state.headless) {
+                audio.playSfx('boss', { gain: 0.7 });
+                spawnRingEffect(en.mesh.position, COLORS.enemyPurple, 1.4, 0.45);
+              }
+              for (let k = 0; k < cnt; k++) {
+                const off = (k - (cnt - 1) * 0.5) * 0.25;
+                enqueueOrSpawnChild(sType, { pathIdx: en.pathIdx, dist: en.dist + off, isChild: true });
+              }
+            }
+          } else if (en.bossSkill.kind === 'shellBreak') {
             if (!en.bossSkillUsed && en.hp <= en.maxHp * (en.bossSkill.triggerHpPct ?? 0.5)) {
               en.bossSkillUsed = true;
               en.shellBroken = true;
@@ -5014,8 +5640,9 @@
         }
 
         const dashMul = (en.dashTimer > 0 && en.dashOnHit) ? en.dashOnHit.mul : 1.0;
+        const moveMul = (en.freezeTimer > 0 || en.stunTimer > 0) ? 0 : 1;
         const pLen = currentPaths[en.pathIdx]?.totalLen || currentTotalPathLen;
-        en.dist += en.speed * en.slowFactor * dashMul * simDt;
+        en.dist += en.speed * en.slowFactor * dashMul * moveMul * simDt;
         if (en.dist >= pLen) {
           const loss = Math.min(state.lives, en.livesCost);
           state.lives = Math.max(0, state.lives - en.livesCost);
@@ -5058,6 +5685,12 @@
         } else if (en.type === 'balloon') {
           en.bodyOffsetY = Math.sin(nowSec * 2.6 + en.id) * 0.10;
           en.bodyRotZ = Math.sin(nowSec * 1.9 + en.id) * 0.06;
+        } else if (en.type === 'mushroomDoc') {
+          en.bodyOffsetY = hop * 0.11;
+          en.bodyScaleY = 0.94 + hop * 0.12;
+        } else if (en.type === 'mistGhost') {
+          en.bodyOffsetY = 0.08 + Math.sin(nowSec * 3.8 + en.id) * 0.07;
+          en.bodyRotZ = Math.sin(nowSec * 2.5 + en.id) * 0.10;
         } else if (en.type === 'boss') {
           en.bodyOffsetY = hop * (en.visualType === 'rockCrab' ? 0.05 : 0.09);
           if (en.visualType === 'rockCrab') en.bodyRotZ = Math.sin(nowSec * (en.shellBroken ? 11 : 6) + en.id) * 0.07;
@@ -5083,7 +5716,7 @@
         }
       }
 
-      // 3) 砲塔更新與開火（多路線時優先打「離城堡最近」的敵人！）
+      // 3) 砲塔更新與開火（支援 4 種目標優先設定，並略過隱身中的霧影幽靈！）
       for (const t of state.towers) {
         if (t.popScale < 1) t.popScale = Math.min(1, t.popScale + dt * 3.4);
         if (t.type === 'windmill') t.spinAngle -= simDt * (2.2 + t.level * 0.45);
@@ -5091,14 +5724,24 @@
 
         t.cd -= simDt;
         const stats = getTowerStats(t);
-        let best = null, bestRemain = Infinity;
+        const mode = t.targetMode || 'first';
+        let best = null;
+        let bestPrimary = -Infinity;
+        let bestRemain = Infinity;
         for (const en of state.enemies) {
-          if (en.hp <= 0) continue;
+          if (en.hp <= 0 || en.stealthed) continue;
           const d = Math.hypot(en.mesh.position.x - t.wx, en.mesh.position.z - t.wz);
-          if (d <= stats.range) {
-            const pLen = currentPaths[en.pathIdx]?.totalLen || currentTotalPathLen;
-            const remain = pLen - en.dist;
-            if (remain < bestRemain) { bestRemain = remain; best = en; }
+          if (d > stats.range) continue;
+          const pLen = currentPaths[en.pathIdx]?.totalLen || currentTotalPathLen;
+          const remain = pLen - en.dist;
+          let pri = 0;
+          if (mode === 'strong') pri = en.hp;
+          else if (mode === 'air') pri = en.flying ? 1 : 0;
+          else if (mode === 'healer') pri = en.healAura ? 1 : 0;
+          if (pri > bestPrimary || (pri === bestPrimary && remain < bestRemain)) {
+            bestPrimary = pri;
+            bestRemain = remain;
+            best = en;
           }
         }
         if (best) t.aimYaw = Math.atan2(best.mesh.position.x - t.wx, best.mesh.position.z - t.wz);
@@ -5124,6 +5767,10 @@
           const dist = delta.length();
           if (dist <= p.speed * simDt + 0.14) {
             damageEnemy(p.target, p.damage, nowSec);
+            if (p.poison && p.target.hp > 0) {
+              p.target.poisonTimer = 3.0;
+              p.target.poisonPct = p.target.boss ? 0.01 : 0.04;
+            }
             if (p.mesh) dynamicGroup.remove(p.mesh);
             state.projectiles.splice(i, 1);
           } else {
@@ -5138,10 +5785,26 @@
           p.progress += simDt / p.duration;
           if (p.progress >= 1) {
             if (!state.headless) audio.playSfx(p.sfxHit, { gain: p.splashR > 0 ? 0.68 : 0.42, rate: 0.9 + Math.random() * 0.18 });
-            if (p.splashR > 0) {
+            if (p.shatter) {
+              // 投石車 B 碎石雨：落地分裂成 4 顆碎石，各造成 40% 傷害且範圍更大
+              const subDmg = Math.round(p.damage * 0.40);
+              const subR = p.splashR * 0.62;
+              const offsets = [[0.55, 0], [-0.55, 0], [0, 0.55], [0, -0.55]];
+              spawnRingEffect(p.end, COLORS.sand, p.splashR, 0.40);
+              for (const [ox, oz] of offsets) {
+                const cx = p.end.x + ox, cz = p.end.z + oz;
+                spawnRingEffect(new THREE.Vector3(cx, 0.28, cz), COLORS.gold, subR, 0.28);
+                for (const en of state.enemies) {
+                  if (en.hp <= 0 || en.stealthed) continue;
+                  if (Math.hypot(en.mesh.position.x - cx, en.mesh.position.z - cz) <= subR) {
+                    damageEnemy(en, subDmg, nowSec);
+                  }
+                }
+              }
+            } else if (p.splashR > 0) {
               spawnRingEffect(p.end, COLORS.sand, p.splashR, 0.36);
               for (const en of state.enemies) {
-                if (en.hp <= 0) continue;
+                if (en.hp <= 0 || en.stealthed) continue;
                 const d = Math.hypot(en.mesh.position.x - p.end.x, en.mesh.position.z - p.end.z);
                 if (d <= p.splashR) damageEnemy(en, p.damage, nowSec);
               }
@@ -5218,7 +5881,7 @@
         if (!state.headless) audio.playSfx('upgrade', { gain: 0.72 });
         if (state.bossActive) {
           state.bossActive = false;
-          if (!state.headless) audio.switchBgm('main');
+          if (!state.headless) audio.switchBgm(getNormalBgmKey());
         }
         saveModeRecord(state.mode, state.wave, false);
         if (!state.headless) updateStartRecordBadge();
@@ -5569,8 +6232,11 @@
       if (IS_TUNE_MODE) renderTunePanel();
       requestAnimationFrame(() => computeAutoFitCamera(true));
       audio.resumeFromBackground();
-      audio.startBgm('main');
-      showToast(`${lv.id} ${lv.name}：選好砲塔後點兩下草地即可建造！`, 2200);
+      audio.startBgm(getNormalBgmKey());
+      // B2: 非草地世界用「空地」，手機自動換行不截斷
+      const landWord = (MAP_CONFIGS[lv.mapId]?.theme && MAP_CONFIGS[lv.mapId].theme !== 'grass') ? '空地' : '草地';
+      const unlockTip = lv.id === '3-3' ? '（已解鎖四級分支進化！）' : '';
+      showToast(`${lv.id} ${lv.name}：選好砲塔後點兩下${landWord}即可建造！${unlockTip}`, 2400);
     }
 
     async function startSession(mode) {
@@ -5908,6 +6574,36 @@
     });
     document.getElementById('insp-close-btn').addEventListener('click', closeInspector);
 
+    // 目標優先設定（每座塔各自記住；手機單鈕循環切換）
+    document.querySelectorAll('.insp-target-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!state.selectedTower) return;
+        state.selectedTower.targetMode = btn.dataset.tmode;
+        audio.playSfx('click', { gain: 0.65 });
+        renderInspector(state.selectedTower);
+      });
+    });
+    document.getElementById('insp-target-cycle-btn').addEventListener('click', () => {
+      if (!state.selectedTower) return;
+      const curIdx = TARGET_MODES.findIndex((m) => m.id === (state.selectedTower.targetMode || 'first'));
+      const next = TARGET_MODES[(curIdx + 1) % TARGET_MODES.length];
+      state.selectedTower.targetMode = next.id;
+      audio.playSfx('click', { gain: 0.65 });
+      renderInspector(state.selectedTower);
+    });
+
+    // 四級進化分支彈窗按鈕
+    document.getElementById('evolve-btn-a').addEventListener('click', () => {
+      if (state.selectedTower) evolveTower(state.selectedTower, 'A');
+    });
+    document.getElementById('evolve-btn-b').addEventListener('click', () => {
+      if (state.selectedTower) evolveTower(state.selectedTower, 'B');
+    });
+    document.getElementById('evolve-close-btn').addEventListener('click', () => {
+      audio.playSfx('click', { gain: 0.65 });
+      closeEvolveModal();
+    });
+
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         if (state.screen === 'playing' && !state.paused) setPaused(true, false);
@@ -6085,15 +6781,17 @@
             const nextCost = TOWER_DEFS[nextType].cost;
             const empty = getEmptyTiles();
 
-            // 找等級最低且未滿級的塔
+            // 找等級最低且未滿級的塔（3-3 以後可將 3 級塔進化為分支 A！）
+            const evoReady = isEvolutionUnlocked();
+            const maxLvCap = evoReady ? 4 : 3;
             let lowestT = null;
             for (const t of state.towers) {
-              if (t.level >= 3) continue;
+              if (t.level >= maxLvCap) continue;
               if (!lowestT || t.level < lowestT.level) lowestT = t;
             }
             const upCost = lowestT ? getTowerStats(lowestT).upgradeCost : Infinity;
 
-            // 有 5 座塔以後，錢夠就把等級最低的塔升一級（塔數為偶數或錢不夠蓋下一座時才升級）
+            // 有 5 座塔以後，錢夠就把等級最低的塔升一級（或 3-3 起 3 級塔進化成 A）
             const shouldUpgrade = (
               state.towers.length >= 5 &&
               lowestT &&
@@ -6101,7 +6799,11 @@
               (state.towers.length % 2 === 0 || state.coins < nextCost || empty.length === 0)
             );
             if (shouldUpgrade) {
-              if (upgradeTower(lowestT)) continue;
+              if (lowestT.level === 3 && evoReady) {
+                if (evolveTower(lowestT, 'A')) continue;
+              } else if (upgradeTower(lowestT)) {
+                continue;
+              }
             }
 
             if (empty.length > 0 && state.coins >= nextCost) {
@@ -6297,6 +6999,8 @@
       startNextWave,
       spawnEnemy,
       upgradeSelectedTower,
+      evolveTower,
+      isEvolutionUnlocked,
       sellSelectedTower,
       selectTower,
       stepSimulation,
