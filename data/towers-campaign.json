@@ -3,7 +3,7 @@
   "curve": {
     "worldHpMul": [
       1.0,
-      1.4,
+      1.5,
       1.9,
       2.5
     ],
@@ -108,6 +108,37 @@
         "scale": 0.6
       },
       "desc": "分裂泥巴被打倒會分成兩隻，用投石車一次打一群！"
+    },
+    "ironBeetle": {
+      "id": "ironBeetle",
+      "name": "鐵甲甲蟲",
+      "hp": 200,
+      "speed": 0.65,
+      "reward": 14,
+      "points": 4.0,
+      "livesCost": 1,
+      "flying": false,
+      "armored": true,
+      "boss": false,
+      "flatArmor": 6,
+      "desc": "鐵甲甲蟲每次受傷會抵擋 6 點傷害，用高單發的投石車或雷雲塔突破！"
+    },
+    "balloon": {
+      "id": "balloon",
+      "name": "熱氣球",
+      "hp": 260,
+      "speed": 0.55,
+      "reward": 15,
+      "points": 4.0,
+      "livesCost": 1,
+      "flying": true,
+      "armored": false,
+      "boss": false,
+      "dropOnDeath": {
+        "type": "mud",
+        "count": 3
+      },
+      "desc": "熱氣球飄在高空，打爆時會落下 3 隻泥巴球，記得配蜂巢塔與範圍火力！"
     }
   },
   "bosses": {
@@ -136,7 +167,7 @@
       "id": "stoneKingPlus",
       "enemyType": "boss",
       "name": "石頭大王・改",
-      "hp": 1400,
+      "hp": 2200,
       "speed": 0.56,
       "reward": 80,
       "livesCost": 3,
@@ -152,6 +183,47 @@
         "once": true
       },
       "desc": "更強壯的石頭大王，血剩一半同樣會跺地召喚泥巴球助陣！"
+    },
+    "stoneKingMid": {
+      "id": "stoneKingMid",
+      "enemyType": "boss",
+      "name": "石頭大王",
+      "hp": 1100,
+      "speed": 0.56,
+      "reward": 55,
+      "livesCost": 3,
+      "flying": false,
+      "armored": true,
+      "boss": true,
+      "bossSkill": {
+        "kind": "stompSummon",
+        "triggerHpPct": 0.5,
+        "windup": 1.0,
+        "summonType": "mud",
+        "count": 4,
+        "once": true
+      },
+      "desc": "石頭大王血剩一半會跺地叫出 4 隻泥巴球，記得留範圍火力！"
+    },
+    "rockCrab": {
+      "id": "rockCrab",
+      "enemyType": "rockCrab",
+      "name": "岩殼雙鉗蟹",
+      "hp": 2600,
+      "speed": 0.56,
+      "reward": 90,
+      "livesCost": 3,
+      "flying": false,
+      "armored": true,
+      "boss": true,
+      "flatArmor": 10,
+      "bossSkill": {
+        "kind": "shellBreak",
+        "triggerHpPct": 0.5,
+        "speedMul": 1.8,
+        "once": true
+      },
+      "desc": "岩殼雙鉗蟹有超厚硬殼減傷；血剩一半時殼會碎裂並加速狂奔！"
     }
   },
   "worlds": [
@@ -348,27 +420,27 @@
           "mapId": "kingRoad",
           "waves": 15,
           "lives": 12,
-          "startCoins": 180,
+          "startCoins": 150,
           "roster": [
             {
               "type": "mud",
-              "weight": 10
+              "weight": 3
             },
             {
               "type": "plane",
-              "weight": 16
+              "weight": 3
             },
             {
               "type": "beetle",
-              "weight": 28
+              "weight": 34
             },
             {
               "type": "swiftRat",
-              "weight": 22
+              "weight": 28
             },
             {
               "type": "splitMud",
-              "weight": 24
+              "weight": 32
             }
           ],
           "seed": 1606,
@@ -380,7 +452,7 @@
               5,
               10
             ],
-            "bossId": "stoneKing"
+            "bossId": "stoneKingMid"
           },
           "challenge": null
         }
@@ -389,10 +461,250 @@
     {
       "id": 2,
       "name": "第 2 世界・風沙峽谷",
-      "subtitle": "過關第 1 世界解鎖",
-      "previewMapId": "valley",
-      "comingSoon": true,
-      "levels": []
+      "subtitle": "雙口沙道與雙鉗蟹",
+      "previewMapId": "canyonEntry",
+      "comingSoon": false,
+      "levels": [
+        {
+          "id": "2-1",
+          "world": 2,
+          "order": 1,
+          "name": "峽谷入口",
+          "mapId": "canyonEntry",
+          "waves": 12,
+          "lives": 10,
+          "startCoins": 220,
+          "roster": [
+            {
+              "type": "plane",
+              "weight": 20
+            },
+            {
+              "type": "swiftRat",
+              "weight": 50
+            },
+            {
+              "type": "ironBeetle",
+              "weight": 30
+            }
+          ],
+          "seed": 2105,
+          "introWave": {
+            "wave": 1,
+            "enemy": "ironBeetle"
+          },
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "2-2",
+          "world": 2,
+          "order": 2,
+          "name": "雙出口",
+          "mapId": "twinGates",
+          "waves": 14,
+          "lives": 10,
+          "startCoins": 220,
+          "roster": [
+            {
+              "type": "plane",
+              "weight": 10
+            },
+            {
+              "type": "swiftRat",
+              "weight": 34
+            },
+            {
+              "type": "splitMud",
+              "weight": 24
+            },
+            {
+              "type": "ironBeetle",
+              "weight": 32
+            }
+          ],
+          "seed": 2202,
+          "introWave": null,
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "2-3",
+          "world": 2,
+          "order": 3,
+          "name": "熱氣球節",
+          "mapId": "balloonFest",
+          "waves": 14,
+          "lives": 10,
+          "startCoins": 220,
+          "roster": [
+            {
+              "type": "plane",
+              "weight": 10
+            },
+            {
+              "type": "swiftRat",
+              "weight": 34
+            },
+            {
+              "type": "splitMud",
+              "weight": 16
+            },
+            {
+              "type": "ironBeetle",
+              "weight": 20
+            },
+            {
+              "type": "balloon",
+              "weight": 20
+            }
+          ],
+          "seed": 2303,
+          "introWave": {
+            "wave": 2,
+            "enemy": "balloon"
+          },
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "2-4",
+          "world": 2,
+          "order": 4,
+          "name": "風蝕石林",
+          "mapId": "windRocks",
+          "waves": 15,
+          "lives": 10,
+          "startCoins": 220,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 6
+            },
+            {
+              "type": "plane",
+              "weight": 10
+            },
+            {
+              "type": "swiftRat",
+              "weight": 32
+            },
+            {
+              "type": "splitMud",
+              "weight": 14
+            },
+            {
+              "type": "ironBeetle",
+              "weight": 20
+            },
+            {
+              "type": "balloon",
+              "weight": 18
+            }
+          ],
+          "seed": 2407,
+          "introWave": null,
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "2-5",
+          "world": 2,
+          "order": 5,
+          "name": "雙蛇道",
+          "mapId": "twinSerpents",
+          "waves": 16,
+          "lives": 10,
+          "startCoins": 220,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 28
+            },
+            {
+              "type": "plane",
+              "weight": 18
+            },
+            {
+              "type": "swiftRat",
+              "weight": 14
+            },
+            {
+              "type": "splitMud",
+              "weight": 16
+            },
+            {
+              "type": "ironBeetle",
+              "weight": 12
+            },
+            {
+              "type": "balloon",
+              "weight": 12
+            }
+          ],
+          "seed": 2505,
+          "introWave": null,
+          "bossWave": null,
+          "bossId": null,
+          "miniBoss": null,
+          "challenge": null
+        },
+        {
+          "id": "2-6",
+          "world": 2,
+          "order": 6,
+          "name": "岩殼雙鉗蟹",
+          "mapId": "crabLair",
+          "waves": 16,
+          "lives": 10,
+          "startCoins": 220,
+          "roster": [
+            {
+              "type": "mud",
+              "weight": 34
+            },
+            {
+              "type": "plane",
+              "weight": 16
+            },
+            {
+              "type": "swiftRat",
+              "weight": 12
+            },
+            {
+              "type": "splitMud",
+              "weight": 14
+            },
+            {
+              "type": "ironBeetle",
+              "weight": 12
+            },
+            {
+              "type": "balloon",
+              "weight": 12
+            }
+          ],
+          "seed": 2606,
+          "introWave": null,
+          "bossWave": 16,
+          "bossId": "rockCrab",
+          "miniBoss": {
+            "waves": [
+              8
+            ],
+            "bossId": "stoneKing"
+          },
+          "challenge": null
+        }
+      ]
     },
     {
       "id": 3,
@@ -683,7 +995,8 @@
           4,
           "windmill"
         ]
-      ]
+      ],
+      "theme": "grass"
     },
     "valley": {
       "id": "valley",
@@ -938,7 +1251,8 @@
           3,
           "thunder"
         ]
-      ]
+      ],
+      "theme": "grass"
     },
     "bridges": {
       "id": "bridges",
@@ -1214,7 +1528,8 @@
           3,
           "catapult"
         ]
-      ]
+      ],
+      "theme": "grass"
     },
     "fortress": {
       "id": "fortress",
@@ -1473,7 +1788,8 @@
           4,
           "catapult"
         ]
-      ]
+      ],
+      "theme": "grass"
     },
     "forest": {
       "id": "forest",
@@ -1760,7 +2076,8 @@
           4,
           "thunder"
         ]
-      ]
+      ],
+      "theme": "grass"
     },
     "kingRoad": {
       "id": "kingRoad",
@@ -2058,6 +2375,2002 @@
           3,
           "thunder"
         ]
+      ],
+      "theme": "grass"
+    },
+    "canyonEntry": {
+      "id": "canyonEntry",
+      "name": "峽谷入口",
+      "theme": "sand",
+      "castleTile": [
+        9,
+        3
+      ],
+      "waypoints": [
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            8,
+            3
+          ]
+        ]
+      ],
+      "spawnTiles": [
+        [
+          0,
+          1,
+          1.5708
+        ]
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        }
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 0.2
+        },
+        {
+          "gx": 1,
+          "gz": 5,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 0.0
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 1.05,
+          "rot": 0.9
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 1.4
+        },
+        {
+          "gx": 5,
+          "gz": 1,
+          "model": "tile-rock.glb",
+          "s": 0.95,
+          "rot": 2.1
+        },
+        {
+          "gx": 7,
+          "gz": 6,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 1.57
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 0.7
+        },
+        {
+          "gx": 1,
+          "gz": 3,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 0.4
+        },
+        {
+          "gx": 4,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 2.5
+        },
+        {
+          "gx": 9,
+          "gz": 1,
+          "model": "detail-rocks-large.glb",
+          "s": 0.85,
+          "rot": 1.1
+        },
+        {
+          "gx": 8,
+          "gz": 5,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 2.0
+        },
+        {
+          "gx": 7,
+          "gz": 0,
+          "model": "tile-rock.glb",
+          "s": 0.95,
+          "rot": 1.8
+        },
+        {
+          "gx": 0,
+          "gz": 4,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 0.0
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 2.7
+        },
+        {
+          "gx": 2,
+          "gz": 6,
+          "model": "tile-rock.glb",
+          "s": 0.95,
+          "rot": 1.3
+        },
+        {
+          "gx": 3,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 0.6
+        },
+        {
+          "gx": 6,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 2.2
+        },
+        {
+          "gx": 8,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 1.0
+        },
+        {
+          "gx": 9,
+          "gz": 5,
+          "model": "tile-rock.glb",
+          "s": 0.95,
+          "rot": 0.4
+        }
+      ]
+    },
+    "twinGates": {
+      "id": "twinGates",
+      "name": "雙出口",
+      "theme": "sand",
+      "castleTile": [
+        9,
+        3
+      ],
+      "waypoints": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          9,
+          1
+        ],
+        [
+          9,
+          2
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            7,
+            1
+          ],
+          [
+            9,
+            1
+          ],
+          [
+            9,
+            2
+          ]
+        ],
+        [
+          [
+            0,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            7,
+            5
+          ],
+          [
+            9,
+            5
+          ],
+          [
+            9,
+            4
+          ]
+        ]
+      ],
+      "spawnTiles": [
+        [
+          0,
+          1,
+          1.5708
+        ],
+        [
+          0,
+          5,
+          1.5708
+        ]
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 9,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 9,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 0,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 9,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 9,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        }
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 3,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 3,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 0.8
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 1.2
+        },
+        {
+          "gx": 4,
+          "gz": 6,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 2.6
+        },
+        {
+          "gx": 6,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 0.3
+        },
+        {
+          "gx": 6,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 1.9
+        },
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.85,
+          "rot": 2.2
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.85,
+          "rot": 0.5
+        }
+      ]
+    },
+    "balloonFest": {
+      "id": "balloonFest",
+      "name": "熱氣球節",
+      "theme": "sand",
+      "castleTile": [
+        9,
+        3
+      ],
+      "waypoints": [
+        [
+          0,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            8,
+            3
+          ]
+        ]
+      ],
+      "spawnTiles": [
+        [
+          0,
+          5,
+          1.5708
+        ]
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        }
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 0.0
+        },
+        {
+          "gx": 0,
+          "gz": 2,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 1.1
+        },
+        {
+          "gx": 1,
+          "gz": 6,
+          "model": "tile-rock.glb",
+          "s": 0.95,
+          "rot": 0.5
+        },
+        {
+          "gx": 4,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 2.1
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 0.8
+        },
+        {
+          "gx": 7,
+          "gz": 0,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 1.57
+        },
+        {
+          "gx": 8,
+          "gz": 1,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 2.7
+        },
+        {
+          "gx": 7,
+          "gz": 6,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 1.4
+        },
+        {
+          "gx": 9,
+          "gz": 5,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 0.3
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "tile-rock.glb",
+          "s": 0.95,
+          "rot": 2.0
+        },
+        {
+          "gx": 1,
+          "gz": 1,
+          "model": "tile-rock.glb",
+          "s": 0.95,
+          "rot": 1.5
+        },
+        {
+          "gx": 8,
+          "gz": 5,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 0.9
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "tile-rock.glb",
+          "s": 0.95,
+          "rot": 2.3
+        }
+      ]
+    },
+    "windRocks": {
+      "id": "windRocks",
+      "name": "風蝕石林",
+      "theme": "sand",
+      "castleTile": [
+        9,
+        3
+      ],
+      "waypoints": [
+        [
+          0,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            8,
+            3
+          ]
+        ]
+      ],
+      "spawnTiles": [
+        [
+          0,
+          3,
+          1.5708
+        ]
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        }
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 0,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 0.7
+        },
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "detail-rocks-large.glb",
+          "s": 1.0,
+          "rot": 1.3
+        },
+        {
+          "gx": 0,
+          "gz": 5,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 2.2
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 1.57
+        },
+        {
+          "gx": 1,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 0.4
+        },
+        {
+          "gx": 3,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 2.8
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "tile-rock.glb",
+          "s": 0.95,
+          "rot": 1.1
+        },
+        {
+          "gx": 6,
+          "gz": 0,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 1.9
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 0.6
+        },
+        {
+          "gx": 8,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 2.4
+        },
+        {
+          "gx": 2,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 1.5
+        },
+        {
+          "gx": 3,
+          "gz": 6,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 0.9
+        },
+        {
+          "gx": 4,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 2.0
+        },
+        {
+          "gx": 6,
+          "gz": 6,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 1.7
+        },
+        {
+          "gx": 7,
+          "gz": 6,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 0.0
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 2.5
+        },
+        {
+          "gx": 9,
+          "gz": 5,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 0.2
+        },
+        {
+          "gx": 3,
+          "gz": 5,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 1.0
+        },
+        {
+          "gx": 0,
+          "gz": 2,
+          "model": "detail-rocks-large.glb",
+          "s": 0.88,
+          "rot": 1.8
+        },
+        {
+          "gx": 0,
+          "gz": 4,
+          "model": "detail-rocks-large.glb",
+          "s": 0.88,
+          "rot": 0.3
+        },
+        {
+          "gx": 7,
+          "gz": 1,
+          "model": "tile-rock.glb",
+          "s": 0.95,
+          "rot": 2.9
+        },
+        {
+          "gx": 8,
+          "gz": 1,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 1.4
+        },
+        {
+          "gx": 9,
+          "gz": 1,
+          "model": "tile-rock.glb",
+          "s": 0.95,
+          "rot": 2.1
+        },
+        {
+          "gx": 4,
+          "gz": 2,
+          "model": "detail-rocks-large.glb",
+          "s": 0.92,
+          "rot": 0.8
+        }
+      ]
+    },
+    "twinSerpents": {
+      "id": "twinSerpents",
+      "name": "雙蛇道",
+      "theme": "sand",
+      "castleTile": [
+        9,
+        3
+      ],
+      "waypoints": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          8,
+          6
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            8,
+            6
+          ],
+          [
+            8,
+            3
+          ]
+        ],
+        [
+          [
+            0,
+            6
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            8,
+            3
+          ]
+        ]
+      ],
+      "spawnTiles": [
+        [
+          0,
+          0,
+          1.5708
+        ],
+        [
+          0,
+          6,
+          1.5708
+        ]
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        }
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 3,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 3,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 1.2
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 0.6
+        },
+        {
+          "gx": 4,
+          "gz": 6,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 2.1
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 1.57
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "tile-hill.glb",
+          "s": 1.0,
+          "rot": 0.0
+        },
+        {
+          "gx": 0,
+          "gz": 2,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 2.4
+        },
+        {
+          "gx": 0,
+          "gz": 4,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 0.8
+        }
+      ]
+    },
+    "crabLair": {
+      "id": "crabLair",
+      "name": "岩殼巢穴",
+      "theme": "sand",
+      "castleTile": [
+        9,
+        3
+      ],
+      "waypoints": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            8,
+            3
+          ]
+        ],
+        [
+          [
+            0,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            8,
+            3
+          ]
+        ]
+      ],
+      "spawnTiles": [
+        [
+          0,
+          1,
+          1.5708
+        ],
+        [
+          0,
+          5,
+          1.5708
+        ]
+      ],
+      "pathTiles": [
+        {
+          "gx": 0,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 0,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 1,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 2,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 6,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 7,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 8,
+          "gz": 3,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 0,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 1,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 2,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 6,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 5,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 5,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 4,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        },
+        {
+          "gx": 3,
+          "gz": 4,
+          "model": "tile-straight.glb",
+          "rot": 0.0
+        }
+      ],
+      "decor": [
+        {
+          "gx": 0,
+          "gz": 3,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 0.4
+        },
+        {
+          "gx": 1,
+          "gz": 3,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 1.7
+        },
+        {
+          "gx": 8,
+          "gz": 0,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 2.2
+        },
+        {
+          "gx": 9,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 0.9
+        },
+        {
+          "gx": 8,
+          "gz": 6,
+          "model": "tile-rock.glb",
+          "s": 1.0,
+          "rot": 1.1
+        },
+        {
+          "gx": 9,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.95,
+          "rot": 2.6
+        },
+        {
+          "gx": 0,
+          "gz": 0,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 0.5
+        },
+        {
+          "gx": 0,
+          "gz": 6,
+          "model": "detail-rocks-large.glb",
+          "s": 0.9,
+          "rot": 1.9
+        }
       ]
     }
   }

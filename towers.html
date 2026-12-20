@@ -1122,6 +1122,7 @@
       .mode-sub { font-size: 11px; }
       .map-pill { min-height: 60px; font-size: 13px; padding: 0 8px; }
       .start-cta-row { gap: 8px; }
+      .start-cta-row .credits-link { display: none; }
       #start-play-btn { min-height: 60px; font-size: 18px; }
 
       /* 矮螢幕暫停／結算彈窗：左右兩欄、最高 calc(100dvh - 16px) */
@@ -1322,6 +1323,23 @@
     }
 
     .world-card-name {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      line-height: 1.2;
+      color: var(--sand);
+    }
+
+    .world-card-idx {
+      font-size: 12px;
+      color: var(--gold);
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+
+    .world-card.is-locked .world-card-idx { color: var(--stone); }
+
+    .world-card-title {
       font-size: 16px;
       color: var(--sand);
       white-space: nowrap;
@@ -1656,9 +1674,10 @@
         align-items: center;
         gap: 8px;
       }
-      .world-card-thumb-wrap { width: 58px; height: 46px; }
-      .world-card-name { font-size: 13px; }
-      .world-card-meta { font-size: 11px; }
+      .world-card-thumb-wrap { width: 52px; height: 46px; }
+      .world-card-idx { font-size: 11px; }
+      .world-card-title { font-size: 13px; }
+      .world-card-meta { font-size: 10px; }
       .levels-panel { padding: 8px 12px; gap: 6px; }
       .levels-panel-title { font-size: 15px; }
       .level-nodes-track {
@@ -2136,13 +2155,22 @@
       return null;
     }
 
+    function getAllCampaignLevels() {
+      if (!CAMPAIGN_DATA) return [];
+      const out = [];
+      for (const w of (CAMPAIGN_DATA.worlds || [])) {
+        for (const lv of (w.levels || [])) out.push(lv);
+      }
+      return out;
+    }
+
     function getAllWorld1Levels() {
       if (!CAMPAIGN_DATA || !CAMPAIGN_DATA.worlds[0]) return [];
       return CAMPAIGN_DATA.worlds[0].levels || [];
     }
 
     function getNextLevelId(levelId) {
-      const list = getAllWorld1Levels();
+      const list = getAllCampaignLevels();
       const idx = list.findIndex((lv) => lv.id === levelId);
       return (idx >= 0 && idx + 1 < list.length) ? list[idx + 1].id : null;
     }
@@ -2153,6 +2181,8 @@
       const countMul = curve.worldCountMul[worldIdx] ?? 1.0;
       const budget = (curve.budget.c + curve.budget.a * waveNum + curve.budget.b * waveNum * waveNum) * countMul;
       const rng = mulberry32(((level.seed || 1000) * 1009 + waveNum * 97) >>> 0);
+      const mapCfg = MAP_CONFIGS[level.mapId];
+      const numSpawns = (mapCfg && Array.isArray(mapCfg.paths) && mapCfg.paths.length > 0) ? mapCfg.paths.length : 1;
       const entries = [];
       const baseInterval = Math.max(0.42, 0.86 - waveNum * 0.026);
 
@@ -2163,7 +2193,7 @@
         const pts = Math.max(0.5, Number(eDef?.points || 1));
         const cnt = Math.max(2, Math.floor((budget * 0.5) / pts));
         for (let i = 0; i < cnt; i++) {
-          entries.push({ type: eType, delay: Math.max(0.52, baseInterval * 1.15) });
+          entries.push({ type: eType, delay: Math.max(0.52, baseInterval * 1.15), spawn: i % numSpawns });
         }
       } else {
         const eligible = (level.roster || []).filter((r) => {
@@ -2187,16 +2217,16 @@
           }
           const pts = Number(ENEMY_DEFS[picked.type]?.points || 1);
           rem -= pts;
-          const typeDelayMul = picked.type === 'plane' ? 0.78 : (picked.type === 'beetle' ? 1.18 : 1.0);
-          entries.push({ type: picked.type, delay: Math.max(0.36, baseInterval * typeDelayMul) });
+          const typeDelayMul = picked.type === 'plane' ? 0.78 : ((picked.type === 'beetle' || picked.type === 'ironBeetle') ? 1.18 : 1.0);
+          entries.push({ type: picked.type, delay: Math.max(0.36, baseInterval * typeDelayMul), spawn: entries.length % numSpawns });
         }
       }
 
       if (level.miniBoss && Array.isArray(level.miniBoss.waves) && level.miniBoss.waves.includes(waveNum)) {
-        entries.push({ type: 'boss', bossId: level.miniBoss.bossId, delay: 1.5 });
+        entries.push({ type: 'boss', bossId: level.miniBoss.bossId, delay: 1.5, spawn: 0 });
       }
       if (level.bossWave === waveNum && level.bossId) {
-        entries.push({ type: 'boss', bossId: level.bossId, delay: 1.7 });
+        entries.push({ type: 'boss', bossId: level.bossId, delay: 1.7, spawn: 0 });
       }
       return entries;
     }
@@ -2277,6 +2307,14 @@
             }
             base.campaign.endlessBest = Number(p.campaign.endlessBest || 0);
           }
+          // A4: 舊存檔單人 bestWave >= 5，自動將舊敵人標為已介紹，僅新敵人跳介紹卡
+          if (base.modes.solo.bestWave >= 5) {
+            for (const oldKey of ['mud', 'plane', 'beetle', 'stoneKing', 'boss']) {
+              if (!base.campaign.introducedEnemies.includes(oldKey)) {
+                base.campaign.introducedEnemies.push(oldKey);
+              }
+            }
+          }
           return base;
         }
         // 相容遷移舊版存檔至單人模式
@@ -2285,6 +2323,13 @@
           const old = JSON.parse(oldRaw);
           base.modes.solo.bestWave = Number(old.bestWave || 0);
           base.modes.solo.wins = Number(old.wins || 0);
+          if (base.modes.solo.bestWave >= 5) {
+            for (const oldKey of ['mud', 'plane', 'beetle', 'stoneKing', 'boss']) {
+              if (!base.campaign.introducedEnemies.includes(oldKey)) {
+                base.campaign.introducedEnemies.push(oldKey);
+              }
+            }
+          }
         }
       } catch (_) {}
       return base;
@@ -2330,6 +2375,9 @@
     }
 
     function isWorldUnlocked(worldId, save = loadSave()) {
+      // A3: 沒有關卡資料的世界一律維持鎖住
+      const wObj = CAMPAIGN_DATA?.worlds?.find((w) => w.id === worldId);
+      if (wObj && (!Array.isArray(wObj.levels) || wObj.levels.length === 0)) return false;
       if (worldId <= 1) return true;
       const prevFinalId = `${worldId - 1}-6`;
       return Boolean(save.campaign.levels[prevFinalId]?.cleared);
@@ -2383,13 +2431,15 @@
 
     function updateStartRecordBadge() {
       const s = loadSave();
-      const w1Stars = getCampaignTotalStars(1, s);
+      const totalStars = getCampaignTotalStars(null, s);
+      const totalLevels = getAllCampaignLevels().length || 12;
+      const maxStars = totalLevels * 3;
       const clearedCount = Object.values(s.campaign.levels || {}).filter((x) => x.cleared).length;
       const fullTxt = clearedCount > 0
-        ? `征戰已通關 <span class="num">${clearedCount}</span> 關 · 獲得 <span class="num">${w1Stars}</span> / 18 星`
-        : `征戰第 1 世界 · 6 關三星挑戰`;
+        ? `征戰已通關 <span class="num">${clearedCount}</span> 關 · 獲得 <span class="num">${totalStars}</span> / ${maxStars} 星`
+        : `征戰模式 · 2 大世界 ${totalLevels} 關三星挑戰`;
       document.getElementById('start-record-text').innerHTML = fullTxt;
-      document.getElementById('start-record-compact').innerHTML = `征戰 · <span class="num">${w1Stars}</span>/18 星`;
+      document.getElementById('start-record-compact').innerHTML = `征戰 · <span class="num">${totalStars}</span>/${maxStars} 星`;
     }
     updateStartRecordBadge();
 
@@ -2766,9 +2816,9 @@
     // =========================================================================
     const MAX_TOWERS = 44;
     const MAX_ENEMIES = 72;
-    const ENEMY_TYPES = ['mud', 'beetle', 'plane', 'swiftRat', 'splitMud', 'boss'];
+    const ENEMY_TYPES = ['mud', 'beetle', 'plane', 'swiftRat', 'splitMud', 'ironBeetle', 'balloon', 'boss', 'rockCrab'];
     const towerInstPools = {}; // tid -> { staticIMs, animIMs, animPivotY, animOffsetZ }
-    const enemyInstPools = {}; // etype -> { normalIMs, flashIMs }
+    const enemyInstPools = {}; // etype -> { normalIMs, flashIMs, shellIMs?, leftClawIMs?, rightClawIMs? }
     let bossSkillRingMesh = null;
     let upgradeRingIM = null;
     let upgradeGemIM = null;
@@ -3068,28 +3118,25 @@
       upgradeGemIM.instanceMatrix.needsUpdate = true;
       diorama.add(upgradeGemIM);
 
-      // 金幣、全 6 種敵人 3D 縮圖（共用同一個 offRenderer！）
+      // 金幣、全 9 種敵人 3D 縮圖（共用同一個 offRenderer！）
       const coinModel = createGoldCoinMesh();
       thumbUrls.coin = renderThumb(coinModel, [0.52, 0.34, 0.70], 0);
       const enemyThumbCam = {
-        mud:      [[0.92, 0.72, 1.08], 0.22],
-        plane:    [[1.05, 0.80, 1.15], 0.66],
-        beetle:   [[1.02, 0.78, 1.18], 0.22],
-        swiftRat: [[0.98, 0.72, 1.15], 0.22],
-        splitMud: [[1.05, 0.80, 1.22], 0.28],
-        boss:     [[1.55, 1.25, 1.85], 0.55],
+        mud:        [[0.92, 0.72, 1.08], 0.22],
+        plane:      [[1.05, 0.80, 1.15], 0.66],
+        beetle:     [[1.02, 0.78, 1.18], 0.22],
+        swiftRat:   [[0.98, 0.72, 1.15], 0.22],
+        splitMud:   [[1.05, 0.80, 1.22], 0.28],
+        ironBeetle: [[1.05, 0.82, 1.22], 0.24],
+        balloon:    [[1.38, 1.02, 1.55], 0.90],
+        boss:       [[1.55, 1.25, 1.85], 0.55],
+        rockCrab:   [[2.15, 1.48, 2.35], 0.48],
       };
-      for (const et of ENEMY_TYPES) {
-        const em = createEnemyMesh(et);
-        const [cp, ly] = enemyThumbCam[et];
-        thumbUrls[`enemy_${et}`] = renderThumb(em, cp, ly);
-        if (et === 'boss') thumbUrls.boss = thumbUrls.enemy_boss;
-        // 烘焙敵人 InstancedMesh 池（60 隻小怪僅需極少 Draw Calls！）
-        const bodyGrp = em.userData.bodyGroup;
-        const baked = bakeGroupByMaterial(bodyGrp);
-        const normalIMs = baked.map(({ mat, geo }) => {
+      const bakeToIMs = (grp, castShadow) => {
+        const baked = bakeGroupByMaterial(grp);
+        return baked.map(({ mat, geo }) => {
           const im = new THREE.InstancedMesh(geo, mat, MAX_ENEMIES);
-          im.castShadow = (et === 'boss');
+          im.castShadow = castShadow;
           im.receiveShadow = false;
           im.frustumCulled = false;
           for (let i = 0; i < MAX_ENEMIES; i++) im.setMatrixAt(i, ZERO_MATRIX);
@@ -3097,7 +3144,15 @@
           diorama.add(im);
           return im;
         });
-        // 閃白專用合併 InstancedMesh（零額外材質配置）
+      };
+      for (const et of ENEMY_TYPES) {
+        const em = createEnemyMesh(et);
+        const [cp, ly] = enemyThumbCam[et];
+        thumbUrls[`enemy_${et}`] = renderThumb(em, cp, ly);
+        if (et === 'boss') thumbUrls.boss = thumbUrls.enemy_boss;
+        const isBossVisual = (et === 'boss' || et === 'rockCrab');
+        // 烘焙敵人 InstancedMesh 池（60 隻小怪僅需極少 Draw Calls！）
+        const normalIMs = bakeToIMs(em.userData.bodyGroup, isBossVisual);
         const flashGrp = new THREE.Group();
         for (const fm of em.userData.flashMeshes) {
           const c = new THREE.Mesh(fm.geometry, SHARED_MAT.flashWhite);
@@ -3106,18 +3161,18 @@
           c.scale.copy(fm.scale).multiplyScalar(1.018);
           flashGrp.add(c);
         }
-        const flashBaked = bakeGroupByMaterial(flashGrp);
-        const flashIMs = flashBaked.map(({ geo }) => {
-          const im = new THREE.InstancedMesh(geo, SHARED_MAT.flashWhite, MAX_ENEMIES);
-          im.castShadow = false;
-          im.receiveShadow = false;
-          im.frustumCulled = false;
-          for (let i = 0; i < MAX_ENEMIES; i++) im.setMatrixAt(i, ZERO_MATRIX);
-          im.instanceMatrix.needsUpdate = true;
-          diorama.add(im);
-          return im;
-        });
-        enemyInstPools[et] = { normalIMs, flashIMs };
+        const flashIMs = bakeToIMs(flashGrp, false);
+        const poolObj = { normalIMs, flashIMs };
+        if (em.userData.shellGroup) poolObj.shellIMs = bakeToIMs(em.userData.shellGroup, isBossVisual);
+        if (em.userData.leftClawGroup) {
+          em.userData.leftClawGroup.position.set(0, 0, 0);
+          poolObj.leftClawIMs = bakeToIMs(em.userData.leftClawGroup, isBossVisual);
+        }
+        if (em.userData.rightClawGroup) {
+          em.userData.rightClawGroup.position.set(0, 0, 0);
+          poolObj.rightClawIMs = bakeToIMs(em.userData.rightClawGroup, isBossVisual);
+        }
+        enemyInstPools[et] = poolObj;
       }
 
       // 頭目出招前 1 秒金色提示環（單一共享 Mesh）
@@ -3160,32 +3215,111 @@
       document.getElementById('result-hero-img').src = thumbUrls.slingshot;
     }
 
-    async function buildMapStaticMeshGroup(cfg) {
-      const tempStatic = new THREE.Group();
+    function applyMaterialToGroup(obj, mat) {
+      obj.traverse((o) => { if (o.isMesh) o.material = mat; });
+    }
+
+    // 支援草原主題（第 1 世界）與風沙峽谷主題（第 2 世界，含雙出怪口／交會路無縫接合）
+    async function populateMapTempStatic(cfg, tempStatic) {
+      const isSand = cfg.theme === 'sand';
       const pathLookup = new Map(cfg.pathTiles.map((p) => [`${p.gx},${p.gz}`, p]));
-      const grassCellGeo = new THREE.BoxGeometry(1.002, 0.20, 1.002);
+      const spawnMap = new Map();
+      if (Array.isArray(cfg.spawnTiles)) {
+        for (const [sx, sz, srot] of cfg.spawnTiles) spawnMap.set(`${sx},${sz}`, srot || 0);
+      }
+      const cellGeo = new THREE.BoxGeometry(1.002, 0.20, 1.002);
+      const roadSlabGeo = isSand ? new THREE.BoxGeometry(0.62, 0.036, 0.62) : null;
+      const roadArmXGeo = isSand ? new THREE.BoxGeometry(0.52, 0.036, 0.62) : null;
+      const roadArmZGeo = isSand ? new THREE.BoxGeometry(0.62, 0.036, 0.52) : null;
+      const curbHGeo = isSand ? new THREE.BoxGeometry(0.72, 0.055, 0.08) : null;
+      const curbVGeo = isSand ? new THREE.BoxGeometry(0.08, 0.055, 0.72) : null;
+
+      // 為沙土主題自動計算每一格道路連通方向（支援直線、轉角、T 岔路與十字交會！）
+      const connMap = new Map();
+      if (isSand) {
+        const allPaths = (Array.isArray(cfg.paths) && cfg.paths.length > 0) ? cfg.paths : [cfg.waypoints];
+        const link = (ax, az, bx, bz) => {
+          const ka = `${ax},${az}`, kb = `${bx},${bz}`;
+          if (!connMap.has(ka)) connMap.set(ka, { n: false, s: false, e: false, w: false });
+          if (!connMap.has(kb)) connMap.set(kb, { n: false, s: false, e: false, w: false });
+          if (bx > ax) { connMap.get(ka).e = true; connMap.get(kb).w = true; }
+          else if (bx < ax) { connMap.get(ka).w = true; connMap.get(kb).e = true; }
+          else if (bz > az) { connMap.get(ka).s = true; connMap.get(kb).n = true; }
+          else if (bz < az) { connMap.get(ka).n = true; connMap.get(kb).s = true; }
+        };
+        for (const wps of allPaths) {
+          for (let i = 0; i < wps.length - 1; i++) {
+            let [x, z] = wps[i];
+            const [tx, tz] = wps[i + 1];
+            const dx = Math.sign(tx - x), dz = Math.sign(tz - z);
+            while (x !== tx || z !== tz) {
+              const nx = x + dx, nz = z + dz;
+              link(x, z, nx, nz);
+              x = nx; z = nz;
+            }
+          }
+          // 最後一格連到城堡方向
+          const last = wps[wps.length - 1];
+          link(last[0], last[1], cfg.castleTile[0], cfg.castleTile[1]);
+        }
+      }
+
       for (let gz = 0; gz < GRID_H; gz++) {
         for (let gx = 0; gx < GRID_W; gx++) {
-          const pSpec = pathLookup.get(`${gx},${gz}`);
-          if (pSpec) {
+          const key = `${gx},${gz}`;
+          const pSpec = pathLookup.get(key);
+          const pos = gridToWorld(gx, gz, 0);
+          if (pSpec && !isSand) {
             const tileObj = await loadKenneyRaw(pSpec.model);
-            tileObj.position.copy(gridToWorld(gx, gz, 0));
+            tileObj.position.copy(pos);
             tileObj.rotation.y = pSpec.rot;
             tempStatic.add(tileObj);
           } else {
-            const gMesh = new THREE.Mesh(grassCellGeo, SHARED_MAT.grass);
-            gMesh.position.copy(gridToWorld(gx, gz, 0.10));
+            const gMesh = new THREE.Mesh(cellGeo, isSand ? SHARED_MAT.sand : SHARED_MAT.grass);
+            gMesh.position.set(pos.x, 0.10, pos.z);
             tempStatic.add(gMesh);
+
+            if (pSpec && isSand) {
+              // 沙土峽谷道路：深沙木色凹道 + 兩側岩邊，自然銜接雙出怪口與交會十字路
+              const c = connMap.get(key) || { n: false, s: false, e: false, w: false };
+              const center = new THREE.Mesh(roadSlabGeo, SHARED_MAT.wood);
+              center.position.set(pos.x, 0.196, pos.z);
+              tempStatic.add(center);
+              if (c.e) { const a = new THREE.Mesh(roadArmXGeo, SHARED_MAT.wood); a.position.set(pos.x + 0.25, 0.196, pos.z); tempStatic.add(a); }
+              if (c.w) { const a = new THREE.Mesh(roadArmXGeo, SHARED_MAT.wood); a.position.set(pos.x - 0.25, 0.196, pos.z); tempStatic.add(a); }
+              if (c.s) { const a = new THREE.Mesh(roadArmZGeo, SHARED_MAT.wood); a.position.set(pos.x, 0.196, pos.z + 0.25); tempStatic.add(a); }
+              if (c.n) { const a = new THREE.Mesh(roadArmZGeo, SHARED_MAT.wood); a.position.set(pos.x, 0.196, pos.z - 0.25); tempStatic.add(a); }
+              if (!c.n) { const k = new THREE.Mesh(curbHGeo, SHARED_MAT.woodDark); k.position.set(pos.x, 0.205, pos.z - 0.34); tempStatic.add(k); }
+              if (!c.s) { const k = new THREE.Mesh(curbHGeo, SHARED_MAT.woodDark); k.position.set(pos.x, 0.205, pos.z + 0.34); tempStatic.add(k); }
+              if (!c.w) { const k = new THREE.Mesh(curbVGeo, SHARED_MAT.woodDark); k.position.set(pos.x - 0.34, 0.205, pos.z); tempStatic.add(k); }
+              if (!c.e) { const k = new THREE.Mesh(curbVGeo, SHARED_MAT.woodDark); k.position.set(pos.x + 0.34, 0.205, pos.z); tempStatic.add(k); }
+
+              // 出怪口石環地標（用現有 tile-spawn-end-round.glb + stone 材質，清楚標記每個出怪口）
+              if (spawnMap.has(key)) {
+                const sp = await loadKenneyRaw('tile-spawn-end-round.glb');
+                applyMaterialToGroup(sp, SHARED_MAT.stone);
+                sp.position.set(pos.x, 0.03, pos.z);
+                sp.rotation.y = spawnMap.get(key);
+                tempStatic.add(sp);
+              }
+            }
           }
         }
       }
+
       for (const dec of cfg.decor) {
         const m = await loadKenneyRaw(dec.model);
-        m.position.copy(gridToWorld(dec.gx, dec.gz, 0.20));
+        if (isSand) {
+          applyMaterialToGroup(m, dec.model === 'tile-hill.glb' ? SHARED_MAT.wood : SHARED_MAT.stone);
+          m.position.copy(gridToWorld(dec.gx, dec.gz, dec.model.startsWith('tile-') ? 0.06 : 0.20));
+        } else {
+          m.position.copy(gridToWorld(dec.gx, dec.gz, 0.20));
+        }
         m.scale.setScalar(dec.s);
         m.rotation.y = dec.rot;
         tempStatic.add(m);
       }
+
       const keepBase = await loadKenneyRaw('tower-square-build-b.glb');
       keepBase.scale.setScalar(0.95);
       keepBase.position.copy(gridToWorld(cfg.castleTile[0], cfg.castleTile[1], 0.20));
@@ -3196,7 +3330,14 @@
       tempStatic.add(keepRoof);
 
       const baked = bakeGroupByMaterial(tempStatic);
-      grassCellGeo.dispose();
+      cellGeo.dispose();
+      if (roadSlabGeo) { roadSlabGeo.dispose(); roadArmXGeo.dispose(); roadArmZGeo.dispose(); curbHGeo.dispose(); curbVGeo.dispose(); }
+      return baked;
+    }
+
+    async function buildMapStaticMeshGroup(cfg) {
+      const tempStatic = new THREE.Group();
+      const baked = await populateMapTempStatic(cfg, tempStatic);
       const out = new THREE.Group();
       for (const { mat, geo } of baked) {
         const mesh = new THREE.Mesh(geo, mat);
@@ -3296,10 +3437,13 @@
     function createEnemyMesh(type) {
       const root = new THREE.Group();
       const bodyGroup = new THREE.Group();
+      let shellGroup = null;
+      let leftClawGroup = null;
+      let rightClawGroup = null;
       const flashMeshes = [];
-      const castSh = (type === 'boss'); // 僅 Boss 投射陰影，小怪不投射提升效能！
+      const castSh = (type === 'boss' || type === 'rockCrab'); // 僅 Boss 投射陰影，小怪不投射提升效能！
 
-      const addPart = (geo, mat, pos, rot, sc, flash = false) => {
+      const addPart = (geo, mat, pos, rot, sc, flash = false, targetGrp = bodyGroup) => {
         const m = new THREE.Mesh(geo, mat);
         if (pos) m.position.set(...pos);
         if (rot) m.rotation.set(...rot);
@@ -3307,7 +3451,7 @@
         m.castShadow = castSh;
         m.receiveShadow = false;
         m.userData.origMat = mat;
-        bodyGroup.add(m);
+        targetGrp.add(m);
         if (flash) flashMeshes.push(m);
         return m;
       };
@@ -3364,6 +3508,47 @@
           addPart(SHARED_GEO.eyeOcta, SHARED_MAT.slate, [sx, 0.34, 0.27]);
           addPart(SHARED_GEO.eyeBox, SHARED_MAT.gold, [sx + 0.012, 0.355, 0.31]);
         }
+      } else if (type === 'ironBeetle') {
+        // 鐵甲甲蟲：刺刺甲蟲的外殼換成 stone 材質，刺多一倍（10 根尖刺）
+        addPart(SHARED_GEO.beetleBelly, SHARED_MAT.slate, [0, 0.12, 0], null, [1.02, 1.05, 1.26], true);
+        addPart(SHARED_GEO.beetleShell, SHARED_MAT.stone, [0, 0.16, 0], null, [1.06, 0.98, 1.32], true);
+        const spikes = [
+          [0, 0.44, 0.08, 0.12, 0, 1.12],
+          [0, 0.42, -0.10, -0.14, 0, 1.04],
+          [-0.14, 0.37, 0.14, 0.24, 0.25, 0.92],
+          [0.14, 0.37, 0.14, 0.24, -0.25, 0.92],
+          [-0.17, 0.35, 0.0, 0, 0.35, 0.88],
+          [0.17, 0.35, 0.0, 0, -0.35, 0.88],
+          [-0.14, 0.35, -0.15, -0.26, 0.24, 0.86],
+          [0.14, 0.35, -0.15, -0.26, -0.24, 0.86],
+          [-0.08, 0.31, -0.24, -0.45, 0.15, 0.78],
+          [0.08, 0.31, -0.24, -0.45, -0.15, 0.78],
+        ];
+        for (const [sx, sy, sz, rx, rz, sc] of spikes) {
+          addPart(SHARED_GEO.beetleSpike, SHARED_MAT.gold, [sx, sy, sz], [rx, 0, rz], [sc, sc, sc]);
+        }
+        addPart(SHARED_GEO.beetleHead, SHARED_MAT.slate, [0, 0.15, 0.32]);
+        for (const ex of [-0.056, 0.056]) addPart(SHARED_GEO.beetleEye, SHARED_MAT.gold, [ex, 0.19, 0.40]);
+        for (const side of [-1, 1]) {
+          for (const lz of [-0.15, 0, 0.15]) {
+            addPart(SHARED_GEO.beetleLeg, SHARED_MAT.slate, [side * 0.26, 0.05, lz], [0, 0, side * -0.35]);
+          }
+        }
+      } else if (type === 'balloon') {
+        // 熱氣球：紫色與沙土色直條紋大球體 + 下方吊木頭色方塊籃子，高度比紙飛機高 0.3 (y=0.96)
+        addPart(SHARED_GEO.mudCore, SHARED_MAT.enemyPurple, [0, 1.18, 0], null, [1.45, 1.62, 1.45], true);
+        // 4 條沙土色直條紋肋片（與紫底交錯呈現明顯直條紋！）
+        for (let i = 0; i < 4; i++) {
+          const ang = (i / 4) * Math.PI;
+          addPart(SHARED_GEO.mudCore, SHARED_MAT.sand, [0, 1.18, 0], [0, ang, 0], [1.54, 1.64, 0.44], true);
+        }
+        // 氣球底部金環口
+        addPart(SHARED_GEO.coinRim, SHARED_MAT.gold, [0, 0.80, 0], [Math.PI / 2, 0, 0], [0.85, 0.85, 0.85]);
+        // 四根吊繩 + 木頭色方塊籃子
+        for (const [rx, rz] of [[-0.08, -0.08], [0.08, -0.08], [-0.08, 0.08], [0.08, 0.08]]) {
+          addPart(SHARED_GEO.beeStripe, SHARED_MAT.woodDark, [rx, 0.72, rz], null, [0.18, 2.2, 0.18]);
+        }
+        addPart(SHARED_GEO.bossFoot, SHARED_MAT.wood, [0, 0.58, 0], null, [1.12, 0.72, 1.12], true);
       } else if (type === 'boss') {
         for (const sx of [-0.18, 0.18]) addPart(SHARED_GEO.bossFoot, SHARED_MAT.slate, [sx, 0.13, 0]);
         addPart(SHARED_GEO.bossTorso, SHARED_MAT.stone, [0, 0.50, 0], null, [1.12, 1.04, 0.94], true);
@@ -3378,35 +3563,73 @@
           const a = (i / 5) * Math.PI * 2;
           addPart(SHARED_GEO.bossCrownPt, SHARED_MAT.gold, [Math.cos(a) * 0.18, 1.05, Math.sin(a) * 0.18]);
         }
+      } else if (type === 'rockCrab') {
+        // 岩殼雙鉗蟹：甲蟲零件放大 2.2 倍沙土色、獨立硬殼層（半血碎裂隱藏）、石頭大王手臂作雙開合大鉗子
+        const s = 2.2;
+        addPart(SHARED_GEO.beetleBelly, SHARED_MAT.sand, [0, 0.11 * s, 0], null, [0.95 * s, 0.92 * s, 1.05 * s], true);
+        addPart(SHARED_GEO.beetleHead, SHARED_MAT.sand, [0, 0.15 * s, 0.25 * s], null, [s * 0.9, s * 0.9, s * 0.9], true);
+        for (const ex of [-0.16, 0.16]) {
+          addPart(SHARED_GEO.bossEye, SHARED_MAT.gold, [ex, 0.42, 0.56], null, [1.15, 1.15, 1.15]);
+        }
+        for (const side of [-1, 1]) {
+          for (const lz of [-0.26, 0, 0.26]) {
+            addPart(SHARED_GEO.beetleLeg, SHARED_MAT.woodDark, [side * 0.54, 0.11, lz], [0, 0, side * -0.35], [s * 0.85, s * 0.85, s * 0.85]);
+          }
+        }
+        // 獨立硬殼群組（有殼時顯示，血剩一半碎裂時隱藏並噴碎片！）
+        shellGroup = new THREE.Group();
+        addPart(SHARED_GEO.beetleShell, SHARED_MAT.stone, [0, 0.17 * s, 0], null, [1.06 * s, 0.98 * s, 1.14 * s], false, shellGroup);
+        for (const [sx, sy, sz] of [[0, 0.88, 0.04], [-0.26, 0.74, 0.12], [0.26, 0.74, 0.12], [-0.24, 0.72, -0.22], [0.24, 0.72, -0.22]]) {
+          addPart(SHARED_GEO.beetleSpike, SHARED_MAT.sand, [sx, sy, sz], null, [1.5, 1.5, 1.5], false, shellGroup);
+        }
+        root.add(shellGroup);
+
+        // 左右雙大鉗子（石頭大王手臂 + 夾鉗，樞紐設在原點供走路時開合動畫！）
+        leftClawGroup = new THREE.Group();
+        addPart(SHARED_GEO.bossArm, SHARED_MAT.sand, [-0.10, 0, 0.24], [Math.PI / 2, 0, 0.25], [0.95, 1.15, 0.95], false, leftClawGroup);
+        addPart(SHARED_GEO.bossCrystal, SHARED_MAT.stone, [-0.16, 0.02, 0.50], [Math.PI / 2, 0, 0.45], [0.95, 1.0, 0.95], false, leftClawGroup);
+        addPart(SHARED_GEO.bossCrystal, SHARED_MAT.stone, [0.02, 0.02, 0.48], [Math.PI / 2, 0, -0.25], [0.82, 0.9, 0.82], false, leftClawGroup);
+        leftClawGroup.position.set(-0.52, 0.34, 0.20);
+        root.add(leftClawGroup);
+
+        rightClawGroup = new THREE.Group();
+        addPart(SHARED_GEO.bossArm, SHARED_MAT.sand, [0.10, 0, 0.24], [Math.PI / 2, 0, -0.25], [0.95, 1.15, 0.95], false, rightClawGroup);
+        addPart(SHARED_GEO.bossCrystal, SHARED_MAT.stone, [0.16, 0.02, 0.50], [Math.PI / 2, 0, -0.45], [0.95, 1.0, 0.95], false, rightClawGroup);
+        addPart(SHARED_GEO.bossCrystal, SHARED_MAT.stone, [-0.02, 0.02, 0.48], [Math.PI / 2, 0, 0.25], [0.82, 0.9, 0.82], false, rightClawGroup);
+        rightClawGroup.position.set(0.52, 0.34, 0.20);
+        root.add(rightClawGroup);
       }
 
       root.add(bodyGroup);
-      root.userData = { bodyGroup, flashMeshes, type };
+      root.userData = { bodyGroup, shellGroup, leftClawGroup, rightClawGroup, flashMeshes, type };
       return root;
     }
 
     const TMP_BODY_MAT4 = new THREE.Matrix4();
     const TMP_ROOT_MAT4 = new THREE.Matrix4();
-    function syncAllEnemyInstances() {
+    const TMP_CLAW_MAT4 = new THREE.Matrix4();
+    function syncAllEnemyInstances(nowSec = performance.now() / 1000) {
       if (state.headless) return;
       for (const et of ENEMY_TYPES) {
         const pool = enemyInstPools[et];
         if (!pool) continue;
-        for (const im of pool.normalIMs) {
-          for (let i = 0; i < MAX_ENEMIES; i++) im.setMatrixAt(i, ZERO_MATRIX);
-        }
-        for (const im of pool.flashIMs) {
-          for (let i = 0; i < MAX_ENEMIES; i++) im.setMatrixAt(i, ZERO_MATRIX);
+        for (const arr of [pool.normalIMs, pool.flashIMs, pool.shellIMs, pool.leftClawIMs, pool.rightClawIMs]) {
+          if (!arr) continue;
+          for (const im of arr) {
+            for (let i = 0; i < MAX_ENEMIES; i++) im.setMatrixAt(i, ZERO_MATRIX);
+          }
         }
       }
       const usedNormal = {};
       const usedFlash = {};
-      for (const et of ENEMY_TYPES) { usedNormal[et] = 0; usedFlash[et] = 0; }
+      const usedShell = {};
+      const usedClaw = {};
+      for (const et of ENEMY_TYPES) { usedNormal[et] = 0; usedFlash[et] = 0; usedShell[et] = 0; usedClaw[et] = 0; }
 
       let bossWarningEn = null;
       for (const en of state.enemies) {
         if (en.hp <= 0) continue;
-        const et = enemyInstPools[en.type] ? en.type : 'mud';
+        const et = enemyInstPools[en.visualType || en.type] ? (en.visualType || en.type) : 'mud';
         const pool = enemyInstPools[et];
         if (!pool) continue;
         const sc = en.baseScale || 1.0;
@@ -3428,6 +3651,33 @@
         if (sIdx < MAX_ENEMIES) {
           for (const im of pool.normalIMs) im.setMatrixAt(sIdx, TMP_MAT4);
         }
+        // 岩殼雙鉗蟹：未破殼時繪製岩殼層；走路時左右大鉗子開合擺動！
+        if (pool.shellIMs && !en.shellBroken) {
+          const shIdx = usedShell[et]++;
+          if (shIdx < MAX_ENEMIES) {
+            for (const im of pool.shellIMs) im.setMatrixAt(shIdx, TMP_MAT4);
+          }
+        }
+        if (pool.leftClawIMs && pool.rightClawIMs) {
+          const cIdx = usedClaw[et]++;
+          if (cIdx < MAX_ENEMIES) {
+            const snap = Math.sin(nowSec * (en.shellBroken ? 10.5 : 5.4) + en.id) * 0.28;
+            TMP_POS.set(-0.52, 0.34, 0.20);
+            TMP_EULER.set(0, 0.16 + snap, 0);
+            TMP_QUAT.setFromEuler(TMP_EULER);
+            TMP_SCALE.set(1, 1, 1);
+            TMP_CLAW_MAT4.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
+            TMP_BODY_MAT4.multiplyMatrices(TMP_MAT4, TMP_CLAW_MAT4);
+            for (const im of pool.leftClawIMs) im.setMatrixAt(cIdx, TMP_BODY_MAT4);
+
+            TMP_POS.set(0.52, 0.34, 0.20);
+            TMP_EULER.set(0, -0.16 - snap, 0);
+            TMP_QUAT.setFromEuler(TMP_EULER);
+            TMP_CLAW_MAT4.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
+            TMP_BODY_MAT4.multiplyMatrices(TMP_MAT4, TMP_CLAW_MAT4);
+            for (const im of pool.rightClawIMs) im.setMatrixAt(cIdx, TMP_BODY_MAT4);
+          }
+        }
         if (en.flashTimer > 0) {
           const fIdx = usedFlash[et]++;
           if (fIdx < MAX_ENEMIES) {
@@ -3440,8 +3690,10 @@
       for (const et of ENEMY_TYPES) {
         const pool = enemyInstPools[et];
         if (!pool) continue;
-        for (const im of pool.normalIMs) im.instanceMatrix.needsUpdate = true;
-        for (const im of pool.flashIMs) im.instanceMatrix.needsUpdate = true;
+        for (const arr of [pool.normalIMs, pool.flashIMs, pool.shellIMs, pool.leftClawIMs, pool.rightClawIMs]) {
+          if (!arr) continue;
+          for (const im of arr) im.instanceMatrix.needsUpdate = true;
+        }
       }
 
       if (bossSkillRingMesh) {
@@ -3483,9 +3735,10 @@
       return g;
     }
 
-    // 預先建立閃電線與環形特效物件池（戰鬥中零 Geometry / Material 新配置！）
+    // 預先建立閃電線、環形與碎殼飛片特效物件池（戰鬥中零 Geometry / Material 新配置！）
     const FX_LINE_POOL = [];
     const FX_RING_POOL = [];
+    const FX_SHARD_POOL = [];
     function initFxPools() {
       for (let i = 0; i < 16; i++) {
         const arr = new Float32Array(6 * 3);
@@ -3505,6 +3758,37 @@
         mesh.visible = false;
         diorama.add(mesh);
         FX_RING_POOL.push({ mesh, mat, active: false, age: 0, duration: 0.4, maxRadius: 1 });
+      }
+      for (let i = 0; i < 12; i++) {
+        const mesh = new THREE.Mesh(SHARED_GEO.mudNub, i % 2 === 0 ? SHARED_MAT.stone : SHARED_MAT.sand);
+        mesh.visible = false;
+        diorama.add(mesh);
+        FX_SHARD_POOL.push({
+          mesh, active: false, age: 0, duration: 0.72,
+          vx: 0, vy: 0, vz: 0, rx: 0, ry: 0,
+        });
+      }
+    }
+
+    function spawnShardBurst(pos, count = 10) {
+      if (state.headless) return;
+      let used = 0;
+      for (const sh of FX_SHARD_POOL) {
+        if (used >= count) break;
+        const a = (used / count) * Math.PI * 2 + (used % 2) * 0.22;
+        const spd = 1.6 + (used % 3) * 0.45;
+        sh.active = true;
+        sh.age = 0;
+        sh.duration = 0.75;
+        sh.vx = Math.cos(a) * spd;
+        sh.vy = 2.4 + (used % 3) * 0.45;
+        sh.vz = Math.sin(a) * spd;
+        sh.rx = 6 + (used % 4) * 2;
+        sh.ry = 5 + (used % 3) * 2;
+        sh.mesh.position.set(pos.x, pos.y + 0.52, pos.z);
+        sh.mesh.scale.setScalar(1.35);
+        sh.mesh.visible = true;
+        used++;
       }
     }
 
@@ -3532,11 +3816,30 @@
     let pendingGhostMesh = null;
 
     let currentMapId = 'valley';
+    let currentPaths = []; // [{ waypoints, segLens, totalLen }]
     let currentWaypoints = [];
     let currentSegLens = [];
     let currentTotalPathLen = 1;
     let currentPathSet = new Set();
     let currentDecorSet = new Set();
+
+    function buildPathsFromCfg(cfg) {
+      const rawPaths = (Array.isArray(cfg.paths) && cfg.paths.length > 0) ? cfg.paths : [cfg.waypoints];
+      currentPaths = rawPaths.map((wps) => {
+        const vecs = wps.map(([gx, gz]) => gridToWorld(gx, gz, 0.22));
+        const segLens = [];
+        let totalLen = 0;
+        for (let i = 0; i < vecs.length - 1; i++) {
+          const len = vecs[i].distanceTo(vecs[i + 1]);
+          segLens.push(len);
+          totalLen += len;
+        }
+        return { waypoints: vecs, segLens, totalLen: Math.max(0.5, totalLen) };
+      });
+      currentWaypoints = currentPaths[0].waypoints;
+      currentSegLens = currentPaths[0].segLens;
+      currentTotalPathLen = currentPaths[0].totalLen;
+    }
 
     function disposeStaticMap() {
       while (staticMapGroup.children.length) {
@@ -3561,36 +3864,11 @@
         ...cfg.decor.map((d) => `${d.gx},${d.gz}`),
         `${cfg.castleTile[0]},${cfg.castleTile[1]}`,
       ]);
-
-      currentWaypoints = cfg.waypoints.map(([gx, gz]) => gridToWorld(gx, gz, 0.22));
-      currentSegLens = [];
-      currentTotalPathLen = 0;
-      for (let i = 0; i < currentWaypoints.length - 1; i++) {
-        const len = currentWaypoints[i].distanceTo(currentWaypoints[i + 1]);
-        currentSegLens.push(len);
-        currentTotalPathLen += len;
-      }
-
-      // 暫存群組 -> 道路用真實 Kenney 3D 沙土溝槽，草地合併為無縫 #7FB069 整體草坪消除接縫線！
-      const tempStatic = new THREE.Group();
-      const pathLookup = new Map(cfg.pathTiles.map((p) => [`${p.gx},${p.gz}`, p]));
-      const grassCellGeo = new THREE.BoxGeometry(1.002, 0.20, 1.002);
+      buildPathsFromCfg(cfg);
 
       for (let gz = 0; gz < GRID_H; gz++) {
         for (let gx = 0; gx < GRID_W; gx++) {
           const key = `${gx},${gz}`;
-          const pSpec = pathLookup.get(key);
-          if (pSpec) {
-            const tileObj = await loadKenneyRaw(pSpec.model);
-            tileObj.position.copy(gridToWorld(gx, gz, 0));
-            tileObj.rotation.y = pSpec.rot;
-            tempStatic.add(tileObj);
-          } else {
-            const gMesh = new THREE.Mesh(grassCellGeo, SHARED_MAT.grass);
-            gMesh.position.copy(gridToWorld(gx, gz, 0.10));
-            tempStatic.add(gMesh);
-          }
-
           if (!currentPathSet.has(key) && !currentDecorSet.has(key)) {
             const hit = new THREE.Mesh(SHARED_GEO.tileHit, SHARED_MAT.clickHidden);
             hit.rotation.x = -Math.PI / 2;
@@ -3610,27 +3888,8 @@
         }
       }
 
-      for (const dec of cfg.decor) {
-        const m = await loadKenneyRaw(dec.model);
-        m.position.copy(gridToWorld(dec.gx, dec.gz, 0.20));
-        m.scale.setScalar(dec.s);
-        m.rotation.y = dec.rot;
-        tempStatic.add(m);
-      }
-
-      // 城堡地標
-      const keepBase = await loadKenneyRaw('tower-square-build-b.glb');
-      keepBase.scale.setScalar(0.95);
-      keepBase.position.copy(gridToWorld(cfg.castleTile[0], cfg.castleTile[1], 0.20));
-      tempStatic.add(keepBase);
-      const keepRoof = await loadKenneyRaw('tower-square-roof-a.glb');
-      keepRoof.scale.setScalar(0.95);
-      keepRoof.position.copy(gridToWorld(cfg.castleTile[0], cfg.castleTile[1], 1.16));
-      tempStatic.add(keepRoof);
-
-      // 烘焙成少數合併 Mesh並釋放暫時草地幾何！
-      const baked = bakeGroupByMaterial(tempStatic);
-      grassCellGeo.dispose();
+      const tempStatic = new THREE.Group();
+      const baked = await populateMapTempStatic(cfg, tempStatic);
       for (const { mat, geo } of baked) {
         const mesh = new THREE.Mesh(geo, mat);
         mesh.castShadow = false;
@@ -3698,18 +3957,49 @@
       return isPortraitCam ? (gz >= 3 ? 1 : 2) : (gx <= 4 ? 1 : 2);
     }
 
-    function samplePathAtDist(dist) {
-      let rem = Math.max(0, Math.min(currentTotalPathLen, dist));
-      for (let i = 0; i < currentSegLens.length; i++) {
-        if (rem <= currentSegLens[i] || i === currentSegLens.length - 1) {
-          const u = currentSegLens[i] > 0 ? rem / currentSegLens[i] : 0;
-          const pos = new THREE.Vector3().lerpVectors(currentWaypoints[i], currentWaypoints[i + 1], u);
-          const dir = new THREE.Vector3().subVectors(currentWaypoints[i + 1], currentWaypoints[i]).normalize();
+    function samplePathAtDist(dist, pathIdx = 0) {
+      const pObj = currentPaths[pathIdx] || currentPaths[0];
+      const wps = pObj ? pObj.waypoints : currentWaypoints;
+      const lens = pObj ? pObj.segLens : currentSegLens;
+      const tot = pObj ? pObj.totalLen : currentTotalPathLen;
+      let rem = Math.max(0, Math.min(tot, dist));
+      for (let i = 0; i < lens.length; i++) {
+        if (rem <= lens[i] || i === lens.length - 1) {
+          const u = lens[i] > 0 ? rem / lens[i] : 0;
+          const pos = new THREE.Vector3().lerpVectors(wps[i], wps[i + 1], u);
+          const dir = new THREE.Vector3().subVectors(wps[i + 1], wps[i]).normalize();
           return { pos, dir };
         }
-        rem -= currentSegLens[i];
+        rem -= lens[i];
       }
-      return { pos: currentWaypoints[currentWaypoints.length - 1].clone(), dir: new THREE.Vector3(0, 0, 1) };
+      return { pos: wps[wps.length - 1].clone(), dir: new THREE.Vector3(0, 0, 1) };
+    }
+
+    // 找出距離指定世界座標最近的道路位置（供熱氣球掉落小怪落到最近的路上繼續走！）
+    function findNearestPathPoint(worldPos) {
+      let bestPathIdx = 0;
+      let bestDist = 0;
+      let bestSq = Infinity;
+      for (let pi = 0; pi < currentPaths.length; pi++) {
+        const { waypoints, segLens } = currentPaths[pi];
+        let accum = 0;
+        for (let i = 0; i < segLens.length; i++) {
+          const a = waypoints[i], b = waypoints[i + 1];
+          const abx = b.x - a.x, abz = b.z - a.z;
+          const len2 = abx * abx + abz * abz;
+          let t = len2 > 1e-6 ? ((worldPos.x - a.x) * abx + (worldPos.z - a.z) * abz) / len2 : 0;
+          t = Math.max(0, Math.min(1, t));
+          const px = a.x + abx * t, pz = a.z + abz * t;
+          const d2 = (worldPos.x - px) ** 2 + (worldPos.z - pz) ** 2;
+          if (d2 < bestSq) {
+            bestSq = d2;
+            bestPathIdx = pi;
+            bestDist = accum + segLens[i] * t;
+          }
+          accum += segLens[i];
+        }
+      }
+      return { pathIdx: bestPathIdx, dist: bestDist };
     }
 
     // =========================================================================
@@ -3746,6 +4036,7 @@
       towerByKey: new Map(),
       buildingKeys: new Set(), // 建造中鎖定（await 前即鎖定，杜絕連點重複扣款）
       enemies: [],
+      pendingChildSpawns: [], // A6: 分裂／掉落／召喚小怪在滿 60 隻時排入此佇列，有空位立刻在原位出現
       projectiles: [],
       coinsPop: [],
     };
@@ -3789,12 +4080,14 @@
       document.getElementById('hp-overlay').innerHTML = '';
       for (const fx of FX_LINE_POOL) { fx.active = false; fx.line.visible = false; }
       for (const fx of FX_RING_POOL) { fx.active = false; fx.mesh.visible = false; }
+      for (const sh of FX_SHARD_POOL) { sh.active = false; sh.mesh.visible = false; }
 
       state.towers = [];
       state.towerByKey.clear();
       state.buildingKeys.clear();
       towerHitMeshes.length = 0;
       state.enemies = [];
+      state.pendingChildSpawns = [];
       state.projectiles = [];
       state.coinsPop = [];
       clearPendingBuild();
@@ -3812,7 +4105,7 @@
 
       const cfg = MAP_CONFIGS[currentMapId] || MAP_CONFIGS.valley;
       if (!cfg) return;
-      for (const [gx, gz, type] of cfg.demoTowers) {
+      for (const [gx, gz, type] of (cfg.demoTowers || [])) {
         const p = gridToWorld(gx, gz, 0);
         state.towers.push({
           id: nextEntityId++, type, level: 1, gx, gz, wx: p.x, wz: p.z,
@@ -4164,7 +4457,7 @@
         state.coins += earlyBonus + clearBonus;
         if (!state.headless) {
           audio.playSfx('coin', { gain: 0.8 });
-          showToast(`提早叫下一波！獲得 +${earlyBonus} 獎勵金幣`, 1600);
+          showToast(`提早叫下一波！+${earlyBonus} 獎勵、+${clearBonus} 過關金幣`, 1900);
         }
       }
 
@@ -4177,20 +4470,23 @@
 
       const isBossW = isWaveBoss(state.wave);
       state.bossActive = isBossW;
-      if (!state.headless) {
-        if (isBossW) {
+      if (isBossW) {
+        const bDef = (state.mode === 'campaign' && state.currentLevel)
+          ? (BOSS_DEFS[state.currentLevel.bossWave === state.wave ? state.currentLevel.bossId : state.currentLevel.miniBoss?.bossId] || BOSS_DEFS.stoneKing)
+          : BOSS_DEFS.stoneKing;
+        if (!state.headless) {
           audio.switchBgm('boss');
           audio.playSfx('boss', { gain: 0.92 });
-          showToast(`第 ${state.wave} 波 · 石頭大王來襲！`, 2400);
-        } else {
-          audio.switchBgm('main');
-          if (!isEarly) {
-            audio.playSfx('click', { gain: 0.75 });
-            showToast(`第 ${state.wave} 波開始！`, 1400);
-          }
+          showToast(`第 ${state.wave} 波 · ${bDef?.name || '頭目'}來襲！`, 2400);
         }
-        updateHudStats();
+      } else if (!state.headless) {
+        audio.switchBgm('main');
+        if (!isEarly) {
+          audio.playSfx('click', { gain: 0.75 });
+          showToast(`第 ${state.wave} 波開始！`, 1400);
+        }
       }
+      if (!state.headless) updateHudStats();
     }
 
     function showEnemyIntroCard(enemyKey, def) {
@@ -4200,7 +4496,7 @@
       markEnemyIntroduced(enemyKey);
       state.introPaused = true;
       state.paused = true;
-      const visualType = def.boss ? 'boss' : (def.id || enemyKey);
+      const visualType = def.enemyType || (def.boss ? 'boss' : (def.id || enemyKey));
       document.getElementById('intro-enemy-img').src = thumbUrls[`enemy_${visualType}`] || thumbUrls.boss || '';
       document.getElementById('intro-enemy-name').textContent = def.name || enemyKey;
       document.getElementById('intro-enemy-desc').textContent = def.desc || '注意新敵人的行動方式！';
@@ -4213,6 +4509,16 @@
       state.paused = false;
       document.getElementById('enemy-intro-modal').classList.add('hidden');
       if (!state.headless) audio.playSfx('click', { gain: 0.75 });
+    }
+
+    // A6: 分裂／掉落／召喚小怪在滿 60 隻時排入待生成佇列，不丟失！
+    function enqueueOrSpawnChild(type, opts) {
+      const maxOnField = CAMPAIGN_DATA?.curve?.maxEnemiesOnField || 60;
+      if (state.enemies.length < maxOnField) {
+        return spawnEnemy(type, opts);
+      }
+      state.pendingChildSpawns.push({ type, opts });
+      return null;
     }
 
     function spawnEnemy(type, opts = {}) {
@@ -4262,8 +4568,12 @@
         speed = def.speed * (state.mode === 'relaxed' ? 0.86 : 1.0);
       }
 
-      const startDist = Math.max(0, Math.min(currentTotalPathLen - 0.15, opts.dist || 0));
-      const { pos, dir } = samplePathAtDist(startDist);
+      const pathIdx = (opts.pathIdx != null && currentPaths.length > 0)
+        ? (Math.abs(Math.floor(opts.pathIdx)) % currentPaths.length)
+        : 0;
+      const pathLen = currentPaths[pathIdx]?.totalLen || currentTotalPathLen;
+      const startDist = Math.max(0, Math.min(pathLen - 0.15, opts.dist || 0));
+      const { pos, dir } = samplePathAtDist(startDist, pathIdx);
       const mesh = new THREE.Object3D();
       mesh.position.copy(pos);
       mesh.rotation.y = Math.atan2(dir.x, dir.z);
@@ -4276,14 +4586,17 @@
         document.getElementById('hp-overlay').appendChild(hpEl);
       }
 
+      const visualType = isBoss ? (def.enemyType || 'boss') : type;
       // 敵人左右微小偏移（避免重疊成一團）
       const laneOffset = def.boss ? 0 : ((nextEntityId % 5) - 2) * 0.085;
       const en = {
         id: nextEntityId++,
         type: isBoss ? 'boss' : type,
+        visualType,
         bossId: opts.bossId || null,
         name: def.name,
         mesh,
+        pathIdx,
         dist: startDist,
         laneOffset,
         speed,
@@ -4305,7 +4618,7 @@
         slowFactor: 1,
         flashTimer: 0,
         lastFlashAt: 0,
-        // 敵人能力框架（第 1 段啟用前 3 項，其餘保留欄位給後續世界）
+        // 敵人能力框架
         dashOnHit: def.dashOnHit ? { ...def.dashOnHit } : null,
         dashTimer: 0,
         dashCd: 0,
@@ -4313,8 +4626,9 @@
         bossSkill: def.bossSkill ? { ...def.bossSkill } : null,
         bossSkillWindup: 0,
         bossSkillUsed: false,
+        shellBroken: false,
         flatArmor: Number(def.flatArmor || 0),
-        dropOnDeath: def.dropOnDeath || null,
+        dropOnDeath: (!opts.isChild && def.dropOnDeath) ? { ...def.dropOnDeath } : null,
         healAura: def.healAura || null,
         stealth: def.stealth || null,
         stunTower: def.stunTower || null,
@@ -4325,7 +4639,7 @@
 
       // 征戰模式：新敵人首次出現時暫停並彈出介紹卡（每種敵人僅介紹一次）
       if (state.mode === 'campaign' && !state.headless && !opts.isChild) {
-        const introKey = isBoss ? 'boss' : type;
+        const introKey = isBoss ? (def.enemyType === 'rockCrab' ? 'rockCrab' : 'stoneKing') : type;
         showEnemyIntroCard(introKey, def);
       }
       return en;
@@ -4342,8 +4656,14 @@
 
     function damageEnemy(enemy, dmg, nowSec) {
       if (enemy.hp <= 0) return;
-      const finalDmg = enemy.flatArmor > 0 ? Math.max(1, dmg - enemy.flatArmor) : dmg;
+      const hadFlatArmor = enemy.flatArmor > 0;
+      const finalDmg = hadFlatArmor ? Math.max(1, dmg - enemy.flatArmor) : dmg;
       enemy.hp -= finalDmg;
+      // 鐵甲甲蟲／有岩殼頭目：受擊迸出小火花並播石頭撞擊音
+      if (hadFlatArmor && !state.headless && nowSec - enemy.lastFlashAt >= 0.36) {
+        spawnRingEffect(enemy.mesh.position, COLORS.gold, 0.44, 0.16);
+        audio.playSfx('stone', { gain: 0.56, rate: 1.32 + Math.random() * 0.14 });
+      }
       // 疾風鼠：被打中後衝刺（受冷卻控制）
       if (enemy.hp > 0 && enemy.dashOnHit && enemy.dashCd <= 0) {
         enemy.dashTimer = enemy.dashOnHit.dur;
@@ -4362,19 +4682,36 @@
         }
         if (enemy.hpEl) enemy.hpEl.remove();
 
-        // 分裂泥巴：死掉時兩隻小泥巴從原地往前後各彈出 0.2 格（計入 maxEnemiesOnField）
+        // 分裂泥巴：死掉時兩隻小泥巴從原地往前後各彈出 0.2 格（A6: 滿 60 隻排進待生成佇列）
         if (enemy.splitOnDeath) {
           const sp = enemy.splitOnDeath;
           const cnt = sp.count || 2;
           const childHp = Math.max(1, Math.round(enemy.maxHp * (sp.hpPct || 0.3)));
           for (let k = 0; k < cnt; k++) {
             const offset = cnt === 2 ? (k === 0 ? -0.2 : 0.2) : ((k - (cnt - 1) * 0.5) * 0.25);
-            spawnEnemy('mud', {
+            enqueueOrSpawnChild('mud', {
+              pathIdx: enemy.pathIdx,
               dist: enemy.dist + offset,
               overrideHp: childHp,
               overrideSpeed: sp.speed || 1.3,
               overrideReward: sp.reward ?? 2,
               scale: sp.scale || 0.6,
+              isChild: true,
+            });
+          }
+        }
+        // 熱氣球：打爆時落下 3 隻泥巴球到最近道路位置繼續走（A6: 滿 60 隻排進待生成佇列）
+        if (enemy.dropOnDeath) {
+          const dr = enemy.dropOnDeath;
+          const cnt = dr.count || 3;
+          const dropType = dr.type || 'mud';
+          const nearest = findNearestPathPoint(enemy.mesh.position);
+          if (!state.headless) spawnRingEffect(enemy.mesh.position, COLORS.sand, 0.72, 0.32);
+          for (let k = 0; k < cnt; k++) {
+            const offset = (k - (cnt - 1) * 0.5) * 0.22;
+            enqueueOrSpawnChild(dropType, {
+              pathIdx: nearest.pathIdx,
+              dist: nearest.dist + offset,
               isChild: true,
             });
           }
@@ -4602,13 +4939,19 @@
       const simDt = dt * state.speed;
       const maxOnField = CAMPAIGN_DATA?.curve?.maxEnemiesOnField || 60;
 
+      // 0) A6: 優先消化分裂／掉落／召喚的待生成佇列（有空位就在原位出現，絕不丟失！）
+      while (state.pendingChildSpawns.length > 0 && state.enemies.length < maxOnField) {
+        const ch = state.pendingChildSpawns.shift();
+        spawnEnemy(ch.type, ch.opts);
+      }
+
       // 1) 波次生成（場上敵人達 maxEnemiesOnField 時暫停出怪！）
       if (state.waveActive && state.waveQueue.length > 0) {
         if (state.enemies.length < maxOnField) {
           state.spawnTimer -= simDt;
           if (state.spawnTimer <= 0) {
             const next = state.waveQueue.shift();
-            spawnEnemy(next.type, { bossId: next.bossId });
+            spawnEnemy(next.type, { bossId: next.bossId, pathIdx: next.spawn ?? 0 });
             state.spawnTimer = next.delay;
             if (state.waveQueue.length === 0 && !state.headless) updateHudStats();
             if (state.paused) return; // 若觸發新敵人介紹卡立刻暫停本幀
@@ -4629,34 +4972,51 @@
         if (en.dashTimer > 0) en.dashTimer = Math.max(0, en.dashTimer - simDt);
         if (en.flashTimer > 0) en.flashTimer -= dt;
 
-        // 頭目技能：石頭大王血剩一半時先亮 1 秒金色提示環，再跺地叫出 4 隻泥巴球（只觸發一次）
+        // 頭目技能：石頭大王跺地召喚 / 岩殼雙鉗蟹半血破殼加速
         if (en.boss && en.bossSkill) {
-          if (!en.bossSkillUsed && en.hp <= en.maxHp * (en.bossSkill.triggerHpPct ?? 0.5)) {
-            en.bossSkillUsed = true;
-            en.bossSkillWindup = en.bossSkill.windup ?? 1.0;
-            if (!state.headless) showToast(`${en.name} 準備跺地召喚小怪！`, 1400);
-          }
-          if (en.bossSkillWindup > 0) {
-            en.bossSkillWindup -= simDt;
-            if (en.bossSkillWindup <= 0) {
-              en.bossSkillWindup = 0;
+          if (en.bossSkill.kind === 'shellBreak') {
+            if (!en.bossSkillUsed && en.hp <= en.maxHp * (en.bossSkill.triggerHpPct ?? 0.5)) {
+              en.bossSkillUsed = true;
+              en.shellBroken = true;
+              en.flatArmor = 0;
+              en.speed *= (en.bossSkill.speedMul ?? 1.8);
               if (!state.headless) {
+                audio.playSfx('stone', { gain: 0.95, rate: 0.65 });
                 audio.playSfx('boss', { gain: 0.85 });
-                spawnRingEffect(en.mesh.position, COLORS.gold, 1.85, 0.55);
+                spawnShardBurst(en.mesh.position, 10);
+                spawnRingEffect(en.mesh.position, COLORS.sand, 1.8, 0.5);
+                showToast(`${en.name} 的岩殼碎裂，暴走加速！`, 1800);
               }
-              const cnt = en.bossSkill.count || 4;
-              const sType = en.bossSkill.summonType || 'mud';
-              for (let k = 0; k < cnt; k++) {
-                const off = (k - (cnt - 1) * 0.5) * 0.22;
-                spawnEnemy(sType, { dist: en.dist + off, isChild: true });
+            }
+          } else {
+            if (!en.bossSkillUsed && en.hp <= en.maxHp * (en.bossSkill.triggerHpPct ?? 0.5)) {
+              en.bossSkillUsed = true;
+              en.bossSkillWindup = en.bossSkill.windup ?? 1.0;
+              if (!state.headless) showToast(`${en.name} 準備跺地召喚小怪！`, 1400);
+            }
+            if (en.bossSkillWindup > 0) {
+              en.bossSkillWindup -= simDt;
+              if (en.bossSkillWindup <= 0) {
+                en.bossSkillWindup = 0;
+                if (!state.headless) {
+                  audio.playSfx('boss', { gain: 0.85 });
+                  spawnRingEffect(en.mesh.position, COLORS.gold, 1.85, 0.55);
+                }
+                const cnt = en.bossSkill.count || 4;
+                const sType = en.bossSkill.summonType || 'mud';
+                for (let k = 0; k < cnt; k++) {
+                  const off = (k - (cnt - 1) * 0.5) * 0.22;
+                  enqueueOrSpawnChild(sType, { pathIdx: en.pathIdx, dist: en.dist + off, isChild: true });
+                }
               }
             }
           }
         }
 
         const dashMul = (en.dashTimer > 0 && en.dashOnHit) ? en.dashOnHit.mul : 1.0;
+        const pLen = currentPaths[en.pathIdx]?.totalLen || currentTotalPathLen;
         en.dist += en.speed * en.slowFactor * dashMul * simDt;
-        if (en.dist >= currentTotalPathLen) {
+        if (en.dist >= pLen) {
           const loss = Math.min(state.lives, en.livesCost);
           state.lives = Math.max(0, state.lives - en.livesCost);
           const wIdx = Math.max(0, state.wave - 1);
@@ -4669,7 +5029,7 @@
           continue;
         }
 
-        const { pos, dir } = samplePathAtDist(en.dist);
+        const { pos, dir } = samplePathAtDist(en.dist, en.pathIdx);
         const perpX = -dir.z, perpZ = dir.x;
         en.mesh.position.set(pos.x + perpX * en.laneOffset, pos.y, pos.z + perpZ * en.laneOffset);
         en.mesh.rotation.y = Math.atan2(dir.x, dir.z);
@@ -4689,23 +5049,32 @@
           en.bodyOffsetY = hop * (en.dashTimer > 0 ? 0.10 : 0.07);
           en.bodyRotX = en.dashTimer > 0 ? 0.30 : 0.06; // 衝刺時身體往前傾！
           en.bodyScaleZ = en.dashTimer > 0 ? 1.12 : 1.0;
-        } else if (en.type === 'beetle') {
+        } else if (en.type === 'beetle' || en.type === 'ironBeetle') {
           en.bodyOffsetY = hop * 0.04;
           en.bodyRotZ = Math.sin(nowSec * 10 + en.id) * 0.07;
         } else if (en.type === 'plane') {
           en.bodyOffsetY = Math.sin(nowSec * 4.2 + en.id) * 0.08;
           en.bodyRotZ = Math.sin(nowSec * 3.1 + en.id) * 0.16;
+        } else if (en.type === 'balloon') {
+          en.bodyOffsetY = Math.sin(nowSec * 2.6 + en.id) * 0.10;
+          en.bodyRotZ = Math.sin(nowSec * 1.9 + en.id) * 0.06;
         } else if (en.type === 'boss') {
-          en.bodyOffsetY = hop * 0.09;
+          en.bodyOffsetY = hop * (en.visualType === 'rockCrab' ? 0.05 : 0.09);
+          if (en.visualType === 'rockCrab') en.bodyRotZ = Math.sin(nowSec * (en.shellBroken ? 11 : 6) + en.id) * 0.07;
           activeBoss = en;
         }
       }
-      syncAllEnemyInstances();
+      syncAllEnemyInstances(nowSec);
 
       if (!state.headless) {
         const bossBanner = document.getElementById('boss-banner');
         if (activeBoss) {
           bossBanner.classList.remove('hidden');
+          const headSpan = bossBanner.querySelector('.boss-bar-head span');
+          if (headSpan) headSpan.textContent = `${activeBoss.name}來襲`;
+          const thumbImg = document.getElementById('boss-thumb-img');
+          const wantSrc = thumbUrls[`enemy_${activeBoss.visualType}`] || thumbUrls.boss;
+          if (thumbImg && wantSrc && thumbImg.src !== wantSrc) thumbImg.src = wantSrc;
           const pct = Math.max(0, Math.min(100, (activeBoss.hp / activeBoss.maxHp) * 100));
           document.getElementById('boss-hp-fill').style.width = `${pct}%`;
           document.getElementById('boss-hp-num').textContent = `${Math.max(0, Math.ceil(activeBoss.hp))} / ${activeBoss.maxHp}`;
@@ -4714,7 +5083,7 @@
         }
       }
 
-      // 3) 砲塔更新與開火
+      // 3) 砲塔更新與開火（多路線時優先打「離城堡最近」的敵人！）
       for (const t of state.towers) {
         if (t.popScale < 1) t.popScale = Math.min(1, t.popScale + dt * 3.4);
         if (t.type === 'windmill') t.spinAngle -= simDt * (2.2 + t.level * 0.45);
@@ -4722,11 +5091,15 @@
 
         t.cd -= simDt;
         const stats = getTowerStats(t);
-        let best = null, bestDist = -1;
+        let best = null, bestRemain = Infinity;
         for (const en of state.enemies) {
           if (en.hp <= 0) continue;
           const d = Math.hypot(en.mesh.position.x - t.wx, en.mesh.position.z - t.wz);
-          if (d <= stats.range && en.dist > bestDist) { bestDist = en.dist; best = en; }
+          if (d <= stats.range) {
+            const pLen = currentPaths[en.pathIdx]?.totalLen || currentTotalPathLen;
+            const remain = pLen - en.dist;
+            if (remain < bestRemain) { bestRemain = remain; best = en; }
+          }
         }
         if (best) t.aimYaw = Math.atan2(best.mesh.position.x - t.wx, best.mesh.position.z - t.wz);
         if (best && t.cd <= 0) {
@@ -4807,6 +5180,21 @@
           if (u >= 1) { fx.active = false; fx.line.visible = false; }
           else fx.mat.opacity = 1 - u;
         }
+        for (const sh of FX_SHARD_POOL) {
+          if (!sh.active) continue;
+          sh.age += simDt;
+          const u = sh.age / sh.duration;
+          if (u >= 1) { sh.active = false; sh.mesh.visible = false; }
+          else {
+            sh.vy -= 7.2 * simDt;
+            sh.mesh.position.x += sh.vx * simDt;
+            sh.mesh.position.y = Math.max(0.22, sh.mesh.position.y + sh.vy * simDt);
+            sh.mesh.position.z += sh.vz * simDt;
+            sh.mesh.rotation.x += sh.rx * simDt;
+            sh.mesh.rotation.y += sh.ry * simDt;
+            sh.mesh.scale.setScalar(1.35 * (1 - u * 0.65));
+          }
+        }
 
         // 6) 掉金幣動畫
         for (let i = state.coinsPop.length - 1; i >= 0; i--) {
@@ -4822,8 +5210,8 @@
         }
       }
 
-      // 7) 波次過關（獎勵 20 + 3 * wave）
-      if (state.waveActive && state.waveQueue.length === 0 && state.enemies.length === 0) {
+      // 7) 波次過關（獎勵 20 + 3 * wave，須含 pendingChildSpawns 已清零！）
+      if (state.waveActive && state.waveQueue.length === 0 && state.pendingChildSpawns.length === 0 && state.enemies.length === 0) {
         state.waveActive = false;
         const bonus = 20 + 3 * state.wave;
         state.coins += bonus;
@@ -4853,7 +5241,7 @@
           continue;
         }
         projVec.copy(en.mesh.position);
-        projVec.y += en.flying ? 1.05 : 0.68;
+        projVec.y += en.type === 'balloon' ? 1.55 : (en.flying ? 1.05 : 0.68);
         projVec.project(camera);
         const sx = (projVec.x * 0.5 + 0.5) * w;
         const staggerY = (en.id % 3) * 8;
@@ -5016,28 +5404,36 @@
       if (!CAMPAIGN_DATA) return;
       const save = loadSave();
       const totalStars = getCampaignTotalStars(null, save);
-      document.getElementById('wm-total-stars').innerHTML = `${makeStarSvg(true, 16)}<span>${totalStars} / 18</span>`;
+      const totalMaxStars = Math.max(18, getAllCampaignLevels().length * 3);
+      document.getElementById('wm-total-stars').innerHTML = `${makeStarSvg(true, 16)}<span>${totalStars} / ${totalMaxStars}</span>`;
 
       const worldGrid = document.getElementById('world-cards-grid');
       const worlds = CAMPAIGN_DATA.worlds || [];
       worldGrid.innerHTML = worlds.map((w) => {
-        const unlocked = isWorldUnlocked(w.id, save);
+        const hasLevels = Array.isArray(w.levels) && w.levels.length > 0;
+        const unlocked = hasLevels && isWorldUnlocked(w.id, save);
         const active = w.id === state.selectedWorldId;
         const wStars = getCampaignTotalStars(w.id, save);
-        const maxStars = (w.levels && w.levels.length ? w.levels.length : 6) * 3;
+        const maxStars = (hasLevels ? w.levels.length : 6) * 3;
         const thumb = worldThumbUrls[w.id] || '';
-        const metaTxt = unlocked
-          ? `${wStars} / ${maxStars} 星`
-          : (w.levels && w.levels.length ? `通過 ${w.id - 1}-6 解鎖` : '敬請期待');
+        // A3: 沒關卡資料的世界維持鎖住並標示「製作中」
+        const metaTxt = !hasLevels
+          ? '製作中'
+          : (unlocked ? `${wStars} / ${maxStars} 星` : `過 ${w.id - 1}-6 解鎖`);
+        // A7: 世界卡名稱拆成兩行（「第 N 世界」一行、世界名一行）
+        const shortTitle = String(w.name || '').replace(/^第\s*\d+\s*世界[・·\s]*/, '') || w.name;
         return `
           <button class="world-card ${active ? 'active' : ''} ${unlocked ? '' : 'is-locked'}"
-            type="button" data-world="${w.id}" aria-label="第 ${w.id} 世界 ${w.name}">
+            type="button" data-world="${w.id}" aria-label="第 ${w.id} 世界 ${shortTitle}">
             <div class="world-card-thumb-wrap">
               ${thumb ? `<img class="world-card-thumb" src="${thumb}" alt="第 ${w.id} 世界預覽" />` : ''}
               ${unlocked ? '' : `<div class="world-lock-overlay" aria-hidden="true">${ICON_LOCK_LG}</div>`}
             </div>
             <div class="world-card-info">
-              <div class="world-card-name">${w.name}</div>
+              <div class="world-card-name">
+                <span class="world-card-idx">第 ${w.id} 世界</span>
+                <span class="world-card-title">${shortTitle}</span>
+              </div>
               <div class="world-card-meta">
                 <span>${w.subtitle || ''}</span>
                 <span class="num">${metaTxt}</span>
@@ -5050,6 +5446,12 @@
       worldGrid.querySelectorAll('.world-card').forEach((btn) => {
         btn.addEventListener('click', () => {
           const wid = Number(btn.dataset.world);
+          const wObj = worlds.find((x) => x.id === wid);
+          if (!wObj || !Array.isArray(wObj.levels) || wObj.levels.length === 0) {
+            audio.playSfx('click', { gain: 0.6 });
+            showToast(`第 ${wid} 世界製作中，敬請期待！`, 1800);
+            return;
+          }
           if (!isWorldUnlocked(wid, loadSave())) {
             audio.playSfx('click', { gain: 0.6 });
             showToast(`請先通過第 ${wid - 1} 世界第 6 關解鎖！`, 1800);
@@ -5539,17 +5941,10 @@
         ...cfg.decor.map((d) => `${d.gx},${d.gz}`),
         `${cfg.castleTile[0]},${cfg.castleTile[1]}`,
       ]);
-      currentWaypoints = cfg.waypoints.map(([gx, gz]) => gridToWorld(gx, gz, 0.22));
-      currentSegLens = [];
-      currentTotalPathLen = 0;
-      for (let i = 0; i < currentWaypoints.length - 1; i++) {
-        const len = currentWaypoints[i].distanceTo(currentWaypoints[i + 1]);
-        currentSegLens.push(len);
-        currentTotalPathLen += len;
-      }
+      buildPathsFromCfg(cfg);
     }
 
-    function autoPlay({ levelId = '1-1', strategy = 'smart', difficulty = 'campaign' } = {}) {
+    function autoPlay({ levelId = '1-1', strategy = 'smart', difficulty = 'campaign', seedOffset = 0 } = {}) {
       // 保存現有現場狀態，跑完完整還原（零畫面干擾、不污染存檔）
       const snap = {
         screen: state.screen,
@@ -5575,17 +5970,21 @@
         towerByKey: state.towerByKey,
         buildingKeys: state.buildingKeys,
         enemies: state.enemies,
+        pendingChildSpawns: state.pendingChildSpawns,
         projectiles: state.projectiles,
         coinsPop: state.coinsPop,
         currentMapId,
+        currentPaths,
         currentPathSet,
         currentDecorSet,
         currentWaypoints,
         currentSegLens,
         currentTotalPathLen,
+        nextEntityId,
       };
 
       try {
+        nextEntityId = 1;
         const isCamp = (difficulty === 'campaign');
         const lv = isCamp ? (getLevelById(levelId) || getLevelById('1-1')) : null;
         const mapId = isCamp ? lv.mapId : (MAP_CONFIGS[levelId] ? levelId : 'valley');
@@ -5614,15 +6013,19 @@
         state.towerByKey = new Map();
         state.buildingKeys = new Set();
         state.enemies = [];
+        state.pendingChildSpawns = [];
         state.projectiles = [];
         state.coinsPop = [];
 
-        // 預先取樣整條路線（每 0.1 格一點），快速精算各空格在射程內的路線長度
+        // 預先取樣全部路線（支援雙出怪口與交會路，每 0.1 格一點），精算射程內總覆蓋長度
         const pathSamples = [];
         const sampleStep = 0.1;
-        for (let d = 0; d <= currentTotalPathLen; d += sampleStep) {
-          const { pos } = samplePathAtDist(d);
-          pathSamples.push({ x: pos.x, z: pos.z });
+        for (let pi = 0; pi < currentPaths.length; pi++) {
+          const pLen = currentPaths[pi].totalLen;
+          for (let d = 0; d <= pLen; d += sampleStep) {
+            const { pos } = samplePathAtDist(d, pi);
+            pathSamples.push({ x: pos.x, z: pos.z });
+          }
         }
 
         const allBuildTiles = [];
@@ -5673,7 +6076,8 @@
           return { type: 'slingshot', nextPtr: smartPtr + 1 };
         };
 
-        const randRng = mulberry32((((lv?.seed || 1001) ^ 0x5A3C19) + 17) >>> 0);
+        // A2: seedOffset 只替換 random 策略的亂數種子，不更動關卡波次內容！
+        const randRng = mulberry32((((lv?.seed || 1001) ^ 0x5A3C19) + 17 + (Number(seedOffset) || 0) * 7919) >>> 0);
 
         const spendSmart = () => {
           for (let iter = 0; iter < 16; iter++) {
@@ -5812,24 +6216,52 @@
         state.towerByKey = snap.towerByKey;
         state.buildingKeys = snap.buildingKeys;
         state.enemies = snap.enemies;
+        state.pendingChildSpawns = snap.pendingChildSpawns;
         state.projectiles = snap.projectiles;
         state.coinsPop = snap.coinsPop;
         currentMapId = snap.currentMapId;
+        currentPaths = snap.currentPaths;
         currentPathSet = snap.currentPathSet;
         currentDecorSet = snap.currentDecorSet;
         currentWaypoints = snap.currentWaypoints;
         currentSegLens = snap.currentSegLens;
         currentTotalPathLen = snap.currentTotalPathLen;
+        nextEntityId = snap.nextEntityId;
       }
     }
 
-    function autoPlayAll(strategy = 'smart') {
-      const levels = getAllWorld1Levels();
-      return levels.map((lv) => ({
-        levelId: lv.id,
-        name: lv.name,
-        ...autoPlay({ levelId: lv.id, strategy, difficulty: 'campaign' }),
-      }));
+    // A2: autoPlayAll 涵蓋所有已完成世界、每關跑 runs 次（預設 6 次），回傳勝率、平均掉命、平均剩下金幣
+    function autoPlayAll(strategy = 'smart', runs = 6) {
+      const levels = getAllCampaignLevels();
+      const totalRuns = Math.max(1, Math.floor(runs || 6));
+      return levels.map((lv) => {
+        const details = [];
+        let wins = 0;
+        let sumLost = 0;
+        let sumCoins = 0;
+        for (let i = 0; i < totalRuns; i++) {
+          const r = autoPlay({ levelId: lv.id, strategy, difficulty: 'campaign', seedOffset: i });
+          details.push(r);
+          if (r.result === 'win') wins += 1;
+          sumLost += r.livesLostPerWave.reduce((a, b) => a + b, 0);
+          sumCoins += r.coinsEnd;
+        }
+        const first = details[0];
+        return {
+          levelId: lv.id,
+          world: lv.world,
+          name: lv.name,
+          runs: totalRuns,
+          wins,
+          winRate: Number((wins / totalRuns).toFixed(3)),
+          avgLivesLost: Number((sumLost / totalRuns).toFixed(2)),
+          avgCoinsEnd: Math.round(sumCoins / totalRuns),
+          result: wins === totalRuns ? 'win' : (wins === 0 ? 'lose' : `${wins}/${totalRuns}`),
+          livesLostPerWave: first.livesLostPerWave,
+          coinsEnd: first.coinsEnd,
+          details,
+        };
+      });
     }
 
     let lastFrameMs = performance.now();
