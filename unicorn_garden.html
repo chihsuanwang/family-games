@@ -1,0 +1,3682 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>獨角獸花園</title>
+
+  <!-- Only LXGW WenKai TC, single weight (400) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       STRICT COLOR PALETTE (Layer-by-Layer Cut-Paper Garden)
+       ========================================================================= */
+    :root {
+      --paper-cream: #FBF4E6;
+      --sky-day: #CFE6F5;
+      --sky-night: #2C2E5A;
+      --hill-far: #B9D7C8;
+      --meadow: #9CCB8A;
+      --meadow-deep: #5F9A6B;
+      --petal-coral: #F2928A;
+      --lilac: #C7B6E6;
+      --apricot: #F4B183;
+      --plum-ink: #4A3B5C;
+      --glow-gold: #FFE08A;
+
+      --font-main: 'LXGW WenKai TC', serif;
+      --paper-shadow: 4px 4px 8px rgba(74, 59, 92, 0.15);
+      --paper-shadow-press: 1px 2px 3px rgba(74, 59, 92, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--paper-cream);
+      color: var(--plum-ink);
+      font-family: var(--font-main);
+      font-weight: 400;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    /* Proportional 1180x820 Stage Wrapper (letterbox margins filled with --paper-cream) */
+    #viewport-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--paper-cream);
+      overflow: hidden;
+    }
+
+    #stage-shell {
+      position: relative;
+      width: 1180px;
+      height: 820px;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: var(--sky-day);
+      transform-origin: center center;
+    }
+
+    /* Subtle matte cardstock fiber texture overlay over the entire 1180x820 stage */
+    #stage-shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 95;
+      opacity: 0.24;
+      background-image:
+        radial-gradient(rgba(74, 59, 92, 0.05) 0.7px, transparent 0.7px),
+        radial-gradient(rgba(251, 244, 230, 0.45) 0.8px, transparent 0.8px);
+      background-size: 13px 13px, 19px 19px;
+      background-position: 0 0, 6px 8px;
+    }
+
+    .view {
+      position: absolute;
+      inset: 0;
+      width: 1180px;
+      height: 820px;
+      display: none;
+    }
+    .view.active {
+      display: flex;
+    }
+
+    /* =========================================================================
+       THICK CUT-PAPER BUTTONS (No outlines, soft bottom-right shadow, press 3px)
+       ========================================================================= */
+    .paper-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 24px;
+      background: var(--paper-cream);
+      color: var(--plum-ink);
+      box-shadow: var(--paper-shadow);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      touch-action: none;
+      font-family: var(--font-main);
+      font-weight: 400;
+    }
+    .paper-btn:active,
+    .paper-btn.is-pressed {
+      transform: translateY(3px);
+      box-shadow: var(--paper-shadow-press);
+    }
+    .paper-btn.is-active {
+      background: var(--glow-gold);
+      transform: translateY(2px);
+      box-shadow: 2px 2px 5px rgba(74, 59, 92, 0.16);
+    }
+    .paper-btn.lilac { background: var(--lilac); }
+    .paper-btn.meadow { background: var(--meadow); }
+    .paper-btn.hill { background: var(--hill-far); }
+    .paper-btn.apricot { background: var(--apricot); }
+    .paper-btn.coral { background: var(--petal-coral); }
+    .paper-btn.is-muted { opacity: 0.56; }
+    .paper-btn:disabled {
+      opacity: 0.42;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* Layered cut-paper hills shared by Album & Studio */
+    .paper-hills-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .paper-hill-far {
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      bottom: -8%;
+      height: 44%;
+      background: var(--hill-far);
+      border-radius: 52% 48% 0 0 / 36% 42% 0 0;
+      box-shadow: 0 -4px 10px rgba(74, 59, 92, 0.08);
+    }
+    .paper-hill-near {
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      bottom: -14%;
+      height: 30%;
+      background: var(--meadow);
+      border-radius: 44% 56% 0 0 / 48% 32% 0 0;
+      box-shadow: 0 -4px 10px rgba(74, 59, 92, 0.10);
+    }
+
+    /* =========================================================================
+       VIEW 1: INTERACTIVE CUT-PAPER GARDEN (Day <-> Night 3s Smooth Cardstock!)
+       ========================================================================= */
+    #view-garden {
+      background: var(--sky-day);
+      overflow: hidden;
+      display: none;
+    }
+    #view-garden.active {
+      display: block;
+    }
+    .garden-stage {
+      position: relative;
+      width: 1180px;
+      height: 820px;
+      overflow: hidden;
+      touch-action: none;
+      background: var(--sky-day);
+      transition: background-color 3s ease;
+    }
+    .garden-stage.is-night {
+      background: var(--sky-night);
+    }
+
+    /* Daytime cut-paper meadow base image (dims smoothly into moonlit paper in night mode!) */
+    .garden-bg {
+      position: absolute;
+      inset: 0;
+      width: 1180px;
+      height: 820px;
+      object-fit: cover;
+      object-position: center bottom;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      z-index: 1;
+    }
+
+    /* Smooth 3-second Night Cardstock Palette Shift (same cut-paper scene, night tones!) */
+    .garden-night-sky {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 3s ease;
+      background: linear-gradient(
+        180deg,
+        rgba(44, 46, 90, 0.94) 0%,
+        rgba(44, 46, 90, 0.88) 38%,
+        rgba(44, 46, 90, 0.56) 54%,
+        rgba(44, 46, 90, 0.44) 100%
+      );
+    }
+    .garden-stage.is-night .garden-night-sky {
+      opacity: 1;
+    }
+
+    /* Night Sky Cut-Paper Stars (fade in over 3s, slow flicker-safe twinkle!) */
+    #night-stars-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 3s ease;
+    }
+    .garden-stage.is-night #night-stars-layer {
+      opacity: 1;
+    }
+    .sky-star {
+      position: absolute;
+      animation: skyStarTwinkle 2.8s ease-in-out infinite;
+    }
+    @keyframes skyStarTwinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.86); }
+      50%      { opacity: 1;    transform: scale(1.12); }
+    }
+
+    /* Cut-Paper Rainbow (appears for 8s after Cloud Rain, melting softly into hills!) */
+    #garden-rainbow {
+      position: absolute;
+      left: 140px;
+      top: 58px;
+      width: 900px;
+      height: 390px;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.94) translateY(18px);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 98%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 98%);
+      transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #garden-rainbow.is-visible {
+      opacity: 0.92;
+      transform: scale(1) translateY(0);
+    }
+    .garden-stage.is-night #garden-rainbow.is-visible {
+      opacity: 0.72;
+    }
+
+    /* Interactive Fluffy Cut-Paper Cloud (centered in open sky; tap -> sparkle rain -> 8s rainbow!) */
+    .garden-cloud-prop {
+      position: absolute;
+      left: 492px;
+      top: 50px;
+      width: 210px;
+      height: 118px;
+      z-index: 8;
+      cursor: pointer;
+      touch-action: none;
+      transform-origin: center center;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 3s ease;
+    }
+    /* Generous touch target bigger than the cloud graphic! */
+    .garden-cloud-prop::after {
+      content: "";
+      position: absolute;
+      inset: -24px;
+    }
+    .garden-cloud-prop svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .garden-cloud-prop .cloud-puff-back {
+      fill: var(--paper-cream);
+      transition: fill 3s ease;
+    }
+    .garden-cloud-prop .cloud-puff-front {
+      fill: var(--paper-cream);
+      transition: fill 3s ease;
+    }
+    .garden-stage.is-night .garden-cloud-prop {
+      opacity: 0.62;
+    }
+    .garden-stage.is-night .garden-cloud-prop .cloud-puff-back {
+      fill: var(--plum-ink);
+    }
+    .garden-stage.is-night .garden-cloud-prop .cloud-puff-front {
+      fill: var(--lilac);
+    }
+    .garden-cloud-prop.is-raining .cloud-puff-front {
+      fill: var(--sky-day);
+      transition: fill 0.45s ease;
+    }
+    @keyframes cloudBounce {
+      0%   { transform: scale(1) translateY(0); }
+      35%  { transform: scale(1.11, 0.91) translateY(5px); }
+      70%  { transform: scale(0.96, 1.06) translateY(-4px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .garden-cloud-prop.is-bouncing {
+      animation: cloudBounce 0.55s ease;
+    }
+
+    /* Raindrop shower container */
+    #garden-rain-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .rain-drop {
+      position: absolute;
+      width: 9px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--glow-gold);
+      opacity: 0.9;
+      animation: rainFall 0.85s linear forwards;
+    }
+    .rain-drop.alt {
+      background: var(--sky-day);
+    }
+    .rain-drop.cream {
+      background: var(--paper-cream);
+    }
+    @keyframes rainFall {
+      0%   { transform: translate3d(0, 0, 0) rotate(12deg) scale(0.75); opacity: 0; }
+      15%  { opacity: 0.95; }
+      85%  { opacity: 0.85; }
+      100% { transform: translate3d(-46px, 470px, 0) rotate(12deg) scale(1); opacity: 0; }
+    }
+
+    /* Interactive Top-Right Sun <-> Moon Toggle (3s smooth Day <-> Night!) */
+    .garden-celestial-prop {
+      position: absolute;
+      right: 30px;
+      top: 22px;
+      width: 112px;
+      height: 112px;
+      z-index: 38;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .garden-celestial-prop::after {
+      content: "";
+      position: absolute;
+      inset: -18px;
+    }
+    .celestial-sun,
+    .celestial-moon {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      transition: opacity 2.6s ease, transform 2.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .celestial-sun {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+    .celestial-moon {
+      opacity: 0;
+      transform: rotate(-35deg) scale(0.68);
+    }
+    .garden-stage.is-night .celestial-sun {
+      opacity: 0;
+      transform: rotate(45deg) scale(0.65);
+    }
+    .garden-stage.is-night .celestial-moon {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    /* Interactive Layered Cut-Paper Apple Tree (mid-right hill, cleanly above Easel!) */
+    .garden-tree-prop {
+      position: absolute;
+      left: 822px;
+      top: 210px;
+      width: 266px;
+      height: 368px;
+      z-index: 12;
+      cursor: pointer;
+      touch-action: none;
+      transform-origin: 50% 92%;
+    }
+    .garden-tree-prop::after {
+      content: "";
+      position: absolute;
+      inset: -20px;
+    }
+    .garden-tree-prop svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .garden-tree-prop .tree-trunk { fill: var(--apricot); transition: fill 3s ease; }
+    .garden-tree-prop .tree-bark  { fill: var(--plum-ink); opacity: 0.24; transition: opacity 3s ease; }
+    .garden-tree-prop .tree-leaf-back  { fill: var(--meadow-deep); transition: fill 3s ease; }
+    .garden-tree-prop .tree-leaf-mid   { fill: var(--meadow); transition: fill 3s ease; }
+    .garden-tree-prop .tree-leaf-front { fill: var(--hill-far); transition: fill 3s ease; }
+    .garden-tree-prop .tree-apple      { fill: var(--petal-coral); transition: fill 3s ease; }
+
+    .garden-stage.is-night .garden-tree-prop .tree-trunk      { fill: var(--plum-ink); }
+    .garden-stage.is-night .garden-tree-prop .tree-leaf-back  { fill: var(--sky-night); }
+    .garden-stage.is-night .garden-tree-prop .tree-leaf-mid   { fill: var(--meadow-deep); }
+    .garden-stage.is-night .garden-tree-prop .tree-leaf-front { fill: var(--meadow); opacity: 0.26; }
+    .garden-stage.is-night .garden-tree-prop .tree-apple      { fill: var(--apricot); }
+
+    @keyframes treeShake {
+      0%   { transform: rotate(0deg) scale(1); }
+      20%  { transform: rotate(-3.5deg) scale(1.02, 0.98); }
+      45%  { transform: rotate(3.2deg) scale(0.99, 1.02); }
+      70%  { transform: rotate(-2deg) scale(1.01, 0.99); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .garden-tree-prop.is-shaking {
+      animation: treeShake 0.55s ease;
+    }
+
+    /* Dropped Apples on Grass (max 2 simultaneously!) */
+    #garden-apples-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+    }
+    .garden-apple {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      transform-origin: center center;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .garden-apple svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Three Interactive Cut-Paper Flower Bushes */
+    .garden-flower-bush {
+      position: absolute;
+      width: 138px;
+      height: 110px;
+      z-index: 14;
+      cursor: pointer;
+      touch-action: none;
+      transform-origin: center bottom;
+    }
+    .garden-flower-bush::after {
+      content: "";
+      position: absolute;
+      inset: -24px;
+    }
+    .garden-flower-bush svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .bush-leaf-back  { fill: var(--meadow-deep); transition: fill 3s ease; }
+    .bush-leaf-front { fill: var(--meadow); transition: fill 3s ease; }
+    .garden-stage.is-night .bush-leaf-back  { fill: var(--sky-night); }
+    .garden-stage.is-night .bush-leaf-front { fill: var(--meadow-deep); }
+
+    .flower-bloom {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0.54);
+      transition: transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .garden-flower-bush.is-bloomed .flower-bloom {
+      transform: scale(1.12);
+    }
+    @keyframes bushPop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.12, 0.90); }
+      75%  { transform: scale(0.96, 1.06); }
+      100% { transform: scale(1); }
+    }
+    .garden-flower-bush.is-popping {
+      animation: bushPop 0.45s ease;
+    }
+
+    /* Floating Cut-Paper Flower Petals */
+    .garden-petal {
+      position: absolute;
+      z-index: 36;
+      pointer-events: none;
+      animation: petalFloat 1.55s ease-out forwards;
+    }
+    @keyframes petalFloat {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); }
+      20%  { opacity: 0.96; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.05) rotate(var(--rot)); }
+    }
+
+    /* Night Fireflies Layer (pure GPU transform, zero SVG filters!) */
+    #night-fireflies-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 34;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 3s ease;
+    }
+    .garden-stage.is-night #night-fireflies-layer {
+      opacity: 1;
+    }
+    .firefly-dot {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFE08A 0%, rgba(255, 224, 138, 0.55) 42%, rgba(255, 224, 138, 0) 72%);
+      will-change: transform, opacity;
+    }
+
+    /* Top-left independent Music & SFX switches (>= 60px) */
+    .garden-audio-bar {
+      position: absolute;
+      top: 20px;
+      left: 22px;
+      z-index: 42;
+      display: flex;
+      gap: 14px;
+    }
+    .audio-toggle-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+    }
+
+    /* Bottom-right Cut-Paper Easel button (>= 96px!) */
+    .easel-btn {
+      position: absolute;
+      right: 26px;
+      bottom: 24px;
+      z-index: 42;
+      width: 116px;
+      height: 116px;
+      border-radius: 32px;
+      background: var(--paper-cream);
+      box-shadow: 5px 6px 12px rgba(74, 59, 92, 0.18);
+      animation: easelGentleBreath 3.2s ease-in-out infinite;
+    }
+    .easel-btn:active {
+      animation: none;
+      transform: translateY(3px);
+      box-shadow: var(--paper-shadow-press);
+    }
+    @keyframes easelGentleBreath {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.035); }
+    }
+
+    /* Garden Actor Layer (holds up to 10 animated colored characters!) */
+    #garden-actors-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .garden-actor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: center bottom;
+      pointer-events: auto;
+      cursor: pointer;
+      will-change: transform, opacity;
+    }
+    .garden-actor-inner {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      will-change: transform;
+    }
+    .garden-actor-inner svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .garden-actor-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 4%;
+      transform: translateX(-50%);
+      width: 64%;
+      height: 14%;
+      border-radius: 50%;
+      background: rgba(74, 59, 92, 0.16);
+      pointer-events: none;
+      will-change: transform;
+    }
+    /* Generous hit zone bigger than character visual! */
+    .garden-actor::after {
+      content: "";
+      position: absolute;
+      inset: -18px;
+    }
+
+    /* Night Glow on Unicorn Horns & Starlight Glitter (pure SVG path opacity — ZERO per-frame filters!) */
+    .night-horn-glow,
+    .night-glitter-glow {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 3s ease;
+    }
+    @keyframes nightGlowBreath {
+      0%, 100% { opacity: 0.44; }
+      50%      { opacity: 0.78; }
+    }
+    .garden-stage.is-night .night-horn-glow {
+      opacity: 0.65;
+      animation: nightGlowBreath 2.6s ease-in-out infinite;
+    }
+    .garden-stage.is-night .night-glitter-glow {
+      opacity: 0.52;
+      animation: nightGlowBreath 2.8s ease-in-out infinite;
+    }
+
+    /* Garden Celebratory Stars & Sparkles */
+    .garden-star-pop {
+      position: absolute;
+      z-index: 38;
+      pointer-events: none;
+      animation: starFloatUp 1.05s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+    }
+    @keyframes starFloatUp {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-18deg); }
+      24%  { opacity: 1; transform: translate(calc(-50% + var(--dx) * 0.35), calc(-50% + var(--dy) * 0.35)) scale(1.15) rotate(8deg); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.6) rotate(26deg); }
+    }
+
+    /* =========================================================================
+       VIEW 2: COLORING BOOK ALBUM (Left 360x480 Unicorn + Right 5x 220x220 Cards)
+       ========================================================================= */
+    #view-album {
+      background: var(--sky-day);
+      overflow: hidden;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+    }
+    .album-home-btn {
+      position: absolute;
+      top: 22px;
+      left: 24px;
+      z-index: 20;
+      width: 88px;
+      height: 88px;
+      border-radius: 26px;
+    }
+    .album-shelf {
+      position: relative;
+      z-index: 10;
+      width: 1076px;
+      height: 492px;
+      margin-top: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 30px;
+    }
+    .album-card {
+      position: relative;
+      border: none;
+      background: var(--paper-cream);
+      border-radius: 30px;
+      box-shadow: var(--paper-shadow);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      touch-action: none;
+    }
+    .album-card:active {
+      transform: translateY(3px);
+      box-shadow: var(--paper-shadow-press);
+    }
+    .album-card svg.card-preview-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .album-card-featured {
+      width: 360px;
+      height: 480px;
+      flex-shrink: 0;
+      padding: 26px;
+    }
+    .album-grid-right {
+      width: 686px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      align-items: center;
+    }
+    .album-row {
+      display: flex;
+      gap: 13px;
+      justify-content: center;
+    }
+    .album-card-small {
+      width: 220px;
+      height: 220px;
+      flex-shrink: 0;
+      padding: 18px;
+    }
+    .album-card::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 66px;
+      height: 20px;
+      border-radius: 4px;
+      background: var(--lilac);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+    .album-card-featured::before {
+      width: 96px;
+      background: var(--apricot);
+    }
+    .album-star-badge {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      width: 44px;
+      height: 44px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      filter: drop-shadow(2px 3px 3px rgba(74, 59, 92, 0.16));
+    }
+    .album-card.is-colored .album-star-badge {
+      display: flex;
+    }
+
+    /* =========================================================================
+       VIEW 3: COMPLETE COLORING STUDIO (Exact 1180x820 Stage!)
+       ========================================================================= */
+    #view-studio {
+      background: var(--sky-day);
+      padding: 14px 12px;
+      gap: 12px;
+      align-items: stretch;
+      overflow: hidden;
+    }
+    .studio-left-rail {
+      position: relative;
+      z-index: 5;
+      width: 112px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+    }
+    .rail-house-btn { width: 92px; height: 92px; border-radius: 26px; }
+    .rail-reset-btn { width: 92px; height: 92px; border-radius: 50%; background: var(--petal-coral); overflow: visible; }
+    .rail-undo-btn  { width: 96px; height: 96px; border-radius: 28px; }
+    .reset-ring {
+      position: absolute;
+      inset: -6px;
+      width: calc(100% + 12px);
+      height: calc(100% + 12px);
+      pointer-events: none;
+      transform: rotate(-90deg);
+    }
+    .reset-ring circle {
+      fill: none;
+      stroke: var(--glow-gold);
+      stroke-width: 6.5;
+      stroke-linecap: round;
+      stroke-dasharray: 314;
+      stroke-dashoffset: 314;
+    }
+
+    .studio-paper-wrap {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .paper-sheet {
+      position: relative;
+      width: 742px;
+      height: 774px;
+      background: var(--paper-cream);
+      border-radius: 26px;
+      box-shadow: var(--paper-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 26px;
+      overflow: visible;
+      touch-action: none;
+    }
+    .paper-tape {
+      position: absolute;
+      width: 74px;
+      height: 24px;
+      border-radius: 4px;
+      opacity: 0.78;
+      pointer-events: none;
+      z-index: 8;
+      box-shadow: 1px 2px 3px rgba(74, 59, 92, 0.10);
+    }
+    .tape-tl { top: 6px;    left: -14px;  transform: rotate(-38deg); background: var(--apricot); }
+    .tape-tr { top: 6px;    right: -14px; transform: rotate(38deg);  background: var(--lilac); }
+    .tape-bl { bottom: 6px; left: -14px;  transform: rotate(38deg);  background: var(--hill-far); }
+    .tape-br { bottom: 6px; right: -14px; transform: rotate(-38deg); background: var(--glow-gold); }
+
+    .char-canvas-host {
+      position: relative;
+      width: 690px;
+      height: 722px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .char-canvas-host svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      touch-action: none;
+    }
+    .char-canvas-host svg [data-region] {
+      cursor: pointer;
+    }
+
+    .fill-sparkle-fx {
+      position: absolute;
+      z-index: 20;
+      width: 112px;
+      height: 112px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: fillRingPop 0.52s ease-out forwards;
+    }
+    @keyframes fillRingPop {
+      0%   { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
+      70%  { transform: translate(-50%, -50%) scale(1.12); opacity: 0.78; }
+      100% { transform: translate(-50%, -50%) scale(1.42); opacity: 0; }
+    }
+
+    .wand-paper-sparkle {
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+      animation: wandPaperFlash 0.65s ease-out forwards;
+    }
+    @keyframes wandPaperFlash {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(0deg); }
+      35%  { opacity: 1; transform: translate(-50%, -50%) scale(1.25) rotate(22deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(50deg); }
+    }
+
+    .studio-right-box {
+      position: relative;
+      z-index: 5;
+      width: 288px;
+      flex-shrink: 0;
+      background: var(--paper-cream);
+      border-radius: 30px;
+      box-shadow: var(--paper-shadow);
+      padding: 14px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .studio-tools-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .studio-tool-btn {
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      background: var(--paper-cream);
+      box-shadow: 3px 3px 6px rgba(74, 59, 92, 0.14);
+    }
+    .crayon-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 84px);
+      grid-template-rows: repeat(5, 86px);
+      gap: 8px;
+      justify-content: center;
+      align-content: center;
+    }
+    .crayon-btn {
+      width: 84px;
+      height: 86px;
+      border-radius: 20px;
+      background: var(--paper-cream);
+      box-shadow: 3px 3px 6px rgba(74, 59, 92, 0.14);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .crayon-btn.is-selected {
+      background: var(--glow-gold);
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 4px 6px 10px rgba(74, 59, 92, 0.20);
+    }
+    .crayon-btn:active {
+      transform: translateY(3px);
+      box-shadow: var(--paper-shadow-press);
+    }
+    .wand-btn {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: var(--apricot);
+      box-shadow: 4px 6px 12px rgba(74, 59, 92, 0.20);
+      animation: wandGlowBreath 2.6s ease-in-out infinite;
+    }
+    .wand-btn:active {
+      animation: none;
+      transform: translateY(3px) scale(0.96);
+      box-shadow: var(--paper-shadow-press);
+    }
+    @keyframes wandGlowBreath {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.045); }
+    }
+
+    /* Slow gentle twinkle for starlight glitter (<= 0.9 Hz, flicker-safe!) */
+    @keyframes starGlint {
+      0%, 100% { opacity: 0.38; transform: scale(0.85); }
+      50%      { opacity: 1;    transform: scale(1.18); }
+    }
+    .glitter-star {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: starGlint 1.8s ease-in-out infinite;
+    }
+
+    /* Leave Studio Confirm Modal (Pure Icons ✓ / ✕) */
+    .confirm-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 70;
+      background: rgba(74, 59, 92, 0.28);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .confirm-backdrop.is-open { display: flex; }
+    .confirm-card {
+      width: 390px;
+      padding: 34px 30px;
+      border-radius: 36px;
+      background: var(--paper-cream);
+      box-shadow: 6px 8px 16px rgba(74, 59, 92, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+    .confirm-actions {
+      display: flex;
+      gap: 38px;
+      align-items: center;
+      justify-content: center;
+    }
+    .confirm-icon-btn { width: 112px; height: 112px; border-radius: 32px; }
+
+    #fly-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .fly-actor-clone {
+      position: absolute;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+    .fly-actor-clone svg { width: 100%; height: 100%; overflow: visible; }
+
+    /* Portrait Orientation Overlay (Zero Text!) */
+    #portrait-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--paper-cream);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+    .rotate-card {
+      width: min(82vw, 380px);
+      aspect-ratio: 1 / 1;
+      border-radius: 42px;
+      background: var(--sky-day);
+      box-shadow: var(--paper-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    @keyframes gentleRotateHint {
+      0%, 15%  { transform: rotate(0deg); }
+      45%, 65% { transform: rotate(-90deg); }
+      90%, 100% { transform: rotate(0deg); }
+    }
+    .rotate-tablet-anim {
+      transform-origin: 120px 120px;
+      animation: gentleRotateHint 3.2s ease-in-out infinite;
+    }
+    @media (orientation: portrait) {
+      #portrait-overlay { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport-wrap">
+    <div id="stage-shell">
+
+      <!-- =====================================================================
+           VIEW 1: INTERACTIVE CUT-PAPER GARDEN HOME
+           ===================================================================== -->
+      <section id="view-garden" class="view active" aria-label="獨角獸花園">
+        <div id="garden-stage" class="garden-stage">
+          <img class="garden-bg" src="assets/unicorn_garden/bg_garden_day.webp" alt="剪紙花園背景" draggable="false" />
+          <div class="garden-night-sky" aria-hidden="true"></div>
+          <div id="night-stars-layer" aria-hidden="true"></div>
+
+          <!-- Cut-Paper Rainbow (appears 8s after Cloud Rain!) -->
+          <svg id="garden-rainbow" viewBox="0 0 900 390" fill="none" aria-hidden="true">
+            <path d="M 60 390 A 390 360 0 0 1 840 390" stroke="#F2928A" stroke-width="26" stroke-linecap="round"/>
+            <path d="M 86 390 A 364 334 0 0 1 814 390" stroke="#F4B183" stroke-width="26" stroke-linecap="round"/>
+            <path d="M 112 390 A 338 308 0 0 1 788 390" stroke="#FFE08A" stroke-width="26" stroke-linecap="round"/>
+            <path d="M 138 390 A 312 282 0 0 1 762 390" stroke="#9CCB8A" stroke-width="26" stroke-linecap="round"/>
+            <path d="M 164 390 A 286 256 0 0 1 736 390" stroke="#CFE6F5" stroke-width="26" stroke-linecap="round"/>
+            <path d="M 190 390 A 260 230 0 0 1 710 390" stroke="#C7B6E6" stroke-width="26" stroke-linecap="round"/>
+          </svg>
+
+          <!-- Interactive Fluffy Cloud (tap -> sparkle rain -> 8s rainbow!) -->
+          <div id="prop-cloud" class="garden-cloud-prop" role="button" aria-label="點雲朵下雨出彩虹">
+            <svg viewBox="0 0 220 120" fill="none">
+              <g style="filter: drop-shadow(4px 4px 8px rgba(74,59,92,0.15));">
+                <path class="cloud-puff-back" d="M 48 92 C 26 92, 16 74, 28 58 C 28 38, 48 26, 68 32 C 80 12, 114 8, 134 24 C 154 18, 180 30, 182 52 C 202 58, 202 88, 178 92 Z"/>
+                <path class="cloud-puff-front" d="M 60 98 C 42 98, 34 84, 44 72 C 48 56, 66 48, 82 54 C 94 38, 122 38, 136 52 C 154 48, 172 60, 170 76 C 184 82, 180 98, 162 98 Z" opacity="0.92"/>
+              </g>
+            </svg>
+          </div>
+          <div id="garden-rain-layer" aria-hidden="true"></div>
+
+          <!-- Interactive Top-Right Sun <-> Moon (3s smooth Day <-> Night!) -->
+          <div id="prop-celestial" class="garden-celestial-prop" role="button" aria-label="切換白天與夜晚">
+            <svg class="celestial-sun" viewBox="0 0 120 120" fill="none">
+              <g style="filter: drop-shadow(4px 4px 8px rgba(74,59,92,0.15));">
+                <polygon points="60,4 68,22 86,11 84,30 105,28 94,45 114,52 96,63 111,78 91,79 98,98 79,90 77,111 63,97 53,115 47,96 30,108 34,88 14,91 25,74 6,68 23,57 9,42 29,41 22,22 41,30 43,9 57,23" fill="#FFE08A"/>
+                <circle cx="60" cy="60" r="32" fill="#FFE08A"/>
+                <circle cx="56" cy="56" r="24" fill="#F4B183" opacity="0.32"/>
+              </g>
+            </svg>
+            <svg class="celestial-moon" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="52" fill="#FFE08A" opacity="0.18"/>
+              <g style="filter: drop-shadow(4px 4px 8px rgba(44,46,90,0.28));">
+                <path d="M 74 20 C 48 22, 30 44, 34 70 C 38 92, 60 106, 84 98 C 66 96, 54 80, 56 60 C 58 42, 64 28, 74 20 Z" fill="#FFE08A"/>
+                <polygon points="88,30 91,37 98,38 92.5,42.5 94,49.5 88,45.8 82,49.5 83.5,42.5 78,38 85,37" fill="#FFE08A"/>
+                <circle cx="96" cy="64" r="3.5" fill="#FBF4E6" opacity="0.9"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Interactive Layered Cut-Paper Apple Tree (tap -> drop apple, max 2!) -->
+          <div id="prop-apple-tree" class="garden-tree-prop" role="button" aria-label="點蘋果樹掉蘋果">
+            <svg viewBox="0 0 266 368" fill="none">
+              <g style="filter: drop-shadow(4px 4px 8px rgba(74,59,92,0.16));">
+                <!-- Soft ground shadow -->
+                <ellipse cx="134" cy="350" rx="74" ry="14" fill="rgba(74,59,92,0.14)"/>
+                <!-- Trunk & branches -->
+                <path class="tree-trunk" d="M 114 218 C 116 266, 108 318, 96 348 L 172 348 C 160 318, 152 266, 154 218 Z"/>
+                <path class="tree-bark" d="M 122 228 C 122 268, 118 308, 112 346 L 132 346 C 134 308, 134 268, 134 228 Z"/>
+                <path class="tree-trunk" d="M 126 244 L 84 198 L 96 188 L 134 224 Z"/>
+                <path class="tree-trunk" d="M 142 238 L 188 194 L 176 184 L 134 220 Z"/>
+                <!-- Back foliage layer -->
+                <circle class="tree-leaf-back" cx="84"  cy="152" r="64"/>
+                <circle class="tree-leaf-back" cx="186" cy="156" r="62"/>
+                <circle class="tree-leaf-back" cx="136" cy="96"  r="72"/>
+                <!-- Middle foliage layer -->
+                <circle class="tree-leaf-mid" cx="102" cy="144" r="56"/>
+                <circle class="tree-leaf-mid" cx="168" cy="146" r="54"/>
+                <circle class="tree-leaf-mid" cx="134" cy="106" r="58"/>
+                <!-- Top-left sunlit highlight puff -->
+                <circle class="tree-leaf-front" cx="108" cy="96" r="36" opacity="0.65"/>
+                <circle class="tree-leaf-front" cx="166" cy="128" r="28" opacity="0.45"/>
+                <!-- Plump cut-paper apples nestled in tree -->
+                <g class="tree-apple-item">
+                  <circle class="tree-apple" cx="84" cy="154" r="15"/>
+                  <ellipse cx="90" cy="138" rx="6" ry="3.5" transform="rotate(-24 90 138)" fill="#5F9A6B"/>
+                </g>
+                <g class="tree-apple-item">
+                  <circle class="tree-apple" cx="144" cy="116" r="16"/>
+                  <ellipse cx="151" cy="99" rx="6" ry="3.5" transform="rotate(-20 151 99)" fill="#5F9A6B"/>
+                </g>
+                <g class="tree-apple-item">
+                  <circle class="tree-apple" cx="184" cy="162" r="15"/>
+                  <ellipse cx="190" cy="146" rx="6" ry="3.5" transform="rotate(-22 190 146)" fill="#5F9A6B"/>
+                </g>
+                <g class="tree-apple-item">
+                  <circle class="tree-apple" cx="122" cy="176" r="14"/>
+                  <ellipse cx="128" cy="161" rx="5.5" ry="3.2" transform="rotate(-18 128 161)" fill="#5F9A6B"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Three Interactive Cut-Paper Flower Bushes (tap -> pop bloom + petals + call butterfly!) -->
+          <div id="prop-flower-0" class="garden-flower-bush" data-bush="0" style="left: 72px; top: 534px;" role="button" aria-label="點花叢開花">
+            <svg viewBox="0 0 140 112" fill="none">
+              <g style="filter: drop-shadow(4px 4px 8px rgba(74,59,92,0.15));">
+                <path class="bush-leaf-back" d="M 16 96 C 12 66, 36 46, 56 58 C 66 36, 98 38, 104 60 C 122 52, 134 72, 126 96 Z"/>
+                <path class="bush-leaf-front" d="M 28 100 C 26 78, 46 64, 62 72 C 74 54, 100 58, 104 76 C 118 72, 124 86, 118 100 Z"/>
+                <g class="flower-bloom">
+                  <circle cx="42" cy="64" r="10" fill="#F2928A"/><circle cx="52" cy="54" r="10" fill="#F2928A"/><circle cx="62" cy="64" r="10" fill="#F2928A"/><circle cx="52" cy="74" r="10" fill="#F2928A"/><circle cx="52" cy="64" r="7" fill="#FFE08A"/>
+                </g>
+                <g class="flower-bloom">
+                  <circle cx="88" cy="54" r="9" fill="#C7B6E6"/><circle cx="98" cy="46" r="9" fill="#C7B6E6"/><circle cx="106" cy="54" r="9" fill="#C7B6E6"/><circle cx="98" cy="62" r="9" fill="#C7B6E6"/><circle cx="97" cy="54" r="6" fill="#FFE08A"/>
+                </g>
+                <g class="flower-bloom">
+                  <circle cx="78" cy="80" r="8" fill="#F4B183"/><circle cx="86" cy="74" r="8" fill="#F4B183"/><circle cx="94" cy="80" r="8" fill="#F4B183"/><circle cx="86" cy="88" r="8" fill="#F4B183"/><circle cx="86" cy="80" r="5.5" fill="#FBF4E6"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div id="prop-flower-1" class="garden-flower-bush" data-bush="1" style="left: 356px; top: 458px;" role="button" aria-label="點花叢開花">
+            <svg viewBox="0 0 140 112" fill="none">
+              <g style="filter: drop-shadow(4px 4px 8px rgba(74,59,92,0.15));">
+                <path class="bush-leaf-back" d="M 18 96 C 14 68, 38 48, 58 60 C 68 38, 98 40, 104 60 C 122 54, 134 74, 124 96 Z"/>
+                <path class="bush-leaf-front" d="M 30 100 C 28 78, 48 66, 64 74 C 76 56, 100 60, 104 78 C 118 74, 122 86, 116 100 Z"/>
+                <g class="flower-bloom">
+                  <circle cx="46" cy="60" r="9.5" fill="#C7B6E6"/><circle cx="56" cy="50" r="9.5" fill="#C7B6E6"/><circle cx="66" cy="60" r="9.5" fill="#C7B6E6"/><circle cx="56" cy="70" r="9.5" fill="#C7B6E6"/><circle cx="56" cy="60" r="6.5" fill="#FFE08A"/>
+                </g>
+                <g class="flower-bloom">
+                  <circle cx="86" cy="58" r="9" fill="#FFE08A"/><circle cx="96" cy="50" r="9" fill="#FFE08A"/><circle cx="104" cy="58" r="9" fill="#FFE08A"/><circle cx="96" cy="66" r="9" fill="#FFE08A"/><circle cx="95" cy="58" r="6" fill="#F2928A"/>
+                </g>
+                <g class="flower-bloom">
+                  <circle cx="72" cy="80" r="8" fill="#F2928A"/><circle cx="80" cy="74" r="8" fill="#F2928A"/><circle cx="88" cy="80" r="8" fill="#F2928A"/><circle cx="80" cy="88" r="8" fill="#F2928A"/><circle cx="80" cy="80" r="5" fill="#FBF4E6"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div id="prop-flower-2" class="garden-flower-bush" data-bush="2" style="left: 1004px; top: 534px;" role="button" aria-label="點花叢開花">
+            <svg viewBox="0 0 140 112" fill="none">
+              <g style="filter: drop-shadow(4px 4px 8px rgba(74,59,92,0.15));">
+                <path class="bush-leaf-back" d="M 16 96 C 12 66, 36 46, 56 58 C 66 36, 98 38, 104 60 C 122 52, 134 72, 126 96 Z"/>
+                <path class="bush-leaf-front" d="M 28 100 C 26 78, 46 64, 62 72 C 74 54, 100 58, 104 76 C 118 72, 124 86, 118 100 Z"/>
+                <g class="flower-bloom">
+                  <circle cx="44" cy="62" r="9.5" fill="#F4B183"/><circle cx="54" cy="52" r="9.5" fill="#F4B183"/><circle cx="64" cy="62" r="9.5" fill="#F4B183"/><circle cx="54" cy="72" r="9.5" fill="#F4B183"/><circle cx="54" cy="62" r="6.5" fill="#FBF4E6"/>
+                </g>
+                <g class="flower-bloom">
+                  <circle cx="86" cy="54" r="9.5" fill="#F2928A"/><circle cx="96" cy="44" r="9.5" fill="#F2928A"/><circle cx="106" cy="54" r="9.5" fill="#F2928A"/><circle cx="96" cy="64" r="9.5" fill="#F2928A"/><circle cx="96" cy="54" r="6.5" fill="#FFE08A"/>
+                </g>
+                <g class="flower-bloom">
+                  <circle cx="76" cy="80" r="8" fill="#C7B6E6"/><circle cx="84" cy="74" r="8" fill="#C7B6E6"/><circle cx="92" cy="80" r="8" fill="#C7B6E6"/><circle cx="84" cy="88" r="8" fill="#C7B6E6"/><circle cx="84" cy="80" r="5" fill="#FFE08A"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Dropped Apples Layer -->
+          <div id="garden-apples-layer"></div>
+
+          <!-- Colored Animated Characters Layer (max 10) -->
+          <div id="garden-actors-layer"></div>
+
+          <!-- Night Fireflies Layer -->
+          <div id="night-fireflies-layer" aria-hidden="true"></div>
+
+          <!-- Top-left independent Music & SFX switches (>= 60px) -->
+          <div class="garden-audio-bar">
+            <button id="btn-bgm-toggle" class="paper-btn audio-toggle-btn" aria-label="背景音樂開關">
+              <svg width="38" height="38" viewBox="0 0 64 64" fill="none">
+                <path d="M24 44 V18 L48 13 V39" stroke="#4A3B5C" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="18" cy="45" r="7" fill="#C7B6E6" stroke="#4A3B5C" stroke-width="3.6"/>
+                <circle cx="42" cy="40" r="7" fill="#C7B6E6" stroke="#4A3B5C" stroke-width="3.6"/>
+                <path class="mute-slash" d="M12 12 L52 52" stroke="#F2928A" stroke-width="5" stroke-linecap="round" style="display:none;"/>
+              </svg>
+            </button>
+            <button id="btn-sfx-toggle" class="paper-btn audio-toggle-btn" aria-label="音效開關">
+              <svg width="38" height="38" viewBox="0 0 64 64" fill="none">
+                <path d="M14 25 H24 L37 14 V50 L24 39 H14 Z" fill="#F4B183" stroke="#4A3B5C" stroke-width="3.6" stroke-linejoin="round"/>
+                <path class="sound-waves" d="M44 23 C49 28 49 36 44 41 M50 17 C57 25 57 39 50 47" stroke="#4A3B5C" stroke-width="4" stroke-linecap="round"/>
+                <path class="mute-slash" d="M12 12 L52 52" stroke="#F2928A" stroke-width="5" stroke-linecap="round" style="display:none;"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Bottom-right Cut-Paper Easel Button (>= 96px) -->
+          <button id="btn-open-album" class="paper-btn easel-btn" aria-label="打開畫冊去著色">
+            <svg width="82" height="82" viewBox="0 0 88 88" fill="none">
+              <path d="M44 12 L24 78 M44 12 L64 78 M44 58 L44 76" stroke="#4A3B5C" stroke-width="5" stroke-linecap="round"/>
+              <rect x="16" y="54" width="56" height="8" rx="4" fill="#F4B183" stroke="#4A3B5C" stroke-width="3.4"/>
+              <rect x="20" y="18" width="48" height="38" rx="7" fill="#FBF4E6" stroke="#4A3B5C" stroke-width="3.6"/>
+              <path d="M29 44 A15 15 0 0 1 59 44" stroke="#F2928A" stroke-width="3.6" stroke-linecap="round"/>
+              <path d="M34 44 A10 10 0 0 1 54 44" stroke="#9CCB8A" stroke-width="3.2" stroke-linecap="round"/>
+              <polygon points="44,23 46.2,28 51.5,28.5 47.5,32 48.8,37 44,34.2 39.2,37 40.5,32 36.5,28.5 41.8,28" fill="#FFE08A" stroke="#4A3B5C" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 2: COLORING BOOK ALBUM
+           ===================================================================== -->
+      <section id="view-album" class="view" aria-label="選一張圖畫畫">
+        <div class="paper-hills-bg" aria-hidden="true">
+          <div class="paper-hill-far"></div>
+          <div class="paper-hill-near"></div>
+        </div>
+        <button id="btn-album-home" class="paper-btn album-home-btn" aria-label="回花園">
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+            <path d="M12 31 L32 13 L52 31" stroke="#4A3B5C" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 28 V51 H46 V28" fill="#F4B183" stroke="#4A3B5C" stroke-width="4" stroke-linejoin="round"/>
+            <rect x="27" y="37" width="10" height="14" rx="4" fill="#FBF4E6" stroke="#4A3B5C" stroke-width="3.2"/>
+          </svg>
+        </button>
+        <div id="album-shelf" class="album-shelf"></div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 3: COMPLETE COLORING STUDIO
+           ===================================================================== -->
+      <section id="view-studio" class="view" aria-label="著色畫紙">
+        <div class="paper-hills-bg" aria-hidden="true">
+          <div class="paper-hill-far"></div>
+          <div class="paper-hill-near"></div>
+        </div>
+
+        <aside class="studio-left-rail" aria-label="畫紙控制">
+          <button id="btn-studio-home" class="paper-btn rail-house-btn" aria-label="回花園">
+            <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+              <path d="M12 31 L32 13 L52 31" stroke="#4A3B5C" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 28 V51 H46 V28" fill="#F4B183" stroke="#4A3B5C" stroke-width="4" stroke-linejoin="round"/>
+              <rect x="27" y="37" width="10" height="14" rx="4" fill="#FBF4E6" stroke="#4A3B5C" stroke-width="3.2"/>
+            </svg>
+          </button>
+
+          <button id="btn-reset" class="paper-btn rail-reset-btn" aria-label="長按一秒重來">
+            <svg class="reset-ring" viewBox="0 0 110 110"><circle id="reset-progress-circle" cx="55" cy="55" r="50"/></svg>
+            <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+              <path d="M48 26 A18 18 0 1 0 50 38" stroke="#FBF4E6" stroke-width="4.8" stroke-linecap="round"/>
+              <path d="M48 14 V27 H35" stroke="#FBF4E6" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button id="btn-undo" class="paper-btn rail-undo-btn hill" aria-label="復原" disabled>
+            <svg width="50" height="50" viewBox="0 0 64 64" fill="none">
+              <path d="M24 22 L12 32 L24 42" stroke="#4A3B5C" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 32 H39 C47 32 52 37 52 44 C52 50 47 54 40 54 H30" stroke="#4A3B5C" stroke-width="4.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </aside>
+
+        <main class="studio-paper-wrap">
+          <div id="paper-sheet" class="paper-sheet">
+            <div class="paper-tape tape-tl" aria-hidden="true"></div>
+            <div class="paper-tape tape-tr" aria-hidden="true"></div>
+            <div class="paper-tape tape-bl" aria-hidden="true"></div>
+            <div class="paper-tape tape-br" aria-hidden="true"></div>
+            <div id="char-host" class="char-canvas-host"></div>
+          </div>
+        </main>
+
+        <aside class="studio-right-box" aria-label="工具與蠟筆盒">
+          <div class="studio-tools-row">
+            <button id="tool-bucket" class="paper-btn studio-tool-btn is-active" data-tool="bucket" aria-label="魔法填色">
+              <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+                <path d="M22 24 L38 10 L54 26 L38 42 C34 46 28 46 24 42 L20 38 C16 34 16 28 22 24 Z" fill="#C7B6E6" stroke="#4A3B5C" stroke-width="3.4" stroke-linejoin="round"/>
+                <path d="M18 35 C12 40 10 47 14 52 C18 56 24 53 24 47 C24 42 21 38 18 35 Z" fill="#F2928A" stroke="#4A3B5C" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M47 11 L49 16 L54 18 L49 20 L47 25 L45 20 L40 18 L45 16 Z" fill="#FFE08A" stroke="#4A3B5C" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button id="tool-crayon" class="paper-btn studio-tool-btn" data-tool="crayon" aria-label="乖乖蠟筆">
+              <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+                <path d="M14 50 L20 34 L44 10 L54 20 L30 44 L14 50 Z" fill="#F4B183" stroke="#4A3B5C" stroke-width="3.4" stroke-linejoin="round"/>
+                <path d="M26 28 L36 38 M34 20 L44 30" stroke="#4A3B5C" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M14 50 L22 47 L17 42 Z" fill="#4A3B5C"/>
+              </svg>
+            </button>
+            <button id="tool-eraser" class="paper-btn studio-tool-btn" data-tool="eraser" aria-label="橡皮擦">
+              <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+                <path d="M14 38 L36 16 C39 13 44 13 47 16 L52 21 C55 24 55 29 52 32 L34 50 L22 50 L14 42 C12 40 12 39 14 38 Z" fill="#FBF4E6" stroke="#4A3B5C" stroke-width="3.4" stroke-linejoin="round"/>
+                <path d="M27 25 L43 41" stroke="#4A3B5C" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M36 16 C39 13 44 13 47 16 L52 21 C55 24 55 29 52 32 L43 41 L27 25 Z" fill="#F2928A" stroke="#4A3B5C" stroke-width="3.2" stroke-linejoin="round"/>
+                <path d="M22 50 L50 50" stroke="#4A3B5C" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div id="crayon-grid" class="crayon-grid"></div>
+          <button id="btn-magic-wand" class="paper-btn wand-btn" aria-label="魔法棒送進花園">
+            <svg width="76" height="76" viewBox="0 0 64 64" fill="none">
+              <path d="M14 52 L35 31" stroke="#4A3B5C" stroke-width="5.6" stroke-linecap="round"/>
+              <path d="M14 52 L35 31" stroke="#FBF4E6" stroke-width="2.4" stroke-linecap="round"/>
+              <polygon points="41,8 45.2,18.5 56.5,19.5 47.8,26.8 50.5,38 41,32 31.5,38 34.2,26.8 25.5,19.5 36.8,18.5" fill="#FFE08A" stroke="#4A3B5C" stroke-width="2.8" stroke-linejoin="round"/>
+              <circle cx="21" cy="18" r="2.8" fill="#FFE08A"/>
+              <circle cx="53" cy="40" r="2.4" fill="#FFE08A"/>
+              <circle cx="25" cy="49" r="2.1" fill="#FBF4E6"/>
+            </svg>
+          </button>
+        </aside>
+      </section>
+
+      <!-- Leave Studio Confirmation Modal (Pure Icons ✓ / ✕) -->
+      <div id="leave-modal" class="confirm-backdrop" role="dialog" aria-modal="true" aria-label="要回花園嗎">
+        <div class="confirm-card">
+          <svg width="78" height="78" viewBox="0 0 64 64" fill="none">
+            <path d="M10 31 L32 11 L54 31" stroke="#4A3B5C" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17 28 V52 H47 V28" fill="#F4B183" stroke="#4A3B5C" stroke-width="4" stroke-linejoin="round"/>
+            <rect x="26" y="37" width="12" height="15" rx="5" fill="#FBF4E6" stroke="#4A3B5C" stroke-width="3.2"/>
+          </svg>
+          <div class="confirm-actions">
+            <button id="btn-leave-yes" class="paper-btn confirm-icon-btn meadow" aria-label="回花園">
+              <svg width="58" height="58" viewBox="0 0 64 64" fill="none">
+                <path d="M15 34 L27 46 L49 20" stroke="#FBF4E6" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button id="btn-leave-no" class="paper-btn confirm-icon-btn coral" aria-label="繼續畫畫">
+              <svg width="54" height="54" viewBox="0 0 64 64" fill="none">
+                <path d="M19 19 L45 45 M45 19 L19 45" stroke="#FBF4E6" stroke-width="6.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="fly-overlay" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- Portrait Orientation Overlay (ZERO TEXT!) -->
+  <div id="portrait-overlay" aria-label="請將平板橫放">
+    <div class="rotate-card">
+      <svg width="240" height="240" viewBox="0 0 240 240" fill="none">
+        <path d="M168 58 A74 74 0 0 1 190 128" stroke="#F4B183" stroke-width="10" stroke-linecap="round"/>
+        <path d="M174 114 L191 134 L204 112" stroke="#F4B183" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <g class="rotate-tablet-anim">
+          <rect x="74" y="48" width="92" height="144" rx="18" fill="#FBF4E6" stroke="#4A3B5C" stroke-width="6"/>
+          <rect x="85" y="64" width="70" height="106" rx="8" fill="#9CCB8A"/>
+          <circle cx="120" cy="180" r="5" fill="#4A3B5C"/>
+          <polygon points="120,94 125,108 140,109 128,118 132,133 120,124 108,133 112,118 100,109 115,108" fill="#FFE08A"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <script type="module">
+    import { FamilyAudioEngine } from './audio-engine.js';
+
+    // =========================================================================
+    // 《獨角獸花園》第二步：六種角色五狀態動作 + 花園五互動 + 日夜 + 自主小互動
+    // =========================================================================
+    const STAGE_W = 1180;
+    const STAGE_H = 820;
+    const MAX_GARDEN_ACTORS = 10;
+    const MAX_GROUND_APPLES = 2;
+
+    const SOLID_COLORS = [
+      '#E8505B', '#F5A04A', '#F9D85A',
+      '#8CCB6B', '#6CCFC0', '#A8754F',
+      '#6BB7F0', '#7C83E0', '#B07CE0',
+      '#F59AC2', '#F7B9A0', '#FFFFFF'
+    ];
+    const PALETTE_ITEMS = [
+      ...SOLID_COLORS.map((hex, i) => ({ id: `c${i}`, kind: 'solid', value: hex })),
+      { id: 'rainbow', kind: 'rainbow', value: 'rainbow' },
+      { id: 'glitter', kind: 'glitter', value: 'glitter' },
+    ];
+
+    const CHARACTERS = [
+      {
+        id: 'unicorn',
+        file: 'assets/unicorn_garden/unicorn_rig.svg',
+        featured: true,
+        regions: ['coat', 'ear-inner', 'cheek', 'horn', 'mane-1', 'mane-2', 'mane-3', 'tail-1', 'tail-2', 'tail-3', 'hoof-front', 'hoof-back'],
+        smallRegions: ['cheek', 'ear-inner', 'horn', 'hoof-front', 'hoof-back'],
+        zone: 'meadow',
+        gardenW: 256,
+        aspect: 0.903,
+        yRange: [0.71, 0.85],
+        speedPx: 86,
+        hasShadow: true,
+        eatsApple: true,
+      },
+      {
+        id: 'baby_unicorn',
+        file: 'assets/unicorn_garden/baby_unicorn_rig.svg',
+        featured: false,
+        regions: ['coat', 'mane-1', 'mane-2', 'tail-1', 'tail-2', 'horn', 'hoof', 'cheek'],
+        smallRegions: ['cheek', 'horn', 'hoof'],
+        zone: 'meadow',
+        gardenW: 186,
+        aspect: 0.945,
+        yRange: [0.73, 0.86],
+        speedPx: 112,
+        hasShadow: true,
+        eatsApple: true,
+      },
+      {
+        id: 'butterfly',
+        file: 'assets/unicorn_garden/butterfly_rig.svg',
+        featured: false,
+        regions: ['body', 'wing-top', 'wing-bottom', 'wing-spots', 'antennae-tips'],
+        smallRegions: ['antennae-tips'],
+        zone: 'sky',
+        gardenW: 116,
+        aspect: 0.805,
+        yRange: [0.20, 0.48],
+        speedPx: 118,
+        hasShadow: false,
+        eatsApple: false,
+      },
+      {
+        id: 'bird',
+        file: 'assets/unicorn_garden/bird_rig.svg',
+        featured: false,
+        regions: ['body', 'belly', 'wing', 'tail', 'beak', 'feet', 'cheek'],
+        smallRegions: ['cheek', 'beak', 'feet'],
+        zone: 'sky',
+        gardenW: 128,
+        aspect: 0.886,
+        yRange: [0.18, 0.42],
+        speedPx: 142,
+        hasShadow: false,
+        eatsApple: false,
+      },
+      {
+        id: 'bunny',
+        file: 'assets/unicorn_garden/bunny_rig.svg',
+        featured: false,
+        regions: ['body', 'belly', 'ear-inner', 'tail', 'nose', 'cheek', 'paws'],
+        smallRegions: ['nose', 'cheek', 'paws', 'ear-inner'],
+        zone: 'meadow',
+        gardenW: 142,
+        aspect: 1.222,
+        yRange: [0.73, 0.87],
+        speedPx: 98,
+        hasShadow: true,
+        eatsApple: true,
+      },
+      {
+        id: 'snail',
+        file: 'assets/unicorn_garden/snail_rig.svg',
+        featured: false,
+        regions: ['shell-outer', 'shell-mid', 'shell-center', 'body', 'antennae', 'cheek'],
+        smallRegions: ['cheek', 'antennae'],
+        zone: 'front',
+        gardenW: 126,
+        aspect: 0.837,
+        yRange: [0.85, 0.895],
+        speedPx: 30,
+        hasShadow: true,
+        eatsApple: false,
+      },
+    ];
+    const CHAR_MAP = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
+
+    // Interactive Garden Anchor Points (in 1180x820 stage coordinates!)
+    const FLOWER_BUSH_CENTERS = [
+      { id: 0, x: 142, y: 584, colors: ['#F2928A', '#C7B6E6', '#F4B183'] },
+      { id: 1, x: 426, y: 508, colors: ['#C7B6E6', '#FFE08A', '#F2928A'] },
+      { id: 2, x: 1072, y: 584, colors: ['#F4B183', '#F2928A', '#C7B6E6'] },
+    ];
+    const TREE_CANOPY_PERCHES = [
+      { x: 904, y: 318 },
+      { x: 992, y: 334 },
+    ];
+    const TREE_APPLE_SPAWNS = [
+      { x: 906, y: 364 },
+      { x: 966, y: 326 },
+      { x: 1006, y: 372 },
+      { x: 944, y: 386 },
+    ];
+
+    // =========================================================================
+    // PRODUCTION AUDIO ENGINE (3 Seamless BGM + 20 Real CC0 SFX + Voice Hooks)
+    // =========================================================================
+    const VOICE_APPROVED = true; // Approved Version A (zh-TW-HsiaoChenNeural) installed!
+    const VOICE_COOLDOWN_MS = 30000; // Spec: never repeat the same voice line within 30s!
+    const voiceLastPlayed = new Map();
+
+    const audio = new FamilyAudioEngine({ bgmVolume: 0.4, sfxVolume: 0.8, duckVolume: 0.15 });
+    audio.preload({
+      bgm: {
+        day:    'audio/unicorn_garden/bgm/bgm_day.m4a',
+        night:  'audio/unicorn_garden/bgm/bgm_night.m4a',
+        studio: 'audio/unicorn_garden/bgm/bgm_studio.m4a',
+      },
+      sfx: {
+        pop_1:             'audio/unicorn_garden/sfx/pop_1.m4a',
+        pop_2:             'audio/unicorn_garden/sfx/pop_2.m4a',
+        pop_3:             'audio/unicorn_garden/sfx/pop_3.m4a',
+        pop_4:             'audio/unicorn_garden/sfx/pop_4.m4a',
+        crayon_loop:       'audio/unicorn_garden/sfx/crayon_loop.m4a',
+        sparkle_magic:     'audio/unicorn_garden/sfx/sparkle_magic.m4a',
+        page_flip:         'audio/unicorn_garden/sfx/page_flip.m4a',
+        wand_cast:         'audio/unicorn_garden/sfx/wand_cast.m4a',
+        land_grass:        'audio/unicorn_garden/sfx/land_grass.m4a',
+        unicorn_neigh:     'audio/unicorn_garden/sfx/unicorn_neigh.m4a',
+        unicorn_hoof:      'audio/unicorn_garden/sfx/unicorn_hoof.m4a',
+        bird_chirp:        'audio/unicorn_garden/sfx/bird_chirp.m4a',
+        bunny_crunch:      'audio/unicorn_garden/sfx/bunny_crunch.m4a',
+        snail_pop:         'audio/unicorn_garden/sfx/snail_pop.m4a',
+        butterfly_flutter: 'audio/unicorn_garden/sfx/butterfly_flutter.m4a',
+        flower_bloom:      'audio/unicorn_garden/sfx/flower_bloom.m4a',
+        apple_drop:        'audio/unicorn_garden/sfx/apple_drop.m4a',
+        rain_marimba:      'audio/unicorn_garden/sfx/rain_marimba.m4a',
+        day_night_chime:   'audio/unicorn_garden/sfx/day_night_chime.m4a',
+        click:             'audio/unicorn_garden/sfx/click.m4a',
+      },
+      voice: VOICE_APPROVED ? {
+        v01_welcome:   'audio/unicorn_garden/voice/v01_welcome.m4a',
+        v02_album:     'audio/unicorn_garden/voice/v02_album.m4a',
+        v03_studio:    'audio/unicorn_garden/voice/v03_studio.m4a',
+        v04a_pretty:   'audio/unicorn_garden/voice/v04a_pretty.m4a',
+        v04b_nice:     'audio/unicorn_garden/voice/v04b_nice.m4a',
+        v05_wand_hint: 'audio/unicorn_garden/voice/v05_wand_hint.m4a',
+        v06_wand_cast: 'audio/unicorn_garden/voice/v06_wand_cast.m4a',
+        v07_arrived:   'audio/unicorn_garden/voice/v07_arrived.m4a',
+        v08_all_six:   'audio/unicorn_garden/voice/v08_all_six.m4a',
+      } : {}
+    });
+
+    let popRoundRobin = 0;
+    function playFillSfx(colorKind) {
+      if (colorKind === 'rainbow' || colorKind === 'glitter') {
+        audio.playSfx('sparkle_magic');
+      } else {
+        const key = `pop_${(popRoundRobin++ % 4) + 1}`;
+        audio.playSfx(key);
+      }
+    }
+
+    function playVoiceSafe(key) {
+      if (!VOICE_APPROVED) return;
+      const now = performance.now();
+      const last = voiceLastPlayed.get(key) || -1e9;
+      if (now - last < VOICE_COOLDOWN_MS) return;
+      voiceLastPlayed.set(key, now);
+      audio.playVoice(key);
+    }
+
+    function syncBgmForContext(fadeSec = 1.4) {
+      if (!audio.unlocked || !audio.bgmEnabled) return;
+      if (state.view === 'studio') {
+        audio.crossfadeBgm('studio', fadeSec, 0.78);
+      } else {
+        audio.crossfadeBgm(world.isNight ? 'night' : 'day', fadeSec, 1.0);
+      }
+    }
+
+    // Studio idle 20s wand hint tracker (speaks at most once per drawing after >= 3 colored regions!)
+    let studioIdleTimer = null;
+    let firstFillPraiseAlt = 0;
+    function resetStudioWandHintTimer() {
+      if (studioIdleTimer) clearTimeout(studioIdleTimer);
+      studioIdleTimer = null;
+      if (state.view !== 'studio') return;
+      const draft = getDraft(state.currentCharId);
+      if (draft.wandHintSpoken) return;
+      const coloredCount = Object.values(draft.regionFills).filter(f => f.kind !== 'solid' || f.value !== '#FFFFFF').length;
+      if (coloredCount < 3) return;
+      studioIdleTimer = setTimeout(() => {
+        if (state.view === 'studio' && !draft.wandHintSpoken) {
+          draft.wandHintSpoken = true;
+          playVoiceSafe('v05_wand_hint');
+        }
+      }, 20000);
+    }
+
+    // Page visibility safety for iPad multitasking
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        audio.stopLoopSfx('crayon_loop');
+        audio.suspendForBackground();
+      } else {
+        audio.resumeFromBackground();
+      }
+    });
+
+    // Global touch/gesture guards for a 5-year-old on iPad
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    document.addEventListener('gesturechange', e => e.preventDefault());
+    document.addEventListener('dblclick', e => e.preventDefault());
+
+    let stageScale = 1;
+    function updateStageScale() {
+      const shell = document.getElementById('stage-shell');
+      stageScale = Math.min(window.innerWidth / STAGE_W, window.innerHeight / STAGE_H);
+      shell.style.transform = `scale(${stageScale})`;
+    }
+    window.addEventListener('resize', updateStageScale);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', updateStageScale);
+    updateStageScale();
+
+    // =========================================================================
+    // IN-MEMORY SESSION STATE (NO game save! Refresh = fresh empty garden!)
+    // =========================================================================
+    const state = {
+      view: 'garden',
+      currentCharId: 'unicorn',
+      tool: 'bucket',
+      color: PALETTE_ITEMS[0],
+      svgCache: {},
+      drafts: {},
+      coloredSpecies: new Set(),
+      gardenActors: [],
+      celebratedAllSix: false,
+      activePointerId: null,
+      drawingStroke: null,
+      isFlying: false,
+      actorUidCounter: 1,
+    };
+
+    // Garden World Live State (Day/Night, Rain, Rainbow, Apples, Fireflies, Timers)
+    const world = {
+      isNight: false,
+      isRaining: false,
+      rainTimer: 0,
+      rainDropAcc: 0,
+      rainbowTimer: 0,        // > 0 means rainbow visible (8s) & everyone looks up!
+      apples: [],             // [{ id, x, y, targetX, targetY, fallT, state:'falling'|'ground'|'eating', bites:0, eaterUid:null, el }]
+      appleUid: 1,
+      fireflies: [],
+      boopCooldown: 0,
+      raf: null,
+      lastNow: 0,
+      elapsed: 0,
+    };
+
+    function createBlankDraft(charId) {
+      const cfg = CHAR_MAP[charId];
+      return {
+        regionFills: Object.fromEntries(cfg.regions.map(r => [r, { kind: 'solid', value: '#FFFFFF' }])),
+        crayonStrokes: [],
+        undoStack: [],
+      };
+    }
+    function getDraft(charId) {
+      if (!state.drafts[charId]) state.drafts[charId] = createBlankDraft(charId);
+      return state.drafts[charId];
+    }
+    function cloneDraftState(draft) {
+      return {
+        regionFills: JSON.parse(JSON.stringify(draft.regionFills)),
+        crayonStrokes: JSON.parse(JSON.stringify(draft.crayonStrokes)),
+      };
+    }
+    function pushUndo() {
+      const d = getDraft(state.currentCharId);
+      d.undoStack.push(cloneDraftState(d));
+      if (d.undoStack.length > 30) d.undoStack.shift();
+      syncUndoBtn();
+    }
+    function syncUndoBtn() {
+      const d = getDraft(state.currentCharId);
+      document.getElementById('btn-undo').disabled = d.undoStack.length === 0;
+    }
+
+    function darkenHex(hex, amount = 0.15) {
+      if (!hex || hex[0] !== '#' || hex.length !== 7) return hex;
+      if (hex.toUpperCase() === '#FFFFFF') return '#F6F3EE';
+      const n = parseInt(hex.slice(1), 16);
+      const r = Math.max(0, Math.round(((n >> 16) & 255) * (1 - amount)));
+      const g = Math.max(0, Math.round(((n >> 8) & 255) * (1 - amount)));
+      const b = Math.max(0, Math.round((n & 255) * (1 - amount)));
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    // =========================================================================
+    // SVG PREPARATION: CLIP-PATHS, RAINBOW GRADIENTS, GLITTER & NIGHT GLOW HALOS
+    // =========================================================================
+    function prepareCharacterSvg(svgEl, prefix) {
+      const NS = 'http://www.w3.org/2000/svg';
+      const defs = svgEl.querySelector('defs') || svgEl.insertBefore(document.createElementNS(NS, 'defs'), svgEl.firstChild);
+
+      const regionPaths = [...svgEl.querySelectorAll('.layer-fill path[data-region]')];
+      const regBounds = {};
+      regionPaths.forEach(p => {
+        const reg = p.getAttribute('data-region');
+        let bb = { x: 0, y: 0, width: 0, height: 0 };
+        try { bb = p.getBBox(); } catch (_) {}
+        if (bb.width > 0 || bb.height > 0) {
+          if (!regBounds[reg]) {
+            regBounds[reg] = { minX: bb.x, minY: bb.y, maxX: bb.x + bb.width, maxY: bb.y + bb.height };
+          } else {
+            const b = regBounds[reg];
+            b.minX = Math.min(b.minX, bb.x); b.minY = Math.min(b.minY, bb.y);
+            b.maxX = Math.max(b.maxX, bb.x + bb.width); b.maxY = Math.max(b.maxY, bb.y + bb.height);
+          }
+        }
+      });
+
+      regionPaths.forEach((p, idx) => {
+        const reg = p.getAttribute('data-region');
+        const isFar = p.getAttribute('data-far') === 'true' || p.closest('[data-far="true"]') !== null;
+        const bone = p.closest('g[id^="rig-"]');
+        const boneId = bone ? bone.id : 'rig-body';
+        const partKey = `${boneId}__${reg}__${idx}`;
+        p.dataset.partKey = partKey;
+        if (isFar) p.setAttribute('data-far', 'true');
+
+        // Exact <clipPath> (preserving evenodd for Snail concentric rings!)
+        const clipId = `${prefix}-clip-${idx}`;
+        const cp = document.createElementNS(NS, 'clipPath');
+        cp.setAttribute('id', clipId);
+        const clone = document.createElementNS(NS, 'path');
+        clone.setAttribute('d', p.getAttribute('d'));
+        const fillRule = p.getAttribute('fill-rule');
+        if (fillRule) clone.setAttribute('clip-rule', fillRule);
+        cp.appendChild(clone);
+        defs.appendChild(cp);
+
+        // Continuous long-axis Rainbow gradient
+        const rb = regBounds[reg];
+        const gradId = `${prefix}-rb-${idx}`;
+        const lg = document.createElementNS(NS, 'linearGradient');
+        lg.setAttribute('id', gradId);
+        if (rb && (rb.maxX - rb.minX > 1 || rb.maxY - rb.minY > 1)) {
+          const horiz = (rb.maxX - rb.minX) >= (rb.maxY - rb.minY);
+          lg.setAttribute('gradientUnits', 'userSpaceOnUse');
+          lg.setAttribute('x1', String(rb.minX));
+          lg.setAttribute('y1', String(rb.minY));
+          lg.setAttribute('x2', String(horiz ? rb.maxX : rb.minX));
+          lg.setAttribute('y2', String(horiz ? rb.minY : rb.maxY));
+        } else {
+          lg.setAttribute('gradientUnits', 'objectBoundingBox');
+          lg.setAttribute('x1', '0'); lg.setAttribute('y1', '0');
+          lg.setAttribute('x2', '1'); lg.setAttribute('y2', '1');
+        }
+        const stops = ['#F59AC2', '#F4B183', '#FFE08A', '#9CCB8A', '#6BB7F0', '#C7B6E6'];
+        stops.forEach((col, si) => {
+          const st = document.createElementNS(NS, 'stop');
+          st.setAttribute('offset', `${Math.round(si / (stops.length - 1) * 100)}%`);
+          st.setAttribute('stop-color', isFar ? darkenHex(col, 0.15) : col);
+          lg.appendChild(st);
+        });
+        defs.appendChild(lg);
+        p.dataset.rainbowGrad = gradId;
+        p.dataset.clipId = clipId;
+
+        // If this is a Unicorn/Baby Unicorn horn, insert a pure-vector night-mode glow halo behind it (ZERO SVG filter!)
+        if (reg === 'horn') {
+          const halo = document.createElementNS(NS, 'path');
+          halo.setAttribute('class', 'night-horn-glow');
+          halo.setAttribute('d', p.getAttribute('d'));
+          halo.setAttribute('fill', '#FFE08A');
+          halo.setAttribute('stroke', '#FFE08A');
+          halo.setAttribute('stroke-width', '26');
+          halo.setAttribute('stroke-linejoin', 'round');
+          p.insertAdjacentElement('beforebegin', halo);
+        }
+
+        // Clipped overlay <g> for Glitter & Stay-Inside Crayon strokes
+        const ov = document.createElementNS(NS, 'g');
+        ov.setAttribute('class', 'region-overlay');
+        ov.setAttribute('clip-path', `url(#${clipId})`);
+        ov.dataset.partKey = partKey;
+        ov.dataset.region = reg;
+        ov.dataset.boneId = boneId;
+        ov.dataset.far = isFar ? 'true' : 'false';
+        ov.style.pointerEvents = 'none';
+        p.insertAdjacentElement('afterend', ov);
+      });
+    }
+
+    function strokePointsToPath(pts) {
+      if (!pts.length) return '';
+      if (pts.length === 1) return `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)} L ${(pts[0][0] + 0.5).toFixed(1)} ${(pts[0][1] + 0.5).toFixed(1)}`;
+      let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+      for (let i = 1; i < pts.length; i++) {
+        const prev = pts[i - 1], cur = pts[i];
+        d += ` Q ${prev[0].toFixed(1)} ${prev[1].toFixed(1)}, ${((prev[0] + cur[0]) * 0.5).toFixed(1)} ${((prev[1] + cur[1]) * 0.5).toFixed(1)}`;
+      }
+      const last = pts[pts.length - 1];
+      return d + ` L ${last[0].toFixed(1)} ${last[1].toFixed(1)}`;
+    }
+
+    function appendCrayonStrokeSvg(parentG, strokeObj, isFar, fillPathEl) {
+      const NS = 'http://www.w3.org/2000/svg';
+      const d = strokePointsToPath(strokeObj.pts);
+      if (!d) return null;
+
+      let colStr = '#E8505B';
+      if (strokeObj.color.kind === 'solid') colStr = isFar ? darkenHex(strokeObj.color.value, 0.15) : strokeObj.color.value;
+      else if (strokeObj.color.kind === 'rainbow') colStr = fillPathEl ? `url(#${fillPathEl.dataset.rainbowGrad})` : '#F2928A';
+      else if (strokeObj.color.kind === 'glitter') colStr = isFar ? darkenHex('#FFE08A', 0.15) : '#FFE08A';
+
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('data-stroke-id', strokeObj.id);
+      if (strokeObj.color.kind === 'glitter') {
+        const ng = document.createElementNS(NS, 'path');
+        ng.setAttribute('class', 'night-glitter-glow');
+        ng.setAttribute('d', d);
+        ng.setAttribute('fill', 'none');
+        ng.setAttribute('stroke', '#FFE08A');
+        ng.setAttribute('stroke-width', '42');
+        ng.setAttribute('stroke-linecap', 'round');
+        ng.setAttribute('stroke-linejoin', 'round');
+        g.appendChild(ng);
+      }
+
+      const tracks = [
+        { w: 30, op: 0.42, dash: '14 4 6 3 18 5', off: 0 },
+        { w: 23, op: 0.58, dash: '9 3 4 4 12 3',  off: 4 },
+        { w: 15, op: 0.72, dash: '5 2 8 3 3 2',   off: 9 },
+        { w: 28, op: 0.25, dash: '2 5 3 4',       off: 13 },
+      ];
+      tracks.forEach(tr => {
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', colStr);
+        path.setAttribute('stroke-width', String(tr.w));
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        path.setAttribute('stroke-opacity', String(tr.op));
+        path.setAttribute('stroke-dasharray', tr.dash);
+        path.setAttribute('stroke-dashoffset', String(tr.off));
+        g.appendChild(path);
+      });
+
+      if (strokeObj.color.kind === 'glitter') {
+        for (let i = 0; i < strokeObj.pts.length; i += 4) {
+          const [sx, sy] = strokeObj.pts[i];
+          const dot = document.createElementNS(NS, 'circle');
+          dot.setAttribute('cx', sx.toFixed(1));
+          dot.setAttribute('cy', sy.toFixed(1));
+          dot.setAttribute('r', '3.8');
+          dot.setAttribute('fill', '#FBF4E6');
+          dot.setAttribute('class', 'glitter-star');
+          g.appendChild(dot);
+        }
+      }
+      parentG.appendChild(g);
+      return g;
+    }
+
+    function applyAppearanceToSvg(svgEl, regionFills, crayonStrokes) {
+      const NS = 'http://www.w3.org/2000/svg';
+      const fillPaths = svgEl.querySelectorAll('.layer-fill path[data-region]');
+
+      fillPaths.forEach(p => {
+        const reg = p.getAttribute('data-region');
+        const isFar = p.getAttribute('data-far') === 'true';
+        const col = regionFills[reg] || { kind: 'solid', value: '#FFFFFF' };
+        const ov = svgEl.querySelector(`.region-overlay[data-part-key="${p.dataset.partKey}"]`);
+        if (ov) ov.innerHTML = '';
+
+        // Remove any previous outer glitter night halo
+        const prevHalo = p.previousElementSibling;
+        if (prevHalo && prevHalo.classList.contains('night-glitter-glow')) prevHalo.remove();
+
+        if (col.kind === 'solid') {
+          p.setAttribute('fill', isFar ? darkenHex(col.value, 0.15) : col.value);
+        } else if (col.kind === 'rainbow') {
+          p.setAttribute('fill', `url(#${p.dataset.rainbowGrad})`);
+        } else if (col.kind === 'glitter') {
+          const base = isFar ? darkenHex('#FFE08A', 0.15) : '#FFE08A';
+          p.setAttribute('fill', base);
+
+          // Pure-vector warm halo around Starlight Glitter regions when Garden turns to Night!
+          const gHalo = document.createElementNS(NS, 'path');
+          gHalo.setAttribute('class', 'night-glitter-glow');
+          gHalo.setAttribute('d', p.getAttribute('d'));
+          gHalo.setAttribute('fill', '#FFE08A');
+          gHalo.setAttribute('stroke', '#FFE08A');
+          gHalo.setAttribute('stroke-width', '20');
+          gHalo.setAttribute('stroke-linejoin', 'round');
+          p.insertAdjacentElement('beforebegin', gHalo);
+
+          if (ov) {
+            let bb = { x: 0, y: 0, width: 100, height: 100 };
+            try { bb = p.getBBox(); } catch (_) {}
+            const area = bb.width * bb.height;
+            const count = Math.max(4, Math.min(28, Math.round(area / 1700)));
+            let seed = 1337;
+            for (const ch of p.dataset.partKey) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+            const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+            for (let i = 0; i < count; i++) {
+              const sx = bb.x + rand() * bb.width;
+              const sy = bb.y + rand() * bb.height;
+              const sr = 4.6 + rand() * 5.2;
+              const star = document.createElementNS(NS, 'polygon');
+              const pts = [];
+              for (let k = 0; k < 8; k++) {
+                const ang = (k * Math.PI) / 4;
+                const rad = k % 2 === 0 ? sr : sr * 0.38;
+                pts.push(`${(sx + Math.cos(ang) * rad).toFixed(1)},${(sy + Math.sin(ang) * rad).toFixed(1)}`);
+              }
+              star.setAttribute('points', pts.join(' '));
+              star.setAttribute('fill', '#FBF4E6');
+              star.setAttribute('class', 'glitter-star');
+              star.style.animationDelay = `${(rand() * 1.8).toFixed(2)}s`;
+              ov.appendChild(star);
+            }
+          }
+        }
+      });
+
+      crayonStrokes.forEach(st => {
+        const overlays = svgEl.querySelectorAll(`.region-overlay[data-region="${st.region}"]`);
+        overlays.forEach(ov => {
+          const isFar = ov.dataset.far === 'true';
+          const fillPath = svgEl.querySelector(`.layer-fill path[data-part-key="${ov.dataset.partKey}"]`);
+          appendCrayonStrokeSvg(ov, st, isFar, fillPath);
+        });
+      });
+    }
+
+    // =========================================================================
+    // VIEW SWITCHING
+    // =========================================================================
+    function showView(viewName) {
+      state.view = viewName;
+      audio.stopLoopSfx('crayon_loop');
+      if (studioIdleTimer) { clearTimeout(studioIdleTimer); studioIdleTimer = null; }
+      ['garden', 'album', 'studio'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('active', v === viewName);
+      });
+      if (viewName === 'album') {
+        refreshAlbumBadges();
+        playVoiceSafe('v02_album');
+      }
+      if (viewName === 'studio') {
+        playVoiceSafe('v03_studio');
+        resetStudioWandHintTimer();
+      }
+      if (viewName === 'garden') startGardenLoop();
+      syncBgmForContext(1.2);
+    }
+
+    // =========================================================================
+    // ALBUM & CRAYON TRAY BUILDERS
+    // =========================================================================
+    function starBadgeSvg() {
+      return `<div class="album-star-badge" aria-hidden="true">
+        <svg width="42" height="42" viewBox="0 0 44 44" fill="none">
+          <polygon points="22,3 27.5,15 40.5,16.5 30.8,25.5 33.4,38.5 22,32 10.6,38.5 13.2,25.5 3.5,16.5 16.5,15" fill="#FFE08A" stroke="#4A3B5C" stroke-width="2.6" stroke-linejoin="round"/>
+        </svg>
+      </div>`;
+    }
+    function createAlbumCard(charCfg, isFeatured) {
+      const btn = document.createElement('button');
+      btn.className = `album-card ${isFeatured ? 'album-card-featured' : 'album-card-small'}`;
+      btn.dataset.charId = charCfg.id;
+      btn.setAttribute('aria-label', charCfg.id);
+      btn.innerHTML = state.svgCache[charCfg.id] + starBadgeSvg();
+      const svg = btn.querySelector('svg');
+      if (svg) { svg.removeAttribute('id'); svg.classList.add('card-preview-svg'); }
+      btn.addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        audio.unlockSync();
+        audio.playSfx('page_flip');
+        openStudioFor(charCfg.id);
+      });
+      return btn;
+    }
+    function buildAlbum() {
+      const shelf = document.getElementById('album-shelf');
+      shelf.innerHTML = '';
+      shelf.appendChild(createAlbumCard(CHAR_MAP.unicorn, true));
+      const rightCol = document.createElement('div');
+      rightCol.className = 'album-grid-right';
+      const row1 = document.createElement('div'); row1.className = 'album-row';
+      ['baby_unicorn', 'butterfly', 'bird'].forEach(id => row1.appendChild(createAlbumCard(CHAR_MAP[id], false)));
+      const row2 = document.createElement('div'); row2.className = 'album-row';
+      ['bunny', 'snail'].forEach(id => row2.appendChild(createAlbumCard(CHAR_MAP[id], false)));
+      rightCol.appendChild(row1); rightCol.appendChild(row2);
+      shelf.appendChild(rightCol);
+      refreshAlbumBadges();
+    }
+    function refreshAlbumBadges() {
+      document.querySelectorAll('.album-card').forEach(card => {
+        card.classList.toggle('is-colored', state.coloredSpecies.has(card.dataset.charId));
+      });
+    }
+
+    function crayonSvgMarkup(item) {
+      if (item.kind === 'solid') {
+        const isWhite = item.value.toUpperCase() === '#FFFFFF';
+        return `<svg width="58" height="64" viewBox="0 0 64 72" fill="none">
+          <path d="M22 24 L32 6 L42 24 Z" fill="${item.value}" stroke="${isWhite ? '#4A3B5C' : 'none'}" stroke-width="${isWhite ? 2.2 : 0}"/>
+          <rect x="20" y="23" width="24" height="43" rx="6" fill="${item.value}" stroke="${isWhite ? '#4A3B5C' : 'none'}" stroke-width="${isWhite ? 2.2 : 0}"/>
+          <rect x="20" y="34" width="24" height="16" fill="#FBF4E6" opacity="0.88"/>
+          <path d="M23 39 Q32 35 41 39 M23 45 Q32 41 41 45" stroke="#4A3B5C" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+        </svg>`;
+      }
+      if (item.kind === 'rainbow') {
+        return `<svg width="58" height="64" viewBox="0 0 64 72" fill="none">
+          <defs><linearGradient id="icon-rb" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#E8505B"/><stop offset="28%" stop-color="#F9D85A"/>
+            <stop offset="56%" stop-color="#8CCB6B"/><stop offset="80%" stop-color="#6BB7F0"/><stop offset="100%" stop-color="#B07CE0"/>
+          </linearGradient></defs>
+          <path d="M22 24 L32 6 L42 24 Z" fill="url(#icon-rb)"/>
+          <rect x="20" y="23" width="24" height="43" rx="6" fill="url(#icon-rb)"/>
+          <rect x="20" y="34" width="24" height="16" fill="#FBF4E6" opacity="0.88"/>
+          <path d="M24 44 A8 8 0 0 1 40 44" stroke="#E8505B" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M27 44 A5 5 0 0 1 37 44" stroke="#6BB7F0" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return `<svg width="58" height="64" viewBox="0 0 64 72" fill="none">
+        <path d="M22 24 L32 6 L42 24 Z" fill="#FFE08A"/>
+        <rect x="20" y="23" width="24" height="43" rx="6" fill="#FFE08A"/>
+        <rect x="20" y="34" width="24" height="16" fill="#FBF4E6" opacity="0.88"/>
+        <polygon points="32,35 34,40 39,40 35,43 36,48 32,45 28,48 29,43 25,40 30,40" fill="#F4B183"/>
+        <circle cx="27" cy="27" r="2.2" fill="#FBF4E6"/><circle cx="38" cy="56" r="2.2" fill="#FBF4E6"/><circle cx="26" cy="58" r="1.7" fill="#FBF4E6"/>
+      </svg>`;
+    }
+
+    function buildCrayonGrid() {
+      const grid = document.getElementById('crayon-grid');
+      grid.innerHTML = '';
+      PALETTE_ITEMS.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `paper-btn crayon-btn${idx === 0 ? ' is-selected' : ''}`;
+        btn.dataset.colorId = item.id;
+        btn.setAttribute('aria-label', item.kind === 'rainbow' ? '彩虹魔法色' : (item.kind === 'glitter' ? '星光亮粉魔法色' : `蠟筆顏色 ${idx + 1}`));
+        btn.innerHTML = crayonSvgMarkup(item);
+        btn.addEventListener('pointerdown', (e) => {
+          if (isPalmEvent(e)) return;
+          e.preventDefault();
+          audio.unlockSync();
+          audio.playSfx('click');
+          state.color = item;
+          if (state.tool === 'eraser') selectTool('bucket');
+          grid.querySelectorAll('.crayon-btn').forEach(b => b.classList.toggle('is-selected', b === btn));
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // STUDIO INTERACTIONS
+    // =========================================================================
+    let studioSvg = null;
+    function isPalmEvent(e) {
+      return e.pointerType === 'touch' && ((e.width && e.width > 55) || (e.height && e.height > 55));
+    }
+    function openStudioFor(charId) {
+      state.currentCharId = charId;
+      state.activePointerId = null;
+      state.drawingStroke = null;
+      showView('studio');
+      const host = document.getElementById('char-host');
+      host.innerHTML = state.svgCache[charId];
+      studioSvg = host.querySelector('svg');
+      studioSvg.id = 'studio-char-svg';
+      prepareCharacterSvg(studioSvg, `st-${charId}`);
+      const draft = getDraft(charId);
+      applyAppearanceToSvg(studioSvg, draft.regionFills, draft.crayonStrokes);
+      syncUndoBtn();
+    }
+    function selectTool(toolName) {
+      state.tool = toolName;
+      document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('is-active', b.dataset.tool === toolName));
+    }
+    function clientToSvgPoint(svgEl, clientX, clientY) {
+      const pt = svgEl.createSVGPoint();
+      pt.x = clientX; pt.y = clientY;
+      const ctm = svgEl.getScreenCTM();
+      if (!ctm) return [512, 512];
+      const res = pt.matrixTransform(ctm.inverse());
+      return [res.x, res.y];
+    }
+    function findHitRegion(clientX, clientY) {
+      if (!studioSvg) return null;
+      const directEl = document.elementFromPoint(clientX, clientY);
+      if (directEl && directEl.closest('#studio-char-svg')) {
+        const reg = directEl.getAttribute('data-region');
+        if (reg) return reg;
+      }
+      const cfg = CHAR_MAP[state.currentCharId];
+      const assistRadius = 48 * stageScale;
+      let bestReg = null, bestDist = assistRadius;
+      for (const reg of cfg.smallRegions) {
+        studioSvg.querySelectorAll(`.layer-fill path[data-region="${reg}"]`).forEach(p => {
+          const r = p.getBoundingClientRect();
+          const d = Math.hypot(clientX - (r.left + r.width * 0.5), clientY - (r.top + r.height * 0.5));
+          if (d < bestDist) { bestDist = d; bestReg = reg; }
+        });
+      }
+      if (bestReg) return bestReg;
+      const strokeRadius = 22 * stageScale;
+      let nearReg = null, nearDist = strokeRadius;
+      studioSvg.querySelectorAll('.layer-fill path[data-region]').forEach(p => {
+        const r = p.getBoundingClientRect();
+        const cx = Math.max(r.left, Math.min(clientX, r.right));
+        const cy = Math.max(r.top, Math.min(clientY, r.bottom));
+        const d = Math.hypot(clientX - cx, clientY - cy);
+        if (d < nearDist) { nearDist = d; nearReg = p.getAttribute('data-region'); }
+      });
+      return nearReg;
+    }
+    function spawnFillSparkle(clientX, clientY) {
+      const sheet = document.getElementById('paper-sheet');
+      const sr = sheet.getBoundingClientRect();
+      const fx = document.createElement('div');
+      fx.className = 'fill-sparkle-fx';
+      fx.style.left = `${(clientX - sr.left) / stageScale}px`;
+      fx.style.top = `${(clientY - sr.top) / stageScale}px`;
+      fx.innerHTML = `<svg viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="34" stroke="#FFE08A" stroke-width="5" stroke-dasharray="12 8" stroke-linecap="round"/>
+        <polygon points="50,6 53,16 63,16 55,22 58,31 50,25 42,31 45,22 37,16 47,16" fill="#FFE08A"/>
+        <circle cx="84" cy="46" r="5" fill="#F4B183"/><circle cx="18" cy="60" r="4.5" fill="#C7B6E6"/>
+      </svg>`;
+      sheet.appendChild(fx);
+      setTimeout(() => fx.remove(), 540);
+    }
+    function renderLiveStroke(strokeObj) {
+      if (!studioSvg) return;
+      studioSvg.querySelectorAll(`.region-overlay[data-region="${strokeObj.region}"]`).forEach(ov => {
+        const old = ov.querySelector(`g[data-stroke-id="${strokeObj.id}"]`);
+        if (old) old.remove();
+        const fillPath = studioSvg.querySelector(`.layer-fill path[data-part-key="${ov.dataset.partKey}"]`);
+        appendCrayonStrokeSvg(ov, strokeObj, ov.dataset.far === 'true', fillPath);
+      });
+    }
+    function wireStudioPointerEvents() {
+      const sheet = document.getElementById('paper-sheet');
+      let crayonStopTimer = null;
+      const stopCrayonAudio = () => {
+        if (crayonStopTimer) { clearTimeout(crayonStopTimer); crayonStopTimer = null; }
+        audio.stopLoopSfx('crayon_loop');
+      };
+
+      sheet.addEventListener('pointerdown', (e) => {
+        if (state.view !== 'studio' || !studioSvg || state.isFlying) return;
+        if (isPalmEvent(e) || state.activePointerId !== null) return;
+        state.activePointerId = e.pointerId;
+        try { sheet.setPointerCapture(e.pointerId); } catch (_) {}
+        audio.unlockSync();
+        const reg = findHitRegion(e.clientX, e.clientY);
+        if (!reg) return;
+        const draft = getDraft(state.currentCharId);
+        if (state.tool === 'bucket') {
+          const hadAnyColor = Object.values(draft.regionFills).some(f => f.kind !== 'solid' || f.value !== '#FFFFFF');
+          pushUndo();
+          draft.regionFills[reg] = { kind: state.color.kind, value: state.color.value };
+          draft.crayonStrokes = draft.crayonStrokes.filter(s => s.region !== reg);
+          applyAppearanceToSvg(studioSvg, draft.regionFills, draft.crayonStrokes);
+          playFillSfx(state.color.kind);
+          spawnFillSparkle(e.clientX, e.clientY);
+          if (!hadAnyColor) {
+            playVoiceSafe(firstFillPraiseAlt++ % 2 === 0 ? 'v04a_pretty' : 'v04b_nice');
+          }
+          resetStudioWandHintTimer();
+        } else if (state.tool === 'eraser') {
+          pushUndo();
+          draft.regionFills[reg] = { kind: 'solid', value: '#FFFFFF' };
+          draft.crayonStrokes = draft.crayonStrokes.filter(s => s.region !== reg);
+          applyAppearanceToSvg(studioSvg, draft.regionFills, draft.crayonStrokes);
+          audio.playSfx('page_flip');
+          spawnFillSparkle(e.clientX, e.clientY);
+          resetStudioWandHintTimer();
+        } else if (state.tool === 'crayon') {
+          pushUndo();
+          const pt = clientToSvgPoint(studioSvg, e.clientX, e.clientY);
+          const strokeObj = {
+            id: `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            region: reg,
+            color: { kind: state.color.kind, value: state.color.value },
+            pts: [pt],
+          };
+          draft.crayonStrokes.push(strokeObj);
+          state.drawingStroke = strokeObj;
+          if (state.color.kind === 'rainbow' || state.color.kind === 'glitter') {
+            audio.playSfx('sparkle_magic', { gain: 0.65 });
+          }
+          renderLiveStroke(strokeObj);
+          resetStudioWandHintTimer();
+        }
+      });
+      sheet.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== state.activePointerId || !state.drawingStroke || !studioSvg || isPalmEvent(e)) return;
+        const pt = clientToSvgPoint(studioSvg, e.clientX, e.clientY);
+        const pts = state.drawingStroke.pts;
+        const last = pts[pts.length - 1];
+        if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) < 6) return;
+        pts.push(pt);
+        renderLiveStroke(state.drawingStroke);
+        // Spec: Crayon paper scratch ONLY plays while finger is actively moving!
+        audio.startLoopSfx('crayon_loop', 0.72);
+        if (crayonStopTimer) clearTimeout(crayonStopTimer);
+        crayonStopTimer = setTimeout(stopCrayonAudio, 150);
+      });
+      const endPointer = (e) => {
+        if (e.pointerId !== state.activePointerId) return;
+        stopCrayonAudio();
+        state.activePointerId = null;
+        state.drawingStroke = null;
+      };
+      sheet.addEventListener('pointerup', endPointer);
+      sheet.addEventListener('pointercancel', endPointer);
+    }
+    function wireResetLongPress() {
+      const btn = document.getElementById('btn-reset');
+      const ring = document.getElementById('reset-progress-circle');
+      const CIRC = 314;
+      let holdPtr = null, rafId = null, startAt = 0;
+      const cancelHold = () => {
+        holdPtr = null;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        ring.style.strokeDashoffset = String(CIRC);
+        btn.classList.remove('is-pressed');
+      };
+      btn.addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        if (holdPtr !== null || state.isFlying) return;
+        holdPtr = e.pointerId;
+        startAt = performance.now();
+        btn.classList.add('is-pressed');
+        audio.unlockSync();
+        const tick = (now) => {
+          if (holdPtr === null) return;
+          const prog = Math.min(1, (now - startAt) / 1000);
+          ring.style.strokeDashoffset = String(CIRC * (1 - prog));
+          if (prog >= 1) {
+            cancelHold();
+            pushUndo();
+            const cfg = CHAR_MAP[state.currentCharId];
+            const draft = getDraft(state.currentCharId);
+            cfg.regions.forEach(r => { draft.regionFills[r] = { kind: 'solid', value: '#FFFFFF' }; });
+            draft.crayonStrokes = [];
+            if (studioSvg) applyAppearanceToSvg(studioSvg, draft.regionFills, draft.crayonStrokes);
+            audio.playSfx('page_flip');
+            return;
+          }
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+      });
+      btn.addEventListener('pointerup', cancelHold);
+      btn.addEventListener('pointercancel', cancelHold);
+      btn.addEventListener('pointerleave', cancelHold);
+    }
+
+    // =========================================================================
+    // GARDEN VISUAL EFFECTS: STARS, PETALS, RAIN, RAINBOW, NIGHT STARS, FIREFLIES
+    // =========================================================================
+    function buildNightDecor() {
+      // 1. Cut-paper twinkling stars in the upper night sky
+      const starHost = document.getElementById('night-stars-layer');
+      starHost.innerHTML = '';
+      const starCoords = [
+        [152, 54, 18], [248, 96, 13], [326, 44, 16], [392, 138, 12],
+        [490, 42, 17], [590, 126, 13], [678, 52, 19], [762, 118, 14],
+        [846, 46, 16], [928, 110, 13], [998, 52, 15], [202, 176, 12],
+        [308, 206, 15], [634, 194, 14], [748, 204, 12], [876, 168, 14],
+        [124, 154, 14], [526, 182, 11]
+      ];
+      starCoords.forEach(([x, y, sz], i) => {
+        const el = document.createElement('div');
+        el.className = 'sky-star';
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.animationDelay = `${(i * 0.27 % 2.6).toFixed(2)}s`;
+        const col = i % 3 === 0 ? '#FBF4E6' : '#FFE08A';
+        el.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32">
+          <polygon points="16,2 19.5,12 30,16 19.5,20 16,30 12.5,20 2,16 12.5,12" fill="${col}"/>
+        </svg>`;
+        starHost.appendChild(el);
+      });
+
+      // 2. Gentle drifting Fireflies over the meadow in Night mode
+      const ffHost = document.getElementById('night-fireflies-layer');
+      ffHost.innerHTML = '';
+      world.fireflies = [];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement('div');
+        el.className = 'firefly-dot';
+        ffHost.appendChild(el);
+        world.fireflies.push({
+          el,
+          bx: 90 + (i * 81) % 1000,
+          by: 410 + (i * 53) % 320,
+          ax: 26 + (i % 4) * 14,
+          ay: 16 + (i % 3) * 10,
+          fx: 0.45 + (i % 5) * 0.14,
+          fy: 0.65 + (i % 4) * 0.17,
+          phase: i * 1.13,
+        });
+      }
+    }
+
+    function spawnGardenStars(stageX, stageY, count = 6) {
+      const stage = document.getElementById('garden-stage');
+      const colors = ['#FFE08A', '#F4B183', '#FBF4E6', '#C7B6E6', '#F2928A'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'garden-star-pop';
+        const ang = (-Math.PI * 0.88) + (i / Math.max(1, count - 1)) * (Math.PI * 0.76);
+        const dist = 56 + Math.random() * 58;
+        const dx = Math.cos(ang) * dist;
+        const dy = Math.sin(ang) * dist - 20;
+        const sz = 22 + Math.round(Math.random() * 16);
+        el.style.left = `${stageX}px`;
+        el.style.top = `${stageY}px`;
+        el.style.width = `${sz}px`;
+        el.style.height = `${sz}px`;
+        el.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+        el.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+        el.style.animationDelay = `${(i * 0.04).toFixed(2)}s`;
+        el.innerHTML = `<svg viewBox="0 0 40 40" width="${sz}" height="${sz}">
+          <polygon points="20,3 24.5,14 36.5,15 27.5,23 30,35 20,28.5 10,35 12.5,23 3.5,15 15.5,14" fill="${colors[i % colors.length]}"/>
+        </svg>`;
+        stage.appendChild(el);
+        setTimeout(() => el.remove(), 1150);
+      }
+    }
+
+    function spawnFlowerPetals(cx, cy, colors) {
+      const stage = document.getElementById('garden-stage');
+      for (let i = 0; i < 7; i++) {
+        const el = document.createElement('div');
+        el.className = 'garden-petal';
+        el.style.left = `${cx + (Math.random() - 0.5) * 44}px`;
+        el.style.top = `${cy + (Math.random() - 0.5) * 20}px`;
+        el.style.setProperty('--dx', `${((Math.random() - 0.5) * 140).toFixed(1)}px`);
+        el.style.setProperty('--dy', `${(-55 - Math.random() * 68).toFixed(1)}px`);
+        el.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 260)}deg`);
+        el.style.animationDelay = `${(i * 0.05).toFixed(2)}s`;
+        const col = colors[i % colors.length];
+        el.innerHTML = `<svg width="20" height="14" viewBox="0 0 20 14"><ellipse cx="10" cy="7" rx="9" ry="5.5" fill="${col}"/></svg>`;
+        stage.appendChild(el);
+        setTimeout(() => el.remove(), 1700);
+      }
+    }
+
+    function spawnRainDrop() {
+      const host = document.getElementById('garden-rain-layer');
+      const d = document.createElement('div');
+      const kind = Math.random() < 0.35 ? '' : (Math.random() < 0.65 ? ' alt' : ' cream');
+      d.className = `rain-drop${kind}`;
+      d.style.left = `${522 + Math.random() * 150}px`;
+      d.style.top = `${142 + Math.random() * 16}px`;
+      host.appendChild(d);
+      setTimeout(() => d.remove(), 900);
+    }
+
+    function spawnPaperSparkleRing() {
+      const sheet = document.getElementById('paper-sheet');
+      const w = sheet.offsetWidth, h = sheet.offsetHeight;
+      const count = 14;
+      const colors = ['#FFE08A', '#F4B183', '#C7B6E6', '#F2928A'];
+      for (let i = 0; i < count; i++) {
+        const t = i / count;
+        let x, y;
+        if (t < 0.25)      { x = (t / 0.25) * w; y = 8; }
+        else if (t < 0.50) { x = w - 8; y = ((t - 0.25) / 0.25) * h; }
+        else if (t < 0.75) { x = (1 - (t - 0.50) / 0.25) * w; y = h - 8; }
+        else               { x = 8; y = (1 - (t - 0.75) / 0.25) * h; }
+        const el = document.createElement('div');
+        el.className = 'wand-paper-sparkle';
+        el.style.left = `${x}px`; el.style.top = `${y}px`;
+        el.style.animationDelay = `${(i * 0.025).toFixed(2)}s`;
+        const sz = 28 + (i % 3) * 8;
+        el.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 40 40"><polygon points="20,2 24.5,14 37,15 27.5,23 30,36 20,29 10,36 12.5,23 3,15 15.5,14" fill="${colors[i % colors.length]}"/></svg>`;
+        sheet.appendChild(el);
+        setTimeout(() => el.remove(), 800);
+      }
+    }
+
+    function triggerAllSixFirework() {
+      audio.playSfx('wand_cast');
+      playVoiceSafe('v08_all_six');
+      [[260, 210], [560, 165], [840, 210], [410, 260], [720, 250]].forEach(([x, y], idx) => {
+        setTimeout(() => spawnGardenStars(x, y, 8), idx * 140);
+      });
+    }
+
+    // =========================================================================
+    // GARDEN FIVE INTERACTIONS: FLOWERS, APPLE TREE, SUN/MOON, CLOUD, CHARACTERS
+    // =========================================================================
+    function triggerFlowerBush(bushIdx) {
+      const bushCfg = FLOWER_BUSH_CENTERS[bushIdx];
+      const el = document.getElementById(`prop-flower-${bushIdx}`);
+      if (!bushCfg || !el) return;
+      audio.playSfx('flower_bloom');
+      el.classList.add('is-bloomed');
+      el.classList.remove('is-popping');
+      void el.offsetWidth;
+      el.classList.add('is-popping');
+      spawnFlowerPetals(bushCfg.x, bushCfg.y - 16, bushCfg.colors);
+
+      // Call the nearest butterfly to fly over & perch on this blooming flower!
+      const butterflies = state.gardenActors.filter(a => a.charId === 'butterfly' && a.mode !== 'happy');
+      if (butterflies.length) {
+        butterflies.sort((a, b) => Math.hypot(a.cx - bushCfg.x, a.cy - bushCfg.y) - Math.hypot(b.cx - bushCfg.x, b.cy - bushCfg.y));
+        const bf = butterflies[0];
+        bf.mode = 'perch_flower';
+        bf.modeTimer = 4.6;
+        bf.targetX = bushCfg.x + (Math.random() - 0.5) * 26;
+        bf.targetY = bushCfg.y - 34;
+        bf.perched = false;
+        bf.hostUid = null;
+        audio.playSfx('butterfly_flutter', { gain: 0.7 });
+      }
+    }
+
+    function triggerAppleDrop() {
+      const treeEl = document.getElementById('prop-apple-tree');
+      treeEl.classList.remove('is-shaking');
+      void treeEl.offsetWidth;
+      treeEl.classList.add('is-shaking');
+      audio.playSfx('click');
+
+      // Max 2 apples on the grass simultaneously!
+      if (world.apples.length >= MAX_GROUND_APPLES) return;
+
+      const sp = TREE_APPLE_SPAWNS[world.appleUid % TREE_APPLE_SPAWNS.length];
+      const existingXs = world.apples.map(a => a.targetX);
+      let landX = 680 + Math.random() * 190;
+      if (existingXs.some(ex => Math.abs(ex - landX) < 95)) {
+        landX = existingXs[0] > 760 ? 645 : 855;
+      }
+      const landY = 618 + Math.random() * 58;
+
+      const el = document.createElement('div');
+      el.className = 'garden-apple';
+      el.innerHTML = `<svg viewBox="0 0 56 56" fill="none">
+        <ellipse cx="28" cy="48" rx="16" ry="5.5" fill="rgba(74,59,92,0.16)"/>
+        <circle cx="28" cy="30" r="18" fill="#F2928A"/>
+        <circle cx="22" cy="24" r="5" fill="#FBF4E6" opacity="0.45"/>
+        <path d="M 28 13 C 29 7, 32 5, 34 5" stroke="#4A3B5C" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="36" cy="11" rx="7" ry="4" transform="rotate(-24 36 11)" fill="#9CCB8A"/>
+      </svg>`;
+      document.getElementById('garden-apples-layer').appendChild(el);
+
+      const apple = {
+        id: world.appleUid++,
+        startX: sp.x,
+        startY: sp.y,
+        x: sp.x,
+        y: sp.y,
+        targetX: landX,
+        targetY: landY,
+        fallT: 0,
+        state: 'falling',
+        bites: 0,
+        eaterUid: null,
+        el,
+      };
+      world.apples.push(apple);
+    }
+
+    function assignNearestEaterToApple(apple) {
+      if (apple.eaterUid !== null) return;
+      const eaters = state.gardenActors.filter(a =>
+        CHAR_MAP[a.charId].eatsApple &&
+        a.mode !== 'snack' &&
+        a.mode !== 'happy' &&
+        a.mode !== 'nose_boop'
+      );
+      if (!eaters.length) return;
+      eaters.sort((a, b) => Math.hypot(a.cx - apple.x, a.cy - apple.y) - Math.hypot(b.cx - apple.x, b.cy - apple.y));
+      const chosen = eaters[0];
+      apple.eaterUid = chosen.uid;
+      chosen.mode = 'snack';
+      chosen.snackAppleId = apple.id;
+      chosen.snackPhase = 'approach';
+      chosen.modeTimer = 0;
+    }
+
+    function toggleDayNight() {
+      world.isNight = !world.isNight;
+      document.getElementById('garden-stage').classList.toggle('is-night', world.isNight);
+      audio.playSfx('day_night_chime');
+      // Spec: 3-second smooth crossfade between Daytime & Nighttime BGM!
+      if (audio.bgmEnabled) {
+        audio.crossfadeBgm(world.isNight ? 'night' : 'day', 3.0, 1.0);
+      }
+    }
+
+    function triggerCloudRain() {
+      const cloud = document.getElementById('prop-cloud');
+      cloud.classList.remove('is-bouncing');
+      void cloud.offsetWidth;
+      cloud.classList.add('is-bouncing');
+      if (world.isRaining) return;
+      audio.playSfx('rain_marimba');
+      world.isRaining = true;
+      world.rainTimer = 2.6;
+      world.rainDropAcc = 0;
+      cloud.classList.add('is-raining');
+    }
+
+    function playSpeciesVoiceSfx(charId) {
+      if (charId === 'unicorn')      audio.playSfx('unicorn_neigh', { gain: 0.78 });
+      else if (charId === 'baby_unicorn') audio.playSfx('unicorn_neigh', { gain: 0.72, rate: 1.24 });
+      else if (charId === 'bird')    audio.playSfx('bird_chirp', { gain: 0.85 });
+      else if (charId === 'bunny')   audio.playSfx('pop_3', { gain: 0.85 });
+      else if (charId === 'snail')   audio.playSfx('snail_pop', { gain: 0.9 });
+      else if (charId === 'butterfly') audio.playSfx('butterfly_flutter', { gain: 0.85 });
+    }
+
+    function triggerActorHappy(actor) {
+      if (!actor) return;
+      playSpeciesVoiceSfx(actor.charId);
+      // Release any apple reservation cleanly
+      if (actor.snackAppleId) {
+        const ap = world.apples.find(a => a.id === actor.snackAppleId);
+        if (ap && ap.eaterUid === actor.uid) ap.eaterUid = null;
+        actor.snackAppleId = null;
+      }
+      actor.mode = 'happy';
+      actor.modeTimer = actor.charId === 'snail' ? 1.55 : 1.05;
+      actor.happyDuration = actor.modeTimer;
+      actor.happyElapsed = 0;
+      actor.hostUid = null;
+      const headX = actor.cx + actor.dir * (actor.w * 0.14);
+      const headY = actor.cy - actor.h * 0.82;
+      spawnGardenStars(headX, headY, 6);
+    }
+
+    // =========================================================================
+    // CHARACTER BONE CACHE & PURE-TRANSFORM 5-STATE ANIMATION RIGS (ZERO FILTERS!)
+    // =========================================================================
+    function cacheActorBones(svgEl) {
+      const bones = {};
+      svgEl.querySelectorAll('g[id^="rig-"]').forEach(el => {
+        const pv = (el.getAttribute('data-pivot') || '512,512').split(',').map(Number);
+        bones[el.id] = { el, px: pv[0], py: pv[1] };
+      });
+      // Cache eyes & mouth for blinking & chewing!
+      const eyes = svgEl.querySelector('.rig-eyes');
+      let eyeCenter = [512, 400];
+      if (eyes) {
+        try {
+          const eb = eyes.getBBox();
+          eyeCenter = [eb.x + eb.width * 0.5, eb.y + eb.height * 0.5];
+        } catch (_) {}
+      }
+      const mouth = svgEl.querySelector('.rig-mouth');
+      let mouthCenter = [855, 458];
+      if (mouth) {
+        try {
+          const mb = mouth.getBBox();
+          mouthCenter = [mb.x + mb.width * 0.5, mb.y + mb.height * 0.5];
+        } catch (_) {}
+      }
+      return { bones, eyes, eyeCenter, mouth, mouthCenter };
+    }
+
+    function setBone(actor, id, deg = 0, tx = 0, ty = 0, sx = 1, sy = 1) {
+      const b = actor.rig.bones[id];
+      if (!b) return;
+      let tr = '';
+      if (tx || ty) tr += `translate(${tx.toFixed(1)},${ty.toFixed(1)}) `;
+      if (deg) tr += `rotate(${deg.toFixed(2)},${b.px},${b.py}) `;
+      if (sx !== 1 || sy !== 1) {
+        tr += `translate(${b.px},${b.py}) scale(${sx.toFixed(3)},${sy.toFixed(3)}) translate(${-b.px},${-b.py})`;
+      }
+      b.el.setAttribute('transform', tr.trim());
+    }
+
+    function applyEyeBlink(actor, dt) {
+      if (!actor.rig.eyes) return;
+      actor.blinkTimer -= dt;
+      if (actor.blinkTimer <= 0) {
+        actor.blinkActive = 0.16;
+        actor.blinkTimer = 3.0 + Math.random() * 3.0; // every 3 to 6 seconds!
+      }
+      if (actor.blinkActive > 0) {
+        actor.blinkActive = Math.max(0, actor.blinkActive - dt);
+        const u = Math.sin((actor.blinkActive / 0.16) * Math.PI);
+        const sy = 1 - u * 0.85;
+        const [ex, ey] = actor.rig.eyeCenter;
+        actor.rig.eyes.setAttribute('transform', `translate(${ex.toFixed(1)},${ey.toFixed(1)}) scale(1,${sy.toFixed(3)}) translate(${(-ex).toFixed(1)},${(-ey).toFixed(1)})`);
+      } else if (actor.rig.eyes.hasAttribute('transform')) {
+        actor.rig.eyes.removeAttribute('transform');
+      }
+    }
+
+    function applyMouthChew(actor, chewPhase) {
+      if (!actor.rig.mouth) return;
+      if (chewPhase > 0) {
+        const s = 1 + Math.sin(chewPhase * Math.PI * 4) * 0.22;
+        const [mx, my] = actor.rig.mouthCenter;
+        actor.rig.mouth.setAttribute('transform', `translate(${mx.toFixed(1)},${my.toFixed(1)}) scale(1,${s.toFixed(3)}) translate(${(-mx).toFixed(1)},${(-my).toFixed(1)})`);
+      } else if (actor.rig.mouth.hasAttribute('transform')) {
+        actor.rig.mouth.removeAttribute('transform');
+      }
+    }
+
+    // ---- 1. UNICORN RIG ANIMATION (12 regions, 16 pivots, zero-seam gait!) ----
+    function poseUnicorn(a, t, lookUpDeg) {
+      const m = a.mode;
+      applyMouthChew(a, 0);
+      if (m === 'happy') {
+        const u = Math.min(1, a.happyElapsed / a.happyDuration);
+        const arc = Math.sin(u * Math.PI);
+        setBone(a, 'rig-body', -arc * 14, 0, -arc * 88);
+        setBone(a, 'rig-neck-head', -arc * 10 + lookUpDeg * 0.5);
+        setBone(a, 'rig-mane-forelock', arc * 9);
+        setBone(a, 'rig-mane-neck-1', arc * 10);
+        setBone(a, 'rig-mane-neck-2', arc * 12);
+        setBone(a, 'rig-leg-fl-upper', -arc * 38);
+        setBone(a, 'rig-leg-fl-lower', arc * 48);
+        setBone(a, 'rig-leg-fr-upper', -arc * 30);
+        setBone(a, 'rig-leg-fr-lower', arc * 38);
+        setBone(a, 'rig-leg-bl-upper', arc * 22);
+        setBone(a, 'rig-leg-bl-lower', -arc * 12);
+        setBone(a, 'rig-leg-br-upper', arc * 16);
+        setBone(a, 'rig-leg-br-lower', -arc * 8);
+        setBone(a, 'rig-tail-1', arc * 18);
+        setBone(a, 'rig-tail-2', -arc * 10);
+        a.shadowScale = 1 - arc * 0.30;
+        return;
+      }
+      if (m === 'eat' || (m === 'snack' && a.snackPhase === 'munch')) {
+        const p = a.modeTimer;
+        const dip = Math.sin(Math.min(1, p / 0.45) * Math.PI * 0.5);
+        const chew = Math.sin(p * 11) * 4.5;
+        setBone(a, 'rig-body', 6 * dip, 0, 12 * dip);
+        setBone(a, 'rig-neck-head', 34 * dip + chew);
+        setBone(a, 'rig-mane-forelock', 8 * dip);
+        setBone(a, 'rig-mane-neck-1', 6 * dip);
+        setBone(a, 'rig-mane-neck-2', 5 * dip);
+        setBone(a, 'rig-leg-fl-upper', -8 * dip);
+        setBone(a, 'rig-leg-fl-lower', 6 * dip);
+        setBone(a, 'rig-leg-fr-upper', 6 * dip);
+        setBone(a, 'rig-leg-fr-lower', 0);
+        setBone(a, 'rig-leg-bl-upper', 0);
+        setBone(a, 'rig-leg-bl-lower', 0);
+        setBone(a, 'rig-leg-br-upper', 0);
+        setBone(a, 'rig-leg-br-lower', 0);
+        setBone(a, 'rig-tail-1', Math.sin(t * 2.4) * 9);
+        setBone(a, 'rig-tail-2', Math.sin(t * 2.4 - 0.9) * 8);
+        applyMouthChew(a, p);
+        a.shadowScale = 1;
+        return;
+      }
+      if (m === 'nose_boop') {
+        const lean = Math.sin(Math.min(1, a.modeTimer / 2.1) * Math.PI);
+        setBone(a, 'rig-body', 2 * lean, 0, -Math.sin(t * 3) * 3);
+        setBone(a, 'rig-neck-head', 14 * lean);
+        setBone(a, 'rig-mane-forelock', 4 * lean);
+        setBone(a, 'rig-mane-neck-1', 3 * lean);
+        setBone(a, 'rig-mane-neck-2', 2 * lean);
+        ['fl', 'fr', 'bl', 'br'].forEach(k => {
+          setBone(a, `rig-leg-${k}-upper`, 0);
+          setBone(a, `rig-leg-${k}-lower`, 0);
+        });
+        setBone(a, 'rig-tail-1', Math.sin(t * 5.2) * 14);
+        setBone(a, 'rig-tail-2', Math.sin(t * 5.2 - 1.0) * 12);
+        a.shadowScale = 1;
+        return;
+      }
+      if (m === 'move' || (m === 'snack' && a.snackPhase === 'approach')) {
+        const w = a.gaitCycle;
+        const sA = Math.sin(w), cA = Math.cos(w);
+        const sB = Math.sin(w + Math.PI), cB = Math.cos(w + Math.PI);
+        setBone(a, 'rig-body', Math.sin(w * 2) * 1.4, 0, -Math.abs(Math.sin(w)) * 11);
+        setBone(a, 'rig-neck-head', Math.sin(w * 2 - 0.5) * 3.6 + 1.5 + lookUpDeg);
+        setBone(a, 'rig-mane-forelock', Math.sin(w * 2 - 0.9) * 3.5);
+        setBone(a, 'rig-mane-neck-1', Math.sin(w * 2 - 1.1) * 4.2);
+        setBone(a, 'rig-mane-neck-2', Math.sin(w * 2 - 1.4) * 5.0);
+        setBone(a, 'rig-leg-fl-upper', sA * 20);
+        setBone(a, 'rig-leg-fl-lower', Math.max(0, cA) * 22 - Math.max(0, -cA) * 6);
+        setBone(a, 'rig-leg-br-upper', sA * 18);
+        setBone(a, 'rig-leg-br-lower', -Math.max(0, -cA) * 18 + Math.max(0, cA) * 6);
+        setBone(a, 'rig-leg-fr-upper', sB * 19);
+        setBone(a, 'rig-leg-fr-lower', Math.max(0, cB) * 20 - Math.max(0, -cB) * 6);
+        setBone(a, 'rig-leg-bl-upper', sB * 20);
+        setBone(a, 'rig-leg-bl-lower', -Math.max(0, -cB) * 18 + Math.max(0, cB) * 6);
+        setBone(a, 'rig-tail-1', Math.sin(w * 1.15) * 11 + 3);
+        setBone(a, 'rig-tail-2', Math.sin(w * 1.15 - 1.1) * 9);
+        a.shadowScale = 1;
+        return;
+      }
+      // Idle / look_newcomer: gentle breathing + occasional tail swish
+      const breath = Math.sin(t * 2.1 + a.phase);
+      setBone(a, 'rig-body', 0, 0, breath * 3.5, 1, 1 + breath * 0.012);
+      setBone(a, 'rig-neck-head', breath * 2.4 + lookUpDeg);
+      setBone(a, 'rig-mane-forelock', breath * 2);
+      setBone(a, 'rig-mane-neck-1', breath * 2.5);
+      setBone(a, 'rig-mane-neck-2', breath * 3);
+      ['fl', 'fr', 'bl', 'br'].forEach(k => {
+        setBone(a, `rig-leg-${k}-upper`, 0);
+        setBone(a, `rig-leg-${k}-lower`, 0);
+      });
+      const swish = Math.sin(t * 1.9 + a.phase) * 9;
+      setBone(a, 'rig-tail-1', swish);
+      setBone(a, 'rig-tail-2', Math.sin(t * 1.9 + a.phase - 0.9) * 8);
+      a.shadowScale = 1;
+    }
+
+    // ---- 2. BABY UNICORN RIG ANIMATION (brisk cute trot + follows nearest Unicorn!) ----
+    function poseBabyUnicorn(a, t, lookUpDeg) {
+      const m = a.mode;
+      if (m === 'happy') {
+        const u = Math.min(1, a.happyElapsed / a.happyDuration);
+        const arc = Math.sin(u * Math.PI);
+        setBone(a, 'rig-body', -arc * 12, 0, -arc * 96);
+        setBone(a, 'rig-neck-head', -arc * 9 + lookUpDeg * 0.5);
+        setBone(a, 'rig-leg-fl', -arc * 36);
+        setBone(a, 'rig-leg-fr', -arc * 28);
+        setBone(a, 'rig-leg-bl', arc * 26);
+        setBone(a, 'rig-leg-br', arc * 20);
+        setBone(a, 'rig-tail', arc * 22);
+        a.shadowScale = 1 - arc * 0.34;
+        return;
+      }
+      if (m === 'eat' || (m === 'snack' && a.snackPhase === 'munch')) {
+        const p = a.modeTimer;
+        const dip = Math.sin(Math.min(1, p / 0.4) * Math.PI * 0.5);
+        setBone(a, 'rig-body', 6 * dip, 0, 10 * dip);
+        setBone(a, 'rig-neck-head', 26 * dip + Math.sin(p * 12) * 5);
+        ['fl', 'fr', 'bl', 'br'].forEach(k => setBone(a, `rig-leg-${k}`, 0));
+        setBone(a, 'rig-tail', Math.sin(t * 4) * 12);
+        a.shadowScale = 1;
+        return;
+      }
+      if (m === 'nose_boop') {
+        const lean = Math.sin(Math.min(1, a.modeTimer / 2.1) * Math.PI);
+        setBone(a, 'rig-body', 2 * lean, 0, -Math.sin(t * 3.5) * 3);
+        setBone(a, 'rig-neck-head', 14 * lean);
+        ['fl', 'fr', 'bl', 'br'].forEach(k => setBone(a, `rig-leg-${k}`, 0));
+        setBone(a, 'rig-tail', Math.sin(t * 6) * 16);
+        a.shadowScale = 1;
+        return;
+      }
+      if (m === 'move' || (m === 'snack' && a.snackPhase === 'approach')) {
+        const w = a.gaitCycle;
+        const sA = Math.sin(w), sB = Math.sin(w + Math.PI);
+        setBone(a, 'rig-body', Math.sin(w * 2) * 2.2, 0, -Math.abs(Math.sin(w)) * 18);
+        setBone(a, 'rig-neck-head', Math.sin(w * 2 - 0.4) * 4.5 + lookUpDeg);
+        setBone(a, 'rig-mane-1', Math.sin(w * 2 - 0.8) * 4);
+        setBone(a, 'rig-mane-2', Math.sin(w * 2 - 1.1) * 5);
+        setBone(a, 'rig-leg-fl', sA * 24);
+        setBone(a, 'rig-leg-br', sA * 22);
+        setBone(a, 'rig-leg-fr', sB * 24);
+        setBone(a, 'rig-leg-bl', sB * 22);
+        setBone(a, 'rig-tail', Math.sin(w * 1.4) * 14 + 4);
+        a.shadowScale = 1 - Math.abs(Math.sin(w)) * 0.1;
+        return;
+      }
+      const breath = Math.sin(t * 2.4 + a.phase);
+      setBone(a, 'rig-body', 0, 0, breath * 3.5, 1, 1 + breath * 0.015);
+      setBone(a, 'rig-neck-head', breath * 2.8 + lookUpDeg);
+      ['fl', 'fr', 'bl', 'br'].forEach(k => setBone(a, `rig-leg-${k}`, 0));
+      setBone(a, 'rig-tail', Math.sin(t * 2.8 + a.phase) * 11);
+      a.shadowScale = 1;
+    }
+
+    // ---- 3. BUTTERFLY RIG ANIMATION (wing scaleX flap + flower/unicorn perch!) ----
+    function poseButterfly(a, t, lookUpDeg) {
+      const isPerched = (a.mode === 'perch_flower' || a.mode === 'perch_unicorn') && a.perched;
+      if (a.mode === 'happy') {
+        const u = Math.min(1, a.happyElapsed / a.happyDuration);
+        const flap = 0.28 + 0.72 * Math.abs(Math.cos(u * Math.PI * 8));
+        setBone(a, 'rig-body', Math.sin(u * Math.PI * 2) * 26, 0, -Math.sin(u * Math.PI) * 52);
+        setBone(a, 'rig-wing-left', 0, 0, 0, flap, 1);
+        setBone(a, 'rig-wing-right', 0, 0, 0, flap, 1);
+        return;
+      }
+      const flapFreq = isPerched ? 2.6 : 9.2;
+      const flapMin  = isPerched ? 0.58 : 0.26;
+      const flap = flapMin + (1 - flapMin) * (0.5 + 0.5 * Math.sin(t * flapFreq + a.phase));
+      const tilt = isPerched ? (lookUpDeg * 0.6) : (Math.sin(t * 2.2 + a.phase) * 8 + lookUpDeg * 0.4);
+      const bob  = isPerched ? 0 : Math.sin(t * 4.5 + a.phase) * 10;
+      setBone(a, 'rig-body', tilt, 0, bob);
+      setBone(a, 'rig-wing-left', 0, 0, 0, flap, 1);
+      setBone(a, 'rig-wing-right', 0, 0, 0, flap, 1);
+    }
+
+    // ---- 4. LITTLE BIRD RIG ANIMATION (flap fly + hop twice on Apple Tree!) ----
+    function poseBird(a, t, lookUpDeg) {
+      if (a.mode === 'happy') {
+        const u = Math.min(1, a.happyElapsed / a.happyDuration);
+        const arc = Math.sin(u * Math.PI * 2);
+        setBone(a, 'rig-body', -Math.abs(arc) * 14, 0, -Math.abs(arc) * 54);
+        setBone(a, 'rig-wing', Math.sin(u * Math.PI * 10) * 38);
+        setBone(a, 'rig-tail', Math.sin(u * Math.PI * 6) * 16);
+        return;
+      }
+      if (a.mode === 'perch_tree' && a.perched) {
+        // Hop twice happily right after landing on Apple Tree, then rest & look around!
+        const el = a.perchElapsed;
+        let hopY = 0, wingDeg = 0;
+        if (el < 0.85) {
+          hopY = -Math.abs(Math.sin((el / 0.85) * Math.PI * 2)) * 34;
+          wingDeg = -Math.abs(Math.sin((el / 0.85) * Math.PI * 2)) * 22;
+        }
+        setBone(a, 'rig-body', lookUpDeg * 0.7, 0, hopY + Math.sin(t * 2.8) * 3);
+        setBone(a, 'rig-wing', wingDeg);
+        setBone(a, 'rig-tail', Math.sin(t * 3.2 + a.phase) * 9);
+        setBone(a, 'rig-foot-near', 0);
+        setBone(a, 'rig-foot-far', 0);
+        return;
+      }
+      // Flying across upper sky!
+      const flap = Math.sin(t * 12.5 + a.phase);
+      setBone(a, 'rig-body', -6 + flap * 4 + lookUpDeg * 0.4, 0, -flap * 12);
+      setBone(a, 'rig-wing', flap * 34 - 8);
+      setBone(a, 'rig-tail', -flap * 10);
+      setBone(a, 'rig-foot-near', 24);
+      setBone(a, 'rig-foot-far', 20);
+    }
+
+    // ---- 5. FLUFFY BUNNY RIG ANIMATION (bouncy hop + ear wiggle + eat apple!) ----
+    function poseBunny(a, t, lookUpDeg) {
+      const m = a.mode;
+      if (m === 'happy') {
+        const u = Math.min(1, a.happyElapsed / a.happyDuration);
+        const hop = Math.abs(Math.sin(u * Math.PI * 2));
+        setBone(a, 'rig-body', -hop * 10, 0, -hop * 92, 1 - hop * 0.05, 1 + hop * 0.07);
+        setBone(a, 'rig-head', -hop * 8 + lookUpDeg * 0.5);
+        setBone(a, 'rig-ear-front', -hop * 22);
+        setBone(a, 'rig-ear-back', -hop * 18);
+        setBone(a, 'rig-tail', hop * 16);
+        a.shadowScale = 1 - hop * 0.34;
+        return;
+      }
+      if (m === 'eat' || (m === 'snack' && a.snackPhase === 'munch')) {
+        const p = a.modeTimer;
+        const dip = Math.sin(Math.min(1, p / 0.38) * Math.PI * 0.5);
+        setBone(a, 'rig-body', 8 * dip, 0, 12 * dip);
+        setBone(a, 'rig-head', 22 * dip + Math.sin(p * 14) * 5);
+        setBone(a, 'rig-ear-front', 14 * dip + Math.sin(p * 14) * 5);
+        setBone(a, 'rig-ear-back', 10 * dip);
+        setBone(a, 'rig-tail', Math.sin(p * 10) * 6);
+        a.shadowScale = 1;
+        return;
+      }
+      if (m === 'move' || (m === 'snack' && a.snackPhase === 'approach')) {
+        const hop = Math.abs(Math.sin(a.gaitCycle));
+        const tilt = Math.cos(a.gaitCycle) * -9;
+        setBone(a, 'rig-body', tilt, 0, -hop * 64, 1 - hop * 0.04, 1 + hop * 0.06);
+        setBone(a, 'rig-head', -tilt * 0.4 + lookUpDeg * 0.6);
+        setBone(a, 'rig-ear-front', -hop * 18 + tilt * 0.6);
+        setBone(a, 'rig-ear-back', -hop * 14 + tilt * 0.4);
+        setBone(a, 'rig-tail', hop * 14);
+        a.shadowScale = 1 - hop * 0.28;
+        return;
+      }
+      // Idle: soft breath + periodic cute ear twitch!
+      const breath = Math.sin(t * 2.4 + a.phase);
+      const twitch = Math.sin(t * 1.1 + a.phase) > 0.85 ? Math.sin(t * 24) * 10 : 0;
+      setBone(a, 'rig-body', 0, 0, breath * 3, 1, 1 + breath * 0.015);
+      setBone(a, 'rig-head', breath * 2.2 + lookUpDeg * 0.8);
+      setBone(a, 'rig-ear-front', twitch);
+      setBone(a, 'rig-ear-back', -twitch * 0.7);
+      setBone(a, 'rig-tail', breath * 4);
+      a.shadowScale = 1;
+    }
+
+    // ---- 6. GARDEN SNAIL RIG ANIMATION (slow crawl + antenna bob + tuck into shell on tap!) ----
+    function poseSnail(a, t, lookUpDeg) {
+      if (a.mode === 'happy') {
+        // Tuck smoothly inside its shell, pause safely, then peek back out happily!
+        const u = Math.min(1, a.happyElapsed / a.happyDuration);
+        let tuck = 0;
+        if (u < 0.25) tuck = u / 0.25;
+        else if (u < 0.72) tuck = 1;
+        else tuck = 1 - (u - 0.72) / 0.28;
+        const ease = tuck * tuck * (3 - 2 * tuck);
+        setBone(a, 'rig-head-body', -ease * 12, -ease * 210, ease * 26, 1 - ease * 0.56, 1 - ease * 0.42);
+        setBone(a, 'rig-antennae', -ease * 24, 0, ease * 36, 1, 1 - ease * 0.65);
+        setBone(a, 'rig-shell', Math.sin(u * Math.PI * 3) * 4 * (1 - ease * 0.5), 0, ease * 8);
+        a.shadowScale = 1 - ease * 0.14;
+        return;
+      }
+      if (a.mode === 'eat') {
+        const p = a.modeTimer;
+        setBone(a, 'rig-head-body', 4, 8, 8 + Math.sin(p * 8) * 3);
+        setBone(a, 'rig-antennae', 14 + Math.sin(p * 9) * 6, 0, 6);
+        setBone(a, 'rig-shell', 2);
+        a.shadowScale = 1;
+        return;
+      }
+      const crawl = a.mode === 'move' ? Math.sin(a.gaitCycle) : Math.sin(t * 1.4 + a.phase) * 0.35;
+      setBone(a, 'rig-head-body', lookUpDeg * 0.35, crawl * 10, 0, 1 + crawl * 0.04, 1 - crawl * 0.025);
+      setBone(a, 'rig-antennae', Math.sin(t * 2.6 + a.phase) * 10 + lookUpDeg * 0.5, 0, 0, 1, 0.94 + Math.sin(t * 2.1 + a.phase) * 0.12);
+      setBone(a, 'rig-shell', crawl * 2.2, 0, -Math.abs(crawl) * 3);
+      a.shadowScale = 1;
+    }
+
+    // =========================================================================
+    // GARDEN MAIN 60FPS UPDATE LOOP (All 6 Species + Interactions + Fireflies!)
+    // =========================================================================
+    function updateGardenWorld(dt) {
+      world.elapsed += dt;
+      if (world.boopCooldown > 0) world.boopCooldown -= dt;
+
+      // 1. Cloud Rain -> 8-Second Rainbow
+      if (world.isRaining) {
+        world.rainTimer -= dt;
+        world.rainDropAcc += dt;
+        while (world.rainDropAcc >= 0.075) {
+          world.rainDropAcc -= 0.075;
+          spawnRainDrop();
+        }
+        if (world.rainTimer <= 0) {
+          world.isRaining = false;
+          document.getElementById('prop-cloud').classList.remove('is-raining');
+          world.rainbowTimer = 8.0; // Rainbow stays 8 seconds!
+          document.getElementById('garden-rainbow').classList.add('is-visible');
+          audio.playSfx('sparkle_magic');
+        }
+      }
+      if (world.rainbowTimer > 0) {
+        world.rainbowTimer -= dt;
+        if (world.rainbowTimer <= 0) {
+          world.rainbowTimer = 0;
+          document.getElementById('garden-rainbow').classList.remove('is-visible');
+        }
+      }
+
+      // 2. Dropped Apples Physics & Auto-Assign Nearest Eater!
+      for (let i = world.apples.length - 1; i >= 0; i--) {
+        const ap = world.apples[i];
+        if (ap.state === 'falling') {
+          ap.fallT += dt / 0.72;
+          const u = Math.min(1, ap.fallT);
+          ap.x = ap.startX + (ap.targetX - ap.startX) * u;
+          // Parabolic drop + cute soft grass bounce at the end!
+          let y;
+          if (u < 0.78) {
+            const p = u / 0.78;
+            y = ap.startY + (ap.targetY - ap.startY) * (p * p);
+          } else {
+            const b = (u - 0.78) / 0.22;
+            y = ap.targetY - Math.sin(b * Math.PI) * 26;
+          }
+          ap.y = y;
+          const rot = u * -300;
+          ap.el.style.transform = `translate3d(${(ap.x - 26).toFixed(1)}px, ${(ap.y - 42).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+          if (u >= 1) {
+            ap.state = 'ground';
+            ap.el.style.transform = `translate3d(${(ap.x - 26).toFixed(1)}px, ${(ap.y - 42).toFixed(1)}px, 0)`;
+            audio.playSfx('apple_drop');
+            assignNearestEaterToApple(ap);
+          }
+        } else if (ap.state === 'ground') {
+          if (ap.eaterUid === null) assignNearestEaterToApple(ap);
+        }
+      }
+
+      // 3. Autonomous Unicorn Nose-Boop Detection!
+      if (world.boopCooldown <= 0) {
+        const unis = state.gardenActors.filter(a =>
+          (a.charId === 'unicorn' || a.charId === 'baby_unicorn') &&
+          (a.mode === 'move' || a.mode === 'idle')
+        );
+        outerBoop:
+        for (let i = 0; i < unis.length; i++) {
+          for (let j = i + 1; j < unis.length; j++) {
+            const a = unis[i], b = unis[j];
+            if (Math.abs(a.cx - b.cx) < 175 && Math.abs(a.cx - b.cx) > 75 && Math.abs(a.cy - b.cy) < 62) {
+              a.mode = 'nose_boop'; a.modeTimer = 0; a.dir = b.cx > a.cx ? 1 : -1;
+              b.mode = 'nose_boop'; b.modeTimer = 0; b.dir = a.cx > b.cx ? 1 : -1;
+              world.boopCooldown = 14;
+              spawnGardenStars((a.cx + b.cx) * 0.5, Math.min(a.cy, b.cy) - 115, 5);
+              audio.playSfx('sparkle_magic', { gain: 0.6 });
+              break outerBoop;
+            }
+          }
+        }
+      }
+
+      // 4. Update Every Animated Character!
+      const lookUpDeg = world.rainbowTimer > 0 ? -15 : 0;
+
+      state.gardenActors.forEach(a => {
+        const cfg = CHAR_MAP[a.charId];
+        applyEyeBlink(a, dt);
+
+        if (a.mode === 'happy') {
+          a.happyElapsed += dt;
+          a.modeTimer -= dt;
+          if (a.modeTimer <= 0) {
+            a.mode = 'move';
+            a.modeTimer = 3.5 + Math.random() * 4;
+          }
+        } else if (a.mode === 'nose_boop') {
+          a.modeTimer += dt;
+          if (a.modeTimer >= 2.15) {
+            a.mode = 'move';
+            a.modeTimer = 3.5 + Math.random() * 4;
+          }
+        } else if (a.mode === 'look_newcomer') {
+          a.modeTimer -= dt;
+          if (a.modeTimer <= 0) {
+            a.mode = 'move';
+            a.modeTimer = 3.0 + Math.random() * 4;
+          }
+        } else if (a.mode === 'snack') {
+          const ap = world.apples.find(x => x.id === a.snackAppleId);
+          if (!ap) {
+            a.mode = 'move';
+            a.snackAppleId = null;
+          } else if (a.snackPhase === 'approach') {
+            const standOffset = a.cx < ap.x ? -(a.w * 0.34) : (a.w * 0.34);
+            const tx = ap.x + standOffset;
+            const ty = ap.y + 8;
+            const dx = tx - a.cx, dy = ty - a.cy;
+            const dist = Math.hypot(dx, dy);
+            a.dir = ap.x >= a.cx ? 1 : -1;
+            if (dist < 16) {
+              a.snackPhase = 'munch';
+              a.modeTimer = 0;
+              ap.state = 'eating';
+            } else {
+              const spd = cfg.speedPx * 1.25;
+              a.cx += (dx / dist) * spd * dt;
+              a.cy += (dy / dist) * spd * dt;
+              a.gaitCycle += dt * (a.charId === 'bunny' ? 6.2 : 5.4);
+            }
+          } else {
+            // Munching apple in 3 cute bites -> finish -> Happy celebration!
+            a.modeTimer += dt;
+            const biteIdx = Math.floor(a.modeTimer / 0.55);
+            if (biteIdx > ap.bites) {
+              ap.bites = biteIdx;
+              audio.playSfx('bunny_crunch');
+              const shrink = Math.max(0.25, 1 - ap.bites * 0.3);
+              ap.el.style.transform = `translate3d(${(ap.x - 26).toFixed(1)}px, ${(ap.y - 42).toFixed(1)}px, 0) scale(${shrink.toFixed(2)})`;
+            }
+            if (a.modeTimer >= 1.65) {
+              ap.el.remove();
+              world.apples = world.apples.filter(x => x.id !== ap.id);
+              a.snackAppleId = null;
+              triggerActorHappy(a);
+            }
+          }
+        } else if (a.mode === 'eat') {
+          a.modeTimer += dt;
+          if (a.modeTimer >= 2.6) {
+            a.mode = 'move';
+            a.modeTimer = 4.0 + Math.random() * 4.5;
+          }
+        } else if (a.mode === 'perch_flower') {
+          const dx = a.targetX - a.cx, dy = a.targetY - a.cy;
+          const dist = Math.hypot(dx, dy);
+          if (!a.perched && dist > 10) {
+            a.dir = dx >= 0 ? 1 : -1;
+            a.cx += (dx / dist) * 168 * dt;
+            a.cy += (dy / dist) * 168 * dt;
+          } else {
+            a.perched = true;
+            a.modeTimer -= dt;
+            if (a.modeTimer <= 0) {
+              a.mode = 'move';
+              a.perched = false;
+              a.modeTimer = 5.0 + Math.random() * 5;
+            }
+          }
+        } else if (a.mode === 'perch_unicorn') {
+          const host = state.gardenActors.find(u => u.uid === a.hostUid);
+          if (!host) {
+            a.mode = 'move'; a.perched = false; a.hostUid = null;
+          } else {
+            const tx = host.cx + host.dir * (a.perchOnHorn ? host.w * 0.28 : -host.w * 0.04);
+            const ty = host.cy - host.h * (a.perchOnHorn ? 0.84 : 0.56);
+            const dx = tx - a.cx, dy = ty - a.cy;
+            const dist = Math.hypot(dx, dy);
+            if (!a.perched && dist > 14) {
+              a.dir = dx >= 0 ? 1 : -1;
+              a.cx += (dx / dist) * 165 * dt;
+              a.cy += (dy / dist) * 165 * dt;
+            } else {
+              a.perched = true;
+              a.cx = tx;
+              a.cy = ty;
+              a.dir = host.dir;
+              a.modeTimer -= dt;
+              if (a.modeTimer <= 0) {
+                a.mode = 'move'; a.perched = false; a.hostUid = null;
+                a.modeTimer = 6.0 + Math.random() * 6;
+              }
+            }
+          }
+        } else if (a.mode === 'perch_tree') {
+          const dx = a.targetX - a.cx, dy = a.targetY - a.cy;
+          const dist = Math.hypot(dx, dy);
+          if (!a.perched && dist > 10) {
+            a.dir = dx >= 0 ? 1 : -1;
+            a.cx += (dx / dist) * 175 * dt;
+            a.cy += (dy / dist) * 175 * dt;
+          } else {
+            a.perched = true;
+            a.perchElapsed += dt;
+            a.modeTimer -= dt;
+            if (a.modeTimer <= 0) {
+              a.mode = 'move'; a.perched = false;
+              a.dir = -1;
+              a.modeTimer = 5.5 + Math.random() * 5;
+            }
+          }
+        } else if (a.mode === 'idle') {
+          a.modeTimer -= dt;
+          if (a.modeTimer <= 0) {
+            const r = Math.random();
+            if (cfg.zone !== 'sky' && r < 0.28) {
+              a.mode = 'eat'; a.modeTimer = 0;
+            } else {
+              a.mode = 'move'; a.modeTimer = 4.2 + Math.random() * 4.5;
+              if (Math.random() < 0.35) a.dir = -a.dir;
+            }
+          }
+        } else {
+          // Default 'move' behavior per species!
+          a.modeTimer -= dt;
+          if (a.charId === 'baby_unicorn') {
+            // Baby Unicorn automatically follows nearest adult Unicorn!
+            const adults = state.gardenActors.filter(u => u.charId === 'unicorn');
+            if (adults.length) {
+              adults.sort((u1, u2) => Math.hypot(u1.cx - a.cx, u1.cy - a.cy) - Math.hypot(u2.cx - a.cx, u2.cy - a.cy));
+              const mom = adults[0];
+              const followX = mom.cx - mom.dir * 162;
+              const followY = Math.min(STAGE_H * 0.87, Math.max(STAGE_H * 0.70, mom.cy + 14));
+              const dx = followX - a.cx, dy = followY - a.cy;
+              const dist = Math.hypot(dx, dy);
+              if (dist > 28) {
+                a.dir = dx >= 0 ? 1 : -1;
+                a.cx += (dx / dist) * cfg.speedPx * dt;
+                a.cy += (dy / dist) * cfg.speedPx * 0.6 * dt;
+                a.gaitCycle += dt * 6.4;
+              } else {
+                a.dir = mom.dir;
+                a.mode = 'idle'; a.modeTimer = 1.4;
+              }
+            } else {
+              a.cx += a.dir * cfg.speedPx * dt;
+              a.gaitCycle += dt * 6.0;
+              if (a.cx > STAGE_W * 0.82) { a.cx = STAGE_W * 0.82; a.dir = -1; }
+              if (a.cx < STAGE_W * 0.14) { a.cx = STAGE_W * 0.14; a.dir = 1; }
+            }
+          } else if (cfg.zone === 'sky') {
+            // Flying Butterfly or Bird across upper sky
+            a.cx += a.dir * cfg.speedPx * dt;
+            const [yMin, yMax] = cfg.yRange;
+            const midY = STAGE_H * ((yMin + yMax) * 0.5);
+            const ampY = STAGE_H * ((yMax - yMin) * 0.42);
+            a.cy = midY + Math.sin(world.elapsed * (a.charId === 'butterfly' ? 1.35 : 0.95) + a.phase) * ampY;
+            if (a.cx > STAGE_W * 0.84) { a.cx = STAGE_W * 0.84; a.dir = -1; }
+            if (a.cx < STAGE_W * 0.12) { a.cx = STAGE_W * 0.12; a.dir = 1; }
+
+            // Autonomous perches!
+            a.autoTimer -= dt;
+            if (a.autoTimer <= 0) {
+              a.autoTimer = 9 + Math.random() * 6;
+              if (a.charId === 'bird') {
+                const perch = TREE_CANOPY_PERCHES[Math.floor(Math.random() * TREE_CANOPY_PERCHES.length)];
+                a.mode = 'perch_tree';
+                a.targetX = perch.x; a.targetY = perch.y;
+                a.perched = false; a.perchElapsed = 0; a.modeTimer = 3.6;
+              } else if (a.charId === 'butterfly') {
+                const unis = state.gardenActors.filter(u => u.charId === 'unicorn' || u.charId === 'baby_unicorn');
+                if (unis.length && Math.random() < 0.65) {
+                  const host = unis[Math.floor(Math.random() * unis.length)];
+                  a.mode = 'perch_unicorn';
+                  a.hostUid = host.uid;
+                  a.perchOnHorn = Math.random() < 0.45;
+                  a.perched = false; a.modeTimer = 3.6;
+                } else {
+                  const b = FLOWER_BUSH_CENTERS[Math.floor(Math.random() * FLOWER_BUSH_CENTERS.length)];
+                  a.mode = 'perch_flower';
+                  a.targetX = b.x; a.targetY = b.y - 34;
+                  a.perched = false; a.modeTimer = 3.2;
+                }
+              }
+            }
+          } else {
+            // Land walkers (Unicorn, Bunny, Snail) on 68%-88% meadow lane!
+            const maxX = a.charId === 'snail' ? STAGE_W * 0.77 : STAGE_W * 0.83;
+            const minX = STAGE_W * 0.12;
+            a.cx += a.dir * cfg.speedPx * dt;
+            if (a.cx >= maxX) { a.cx = maxX; a.dir = -1; }
+            if (a.cx <= minX) { a.cx = minX; a.dir = 1; }
+            const prevBeat = Math.floor(a.gaitCycle / Math.PI);
+            const freq = a.charId === 'bunny' ? 5.2 : (a.charId === 'snail' ? 2.4 : 4.5);
+            a.gaitCycle += dt * freq;
+            if (a.charId === 'unicorn' && Math.floor(a.gaitCycle / Math.PI) !== prevBeat) {
+              audio.playSfx('unicorn_hoof', { gain: 0.24 });
+            }
+
+            if (a.modeTimer <= 0) {
+              const r = Math.random();
+              if (r < 0.34) { a.mode = 'eat'; a.modeTimer = 0; }
+              else { a.mode = 'idle'; a.modeTimer = 2.2 + Math.random() * 2.4; }
+            }
+          }
+        }
+
+        // Apply species-specific pure-transform bone pose!
+        if (a.charId === 'unicorn') poseUnicorn(a, world.elapsed, lookUpDeg);
+        else if (a.charId === 'baby_unicorn') poseBabyUnicorn(a, world.elapsed, lookUpDeg);
+        else if (a.charId === 'butterfly') poseButterfly(a, world.elapsed, lookUpDeg);
+        else if (a.charId === 'bird') poseBird(a, world.elapsed, lookUpDeg);
+        else if (a.charId === 'bunny') poseBunny(a, world.elapsed, lookUpDeg);
+        else if (a.charId === 'snail') poseSnail(a, world.elapsed, lookUpDeg);
+
+        // Apply DOM GPU transform + depth sort!
+        const leftPx = a.cx - a.w * 0.5;
+        const topPx = a.cy - a.h * 0.92;
+        a.leftPx = leftPx; a.topPx = topPx;
+        a.el.style.transform = `translate3d(${leftPx.toFixed(1)}px, ${topPx.toFixed(1)}px, 0)`;
+        // Butterfly is symmetric top-down (no harsh horizontal flip), others flip smoothly!
+        if (a.charId !== 'butterfly') {
+          a.innerEl.style.transform = `scaleX(${a.dir})`;
+        }
+        if (a.shadowEl) {
+          a.shadowEl.style.transform = `translateX(-50%) scale(${(a.shadowScale || 1).toFixed(2)})`;
+        }
+        if (a.mode === 'perch_unicorn' && a.hostUid) {
+          const host = state.gardenActors.find(u => u.uid === a.hostUid);
+          a.el.style.zIndex = String(host ? Math.round(host.cy) + 6 : 620);
+        } else if (cfg.zone === 'sky') {
+          a.el.style.zIndex = String(a.mode === 'perch_flower' ? Math.round(a.cy) + 24 : 580);
+        } else {
+          a.el.style.zIndex = String(Math.round(a.cy));
+        }
+      });
+
+      // 5. Update Night Fireflies (pure GPU transform!)
+      if (world.isNight) {
+        const t = world.elapsed;
+        world.fireflies.forEach(f => {
+          const x = f.bx + Math.sin(t * f.fx + f.phase) * f.ax;
+          const y = f.by + Math.cos(t * f.fy + f.phase * 1.3) * f.ay;
+          const op = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.1 + f.phase));
+          f.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+          f.el.style.opacity = op.toFixed(2);
+        });
+      }
+    }
+
+    function startGardenLoop() {
+      if (world.raf) return;
+      world.lastNow = performance.now();
+      const step = (now) => {
+        if (state.view !== 'garden') { world.raf = null; return; }
+        const dt = Math.min(0.05, (now - world.lastNow) / 1000);
+        world.lastNow = now;
+        updateGardenWorld(dt);
+        world.raf = requestAnimationFrame(step);
+      };
+      world.raf = requestAnimationFrame(step);
+    }
+
+    // =========================================================================
+    // MOUNTING ACTORS & MAGIC WAND FLY-IN + EXISTING CHARACTERS TURN TO LOOK!
+    // =========================================================================
+    function pickGardenSpot(cfg) {
+      const sameZone = state.gardenActors.filter(a => CHAR_MAP[a.charId].zone === cfg.zone);
+      const maxX = cfg.zone === 'front' ? 74 : 80;
+      let bestX = 24 + Math.random() * (maxX - 30);
+      let bestMinDist = -1;
+      for (let tries = 0; tries < 14; tries++) {
+        const candX = 16 + Math.random() * (maxX - 16);
+        const minD = sameZone.length ? Math.min(...sameZone.map(a => Math.abs(a.cx / STAGE_W * 100 - candX))) : 100;
+        if (minD > bestMinDist) { bestMinDist = minD; bestX = candX; }
+      }
+      const [yMin, yMax] = cfg.yRange;
+      return { xPct: bestX, yPct: yMin + Math.random() * (yMax - yMin), dir: bestX > 52 ? -1 : 1 };
+    }
+
+    function mountGardenActor(charId, fills, strokes, spot) {
+      const cfg = CHAR_MAP[charId];
+      const uid = state.actorUidCounter++;
+      const layer = document.getElementById('garden-actors-layer');
+
+      // Max 10 characters: 11th makes oldest wave & glide off-screen!
+      if (state.gardenActors.length >= MAX_GARDEN_ACTORS) {
+        const oldest = state.gardenActors.shift();
+        if (oldest && oldest.el) {
+          oldest.el.style.transition = 'transform 0.9s ease-in, opacity 0.8s ease-in';
+          oldest.el.style.transform = `translate3d(${oldest.dir > 0 ? STAGE_W + 180 : -320}px, ${oldest.topPx}px, 0) rotate(${oldest.dir * 8}deg)`;
+          oldest.el.style.opacity = '0';
+          setTimeout(() => oldest.el.remove(), 950);
+        }
+      }
+
+      const w = cfg.gardenW;
+      const h = Math.round(w * cfg.aspect);
+      const cx = STAGE_W * (spot.xPct / 100);
+      const cy = STAGE_H * spot.yPct;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'garden-actor';
+      wrap.dataset.uid = String(uid);
+      wrap.dataset.charId = charId;
+      wrap.style.width = `${w}px`;
+      wrap.style.height = `${h}px`;
+      wrap.style.transform = `translate3d(${(cx - w * 0.5).toFixed(1)}px, ${(cy - h * 0.92).toFixed(1)}px, 0)`;
+
+      let shadowEl = null;
+      if (cfg.hasShadow) {
+        shadowEl = document.createElement('div');
+        shadowEl.className = 'garden-actor-shadow';
+        wrap.appendChild(shadowEl);
+      }
+
+      const inner = document.createElement('div');
+      inner.className = 'garden-actor-inner';
+      if (charId !== 'butterfly') inner.style.transform = `scaleX(${spot.dir})`;
+      inner.innerHTML = state.svgCache[charId];
+      const svg = inner.querySelector('svg');
+      svg.id = `garden-actor-svg-${uid}`;
+      wrap.appendChild(inner);
+      layer.appendChild(wrap);
+
+      prepareCharacterSvg(svg, `gd-${uid}`);
+      applyAppearanceToSvg(svg, fills, strokes);
+      const rig = cacheActorBones(svg);
+
+      const actorObj = {
+        uid, charId, w, h, cx, cy, leftPx: cx - w * 0.5, topPx: cy - h * 0.92,
+        dir: spot.dir, fills, strokes,
+        el: wrap, innerEl: inner, shadowEl, svg, rig,
+        mode: 'move',
+        modeTimer: 3.5 + Math.random() * 4,
+        gaitCycle: Math.random() * Math.PI * 2,
+        phase: Math.random() * Math.PI * 2,
+        blinkTimer: 2.5 + Math.random() * 3.5,
+        blinkActive: 0,
+        autoTimer: 7 + Math.random() * 6,
+        happyElapsed: 0, happyDuration: 1.05,
+        snackAppleId: null, snackPhase: 'approach',
+        targetX: cx, targetY: cy, perched: false, perchElapsed: 0, hostUid: null, perchOnHorn: false,
+        shadowScale: 1,
+      };
+
+      wrap.addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        audio.unlockSync();
+        triggerActorHappy(actorObj);
+      });
+
+      // Autonomous interaction: existing characters turn their heads to welcome the newcomer!
+      state.gardenActors.forEach(other => {
+        if (other.mode === 'move' || other.mode === 'idle') {
+          other.dir = cx >= other.cx ? 1 : -1;
+          other.mode = 'look_newcomer';
+          other.modeTimer = 1.5;
+        }
+      });
+
+      state.gardenActors.push(actorObj);
+      return actorObj;
+    }
+
+    function sendCharacterToGarden(instant = false) {
+      if (state.isFlying) return;
+      const charId = state.currentCharId;
+      const cfg = CHAR_MAP[charId];
+      const draft = getDraft(charId);
+      const snapshot = cloneDraftState(draft);
+      const spot = pickGardenSpot(cfg);
+
+      state.coloredSpecies.add(charId);
+      state.drafts[charId] = createBlankDraft(charId);
+      syncUndoBtn();
+
+      audio.playSfx('wand_cast');
+      playVoiceSafe('v06_wand_cast');
+
+      if (instant) {
+        showView('garden');
+        const actor = mountGardenActor(charId, snapshot.regionFills, snapshot.crayonStrokes, spot);
+        audio.playSfx('land_grass');
+        spawnGardenStars(actor.cx, actor.topPx + 24, 6);
+        checkAllSixCelebration();
+        return;
+      }
+
+      state.isFlying = true;
+      spawnPaperSparkleRing();
+
+      const overlay = document.getElementById('fly-overlay');
+      overlay.innerHTML = '';
+      const cloneBox = document.createElement('div');
+      cloneBox.className = 'fly-actor-clone';
+      const startW = 540, startH = Math.round(startW * cfg.aspect);
+      const startX = 12 + 112 + 12 + (742 - startW) * 0.5;
+      const startY = 14 + (774 - startH) * 0.5;
+      cloneBox.style.left = `${startX}px`; cloneBox.style.top = `${startY}px`;
+      cloneBox.style.width = `${startW}px`; cloneBox.style.height = `${startH}px`;
+      cloneBox.innerHTML = state.svgCache[charId];
+      overlay.appendChild(cloneBox);
+      const flySvg = cloneBox.querySelector('svg');
+      flySvg.id = 'fly-temp-svg';
+      prepareCharacterSvg(flySvg, 'fly');
+      applyAppearanceToSvg(flySvg, snapshot.regionFills, snapshot.crayonStrokes);
+
+      if (studioSvg) studioSvg.style.opacity = '0';
+
+      cloneBox.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+      requestAnimationFrame(() => {
+        cloneBox.style.transform = 'translate3d(0, -34px, 0) scale(1.06)';
+      });
+
+      setTimeout(() => {
+        showView('garden');
+        if (studioSvg) studioSvg.style.opacity = '1';
+        const targetW = cfg.gardenW, targetH = Math.round(targetW * cfg.aspect);
+        const targetX = STAGE_W * (spot.xPct / 100) - targetW * 0.5;
+        const targetY = STAGE_H * spot.yPct - targetH * 0.92;
+        const dx = (targetX + targetW * 0.5) - (startX + startW * 0.5);
+        const dy = (targetY + targetH * 0.5) - (startY + startH * 0.5);
+        const sc = targetW / startW;
+        const flipX = charId === 'butterfly' ? 1 : spot.dir;
+        cloneBox.style.transition = 'transform 0.72s cubic-bezier(0.32, 0.88, 0.28, 1)';
+        cloneBox.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${(sc * flipX).toFixed(3)}, ${sc.toFixed(3)})`;
+      }, 380);
+
+      setTimeout(() => {
+        overlay.innerHTML = '';
+        const actor = mountGardenActor(charId, snapshot.regionFills, snapshot.crayonStrokes, spot);
+        audio.playSfx('land_grass');
+        spawnGardenStars(actor.cx, actor.topPx + 20, 6);
+        state.isFlying = false;
+        const willCelebrateSix = new Set(state.gardenActors.map(a => a.charId)).size === CHARACTERS.length && !state.celebratedAllSix;
+        if (!willCelebrateSix) {
+          setTimeout(() => playVoiceSafe('v07_arrived'), 350);
+        }
+        checkAllSixCelebration();
+      }, 1120);
+    }
+
+    function checkAllSixCelebration() {
+      const present = new Set(state.gardenActors.map(a => a.charId));
+      if (present.size === CHARACTERS.length && !state.celebratedAllSix) {
+        state.celebratedAllSix = true;
+        setTimeout(triggerAllSixFirework, 260);
+      }
+    }
+
+    function syncAudioButtons() {
+      const bgmBtn = document.getElementById('btn-bgm-toggle');
+      const sfxBtn = document.getElementById('btn-sfx-toggle');
+      bgmBtn.classList.toggle('is-muted', !audio.bgmEnabled);
+      bgmBtn.querySelector('.mute-slash').style.display = audio.bgmEnabled ? 'none' : '';
+      sfxBtn.classList.toggle('is-muted', !audio.sfxEnabled);
+      sfxBtn.querySelector('.sound-waves').style.display = audio.sfxEnabled ? '' : 'none';
+      sfxBtn.querySelector('.mute-slash').style.display = audio.sfxEnabled ? 'none' : '';
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    async function boot() {
+      await Promise.all(CHARACTERS.map(async (c) => {
+        const res = await fetch(c.file);
+        state.svgCache[c.id] = await res.text();
+      }));
+
+      buildNightDecor();
+      buildAlbum();
+      buildCrayonGrid();
+      wireStudioPointerEvents();
+      wireResetLongPress();
+      syncAudioButtons();
+      startGardenLoop();
+
+      // Garden Interactive Props!
+      document.querySelectorAll('.garden-flower-bush').forEach(b => {
+        b.addEventListener('pointerdown', (e) => {
+          if (isPalmEvent(e)) return;
+          e.preventDefault();
+          audio.unlockSync();
+          triggerFlowerBush(Number(b.dataset.bush));
+        });
+      });
+      document.getElementById('prop-apple-tree').addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        audio.unlockSync();
+        triggerAppleDrop();
+      });
+      document.getElementById('prop-celestial').addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        audio.unlockSync();
+        toggleDayNight();
+      });
+      document.getElementById('prop-cloud').addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        audio.unlockSync();
+        triggerCloudRain();
+      });
+
+      // First touch anywhere unlocks audio & starts gentle daytime BGM + welcome voice!
+      let welcomed = false;
+      document.addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        audio.unlockSync();
+        if (!welcomed) {
+          welcomed = true;
+          syncBgmForContext(0.6);
+          if (state.view === 'garden' && state.gardenActors.length === 0) {
+            playVoiceSafe('v01_welcome');
+          }
+        }
+      }, { capture: true });
+
+      // Navigation & Studio Controls
+      document.getElementById('btn-open-album').addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        audio.unlockSync();
+        audio.playSfx('page_flip');
+        showView('album');
+      });
+      document.getElementById('btn-bgm-toggle').addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        audio.unlockSync();
+        audio.toggleBgm();
+        if (audio.bgmEnabled) syncBgmForContext(0.6);
+        syncAudioButtons();
+      });
+      document.getElementById('btn-sfx-toggle').addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        audio.unlockSync();
+        audio.toggleSfx();
+        if (audio.sfxEnabled) audio.playSfx('click');
+        syncAudioButtons();
+      });
+      document.getElementById('btn-album-home').addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        audio.unlockSync();
+        audio.playSfx('page_flip');
+        showView('garden');
+      });
+
+      const leaveModal = document.getElementById('leave-modal');
+      document.getElementById('btn-studio-home').addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        if (state.isFlying) return;
+        audio.unlockSync();
+        audio.playSfx('click');
+        leaveModal.classList.add('is-open');
+      });
+      document.getElementById('btn-leave-yes').addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        leaveModal.classList.remove('is-open');
+        audio.playSfx('page_flip');
+        showView('garden');
+      });
+      document.getElementById('btn-leave-no').addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        leaveModal.classList.remove('is-open');
+        audio.playSfx('click');
+      });
+
+      document.querySelectorAll('[data-tool]').forEach(btn => {
+        btn.addEventListener('pointerdown', (e) => {
+          if (isPalmEvent(e)) return;
+          e.preventDefault();
+          audio.unlockSync();
+          audio.playSfx('click');
+          selectTool(btn.dataset.tool);
+        });
+      });
+      document.getElementById('btn-undo').addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        const draft = getDraft(state.currentCharId);
+        if (!draft.undoStack.length) return;
+        audio.unlockSync();
+        audio.playSfx('page_flip');
+        const prev = draft.undoStack.pop();
+        draft.regionFills = prev.regionFills;
+        draft.crayonStrokes = prev.crayonStrokes;
+        if (studioSvg) applyAppearanceToSvg(studioSvg, draft.regionFills, draft.crayonStrokes);
+        syncUndoBtn();
+      });
+      document.getElementById('btn-magic-wand').addEventListener('pointerdown', (e) => {
+        if (isPalmEvent(e)) return;
+        e.preventDefault();
+        audio.unlockSync();
+        sendCharacterToGarden(false);
+      });
+
+      // QA & Video Recording Hook
+      window.__UG = {
+        state,
+        world,
+        CHARACTERS,
+        PALETTE_ITEMS,
+        showView,
+        openStudioFor,
+        selectTool,
+        getDraft,
+        applyCurrent: () => {
+          const d = getDraft(state.currentCharId);
+          if (studioSvg) applyAppearanceToSvg(studioSvg, d.regionFills, d.crayonStrokes);
+        },
+        sendCharacterToGarden,
+        mountGardenActor,
+        triggerFlowerBush,
+        triggerAppleDrop,
+        toggleDayNight,
+        triggerCloudRain,
+        triggerActorHappy,
+      };
+    }
+
+    boot();
+  </script>
+</body>
+</html>

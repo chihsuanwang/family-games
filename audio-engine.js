@@ -37,11 +37,13 @@ export class FamilyAudioEngine {
     this.manifest = { bgm: null, sfx: {}, voice: {} };
 
     this.bgmSource = null;
+    this.bgmTrackGain = null;
     this.bgmPlaying = false;
     this.wantsBgm = false;
     this.currentBgmKey = 'main';
     this.activeVoices = 0;
     this.activeSfxCount = 0;
+    this._loopSfx = new Map();     // name -> { src, gain }
     this.maxConcurrentSfx = opts.maxConcurrentSfx ?? 8;
     this.sfxMinIntervalMs = opts.sfxMinIntervalMs ?? 60;
     this._lastSfxAt = new Map();
@@ -266,11 +268,19 @@ export class FamilyAudioEngine {
   /**
    * 以解碼後的 AudioBuffer 無縫循環播放背景音樂；可指定曲目 key（預設維持目前曲目）
    */
-  startBgm(trackKey = null) {
+  startBgm(trackKey = null, volumeScale = 1.0) {
     if (trackKey) this.currentBgmKey = trackKey;
     this.wantsBgm = true;
     if (!this.ctx) return;
-    if (this.bgmPlaying && this._playingBgmKey === this.currentBgmKey) return;
+    if (this.bgmPlaying && this._playingBgmKey === this.currentBgmKey) {
+      if (this.bgmTrackGain) {
+        const now = this.ctx.currentTime;
+        this.bgmTrackGain.gain.cancelScheduledValues(now);
+        this.bgmTrackGain.gain.setValueAtTime(this.bgmTrackGain.gain.value, now);
+        this.bgmTrackGain.gain.linearRampToValueAtTime(volumeScale, now + 0.35);
+      }
+      return;
+    }
     const buf = this.bufferCache.get(`bgm:${this.currentBgmKey}`);
     if (!buf) return;
     if (this.bgmSource) {
@@ -278,15 +288,82 @@ export class FamilyAudioEngine {
       try { this.bgmSource.disconnect(); } catch (_) {}
       this.bgmSource = null;
     }
+    if (this.bgmTrackGain) {
+      try { this.bgmTrackGain.disconnect(); } catch (_) {}
+      this.bgmTrackGain = null;
+    }
+    const trGain = this.ctx.createGain();
+    trGain.gain.setValueAtTime(volumeScale, this.ctx.currentTime);
+    trGain.connect(this.bgmGain);
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true;
-    src.connect(this.bgmGain);
+    src.connect(trGain);
     src.start(0);
     this.bgmSource = src;
+    this.bgmTrackGain = trGain;
     this._playingBgmKey = this.currentBgmKey;
     this.bgmPlaying = true;
     this._updateBgmGain(0.22);
+  }
+
+  /**
+   * 真正交叉淡入淡出切換背景音樂（例如白天 <-> 夜晚 3 秒平滑過渡）
+   */
+  crossfadeBgm(trackKey, durationSec = 3.0, volumeScale = 1.0) {
+    if (!trackKey) return;
+    this.currentBgmKey = trackKey;
+    this.wantsBgm = true;
+    if (!this.ctx) return;
+    const buf = this.bufferCache.get(`bgm:${trackKey}`);
+    if (!buf) return;
+    if (this.bgmPlaying && this._playingBgmKey === trackKey) {
+      if (this.bgmTrackGain) {
+        const now = this.ctx.currentTime;
+        this.bgmTrackGain.gain.cancelScheduledValues(now);
+        this.bgmTrackGain.gain.setValueAtTime(this.bgmTrackGain.gain.value, now);
+        this.bgmTrackGain.gain.linearRampToValueAtTime(volumeScale, now + Math.min(1.0, durationSec));
+      }
+      return;
+    }
+
+    const now = this.ctx.currentTime;
+    const dur = Math.max(0.15, durationSec);
+
+    // Fade out outgoing track cleanly
+    if (this.bgmSource && this.bgmTrackGain) {
+      const oldSrc = this.bgmSource;
+      const oldGain = this.bgmTrackGain;
+      oldGain.gain.cancelScheduledValues(now);
+      oldGain.gain.setValueAtTime(oldGain.gain.value, now);
+      oldGain.gain.linearRampToValueAtTime(0.0001, now + dur);
+      setTimeout(() => {
+        try { oldSrc.stop(); } catch (_) {}
+        try { oldSrc.disconnect(); } catch (_) {}
+        try { oldGain.disconnect(); } catch (_) {}
+      }, Math.round(dur * 1000) + 120);
+    } else if (this.bgmSource) {
+      try { this.bgmSource.stop(); } catch (_) {}
+      try { this.bgmSource.disconnect(); } catch (_) {}
+    }
+
+    // Fade in incoming track simultaneously
+    const newGain = this.ctx.createGain();
+    newGain.gain.setValueAtTime(0.0001, now);
+    newGain.gain.linearRampToValueAtTime(volumeScale, now + dur);
+    newGain.connect(this.bgmGain);
+
+    const newSrc = this.ctx.createBufferSource();
+    newSrc.buffer = buf;
+    newSrc.loop = true;
+    newSrc.connect(newGain);
+    newSrc.start(0);
+
+    this.bgmSource = newSrc;
+    this.bgmTrackGain = newGain;
+    this._playingBgmKey = trackKey;
+    this.bgmPlaying = true;
+    this._updateBgmGain(0.2);
   }
 
   /**
@@ -316,8 +393,54 @@ export class FamilyAudioEngine {
       try { this.bgmSource.disconnect(); } catch (_) {}
       this.bgmSource = null;
     }
+    if (this.bgmTrackGain) {
+      try { this.bgmTrackGain.disconnect(); } catch (_) {}
+      this.bgmTrackGain = null;
+    }
     this.bgmPlaying = false;
     this._playingBgmKey = null;
+  }
+
+  /**
+   * 循環短音效（例如蠟筆在紙上滑動的沙沙聲：手指動才播、停手即靜音）
+   */
+  startLoopSfx(name, gainVal = 0.75) {
+    if (!this.sfxEnabled || !this.ctx || !this.sfxGain || this.pausedSuspended) return;
+    const buf = this.bufferCache.get(`sfx:${name}`);
+    if (!buf) return;
+    const existing = this._loopSfx.get(name);
+    const now = this.ctx.currentTime;
+    if (existing) {
+      existing.gain.gain.cancelScheduledValues(now);
+      existing.gain.gain.setValueAtTime(existing.gain.gain.value, now);
+      existing.gain.gain.linearRampToValueAtTime(gainVal, now + 0.04);
+      return;
+    }
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(gainVal, now + 0.05);
+    g.connect(this.sfxGain);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.connect(g);
+    src.start(0);
+    this._loopSfx.set(name, { src, gain: g });
+  }
+
+  stopLoopSfx(name) {
+    const item = this._loopSfx.get(name);
+    if (!item || !this.ctx) return;
+    this._loopSfx.delete(name);
+    const now = this.ctx.currentTime;
+    item.gain.gain.cancelScheduledValues(now);
+    item.gain.gain.setValueAtTime(item.gain.gain.value, now);
+    item.gain.gain.linearRampToValueAtTime(0.0001, now + 0.06);
+    setTimeout(() => {
+      try { item.src.stop(); } catch (_) {}
+      try { item.src.disconnect(); } catch (_) {}
+      try { item.gain.disconnect(); } catch (_) {}
+    }, 80);
   }
 
   /**
