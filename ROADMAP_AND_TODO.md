@@ -8,31 +8,15 @@
 
 ## 一、立即待辦清單（Immediate TODO）
 
-### 1. 補齊《兔兔三兄妹的小屋》廚房 6 張食物／飲料圖
-- **目前狀態**：`bunny_house.html` 的 `FOOD_ICON_TABLE` 與 `assets/bunny_house/food_manifest.json` 皆已接好並自動以舊圖兜底；先前因 AI 生圖模型達當日額度上限（約 4.5 小時後重置）暫時未畫。
-- **待補 6 張圖檔**（規格：`512×512` 透明底 `.webp`，左上光源，柔和溫暖繪本風，放進 `assets/bunny_house/`）：
-  - [ ] `food_strawberry.webp`（甜草莓）
-  - [ ] `food_pancake.webp`（蜂蜜鬆餅）
-  - [ ] `food_milk.webp`（暖暖牛奶 — 食材與牛奶飲料共用此檔）
-  - [ ] `food_carrot.webp`（脆胡蘿蔔）
-  - [ ] `drink_water.webp`（溫開水）
-  - [ ] `drink_carrot_juice.webp`（胡蘿蔔汁）
-- **啟用步驟**（零改碼自動生效）：
-  1. 將 6 張 `.webp` 放進 `assets/bunny_house/`。
-  2. 更新 `assets/bunny_house/food_manifest.json` 為：
-     ```json
-     {
-       "available": [
-         "strawberry",
-         "pancake",
-         "milk",
-         "carrot",
-         "water",
-         "carrot_juice"
-       ]
-     }
-     ```
-  3. 將這 6 張新圖補記至 `credits.html` 的 `bunny_house` 區塊。
+### 1. 補齊《兔兔三兄妹的小屋》廚房 6 張食物／飲料圖（已完成）
+- **目前狀態**：全數 6 張 `512×512` 透明底 `.webp` 已去背完成並啟用（`assets/bunny_house/food_manifest.json` 與 `credits.html` 皆已同步更新）：
+  - [x] `food_strawberry.webp`（甜草莓）
+  - [x] `food_pancake.webp`（蜂蜜鬆餅）
+  - [x] `food_milk.webp`（暖暖牛奶 — 食材與牛奶飲料共用此檔）
+  - [x] `food_carrot.webp`（脆胡蘿蔔）
+  - [x] `drink_water.webp`（溫開水）
+  - [x] `drink_carrot_juice.webp`（胡蘿蔔汁）
+- **同步升級**：6 間獨立 2048px 高清房間場景（`room_living.webp`、`room_cibo_room.webp`、`room_lulu_room.webp`、`room_bobo_room.webp`、`room_kitchen.webp`、`room_bath.webp`）皆已透過 `room_manifest.json` 自動啟用！
 
 ### 2. 《兔兔三兄妹的小屋》回家實機試玩確認
 - [ ] 在 iPad 與手機實機試玩目前最新推送版本（`952a5b8`）：

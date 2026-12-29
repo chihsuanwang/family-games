@@ -1,3 +1,10 @@
 {
-  "available": []
+  "available": [
+    "strawberry",
+    "pancake",
+    "milk",
+    "carrot",
+    "water",
+    "carrot_juice"
+  ]
 }
