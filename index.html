@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="家庭遊樂場" />
   <meta name="theme-color" content="#fdf6ec" />
+  <link rel="icon" href="assets/sweets/sweet_01_blueberry.webp" type="image/webp" />
   <link rel="manifest" href="manifest.json" />
   <title>🎮 我們的 iPad 家庭互動遊樂場</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -347,6 +348,31 @@
     </header>
 
     <section class="grid" aria-label="遊戲列表">
+      <!-- 新遊戲：兔兔三兄妹的小屋 -->
+      <a href="bunny_house.html" class="card">
+        <div class="card-banner" style="background: url('assets/bunny_house/bg_bunny_house_sunny.webp') center 58%/cover #FFF9EE; overflow: hidden;">
+          <div style="position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-top:6px;">
+            <img src="assets/bunny_house/bunny_lulu.webp" alt="LuLu 二姐" style="height:78px;width:auto;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(74,56,44,0.28));" />
+            <img src="assets/bunny_house/bunny_cibo.webp" alt="Cibo 姐姐" style="height:96px;width:auto;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(74,56,44,0.28));" />
+            <img src="assets/bunny_house/bunny_bobo.webp" alt="Bobo 弟弟" style="height:78px;width:auto;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(74,56,44,0.28));" />
+          </div>
+          <span class="orient-pill">橫／直皆可</span>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="title">兔兔三兄妹的小屋</h2>
+            <span class="play-chip">進屋 ▶</span>
+          </div>
+          <p class="desc">Cibo 姐姐、LuLu 二姐、Bobo 弟弟住進兩層樓木頭娃娃屋！逛遍 6 間房摸摸互動、做雙食材點心、三步驟泡泡浴、關星星夜燈聽搖籃曲，還有全屋躲貓貓與全家福合照！</p>
+          <div id="bunny-house-record" class="record-pill"></div>
+          <div class="tags">
+            <span class="tag tag-pink">6 間房娃娃屋</span>
+            <span class="tag tag-amber">三兄妹同住互動</span>
+            <span class="tag tag-mint">全屋躲貓貓＋合照</span>
+          </div>
+        </div>
+      </a>
+
       <!-- 新遊戲：獨角獸花園 -->
       <a href="unicorn_garden.html" class="card">
         <div class="card-banner" style="background: url('assets/unicorn_garden/card_unicorn_garden.webp') center 54%/cover #CFE6F5; overflow: hidden;">
@@ -901,6 +927,15 @@
         const scnt = ptSave.collected ? ptSave.collected.filter(id => id !== 'mole_leaf').length : 0;
         ptel.textContent = `已收集貼紙 ${scnt}/20 · 過關 ${ptSave.totalClears || 0} 次`;
         ptel.style.display = 'inline-block';
+      }
+      const bhSave = JSON.parse(localStorage.getItem('fg_bunny_house_v1') || 'null');
+      if (bhSave && (typeof bhSave.hearts === 'number')) {
+        const bhel = document.getElementById('bunny-house-record');
+        if (bhel) {
+          const accCnt = Array.isArray(bhSave.unlockedAcc) ? Math.max(0, bhSave.unlockedAcc.length - 1) : 0;
+          bhel.textContent = `小屋愛心 ${bhSave.hearts} · 已解鎖飾品 ${accCnt}/2`;
+          bhel.style.display = 'inline-block';
+        }
       }
     } catch (_) {}
   </script>

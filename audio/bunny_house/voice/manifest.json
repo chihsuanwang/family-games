@@ -1,0 +1,19 @@
+{
+  "available": [
+    "bobo_found",
+    "bobo_hide",
+    "bobo_pet",
+    "bobo_snack",
+    "bobo_welcome",
+    "cibo_pet",
+    "cibo_sleep",
+    "cibo_snack",
+    "cibo_story",
+    "cibo_welcome",
+    "lulu_bath",
+    "lulu_pet",
+    "lulu_sleep",
+    "lulu_snack",
+    "lulu_welcome"
+  ]
+}

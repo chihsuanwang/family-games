@@ -1,0 +1,2941 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#F5EFE6" />
+  <link rel="icon" href="assets/bunny_house/bunny_lulu.webp" type="image/webp" />
+  <title>兔兔三兄妹的小屋 — Cibo · LuLu · Bobo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Quicksand:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --linen-cream: #F5EFE6;
+      --warm-oak: #C89F76;
+      --dusty-blue: #6F8AA6;
+      --rose-ribbon: #CE6E82;
+      --moss-scarf: #5B7F4E;
+      --honey-lamp: #E8B86D;
+      --cocoa-ink: #4A382C;
+      --lilac-mist: #8A74B8;
+
+      --font-zh: 'Huninn', sans-serif;
+      --font-num: 'Quicksand', sans-serif;
+    }
+
+    /* 明亮陽光露露風 (Sunny Pastel Theme — inspired by bright cheerful LuLu room!) */
+    body.theme-sunny {
+      --linen-cream: #FFF9EE;
+      --warm-oak: #E6AE75;
+      --dusty-blue: #589AC7;
+      --rose-ribbon: #EE6F8B;
+      --moss-scarf: #56A874;
+      --honey-lamp: #F5C451;
+      --cocoa-ink: #4A3728;
+      --lilac-mist: #8E7CC3;
+    }
+    body.theme-sunny #view-start,
+    body.theme-sunny #view-house,
+    body.theme-sunny #view-room {
+      background: linear-gradient(180deg, #E2F4FF 0%, #FFF9EE 44%, #FDEFD8 100%);
+    }
+    body.theme-sunny .linen-btn {
+      background: rgba(255, 253, 248, 0.96);
+      border-color: rgba(230, 174, 117, 0.85);
+      box-shadow: 0 6px 16px rgba(74, 55, 40, 0.09);
+    }
+    body.theme-sunny .linen-btn.primary {
+      background: var(--rose-ribbon);
+      border-color: rgba(255, 253, 248, 0.92);
+      color: #FFFDF8;
+    }
+    body.theme-sunny .linen-btn.moss {
+      background: var(--moss-scarf);
+      border-color: rgba(255, 253, 248, 0.9);
+      color: #FFFDF8;
+    }
+    body.theme-sunny .linen-btn.blue {
+      background: var(--dusty-blue);
+      border-color: rgba(255, 253, 248, 0.9);
+      color: #FFFDF8;
+    }
+    body.theme-sunny .linen-btn.active-chip {
+      background: var(--cocoa-ink);
+      color: var(--linen-cream);
+      border-color: var(--warm-oak);
+    }
+    body.theme-sunny .room-label-pill {
+      background: rgba(255, 253, 248, 0.92);
+      color: var(--cocoa-ink);
+      border: 1.5px solid rgba(230, 174, 117, 0.85);
+    }
+    body.theme-sunny .room-bg-zoom {
+      background-image: url('assets/bunny_house/bg_bunny_house_sunny.webp');
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--linen-cream);
+      color: var(--cocoa-ink);
+      font-family: var(--font-zh);
+      font-weight: 400;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button, a {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .hidden { display: none !important; }
+
+    .ico {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .view {
+      width: 100%;
+      height: 100dvh;
+      display: none;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .view.active { display: flex; }
+
+    /* Soft Linen Storybook Buttons (all >= 60px, soft shadow) */
+    .linen-btn {
+      min-width: 60px;
+      min-height: 60px;
+      padding: 0 14px;
+      border-radius: 18px;
+      background: rgba(245, 239, 230, 0.94);
+      border: 1.5px solid rgba(200, 159, 118, 0.75);
+      box-shadow: 0 6px 16px rgba(74, 56, 44, 0.11);
+      color: var(--cocoa-ink);
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background-color 0.18s ease;
+    }
+    .linen-btn:active { transform: translateY(1px) scale(0.98); }
+    .linen-btn.col { flex-direction: column; gap: 2px; padding: 4px 10px; font-size: 12px; }
+    .linen-btn.primary {
+      background: var(--rose-ribbon);
+      border-color: rgba(245, 239, 230, 0.85);
+      color: var(--linen-cream);
+      font-size: 19px;
+      padding: 0 26px;
+      letter-spacing: 0.08em;
+      box-shadow: 0 10px 22px rgba(206, 110, 130, 0.32);
+    }
+    .linen-btn.moss {
+      background: var(--moss-scarf);
+      border-color: rgba(245, 239, 230, 0.8);
+      color: var(--linen-cream);
+    }
+    .linen-btn.blue {
+      background: var(--dusty-blue);
+      border-color: rgba(245, 239, 230, 0.8);
+      color: var(--linen-cream);
+    }
+    .linen-btn.active-chip {
+      background: var(--cocoa-ink);
+      color: var(--linen-cream);
+      border-color: var(--warm-oak);
+    }
+    .linen-btn.is-off { opacity: 0.58; }
+
+    /* Gentle Plush Animations (<= 1.5Hz, flash-safe) */
+    @keyframes plushBreathe {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-3px) scaleY(1.018); }
+    }
+    @keyframes plushHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-16px) scale(1.03, 0.97); }
+      75% { transform: translateY(2px) scale(0.98, 1.02); }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes jiangshiHop {
+      0%, 100% { transform: translateY(0) scaleY(0.95) scaleX(1.04); }
+      18% { transform: translateY(-22px) scaleY(1.06) scaleX(0.96); }
+      42% { transform: translateY(0) scaleY(0.94) scaleX(1.05); }
+      58% { transform: translateY(-18px) scaleY(1.05) scaleX(0.97); }
+      80% { transform: translateY(0) scaleY(0.97) scaleX(1.02); }
+    }
+    @keyframes ghostFloat {
+      0%, 100% { transform: translateY(-6px) translateX(-3px) rotate(-2deg); }
+      50% { transform: translateY(-20px) translateX(3px) rotate(2deg); }
+    }
+    @keyframes thirstShiver {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2.5px); }
+      75% { transform: translateX(2.5px); }
+    }
+    .plush-breathe { animation: plushBreathe 3.2s ease-in-out infinite; transform-origin: bottom center; }
+    .plush-hop { animation: plushHop 0.55s ease-in-out 2; transform-origin: bottom center; }
+    .plush-zombie { animation: jiangshiHop 1.35s ease-in-out infinite; transform-origin: bottom center; }
+    .plush-ghost { animation: ghostFloat 2.6s ease-in-out infinite; transform-origin: center center; }
+    .plush-shiver { animation: thirstShiver 0.5s ease-in-out infinite; transform-origin: bottom center; }
+    .float-soft { animation: floatSoft 2.8s ease-in-out infinite; }
+
+    /* Bunny Body Morphs (Slim / Fat / Bloated / Dirty / Jiangshi Zombie / Floating Ghost) */
+    .morph-slim img.b-body { transform: scaleX(0.84) scaleY(1.04); filter: saturate(0.84) drop-shadow(0 10px 14px rgba(74, 56, 44, 0.22)); }
+    .morph-fat img.b-body { transform: scaleX(1.18) scaleY(0.95); }
+    .morph-bloated img.b-body { transform: scale(1.10, 1.06); filter: drop-shadow(0 0 12px rgba(88, 154, 199, 0.65)); }
+    .morph-dirty img.b-body { filter: sepia(0.28) brightness(0.92) drop-shadow(0 10px 14px rgba(74, 56, 44, 0.28)); }
+    .morph-zombie img.b-body { filter: hue-rotate(150deg) saturate(0.72) brightness(0.94) drop-shadow(0 10px 16px rgba(138, 116, 184, 0.45)); }
+    .morph-ghost img.b-body { opacity: 0.74; filter: brightness(1.18) saturate(0.35) drop-shadow(0 0 16px rgba(142, 124, 195, 0.8)); }
+
+    .ghost-halo {
+      position: absolute;
+      top: 1%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34%;
+      min-width: 24px;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .zombie-talisman {
+      position: absolute;
+      top: 22%;
+      left: 50%;
+      transform: translateX(-50%) rotate(-4deg);
+      width: 18%;
+      min-width: 20px;
+      pointer-events: none;
+      z-index: 8;
+    }
+    .dirty-specks {
+      position: absolute;
+      inset: 28% 20% 12% 20%;
+      pointer-events: none;
+      z-index: 7;
+    }
+    .status-tag-badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      color: var(--linen-cream);
+      background: var(--rose-ribbon);
+      white-space: nowrap;
+    }
+    .status-tag-badge.purple { background: var(--lilac-mist); }
+    .status-tag-badge.blue { background: var(--dusty-blue); }
+    .status-tag-badge.oak { background: var(--warm-oak); color: var(--cocoa-ink); }
+
+    /* ==================== VIEW 1: START SCREEN ==================== */
+    #view-start {
+      background: var(--linen-cream);
+      padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 12;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+    .game-title {
+      font-size: 30px;
+      letter-spacing: 0.06em;
+      color: var(--cocoa-ink);
+      white-space: nowrap;
+    }
+    .game-sub {
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--dusty-blue);
+      white-space: nowrap;
+    }
+
+    .start-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dollhouse-frame {
+      position: relative;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      container-type: size;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1.5px solid rgba(200, 159, 118, 0.52);
+      box-shadow: 0 14px 34px rgba(74, 56, 44, 0.14);
+      background: var(--linen-cream);
+      flex-shrink: 0;
+    }
+    .dollhouse-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+    }
+
+    .start-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .start-modes {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==================== VIEW 2: DOLLHOUSE OVERVIEW ==================== */
+    #view-house {
+      background: var(--linen-cream);
+      padding: max(10px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .warmth-pill {
+      min-height: 60px;
+      padding: 0 14px;
+      border-radius: 18px;
+      background: rgba(232, 184, 109, 0.24);
+      border: 1.5px solid rgba(200, 159, 118, 0.55);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .num-bold {
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    /* Interactive 6 Room Hotspots inside Dollhouse */
+    .room-hotspot {
+      position: absolute;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      z-index: 4;
+    }
+    .room-hotspot:hover, .room-hotspot:focus-visible {
+      background: rgba(232, 184, 109, 0.14);
+      border-color: rgba(232, 184, 109, 0.72);
+      outline: none;
+    }
+    .room-hotspot.has-hider {
+      border-color: rgba(206, 110, 130, 0.55);
+      border-style: dashed;
+    }
+
+    .room-label-pill {
+      position: absolute;
+      top: 4%;
+      left: 5%;
+      background: rgba(74, 56, 44, 0.80);
+      color: var(--linen-cream);
+      font-size: clamp(9px, 1.9cqh, 13px);
+      padding: 2px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Bunnies inside Dollhouse Overview (Container-Scaled EXACT 1.23 : 1.00 : 1.00 ratio — NEVER DRIFTS!) */
+    .house-bunny {
+      position: absolute;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 6;
+      pointer-events: none;
+      transition: left 0.8s ease, bottom 0.8s ease;
+    }
+    .house-bunny .b-sprite-wrap {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .house-bunny img.b-body {
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 8px rgba(74, 56, 44, 0.26));
+    }
+    .house-bunny.cibo img.b-body { height: 22.8cqh; }
+    .house-bunny.lulu img.b-body { height: 18.5cqh; }
+    .house-bunny.bobo img.b-body { height: 18.5cqh; }
+
+    .house-bunny img.b-acc {
+      position: absolute;
+      top: 7%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34%;
+      height: auto;
+      pointer-events: none;
+    }
+
+    .thought-chip {
+      background: rgba(245, 239, 230, 0.96);
+      border: 1.5px solid rgba(200, 159, 118, 0.72);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: clamp(9px, 1.75cqh, 12px);
+      color: var(--cocoa-ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: -2px;
+      box-shadow: 0 3px 8px rgba(74, 56, 44, 0.12);
+      white-space: nowrap;
+    }
+    .thought-chip.urgent {
+      border-color: var(--rose-ribbon);
+      color: var(--rose-ribbon);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+
+    /* Daily 5 Care Stamps & SOS Rescue Bar */
+    .stamps-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding-left: 6px;
+      border-left: 1.5px dashed rgba(200, 159, 118, 0.65);
+    }
+    .stamp-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--warm-oak);
+      background: rgba(245, 239, 230, 0.6);
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+    .stamp-dot.done {
+      background: var(--rose-ribbon);
+      border-color: var(--rose-ribbon);
+      transform: scale(1.08);
+    }
+    .sos-banner {
+      background: rgba(206, 110, 130, 0.14);
+      border: 1.5px solid var(--rose-ribbon);
+      border-radius: 16px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      font-size: 13.5px;
+    }
+    .sos-banner.zombie-mode {
+      background: rgba(138, 116, 184, 0.18);
+      border-color: var(--lilac-mist);
+    }
+
+    /* Mobile-Only 2x3 Room Quick-Tap Grid (makes phones effortless to play!) */
+    .mobile-room-grid {
+      display: none;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .m-room-btn {
+      min-height: 60px;
+      padding: 6px 6px;
+      border-radius: 14px;
+      background: rgba(255, 253, 248, 0.94);
+      border: 1.5px solid rgba(200, 159, 118, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 12px;
+      position: relative;
+    }
+    .m-room-btn.has-alert { border-color: var(--rose-ribbon); background: rgba(206, 110, 130, 0.08); }
+    .m-room-avatars { display: flex; align-items: center; gap: 2px; min-height: 22px; }
+    .m-room-avatars img { width: 22px; height: 22px; object-fit: contain; }
+
+    /* Room 5-Stat Strip */
+    .room-stats-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 16px;
+      background: rgba(255, 253, 248, 0.92);
+      border: 1.5px solid rgba(200, 159, 118, 0.55);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .stat-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(200, 159, 118, 0.25);
+      overflow: hidden;
+      min-width: 34px;
+    }
+    .stat-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Sleep Blanket Overlay in Bedroom */
+    .sleep-blanket {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 0;
+      height: 40%;
+      border-radius: 32px 32px 0 0;
+      border: 2.5px solid var(--warm-oak);
+      border-bottom: none;
+      box-shadow: 0 -10px 24px rgba(74, 56, 44, 0.16);
+      z-index: 14;
+      pointer-events: none;
+      transform: translateY(115%);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sleep-blanket.on { transform: translateY(0); }
+    .sleep-blanket.pat-cloud {
+      background: radial-gradient(circle at 24px 24px, rgba(255,255,255,0.65) 10px, transparent 11px) 0 0 / 56px 56px, #A9CBE6;
+    }
+    .sleep-blanket.pat-berry {
+      background: radial-gradient(circle at 20px 20px, rgba(255,255,255,0.55) 7px, transparent 8px) 0 0 / 44px 44px, #F2A2B4;
+    }
+    .sleep-blanket.pat-star {
+      background: repeating-linear-gradient(45deg, rgba(255,255,255,0.28) 0 14px, transparent 14px 28px), #F3D17C;
+    }
+
+    /* Kitchen Sub-Tabs */
+    .subtab-row { display: flex; gap: 6px; flex-shrink: 0; }
+    .subtab-btn {
+      min-height: 60px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(200, 159, 118, 0.6);
+      background: rgba(245, 239, 230, 0.7);
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+    .subtab-btn.active { background: var(--cocoa-ink); color: var(--linen-cream); border-color: var(--cocoa-ink); }
+
+    /* Hide & Seek banner */
+    .hideseek-banner {
+      background: rgba(91, 127, 78, 0.16);
+      border: 1.5px solid var(--moss-scarf);
+      border-radius: 16px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Sibling Quick Dock on Dollhouse View */
+    .house-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .sibling-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .sib-btn {
+      min-height: 60px;
+      min-width: 60px;
+      padding: 4px 12px 4px 6px;
+      border-radius: 16px;
+      background: rgba(245, 239, 230, 0.95);
+      border: 1.5px solid rgba(200, 159, 118, 0.7);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .sib-btn img { width: 44px; height: 44px; object-fit: contain; }
+    .sib-meta { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
+    .sib-meta .en { font-family: var(--font-num); font-weight: 700; font-size: 14px; }
+    .sib-meta .rm { font-size: 11px; color: var(--dusty-blue); }
+
+    /* ==================== VIEW 3: ROOM CLOSE-UP ==================== */
+    #view-room {
+      background: var(--linen-cream);
+      padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .room-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1.5px solid rgba(200, 159, 118, 0.6);
+      box-shadow: 0 14px 32px rgba(74, 56, 44, 0.14);
+      background: var(--linen-cream);
+      touch-action: none;
+    }
+
+    /* Zoomed Room Background */
+    .room-bg-zoom {
+      position: absolute;
+      inset: 0;
+      background-image: url('assets/bunny_house/bg_bunny_house.webp');
+      background-repeat: no-repeat;
+      transition: filter 0.6s ease;
+    }
+    .room-stage.night-mode .room-bg-zoom {
+      filter: brightness(0.42) saturate(0.75) hue-rotate(12deg);
+    }
+
+    .room-night-veil {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 82% 24%, rgba(232, 184, 109, 0.24), rgba(74, 56, 44, 0.42) 70%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      z-index: 2;
+    }
+    .room-stage.night-mode .room-night-veil { opacity: 1; }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Speech Bubble inside Room */
+    .room-speech {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      max-width: min(560px, 90%);
+      background: rgba(245, 239, 230, 0.96);
+      border: 1.5px solid var(--warm-oak);
+      border-radius: 18px;
+      padding: 9px 18px;
+      box-shadow: 0 8px 20px rgba(74, 56, 44, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .speech-speaker {
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      color: var(--linen-cream);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Interactive Night Lamp & Room Props placed visibly on stage */
+    .stage-prop-btn {
+      position: absolute;
+      min-width: 68px;
+      min-height: 68px;
+      padding: 4px;
+      border-radius: 16px;
+      background: rgba(245, 239, 230, 0.55);
+      border: 1.5px dashed rgba(200, 159, 118, 0.65);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+    }
+    .stage-prop-btn img { width: 58px; height: 58px; object-fit: contain; }
+
+    /* Peek-a-boo Hide Spot in Room */
+    .hide-spot-btn {
+      position: absolute;
+      bottom: 18%;
+      right: 12%;
+      z-index: 15;
+      min-width: 96px;
+      min-height: 96px;
+      border-radius: 22px;
+      background: rgba(245, 239, 230, 0.9);
+      border: 2px dashed var(--rose-ribbon);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      gap: 4px;
+      box-shadow: 0 10px 24px rgba(206, 110, 130, 0.25);
+    }
+    .hide-spot-btn img {
+      width: 66px;
+      height: 46px;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 12px;
+    }
+
+    /* Bunnies Standing Inside Close-Up Room (EXACT 1.23 : 1.00 : 1.00 ratio!) */
+    .room-cast {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 26px;
+      padding: 0 20px 22px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .cast-bunny {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .cast-sprite-wrap {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .cast-bunny img.b-body {
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 16px rgba(74, 56, 44, 0.28));
+      transition: transform 0.2s ease;
+    }
+    /* Cibo = 315px (1.23x), LuLu = 256px (1.00x), Bobo = 256px (1.00x) */
+    .cast-bunny.cibo img.b-body { height: min(315px, 46dvh); }
+    .cast-bunny.lulu img.b-body { height: min(256px, 37.5dvh); }
+    .cast-bunny.bobo img.b-body { height: min(256px, 37.5dvh); }
+
+    .cast-bunny img.b-acc {
+      position: absolute;
+      top: 7%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34%;
+      height: auto;
+      pointer-events: none;
+    }
+
+    .cast-plate {
+      background: rgba(245, 239, 230, 0.94);
+      border: 1.5px solid var(--warm-oak);
+      border-radius: 14px;
+      padding: 4px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 118px;
+    }
+    .cast-plate.selected {
+      border-color: var(--rose-ribbon);
+      box-shadow: 0 0 0 2px rgba(206, 110, 130, 0.35);
+    }
+    .cast-plate-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .cast-plate-top .en { font-family: var(--font-num); font-weight: 700; }
+    .mini-needs {
+      display: flex;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--dusty-blue);
+    }
+
+    /* Sleep Blanket Overlay in Bedroom Night Mode */
+    .sleep-zzz {
+      position: absolute;
+      top: -12px;
+      right: 4px;
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--honey-lamp);
+      pointer-events: none;
+    }
+
+    /* Bath Foam Bubbles Overlay on Stage */
+    .bath-bubble {
+      position: absolute;
+      border-radius: 999px;
+      background: radial-gradient(circle at 32% 32%, rgba(245, 239, 230, 0.95), rgba(111, 138, 166, 0.32));
+      border: 1.5px solid rgba(245, 239, 230, 0.85);
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Room Bottom Interaction Panel (Kitchen Mix / Bath Steps / Bedroom Dress / Living Play) */
+    .room-panel {
+      background: rgba(245, 239, 230, 0.96);
+      border: 1.5px solid rgba(200, 159, 118, 0.68);
+      border-radius: 20px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+    .panel-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .prop-action-btn {
+      min-width: 68px;
+      min-height: 60px;
+      padding: 4px 12px 4px 8px;
+      border-radius: 16px;
+      background: rgba(200, 159, 118, 0.14);
+      border: 1.5px solid rgba(200, 159, 118, 0.55);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+    .prop-action-btn.picked {
+      background: rgba(206, 110, 130, 0.18);
+      border-color: var(--rose-ribbon);
+    }
+    .prop-action-btn img { width: 42px; height: 42px; object-fit: contain; }
+
+    /* ==================== MODALS (Settings / Wardrobe / Photo Card) ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(74, 56, 44, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: calc(100dvh - 28px);
+      background: var(--linen-cream);
+      border: 2px solid var(--warm-oak);
+      border-radius: 22px;
+      box-shadow: 0 20px 48px rgba(74, 56, 44, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1.5px dashed rgba(200, 159, 118, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .modal-title { font-size: 20px; color: var(--cocoa-ink); }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+    .wardrobe-card {
+      min-height: 84px;
+      padding: 10px;
+      border-radius: 16px;
+      background: rgba(200, 159, 118, 0.12);
+      border: 1.5px solid rgba(200, 159, 118, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 13px;
+    }
+    .wardrobe-card.equipped {
+      border-color: var(--rose-ribbon);
+      background: rgba(206, 110, 130, 0.14);
+    }
+    .wardrobe-card img { width: 48px; height: 48px; object-fit: contain; }
+
+    #photo-canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      border: 1.5px solid var(--warm-oak);
+      display: block;
+    }
+
+    /* ==================== PHONE PORTRAIT (<= 600px) ==================== */
+    @media (max-width: 600px) {
+      #view-start, #view-house, #view-room {
+        padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) 10px;
+        gap: 6px;
+      }
+      .game-title { font-size: 20px; }
+      .game-sub, .warmth-lbl, .stamps-bar, #house-gather-btn, .house-hint-txt { display: none; }
+      .warmth-pill { padding: 0 10px; }
+      .linen-btn { padding: 0 10px; font-size: 13px; }
+      .linen-btn.primary { width: 100%; padding: 0 16px; font-size: 18px; }
+
+      .thought-chip { display: none; }
+      .mobile-room-grid { display: grid; }
+
+      .start-dock { flex-direction: column; align-items: stretch; gap: 8px; }
+      .start-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      #theme-toggle-btn { grid-column: 1 / -1; }
+
+      .house-dock { flex-direction: column; align-items: stretch; gap: 6px; }
+      .sibling-bar { justify-content: space-between; }
+      .sib-btn { flex: 1; padding: 4px 6px; gap: 4px; }
+      .sib-btn img { width: 32px; height: 32px; }
+      .sib-meta .en { font-size: 12px; }
+      .sib-meta .rm { font-size: 10px; }
+
+      .room-stats-strip { padding: 4px 8px; gap: 5px; }
+      .stat-chip { font-size: 10.5px; gap: 3px; }
+      .stat-track { min-width: 20px; }
+
+      .room-bg-zoom { background-size: auto 255% !important; }
+      .room-cast { gap: 4px; padding: 0 4px 10px; }
+      .cast-bunny { max-width: 33%; }
+      .cast-bunny.cibo img.b-body { height: min(136px, 26dvh); }
+      .cast-bunny.lulu img.b-body { height: min(110px, 21.2dvh); }
+      .cast-bunny.bobo img.b-body { height: min(110px, 21.2dvh); }
+      .cast-plate { min-width: 0; padding: 3px 5px; }
+      .cast-plate-top { font-size: 11px; gap: 3px; }
+      .mini-needs { font-size: 9.5px; gap: 3px; }
+      .room-speech { font-size: 12.5px; padding: 6px 10px; top: 6px; }
+      .room-panel { flex-direction: column; align-items: stretch; padding: 6px 8px; gap: 6px; overflow-x: visible; }
+      .panel-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .prop-action-btn { width: 100%; justify-content: center; padding: 4px 6px; font-size: 12px; min-height: 60px; }
+      .prop-action-btn img { width: 32px; height: 32px; }
+    }
+
+    /* Short Phone (iPhone SE 375x553) */
+    @media (max-height: 600px) and (max-width: 600px) {
+      .m-room-btn { min-height: 52px; padding: 3px 4px; font-size: 11px; }
+      .m-room-avatars { display: none; }
+      .cast-bunny.cibo img.b-body { height: 112px; }
+      .cast-bunny.lulu img.b-body { height: 91px; }
+      .cast-bunny.bobo img.b-body { height: 91px; }
+      .mini-needs { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== VIEW 1: START SCREEN ==================== -->
+  <section id="view-start" class="view active">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="linen-btn col" href="index.html" aria-label="返回大廳">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>大廳</span>
+        </a>
+        <div class="title-group">
+          <h1 class="game-title">兔兔三兄妹的小屋</h1>
+          <span class="game-sub">Cibo · LuLu · Bobo</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="start-bgm-btn" class="linen-btn col" aria-label="音樂開關">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>音樂</span>
+        </button>
+        <button id="start-sfx-btn" class="linen-btn col" aria-label="音效開關">
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span>音效</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="start-stage">
+      <div class="dollhouse-frame">
+        <img class="dollhouse-bg" src="assets/bunny_house/bg_bunny_house.webp" alt="兔兔三兄妹的兩層樓溫馨小屋" />
+        <div class="house-bunny cibo plush-breathe" style="left:50%;bottom:8%;">
+          <div class="b-sprite-wrap"><img class="b-body" src="assets/bunny_house/bunny_cibo.webp" alt="Cibo 姐姐" /></div>
+        </div>
+        <div class="house-bunny lulu plush-breathe" style="left:30%;bottom:9%;animation-delay:0.5s;">
+          <div class="b-sprite-wrap"><img class="b-body" src="assets/bunny_house/bunny_lulu.webp" alt="LuLu 二姐" /></div>
+        </div>
+        <div class="house-bunny bobo plush-breathe" style="left:70%;bottom:43%;animation-delay:1.1s;">
+          <div class="b-sprite-wrap"><img class="b-body" src="assets/bunny_house/bunny_bobo.webp" alt="Bobo 弟弟" /></div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="start-dock">
+      <div class="start-modes">
+        <button id="mode-free-btn" class="linen-btn active-chip">自由探索小屋</button>
+        <button id="mode-hide-btn" class="linen-btn">全屋躲貓貓</button>
+        <button id="theme-toggle-btn" class="linen-btn blue">畫風：陽光露露風</button>
+      </div>
+      <button id="start-enter-btn" class="linen-btn primary">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>進入兔兔小屋</span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- ==================== VIEW 2: DOLLHOUSE OVERVIEW ==================== -->
+  <section id="view-house" class="view">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="house-home-btn" class="linen-btn col" aria-label="返回開始畫面">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>首頁</span>
+        </button>
+        <div class="warmth-pill">
+          <svg class="ico" style="color:var(--rose-ribbon);fill:var(--rose-ribbon);" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="warmth-lbl">小屋愛心</span>
+          <span id="hud-hearts" class="num-bold" style="color:var(--rose-ribbon)">40</span>
+          <div id="daily-stamps-bar" class="stamps-bar" title="今日五項照顧印章（餵食、喝水、洗澡、玩耍、睡覺）"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="house-gather-btn" class="linen-btn">客廳集合</button>
+        <button id="house-hide-btn" class="linen-btn moss">躲貓貓</button>
+        <button id="house-photo-btn" class="linen-btn col" aria-label="全家福合照">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>合照</span>
+        </button>
+        <button id="house-settings-btn" class="linen-btn col" aria-label="設定">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>設定</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="hideseek-banner" class="hideseek-banner hidden">
+      <span id="hideseek-text">躲貓貓開始！Bobo 躲進其中一間房了，點進各房間找找看！</span>
+      <button id="hideseek-cancel-btn" class="linen-btn">結束躲貓貓</button>
+    </div>
+
+    <div id="house-sos-banner" class="sos-banner hidden">
+      <span id="house-sos-text">有兔兔需要你幫忙喔！</span>
+      <button id="house-sos-go-btn" class="linen-btn primary" style="font-size:14px;padding:0 14px;width:auto;">立刻去照顧</button>
+    </div>
+
+    <div class="start-stage">
+      <div id="dollhouse-frame" class="dollhouse-frame">
+        <img class="dollhouse-bg" src="assets/bunny_house/bg_bunny_house.webp" alt="兔兔三兄妹小屋全景" />
+        <!-- 6 Interactive Room Hotspots -->
+        <button class="room-hotspot" data-room="cibo_room" style="left:17.5%;top:27%;width:21.5%;height:28%;" aria-label="進入 Cibo 的房間"><span class="room-label-pill">Cibo 的房間</span></button>
+        <button class="room-hotspot" data-room="lulu_room" style="left:40%;top:27%;width:20.5%;height:28%;" aria-label="進入 LuLu 的房間"><span class="room-label-pill">LuLu 的房間</span></button>
+        <button class="room-hotspot" data-room="bobo_room" style="left:61.5%;top:27%;width:21%;height:28%;" aria-label="進入 Bobo 的房間"><span class="room-label-pill">Bobo 的房間</span></button>
+        <button class="room-hotspot" data-room="living"    style="left:17.5%;top:56.5%;width:21.5%;height:34%;" aria-label="進入客廳"><span class="room-label-pill">客廳</span></button>
+        <button class="room-hotspot" data-room="kitchen"   style="left:40%;top:56.5%;width:20.5%;height:34%;" aria-label="進入廚房"><span class="room-label-pill">廚房</span></button>
+        <button class="room-hotspot" data-room="bath"      style="left:61.5%;top:56.5%;width:21%;height:34%;" aria-label="進入浴室"><span class="room-label-pill">浴室</span></button>
+
+        <!-- Dynamic Live Bunnies Layer -->
+        <div id="house-bunnies-layer"></div>
+      </div>
+    </div>
+
+    <!-- Mobile Quick 6-Room Grid (visible on phones <= 600px) -->
+    <div id="mobile-room-grid" class="mobile-room-grid"></div>
+
+    <footer class="house-dock">
+      <div id="sibling-bar" class="sibling-bar"></div>
+      <div class="house-hint-txt" style="font-size:13px;color:var(--dusty-blue);white-space:nowrap;">點任意房間即可走進去互動</div>
+    </footer>
+  </section>
+
+  <!-- ==================== VIEW 3: ROOM CLOSE-UP ==================== -->
+  <section id="view-room" class="view">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="room-back-btn" class="linen-btn" aria-label="回到小屋全景">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>回小屋</span>
+        </button>
+        <div class="title-group">
+          <h2 id="room-title" class="game-title" style="font-size:24px;">客廳</h2>
+          <span id="room-sub" class="game-sub">點兔兔摸摸或使用下方小物</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="room-invite-btn" class="linen-btn blue">邀大家來</button>
+        <button id="room-wardrobe-btn" class="linen-btn">換裝</button>
+        <button id="room-settings-btn" class="linen-btn col" aria-label="設定">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          <span>選單</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 5-Stat Live Status Bar for Selected Bunny -->
+    <div id="room-stats-strip" class="room-stats-strip"></div>
+
+    <div id="room-stage" class="room-stage">
+      <div id="room-bg-zoom" class="room-bg-zoom"></div>
+      <div class="room-night-veil"></div>
+      <canvas id="fx-canvas"></canvas>
+
+      <!-- Cozy Quilted Blanket Overlay (Bedrooms) -->
+      <div id="sleep-blanket" class="sleep-blanket pat-cloud"></div>
+
+      <div id="room-speech" class="room-speech">
+        <span id="speech-speaker" class="speech-speaker" style="background:var(--dusty-blue)">LuLu</span>
+        <span id="speech-text">歡迎來到客廳！摸摸我們或一起玩吧！</span>
+      </div>
+
+      <!-- Optional Stage Props (Lamp in bedrooms, Hide & Seek Peek-a-boo Spot) -->
+      <button id="stage-lamp-btn" class="stage-prop-btn hidden" style="top:18%;right:4%;" aria-label="開關星星夜燈">
+        <img src="assets/bunny_house/prop_night_lamp.webp" alt="星星小夜燈" />
+        <span id="stage-lamp-lbl">關燈睡覺</span>
+      </button>
+
+      <button id="hide-spot-btn" class="hide-spot-btn hidden" aria-label="找到躲起來的兔兔">
+        <img id="hide-spot-img" src="assets/bunny_house/bunny_bobo.webp" alt="露出耳朵" />
+        <span style="font-size:13px;color:var(--rose-ribbon);">咦！有兔耳朵？點點看！</span>
+      </button>
+
+      <!-- Foam Bubbles Layer for Bath -->
+      <div id="bath-foam-layer"></div>
+
+      <!-- Interactive Bunnies in Current Room -->
+      <div id="room-cast" class="room-cast"></div>
+    </div>
+
+    <!-- Dynamic Room Interaction Dock -->
+    <div id="room-panel" class="room-panel"></div>
+  </section>
+
+  <!-- ==================== MODAL: WARDROBE & DECOR ==================== -->
+  <div id="wardrobe-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">三兄妹換裝與飾品</h3>
+        <button id="close-wardrobe-btn" class="linen-btn">關閉</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-3" id="wardrobe-bunny-tabs"></div>
+        <div class="grid-2" id="wardrobe-cat-tabs"></div>
+        <div class="grid-3" id="wardrobe-items-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FAMILY PHOTO CARD ==================== -->
+  <div id="photo-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">兔兔三兄妹溫馨合照</h3>
+        <button id="close-photo-btn" class="linen-btn">關閉</button>
+      </div>
+      <div class="modal-body">
+        <canvas id="photo-canvas" width="960" height="600"></canvas>
+        <div class="grid-2">
+          <button id="download-photo-btn" class="linen-btn primary">儲存合照圖片</button>
+          <button id="close-photo-btn-2" class="linen-btn">返回小屋</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS / PAUSE ==================== -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">小屋設定與選單</h3>
+        <button id="close-settings-btn" class="linen-btn">繼續玩</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <button id="set-bgm-btn" class="linen-btn">背景音樂：開啟</button>
+          <button id="set-sfx-btn" class="linen-btn">互動音效：開啟</button>
+        </div>
+        <div class="grid-2">
+          <button id="set-voice-btn" class="linen-btn">角色語音：開啟</button>
+          <button id="set-fx-btn" class="linen-btn">胖瘦與僵屍狀態：關閉</button>
+        </div>
+        <button id="set-theme-btn" class="linen-btn blue">小屋畫風：陽光露露風</button>
+        <div style="font-size:13px;color:var(--dusty-blue);padding-top:4px;border-top:1.5px dashed rgba(200,159,118,0.55);">
+          即時狀態體驗（套用到目前選取的兔兔）：
+        </div>
+        <div class="grid-3">
+          <button class="linen-btn" data-sim="slim" style="font-size:13px;">餓肚子變瘦</button>
+          <button class="linen-btn" data-sim="fat" style="font-size:13px;">吃太飽變胖</button>
+          <button class="linen-btn" data-sim="bloated" style="font-size:13px;">喝太多水腫</button>
+          <button class="linen-btn" data-sim="dirty" style="font-size:13px;">變髒兮兮</button>
+          <button class="linen-btn" data-sim="zombie" style="font-size:13px;">變跳跳僵屍</button>
+          <button class="linen-btn" data-sim="ghost" style="font-size:13px;">變飄飄鬼魂</button>
+        </div>
+        <button class="linen-btn moss" data-sim="healthy" style="font-size:14px;">全部恢復健康</button>
+        <div class="grid-2">
+          <button id="set-to-house-btn" class="linen-btn">回到小屋全景</button>
+          <button id="set-to-start-btn" class="linen-btn">回到開始畫面</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GENTLE ZOMBIE REVIVE ==================== -->
+  <div id="revive-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="revive-title" class="modal-title">搶救兔兔大作戰</h3>
+        <button id="close-revive-btn" class="linen-btn">稍後再救</button>
+      </div>
+      <div class="modal-body" style="align-items:center;text-align:center;">
+        <img id="revive-img" src="assets/bunny_house/bunny_lulu.webp" alt="兔兔" style="width:150px;height:150px;object-fit:contain;filter:hue-rotate(165deg) saturate(0.75);" />
+        <p id="revive-desc" style="font-size:15px;line-height:1.5;color:var(--cocoa-ink);">太久沒吃飯或喝水，變成暈呼呼的兔兔僵屍啦！快給牠一個暖暖的愛心擁抱，餵點溫水和點心讓牠復活吧！</p>
+        <button id="do-revive-btn" class="linen-btn primary" style="width:100%;">愛心擁抱・免費滿血復活</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { FamilyAudioEngine } from './audio-engine.js';
+
+    // ============================================================================
+    // 兔兔三兄妹的小屋 (bunny_house.html)
+    // Cibo (1.23x 粉紅蝴蝶結) · LuLu (1.00x 原味毛巾裝) · Bobo (1.00x 森林綠圍巾)
+    // ============================================================================
+    const SAVE_KEY = 'fg_bunny_house_v1';
+
+    const BUNNIES = {
+      cibo: {
+        id: 'cibo', name: 'Cibo', title: '姐姐', color: '#CE6E82', heightRatio: 1.23,
+        img: 'assets/bunny_house/bunny_cibo.webp',
+        happyImg: 'assets/bunny_house/bunny_cibo_happy.webp',
+        homeRoom: 'cibo_room',
+        favSnack: 'strawberry_pancake',
+        petLines: [
+          '謝謝妳輕輕摸我，姐姐最喜歡看大家開開心心的！',
+          '我的粉紅蝴蝶結有沒有歪掉呀？嘻嘻！',
+          '等一下一起去客廳泡花草茶、念繪本好嗎？'
+        ],
+        snackFavLine: '哇，是我最喜歡的蜂蜜草莓鬆餅！大家一起分著吃吧！',
+        snackNormalLine: '好好吃喔，謝謝主人的點心！'
+      },
+      lulu: {
+        id: 'lulu', name: 'LuLu', title: '二姐', color: '#6F8AA6', heightRatio: 1.00,
+        img: 'assets/bunny_house/bunny_lulu.webp',
+        happyImg: 'assets/bunny_house/bunny_lulu_happy.webp',
+        homeRoom: 'lulu_room',
+        favSnack: 'strawberry_milk',
+        petLines: [
+          '好舒服喔！最喜歡你摸摸我的長耳朵了！',
+          '今天的毛巾裙也軟綿綿的，抱抱我吧！',
+          '我們等一下去玩泡泡洗澡還是換漂亮花環？'
+        ],
+        snackFavLine: '耶！甜甜的草莓牛奶是露露的最愛，眼睛都亮起來了！',
+        snackNormalLine: '卡滋卡滋好好吃，謝謝妳！'
+      },
+      bobo: {
+        id: 'bobo', name: 'Bobo', title: '弟弟', color: '#5B7F4E', heightRatio: 1.00,
+        img: 'assets/bunny_house/bunny_bobo.webp',
+        happyImg: 'assets/bunny_house/bunny_bobo_happy.webp',
+        homeRoom: 'bobo_room',
+        favSnack: 'carrot_milk',
+        petLines: [
+          '嘿嘿，好癢喔！我的綠圍巾很帥吧！',
+          '我最會玩躲貓貓跟疊積木了，來跟我玩嘛！',
+          '肚子有點咕嚕咕嚕叫了，廚房有胡蘿蔔牛奶嗎？'
+        ],
+        snackFavLine: '哇賽！暖暖胡蘿蔔牛奶！波波喝完力氣滿滿！',
+        snackNormalLine: '好香喔，波波吃得飽飽的！'
+      }
+    };
+    // Preload all 6 bunny sprites (floppy-ear idle + perked-ear happy) so ear-pop is 0ms instant!
+    Object.values(BUNNIES).forEach(b => {
+      [b.img, b.happyImg].forEach(src => { const im = new Image(); im.src = src; });
+    });
+
+    const THEME_BG = {
+      storybook: 'assets/bunny_house/bg_bunny_house.webp',
+      sunny:     'assets/bunny_house/bg_bunny_house_sunny.webp',
+    };
+
+    const ROOMS = {
+      cibo_room: {
+        id: 'cibo_room', name: 'Cibo 的房間', type: 'bedroom',
+        bgPos: '19% 26%', sunnyBgPos: '20% 34%', bgSize: '255% auto',
+        houseAnchor: { x: 28, y: 44 }, sunnyAnchor: { x: 27, y: 42 },
+        spot: { l: 17.5, t: 27, w: 21.5, h: 28 }, sunnySpot: { l: 16, t: 27, w: 22, h: 32 }
+      },
+      lulu_room: {
+        id: 'lulu_room', name: 'LuLu 的房間', type: 'bedroom',
+        bgPos: '50% 26%', sunnyBgPos: '50% 34%', bgSize: '255% auto',
+        houseAnchor: { x: 50, y: 44 }, sunnyAnchor: { x: 50, y: 42 },
+        spot: { l: 40, t: 27, w: 20.5, h: 28 }, sunnySpot: { l: 39, t: 27, w: 22, h: 32 }
+      },
+      bobo_room: {
+        id: 'bobo_room', name: 'Bobo 的房間', type: 'bedroom',
+        bgPos: '81% 26%', sunnyBgPos: '80% 34%', bgSize: '255% auto',
+        houseAnchor: { x: 72, y: 44 }, sunnyAnchor: { x: 73, y: 42 },
+        spot: { l: 61.5, t: 27, w: 21, h: 28 }, sunnySpot: { l: 62, t: 27, w: 22, h: 32 }
+      },
+      living: {
+        id: 'living', name: '溫馨客廳', type: 'living',
+        bgPos: '19% 84%', sunnyBgPos: '20% 88%', bgSize: '245% auto',
+        houseAnchor: { x: 28, y: 9 }, sunnyAnchor: { x: 27, y: 7 },
+        spot: { l: 17.5, t: 56.5, w: 21.5, h: 34 }, sunnySpot: { l: 16, t: 61, w: 22, h: 32 }
+      },
+      kitchen: {
+        id: 'kitchen', name: '暖暖廚房', type: 'kitchen',
+        bgPos: '50% 84%', sunnyBgPos: '50% 88%', bgSize: '245% auto',
+        houseAnchor: { x: 50, y: 9 }, sunnyAnchor: { x: 50, y: 7 },
+        spot: { l: 40, t: 56.5, w: 20.5, h: 34 }, sunnySpot: { l: 39, t: 61, w: 22, h: 32 }
+      },
+      bath: {
+        id: 'bath', name: '泡泡浴室', type: 'bath',
+        bgPos: '81% 84%', sunnyBgPos: '80% 88%', bgSize: '245% auto',
+        houseAnchor: { x: 72, y: 9 }, sunnyAnchor: { x: 73, y: 7 },
+        spot: { l: 61.5, t: 56.5, w: 21, h: 34 }, sunnySpot: { l: 62, t: 61, w: 22, h: 32 }
+      }
+    };
+
+    const INGREDIENTS = [
+      { id: 'strawberry', name: '甜草莓',   img: 'assets/bunny_house/prop_strawberry_basket.webp' },
+      { id: 'pancake',    name: '蜂蜜鬆餅', img: 'assets/bunny_house/prop_strawberry_basket.webp' },
+      { id: 'milk',       name: '暖暖牛奶', img: 'assets/bunny_house/prop_milk_carrot.webp' },
+      { id: 'carrot',     name: '脆胡蘿蔔', img: 'assets/bunny_house/prop_milk_carrot.webp' }
+    ];
+
+    const RECIPES = {
+      'pancake+strawberry': { id: 'strawberry_pancake', name: '蜂蜜草莓鬆餅', hunger: 32, mood: 22 },
+      'milk+strawberry':    { id: 'strawberry_milk',    name: '香甜草莓奶昔', hunger: 26, mood: 24 },
+      'carrot+milk':        { id: 'carrot_milk',        name: '暖暖胡蘿蔔牛奶', hunger: 30, mood: 22 },
+      'carrot+pancake':     { id: 'carrot_pancake',     name: '胡蘿蔔蜂蜜鬆餅', hunger: 34, mood: 18 },
+      'milk+pancake':       { id: 'milk_pancake',       name: '奶油鬆餅茶點', hunger: 30, mood: 20 },
+      'carrot+strawberry':  { id: 'fruit_salad',        name: '鮮果脆脆沙拉', hunger: 26, mood: 20 }
+    };
+
+    const DRINKS = [
+      { id: 'water', name: '溫開水',   thirst: 34, hunger: 0,  mood: 8,  img: 'assets/bunny_house/prop_milk_carrot.webp', line: '咕嚕咕嚕，喝完溫開水好解渴喔！' },
+      { id: 'milk',  name: '暖暖牛奶', thirst: 30, hunger: 10, mood: 14, img: 'assets/bunny_house/prop_milk_carrot.webp', line: '暖呼呼的牛奶！嘴巴上有一圈白鬍子嗎？' },
+      { id: 'juice', name: '胡蘿蔔汁', thirst: 32, hunger: 6,  mood: 16, img: 'assets/bunny_house/prop_milk_carrot.webp', line: '甜甜的胡蘿蔔汁，好好喝喔！' }
+    ];
+
+    const ACCESSORIES = [
+      { id: 'none',   name: '原味造型',   img: null, cost: 0 },
+      { id: 'crown',  name: '金色小皇冠', img: 'assets/bunny_house/acc_crown.webp', cost: 20 },
+      { id: 'flower', name: '雛菊小花環', img: 'assets/bunny_house/acc_flower_crown.webp', cost: 25 }
+    ];
+
+    const BLANKETS = [
+      { id: 'cloud', name: '雲朵藍被被', cls: 'pat-cloud', cost: 0 },
+      { id: 'berry', name: '草莓粉被被', cls: 'pat-berry', cost: 18 },
+      { id: 'star',  name: '星星黃被被', cls: 'pat-star',  cost: 22 }
+    ];
+
+    const DAILY_STAMP_KEYS = [
+      { key: 'feed',  label: '餵食' },
+      { key: 'drink', label: '喝水' },
+      { key: 'bath',  label: '洗澡' },
+      { key: 'play',  label: '玩耍' },
+      { key: 'sleep', label: '睡覺' }
+    ];
+
+    const ZOMBIE_ZERO_MS = 3 * 3600 * 1000; // 餓/渴歸零 3 小時 → 跳跳僵屍
+    const GHOST_ZERO_MS  = 6 * 3600 * 1000; // 再過 3 小時沒救 → 飄飄小鬼魂
+    const DECAY_PER_HR = 100 / 24; // 24 hours from 100% to 0%
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // ============================================================================
+    // SAVE STATE (Full 5 Stats + Real-Time Morphs + Jiangshi Zombie & Ghost Rescue + Daily Stamps)
+    // ============================================================================
+    function defaultBunnyState(room, hunger, energy, mood) {
+      return {
+        room, hunger, thirst: 80, clean: 86, energy, mood,
+        acc: 'none', blanket: 'cloud',
+        hungerZeroAt: null, thirstZeroAt: null, isZombie: false, isGhost: false
+      };
+    }
+
+    function defaultSave() {
+      return {
+        hearts: 40,
+        warmth: 88,
+        voiceEnabled: true,
+        statusEffects: false,
+        theme: 'sunny',
+        bunnies: {
+          cibo: defaultBunnyState('kitchen',   82, 86, 88),
+          lulu: defaultBunnyState('living',    78, 84, 90),
+          bobo: defaultBunnyState('bobo_room', 76, 88, 85)
+        },
+        unlockedAcc: ['none'],
+        unlockedBlankets: ['cloud'],
+        dailyDate: todayKey(),
+        dailyStamps: { feed: false, drink: false, bath: false, play: false, sleep: false },
+        dailyBonusClaimed: false,
+        lastActiveAt: Date.now()
+      };
+    }
+
+    function applyElapsedDecay(targetSave, nowMs) {
+      const elapsedMs = Math.max(0, nowMs - (targetSave.lastActiveAt || nowMs));
+      if (elapsedMs < 1000) return;
+      const hrs = elapsedMs / 3600000;
+      const fxOn = Boolean(targetSave.statusEffects);
+      const dropH = hrs * DECAY_PER_HR;
+      const dropT = hrs * DECAY_PER_HR;
+      const dropC = hrs * (DECAY_PER_HR * 0.72);
+      const dropE = hrs * (DECAY_PER_HR * 0.78);
+      for (const id of ['cibo', 'lulu', 'bobo']) {
+        const b = targetSave.bunnies[id];
+        if (fxOn && b.isGhost) continue;
+        const prevH = b.hunger;
+        const nextH = Math.max(fxOn ? 0 : 28, Math.round((prevH - dropH) * 10) / 10);
+        b.hunger = nextH;
+        if (fxOn) {
+          if (nextH <= 0) {
+            if (!b.hungerZeroAt) b.hungerZeroAt = (targetSave.lastActiveAt || nowMs) + (prevH / DECAY_PER_HR) * 3600000;
+            if (nowMs - b.hungerZeroAt >= GHOST_ZERO_MS) { b.isGhost = true; b.isZombie = false; }
+            else if (nowMs - b.hungerZeroAt >= ZOMBIE_ZERO_MS) b.isZombie = true;
+          } else {
+            b.hungerZeroAt = null;
+          }
+        }
+        const prevT = b.thirst;
+        const nextT = Math.max(fxOn ? 0 : 28, Math.round((prevT - dropT) * 10) / 10);
+        b.thirst = nextT;
+        if (fxOn) {
+          if (nextT <= 0) {
+            if (!b.thirstZeroAt) b.thirstZeroAt = (targetSave.lastActiveAt || nowMs) + (prevT / DECAY_PER_HR) * 3600000;
+            if (nowMs - b.thirstZeroAt >= GHOST_ZERO_MS) { b.isGhost = true; b.isZombie = false; }
+            else if (nowMs - b.thirstZeroAt >= ZOMBIE_ZERO_MS) b.isZombie = true;
+          } else {
+            b.thirstZeroAt = null;
+          }
+        }
+        b.clean = Math.max(fxOn ? 0 : 40, Math.round((b.clean - dropC) * 10) / 10);
+        b.energy = Math.max(fxOn ? 5 : 35, Math.round((b.energy - dropE) * 10) / 10);
+      }
+      targetSave.lastActiveAt = nowMs;
+    }
+
+    let save = (() => {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = defaultSave();
+          const merged = {
+            ...def, ...parsed,
+            bunnies: {
+              cibo: { ...def.bunnies.cibo, ...(parsed.bunnies?.cibo || {}) },
+              lulu: { ...def.bunnies.lulu, ...(parsed.bunnies?.lulu || {}) },
+              bobo: { ...def.bunnies.bobo, ...(parsed.bunnies?.bobo || {}) }
+            },
+            dailyStamps: { ...def.dailyStamps, ...(parsed.dailyStamps || {}) }
+          };
+          if (merged.dailyDate !== todayKey()) {
+            merged.dailyDate = todayKey();
+            merged.dailyStamps = { feed: false, drink: false, bath: false, play: false, sleep: false };
+            merged.dailyBonusClaimed = false;
+          }
+          applyElapsedDecay(merged, Date.now());
+          return merged;
+        }
+      } catch (_) {}
+      return defaultSave();
+    })();
+    function persistSave() {
+      save.lastActiveAt = Date.now();
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+    }
+
+    function markDailyStamp(key) {
+      if (save.dailyDate !== todayKey()) {
+        save.dailyDate = todayKey();
+        save.dailyStamps = { feed: false, drink: false, bath: false, play: false, sleep: false };
+        save.dailyBonusClaimed = false;
+      }
+      if (!save.dailyStamps[key]) {
+        save.dailyStamps[key] = true;
+        const allDone = DAILY_STAMP_KEYS.every(s => save.dailyStamps[s.key]);
+        if (allDone && !save.dailyBonusClaimed) {
+          save.dailyBonusClaimed = true;
+          save.hearts += 20;
+          audio.playSfx('chime');
+        }
+        persistSave();
+      }
+    }
+
+    function getBunnyStatusInfo(id) {
+      const s = save.bunnies[id];
+      const fx = Boolean(save.statusEffects);
+      if (fx && s.isGhost)  return { key: 'ghost',  label: '飄飄鬼魂', cls: 'morph-ghost',  anim: 'plush-ghost',  badgeCls: 'purple', urgent: true, targetRoom: s.room };
+      if (fx && s.isZombie) return { key: 'zombie', label: '跳跳僵屍', cls: 'morph-zombie', anim: 'plush-zombie', badgeCls: 'purple', urgent: true, targetRoom: s.room };
+      if (fx && s.hunger < 30) return { key: 'slim', label: '餓瘦了', cls: 'morph-slim', anim: 'plush-breathe', badgeCls: '', urgent: true, targetRoom: 'kitchen' };
+      if (fx && s.thirst < 30) return { key: 'thirst', label: '快脫水', cls: '', anim: 'plush-shiver', badgeCls: 'blue', urgent: true, targetRoom: 'kitchen' };
+      if (fx && s.clean < 50) return { key: 'dirty', label: '髒兮兮', cls: 'morph-dirty', anim: 'plush-breathe', badgeCls: 'oak', urgent: true, targetRoom: 'bath' };
+      if (fx && s.hunger > 100) return { key: 'fat', label: '吃胖了', cls: 'morph-fat', anim: 'plush-breathe', badgeCls: 'oak', urgent: false, targetRoom: 'living' };
+      if (fx && s.thirst > 100) return { key: 'bloated', label: '水腫了', cls: 'morph-bloated', anim: 'plush-breathe', badgeCls: 'blue', urgent: false, targetRoom: 'living' };
+      if (s.energy < 40) return { key: 'sleepy', label: '想睡覺', cls: '', anim: 'plush-breathe', badgeCls: 'purple', urgent: true, targetRoom: BUNNIES[id].homeRoom };
+      return { key: 'healthy', label: '', cls: '', anim: 'plush-breathe', badgeCls: '', urgent: false, targetRoom: s.room };
+    }
+
+    function getFirstUrgentSOS() {
+      for (const id of ['cibo', 'lulu', 'bobo']) {
+        const info = getBunnyStatusInfo(id);
+        if (info.urgent) return { id, ...info };
+      }
+      return null;
+    }
+
+    // ============================================================================
+    // AUDIO ENGINE (Real CC0 SFX + Seamless Day/Night BGM + Voice Ducking Slot!)
+    // ============================================================================
+    const audio = new FamilyAudioEngine({ bgmVolume: 0.4, sfxVolume: 0.8, duckVolume: 0.15 });
+    const ALL_VOICE_MAP = {
+      cibo_welcome: 'audio/bunny_house/voice/cibo_welcome.m4a',
+      cibo_pet:     'audio/bunny_house/voice/cibo_pet.m4a',
+      cibo_snack:   'audio/bunny_house/voice/cibo_snack.m4a',
+      cibo_story:   'audio/bunny_house/voice/cibo_story.m4a',
+      cibo_sleep:   'audio/bunny_house/voice/cibo_sleep.m4a',
+      lulu_welcome: 'audio/bunny_house/voice/lulu_welcome.m4a',
+      lulu_pet:     'audio/bunny_house/voice/lulu_pet.m4a',
+      lulu_snack:   'audio/bunny_house/voice/lulu_snack.m4a',
+      lulu_bath:    'audio/bunny_house/voice/lulu_bath.m4a',
+      lulu_sleep:   'audio/bunny_house/voice/lulu_sleep.m4a',
+      bobo_welcome: 'audio/bunny_house/voice/bobo_welcome.m4a',
+      bobo_pet:     'audio/bunny_house/voice/bobo_pet.m4a',
+      bobo_snack:   'audio/bunny_house/voice/bobo_snack.m4a',
+      bobo_hide:    'audio/bunny_house/voice/bobo_hide.m4a',
+      bobo_found:   'audio/bunny_house/voice/bobo_found.m4a',
+    };
+    const availableVoices = new Set();
+
+    const BASE_BGM = {
+      day: 'audio/bunny_house/bgm/bgm_day.m4a',
+      night: 'audio/bunny_house/bgm/bgm_night.m4a',
+    };
+    const BASE_SFX = {
+      tap:          'audio/bunny_house/sfx/tap.m4a',
+      bubble_pop:   'audio/bunny_house/sfx/bubble_pop.m4a',
+      water_splash: 'audio/bunny_house/sfx/water_splash.m4a',
+      crunch:       'audio/bunny_house/sfx/crunch.m4a',
+      sip:          'audio/bunny_house/sfx/sip.m4a',
+      door_open:    'audio/bunny_house/sfx/door_open.m4a',
+      chime:        'audio/bunny_house/sfx/chime.m4a',
+      sparkle:      'audio/bunny_house/sfx/sparkle.m4a',
+      lamp_click:   'audio/bunny_house/sfx/lamp_click.m4a',
+      page_flip:    'audio/bunny_house/sfx/page_flip.m4a',
+    };
+
+    audio.preload({ bgm: BASE_BGM, sfx: BASE_SFX });
+
+    fetch('audio/bunny_house/voice/manifest.json')
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (!data || !Array.isArray(data.available) || !data.available.length) return;
+        const voiceMap = {};
+        for (const key of data.available) {
+          if (ALL_VOICE_MAP[key]) {
+            voiceMap[key] = ALL_VOICE_MAP[key];
+            availableVoices.add(key);
+          }
+        }
+        if (Object.keys(voiceMap).length) {
+          audio.preload({ bgm: BASE_BGM, sfx: BASE_SFX, voice: voiceMap });
+        }
+      })
+      .catch(() => {});
+
+    function speakBunny(bunnyId, text, voiceKey = null) {
+      const b = BUNNIES[bunnyId] || BUNNIES.lulu;
+      const sp = document.getElementById('speech-speaker');
+      const tx = document.getElementById('speech-text');
+      if (sp && tx) {
+        sp.textContent = `${b.name} ${b.title}`;
+        sp.style.background = b.color;
+        tx.textContent = text;
+      }
+      if (save.voiceEnabled && voiceKey && availableVoices.has(voiceKey)) {
+        audio.playVoice(voiceKey);
+      }
+    }
+
+    function syncAudioUI() {
+      const bgmOn = audio.bgmEnabled, sfxOn = audio.sfxEnabled;
+      document.getElementById('start-bgm-btn').classList.toggle('is-off', !bgmOn);
+      document.getElementById('start-sfx-btn').classList.toggle('is-off', !sfxOn);
+      document.getElementById('set-bgm-btn').textContent = bgmOn ? '背景音樂：開啟' : '背景音樂：關閉';
+      document.getElementById('set-sfx-btn').textContent = sfxOn ? '互動音效：開啟' : '互動音效：關閉';
+      document.getElementById('set-voice-btn').textContent = save.voiceEnabled ? '角色語音：開啟' : '角色語音：關閉';
+      const fxBtn = document.getElementById('set-fx-btn');
+      if (fxBtn) fxBtn.textContent = save.statusEffects ? '胖瘦與僵屍狀態：開啟' : '胖瘦與僵屍狀態：關閉';
+    }
+
+    function applyTheme() {
+      const isSunny = save.theme === 'sunny';
+      document.body.classList.toggle('theme-sunny', isSunny);
+      const bgSrc = THEME_BG[isSunny ? 'sunny' : 'storybook'];
+      document.querySelectorAll('.dollhouse-bg').forEach(im => { im.src = bgSrc; });
+      const bgZoom = document.getElementById('room-bg-zoom');
+      if (bgZoom) bgZoom.style.backgroundImage = `url('${bgSrc}')`;
+      document.querySelectorAll('.room-hotspot').forEach(btn => {
+        const rm = ROOMS[btn.dataset.room];
+        if (!rm) return;
+        const sp = isSunny ? rm.sunnySpot : rm.spot;
+        btn.style.left = sp.l + '%';
+        btn.style.top = sp.t + '%';
+        btn.style.width = sp.w + '%';
+        btn.style.height = sp.h + '%';
+      });
+      const label = isSunny ? '陽光露露風' : '溫馨繪本風';
+      const tBtn = document.getElementById('theme-toggle-btn');
+      if (tBtn) tBtn.textContent = `畫風：${label}`;
+      const stBtn = document.getElementById('set-theme-btn');
+      if (stBtn) stBtn.textContent = `小屋畫風：${label}`;
+      if (rt.view === 'house') renderHouseOverview();
+      else if (rt.view === 'room') renderRoomView();
+    }
+
+    function toggleTheme() {
+      save.theme = save.theme === 'sunny' ? 'storybook' : 'sunny';
+      persistSave();
+      applyTheme();
+    }
+
+    // ============================================================================
+    // RUNTIME STATE
+    // ============================================================================
+    const rt = {
+      view: 'start',       // 'start' | 'house' | 'room'
+      startMode: 'free',   // 'free' | 'hide'
+      curRoom: 'living',
+      selectedBunny: 'lulu',
+      wardrobeBunny: 'lulu',
+      wardrobeCat: 'acc',  // 'acc' | 'blanket'
+      kitchenTab: 'food',  // 'food' | 'drink'
+      lampOff: false,
+      blanketOn: false,
+      reviveTarget: null,
+      kitchenPicked: [],
+      bathStep: 0,         // 0=idle/soap, 1=rinse, 2=dry
+      bathProgress: 0,
+      bathBubbles: [],
+      isScrubbing: false,
+      blockHeight: 0,
+      hideSeek: null,      // { bunnyId, roomId, found: false }
+      happyUntil: { cibo: 0, lulu: 0, bobo: 0 },
+    };
+
+    function isBunnyHappy(id) {
+      return performance.now() < (rt.happyUntil[id] || 0);
+    }
+    function getBunnySpriteSrc(id) {
+      const b = BUNNIES[id];
+      return isBunnyHappy(id) ? b.happyImg : b.img;
+    }
+    function triggerBunnyHappy(ids, durationMs = 1900) {
+      const list = Array.isArray(ids) ? ids : [ids];
+      const until = performance.now() + durationMs;
+      list.forEach(id => {
+        if (!BUNNIES[id]) return;
+        rt.happyUntil[id] = Math.max(rt.happyUntil[id] || 0, until);
+      });
+      // Immediately reflect perked-ear pose & hop if rendered
+      list.forEach(id => {
+        const sp = document.getElementById(`sprite-${id}`);
+        if (sp) {
+          const im = sp.querySelector('img.b-body');
+          if (im) im.src = BUNNIES[id].happyImg;
+          sp.classList.remove('plush-hop');
+          void sp.offsetWidth;
+          sp.classList.add('plush-hop');
+        }
+      });
+      setTimeout(() => {
+        const now = performance.now();
+        list.forEach(id => {
+          if (now >= (rt.happyUntil[id] || 0)) {
+            const sp = document.getElementById(`sprite-${id}`);
+            if (sp) {
+              const im = sp.querySelector('img.b-body');
+              if (im) im.src = BUNNIES[id].img;
+            }
+          }
+        });
+      }, durationMs + 60);
+    }
+
+    // ============================================================================
+    // PARTICLES CANVAS (Hearts, Stars, Sparkles — clean geometric shapes, NO emoji!)
+    // ============================================================================
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const particles = [];
+
+    function resizeFxCanvas() {
+      const st = document.getElementById('room-stage');
+      if (!st) return;
+      const r = st.getBoundingClientRect();
+      fxCanvas.width = Math.max(1, Math.round(r.width * 2));
+      fxCanvas.height = Math.max(1, Math.round(r.height * 2));
+      fxCtx.setTransform(2, 0, 0, 2, 0, 0);
+    }
+
+    function spawnBurst(normX, normY, color = '#CE6E82', count = 8) {
+      const r = fxCanvas.getBoundingClientRect();
+      const cx = normX * r.width, cy = normY * r.height;
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const spd = 45 + Math.random() * 85;
+        particles.push({
+          x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 35,
+          r: 4 + Math.random() * 4, life: 0.9, maxLife: 0.9, color
+        });
+      }
+    }
+
+    let lastFrame = performance.now();
+    function tickFx(now) {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+      if (particles.length && rt.view === 'room') {
+        const r = fxCanvas.getBoundingClientRect();
+        fxCtx.clearRect(0, 0, r.width, r.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 90 * dt;
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          fxCtx.fillStyle = p.color;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.restore();
+        }
+      }
+      requestAnimationFrame(tickFx);
+    }
+    requestAnimationFrame(tickFx);
+
+    // ============================================================================
+    // EXACT 16:9 DOLLHOUSE FRAME SIZING (ZERO DRIFT ON ANY WINDOW RESIZE!)
+    // ============================================================================
+    function fitDollhouseFrames() {
+      document.querySelectorAll('.start-stage').forEach(stage => {
+        const frame = stage.querySelector('.dollhouse-frame');
+        if (!frame) return;
+        const W = stage.clientWidth;
+        const H = stage.clientHeight;
+        if (W <= 0 || H <= 0) return;
+        const aspect = 16 / 9;
+        let w = W;
+        let h = w / aspect;
+        if (h > H) {
+          h = H;
+          w = h * aspect;
+        }
+        frame.style.width = `${Math.floor(w)}px`;
+        frame.style.height = `${Math.floor(h)}px`;
+      });
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const stageObs = new ResizeObserver(() => fitDollhouseFrames());
+      document.querySelectorAll('.start-stage').forEach(st => stageObs.observe(st));
+    }
+
+    // ============================================================================
+    // VIEW SWITCHING & DOLLHOUSE RENDERING
+    // ============================================================================
+    function switchView(v) {
+      rt.view = v;
+      document.getElementById('view-start').classList.toggle('active', v === 'start');
+      document.getElementById('view-house').classList.toggle('active', v === 'house');
+      document.getElementById('view-room').classList.toggle('active', v === 'room');
+      requestAnimationFrame(fitDollhouseFrames);
+      if (v === 'house') {
+        rt.lampOff = false;
+        rt.blanketOn = false;
+        audio.switchBgm('day');
+        renderHouseOverview();
+      } else if (v === 'room') {
+        setTimeout(resizeFxCanvas, 60);
+        renderRoomView();
+      }
+    }
+
+    function getBunnyThought(id) {
+      const s = save.bunnies[id];
+      const info = getBunnyStatusInfo(id);
+      if (rt.hideSeek && rt.hideSeek.bunnyId === id && !rt.hideSeek.found) return '躲起來了！';
+      if (info.label) return info.label;
+      if (s.hunger < 55) return '肚肚餓了';
+      if (s.thirst < 55) return '有點口渴';
+      if (s.energy < 55) return '想睡覺覺';
+      if (s.room === 'kitchen') return '準備點心';
+      if (s.room === 'bath') return '泡泡玩水';
+      if (s.room === 'living') return '客廳玩耍';
+      return '在房間休息';
+    }
+
+    const ZOMBIE_TALISMAN_SVG = `<svg class="zombie-talisman" viewBox="0 0 36 48" aria-hidden="true"><rect x="3" y="3" width="30" height="42" rx="6" fill="#F5C451" stroke="#4A382C" stroke-width="2.6"/><path d="M11 14h14M18 10v28M12 24h12M13 33c3-3 7-3 10 0" fill="none" stroke="#CE6E82" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+    const GHOST_HALO_SVG = `<svg class="ghost-halo" viewBox="0 0 64 24" aria-hidden="true"><ellipse cx="32" cy="12" rx="24" ry="7" fill="none" stroke="#FFFDF8" stroke-width="4"/><ellipse cx="32" cy="12" rx="24" ry="7" fill="none" stroke="#F5C451" stroke-width="2.2"/></svg>`;
+    const DIRTY_SPECKS_SVG = `<svg class="dirty-specks" viewBox="0 0 100 100" aria-hidden="true"><circle cx="24" cy="34" r="5" fill="#7D6250" opacity="0.6"/><circle cx="72" cy="48" r="4" fill="#7D6250" opacity="0.55"/><circle cx="42" cy="70" r="6" fill="#7D6250" opacity="0.5"/><circle cx="64" cy="24" r="3.5" fill="#7D6250" opacity="0.5"/></svg>`;
+
+    function renderHouseOverview() {
+      document.getElementById('hud-hearts').textContent = String(save.hearts);
+      // Daily 5 care stamps
+      const stampBar = document.getElementById('daily-stamps-bar');
+      if (stampBar) {
+        stampBar.innerHTML = DAILY_STAMP_KEYS.map(st =>
+          `<span class="stamp-dot${save.dailyStamps[st.key] ? ' done' : ''}" title="${st.label}${save.dailyStamps[st.key] ? '（已完成）' : '（未完成）'}"></span>`
+        ).join('');
+      }
+
+      const banner = document.getElementById('hideseek-banner');
+      if (rt.hideSeek && !rt.hideSeek.found) {
+        const hb = BUNNIES[rt.hideSeek.bunnyId];
+        document.getElementById('hideseek-text').textContent = `躲貓貓進行中！${hb.name} 躲進小屋裡某間房了，點各房間進去把牠找出來！`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // SOS urgent care banner
+      const sos = getFirstUrgentSOS();
+      const sosEl = document.getElementById('house-sos-banner');
+      if (sos && !(rt.hideSeek && !rt.hideSeek.found)) {
+        const b = BUNNIES[sos.id];
+        sosEl.classList.remove('hidden');
+        sosEl.classList.toggle('zombie-mode', sos.key === 'zombie' || sos.key === 'ghost');
+        document.getElementById('house-sos-text').textContent =
+          sos.key === 'ghost'
+            ? `${b.name} ${b.title}變成飄飄小鬼魂在屋裡找你啦！快點去擁抱復活！`
+            : sos.key === 'zombie'
+              ? `${b.name} ${b.title}變成跳跳僵屍到處跳來跳去找人討點心！快去抱抱復活！`
+              : `${b.name} ${b.title}現在「${sos.label}」，快帶牠去${ROOMS[sos.targetRoom].name}照顧吧！`;
+        document.getElementById('house-sos-go-btn').onclick = () => {
+          rt.selectedBunny = sos.id;
+          if (sos.key === 'zombie' || sos.key === 'ghost') {
+            openReviveModal(sos.id);
+          } else {
+            save.bunnies[sos.id].room = sos.targetRoom;
+            if (sos.key === 'thirst') rt.kitchenTab = 'drink';
+            else if (sos.key === 'slim') rt.kitchenTab = 'food';
+            persistSave();
+            enterRoom(sos.targetRoom);
+          }
+        };
+      } else {
+        sosEl.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.room-hotspot').forEach(btn => {
+        btn.classList.toggle('has-hider', Boolean(rt.hideSeek && !rt.hideSeek.found));
+      });
+
+      // Group bunnies by room so multiple bunnies in the same room stand nicely side-by-side!
+      const byRoom = {};
+      for (const id of ['cibo', 'lulu', 'bobo']) {
+        if (rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.bunnyId === id) continue; // Hidden!
+        const rm = save.bunnies[id].room;
+        if (!byRoom[rm]) byRoom[rm] = [];
+        byRoom[rm].push(id);
+      }
+
+      const layer = document.getElementById('house-bunnies-layer');
+      const html = [];
+      for (const [rmId, ids] of Object.entries(byRoom)) {
+        const anchor = save.theme === 'sunny' ? ROOMS[rmId].sunnyAnchor : ROOMS[rmId].houseAnchor;
+        ids.forEach((id, i) => {
+          const b = BUNNIES[id];
+          const st = save.bunnies[id];
+          const info = getBunnyStatusInfo(id);
+          const offset = ids.length === 1 ? 0 : (i - (ids.length - 1) / 2) * 5.8;
+          const accObj = ACCESSORIES.find(a => a.id === st.acc);
+          const spriteSrc = info.key === 'zombie' ? b.happyImg : b.img;
+          const thoughtTxt = info.key === 'zombie' ? '跳跳找人中！' : (info.key === 'ghost' ? '飄呀飄找你～' : getBunnyThought(id));
+          html.push(`
+            <div class="house-bunny ${id} ${info.cls} ${info.anim}" style="left:${anchor.x + offset}%;bottom:${anchor.y}%;animation-delay:${i * 0.4}s;">
+              <div class="thought-chip${info.urgent ? ' urgent' : ''}"><span class="dot" style="background:${b.color}"></span>${b.name} · ${thoughtTxt}</div>
+              <div class="b-sprite-wrap">
+                <img class="b-body" src="${spriteSrc}" alt="${b.name}" />
+                ${accObj && accObj.img ? `<img class="b-acc" src="${accObj.img}" alt="${accObj.name}" />` : ''}
+                ${info.key === 'zombie' ? ZOMBIE_TALISMAN_SVG : ''}
+                ${info.key === 'ghost' ? GHOST_HALO_SVG : ''}
+                ${info.key === 'dirty' ? DIRTY_SPECKS_SVG : ''}
+              </div>
+            </div>
+          `);
+        });
+      }
+      layer.innerHTML = html.join('');
+
+      // Mobile Quick 6-Room Grid
+      const mGrid = document.getElementById('mobile-room-grid');
+      if (mGrid) {
+        mGrid.innerHTML = Object.values(ROOMS).map(rm => {
+          const here = byRoom[rm.id] || [];
+          const hasAlert = here.some(id => getBunnyStatusInfo(id).urgent);
+          return `<button class="m-room-btn${hasAlert ? ' has-alert' : ''}" data-mroom="${rm.id}">
+            <span>${rm.name.replace(' 的房間', '房')}</span>
+            <div class="m-room-avatars">${here.map(id => `<img src="${BUNNIES[id].img}" alt="${BUNNIES[id].name}" />`).join('')}</div>
+          </button>`;
+        }).join('');
+        mGrid.querySelectorAll('[data-mroom]').forEach(btn => {
+          btn.onclick = () => enterRoom(btn.dataset.mroom);
+        });
+      }
+
+      // Sibling quick jump dock
+      document.getElementById('sibling-bar').innerHTML = ['cibo', 'lulu', 'bobo'].map(id => {
+        const b = BUNNIES[id];
+        const info = getBunnyStatusInfo(id);
+        const isHidden = rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.bunnyId === id;
+        const rmName = isHidden ? '躲起來囉' : (info.label || ROOMS[save.bunnies[id].room].name);
+        return `<button class="sib-btn" data-jump-bunny="${id}">
+          <img src="${b.img}" alt="${b.name}" />
+          <span class="sib-meta">
+            <span class="en" style="color:${b.color}">${b.name} ${b.title}</span>
+            <span class="rm" style="${info.urgent ? 'color:var(--rose-ribbon);' : ''}">${rmName}</span>
+          </span>
+        </button>`;
+      }).join('');
+
+      document.querySelectorAll('[data-jump-bunny]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.jumpBunny;
+          if (rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.bunnyId === id) {
+            audio.playSfx('chime');
+            return;
+          }
+          rt.selectedBunny = id;
+          if (save.statusEffects && (save.bunnies[id].isZombie || save.bunnies[id].isGhost)) {
+            openReviveModal(id);
+          } else {
+            enterRoom(save.bunnies[id].room);
+          }
+        };
+      });
+      requestAnimationFrame(fitDollhouseFrames);
+    }
+
+    // Jiangshi Zombie & Ghost bunnies actively hop/drift from room to room looking for siblings & player!
+    setInterval(() => {
+      if (rt.view !== 'house' || (rt.hideSeek && !rt.hideSeek.found) || !save.statusEffects) return;
+      const roomIds = Object.keys(ROOMS);
+      let moved = false;
+      for (const id of ['cibo', 'lulu', 'bobo']) {
+        const st = save.bunnies[id];
+        if (st.isZombie || st.isGhost) {
+          // Prefer hopping toward a room where another sibling currently is!
+          const otherRooms = ['cibo', 'lulu', 'bobo'].filter(o => o !== id).map(o => save.bunnies[o].room);
+          const pool = Math.random() < 0.65 && otherRooms.length ? otherRooms : roomIds;
+          st.room = pool[Math.floor(Math.random() * pool.length)];
+          moved = true;
+        }
+      }
+      if (moved) { persistSave(); renderHouseOverview(); }
+    }, 6000);
+
+    // Gentle autonomous wandering when on House Overview
+    setInterval(() => {
+      if (rt.view !== 'house' || (rt.hideSeek && !rt.hideSeek.found)) return;
+      const ids = ['cibo', 'lulu', 'bobo'];
+      const pick = ids[Math.floor(Math.random() * ids.length)];
+      const roomIds = Object.keys(ROOMS);
+      save.bunnies[pick].room = roomIds[Math.floor(Math.random() * roomIds.length)];
+      persistSave();
+      renderHouseOverview();
+    }, 18000);
+
+    // ============================================================================
+    // ROOM CLOSE-UP & ALL INTERACTIONS
+    // ============================================================================
+    function enterRoom(roomId) {
+      rt.curRoom = roomId;
+      rt.lampOff = false;
+      rt.blanketOn = false;
+      rt.kitchenPicked = [];
+      rt.bathStep = 0;
+      rt.bathProgress = 0;
+      rt.bathBubbles = [];
+      rt.blockHeight = 0;
+      audio.playSfx('door_open');
+      switchView('room');
+
+      const present = getBunniesInRoom(roomId);
+      if (present.length) {
+        if (!present.includes(rt.selectedBunny)) rt.selectedBunny = present[0];
+        const lead = rt.selectedBunny;
+        const info = getBunnyStatusInfo(lead);
+        if (info.key === 'ghost') {
+          speakBunny(lead, `${BUNNIES[lead].name}變成飄飄小鬼魂找你討抱抱啦！快點點牠擁抱復活！`);
+        } else if (info.key === 'zombie') {
+          speakBunny(lead, `${BUNNIES[lead].name}變成跳跳僵屍一直在原地跳來跳去找人吃點心！快點點牠擁抱復活！`);
+        } else if (present.length === 3 && roomId === 'living') {
+          speakBunny('cibo', '三兄妹都在客廳集合啦！一起開下午茶或聽故事吧！', 'cibo_welcome');
+        } else {
+          speakBunny(lead, `歡迎來到${ROOMS[roomId].name}，點我摸摸或用下面小物一起玩吧！`, `${lead}_welcome`);
+        }
+      } else if (rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.roomId === roomId) {
+        speakBunny(rt.hideSeek.bunnyId, '噓……安靜不要出聲，主人好像走進來了！', `${rt.hideSeek.bunnyId}_hide`);
+      } else {
+        speakBunny('lulu', `${ROOMS[roomId].name}現在沒人在喔，點右上「邀大家來」把三兄妹叫進來吧！`);
+      }
+    }
+
+    function renderRoomStatsStrip() {
+      const strip = document.getElementById('room-stats-strip');
+      if (!strip) return;
+      const id = rt.selectedBunny || 'lulu';
+      const b = BUNNIES[id];
+      const s = save.bunnies[id];
+      const info = getBunnyStatusInfo(id);
+      const bars = [
+        { lbl: '飽', val: Math.round(s.hunger), col: s.hunger < 30 || s.hunger > 100 ? 'var(--rose-ribbon)' : 'var(--honey-lamp)' },
+        { lbl: '水', val: Math.round(s.thirst), col: s.thirst < 30 || s.thirst > 100 ? 'var(--rose-ribbon)' : 'var(--dusty-blue)' },
+        { lbl: '潔', val: Math.round(s.clean),  col: s.clean < 50 ? 'var(--warm-oak)' : 'var(--moss-scarf)' },
+        { lbl: '神', val: Math.round(s.energy), col: s.energy < 40 ? 'var(--lilac-mist)' : 'var(--moss-scarf)' },
+        { lbl: '樂', val: Math.round(s.mood),   col: 'var(--rose-ribbon)' }
+      ];
+      strip.innerHTML = `
+        <span style="font-size:12.5px;color:${b.color};white-space:nowrap;font-family:var(--font-num);font-weight:700;">${b.name}</span>
+        ${info.label ? `<span class="status-tag-badge ${info.badgeCls}">${info.label}</span>` : ''}
+        ${bars.map(x => `
+          <div class="stat-chip">
+            <span>${x.lbl}</span>
+            <div class="stat-track"><div class="stat-fill" style="width:${Math.min(100, Math.max(0, x.val))}%;background:${x.col};"></div></div>
+            <span style="font-family:var(--font-num);font-weight:700;">${x.val}</span>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function getBunniesInRoom(roomId) {
+      return ['cibo', 'lulu', 'bobo'].filter(id => {
+        if (rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.bunnyId === id) return false;
+        return save.bunnies[id].room === roomId;
+      });
+    }
+
+    function renderRoomView() {
+      const rm = ROOMS[rt.curRoom];
+      document.getElementById('room-title').textContent = rm.name;
+      const bg = document.getElementById('room-bg-zoom');
+      bg.style.backgroundPosition = save.theme === 'sunny' ? rm.sunnyBgPos : rm.bgPos;
+      bg.style.backgroundSize = rm.bgSize;
+
+      const stage = document.getElementById('room-stage');
+      stage.classList.toggle('night-mode', rt.lampOff);
+
+      // Lamp & Blanket only in bedrooms
+      const lampBtn = document.getElementById('stage-lamp-btn');
+      const isBed = rm.type === 'bedroom';
+      lampBtn.classList.toggle('hidden', !isBed);
+      document.getElementById('stage-lamp-lbl').textContent = rt.lampOff ? '開燈起床' : '關燈睡覺';
+
+      const blanketEl = document.getElementById('sleep-blanket');
+      if (blanketEl) {
+        const bId = save.bunnies[rt.selectedBunny || 'lulu'].blanket || 'cloud';
+        const bObj = BLANKETS.find(x => x.id === bId) || BLANKETS[0];
+        blanketEl.className = `sleep-blanket ${bObj.cls}${isBed && rt.blanketOn ? ' on' : ''}`;
+      }
+
+      // Hide & Seek peek-a-boo spot if hider is in this room
+      const hideBtn = document.getElementById('hide-spot-btn');
+      const hiderHere = Boolean(rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.roomId === rt.curRoom);
+      hideBtn.classList.toggle('hidden', !hiderHere);
+      if (hiderHere) {
+        document.getElementById('hide-spot-img').src = BUNNIES[rt.hideSeek.bunnyId].img;
+      }
+
+      // Render bunnies standing in this room at EXACT 1.23 : 1.00 : 1.00 ratio + live body morphs!
+      const present = getBunniesInRoom(rt.curRoom);
+      const cast = document.getElementById('room-cast');
+      cast.innerHTML = present.map(id => {
+        const b = BUNNIES[id];
+        const st = save.bunnies[id];
+        const info = getBunnyStatusInfo(id);
+        const accObj = ACCESSORIES.find(a => a.id === st.acc);
+        const sel = rt.selectedBunny === id;
+        const animCls = info.key === 'ghost' ? 'plush-ghost' : (info.key === 'zombie' ? 'plush-zombie' : (isBunnyHappy(id) ? 'plush-hop' : info.anim));
+        const bodySrc = info.key === 'zombie' ? b.happyImg : (info.key === 'ghost' ? b.img : getBunnySpriteSrc(id));
+        return `
+          <div class="cast-bunny ${id} ${info.cls}" data-cast-bunny="${id}">
+            <div class="cast-sprite-wrap ${animCls}" id="sprite-${id}">
+              ${rt.lampOff ? `<span class="sleep-zzz float-soft">Zzz</span>` : ''}
+              <img class="b-body" src="${bodySrc}" alt="${b.name}" />
+              ${accObj && accObj.img ? `<img class="b-acc" src="${accObj.img}" alt="${accObj.name}" />` : ''}
+              ${info.key === 'zombie' ? ZOMBIE_TALISMAN_SVG : ''}
+              ${info.key === 'ghost' ? GHOST_HALO_SVG : ''}
+              ${info.key === 'dirty' ? DIRTY_SPECKS_SVG : ''}
+            </div>
+            <div class="cast-plate${sel ? ' selected' : ''}">
+              <div class="cast-plate-top">
+                <span class="dot" style="background:${b.color}"></span>
+                <span class="en">${b.name}</span>
+                <span>${b.title}</span>
+                ${info.label ? `<span class="status-tag-badge ${info.badgeCls}">${info.label}</span>` : ''}
+              </div>
+              <div class="mini-needs">
+                <span>飽 ${Math.round(st.hunger)}</span>
+                <span>水 ${Math.round(st.thirst)}</span>
+                <span>潔 ${Math.round(st.clean)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      cast.querySelectorAll('[data-cast-bunny]').forEach(el => {
+        el.onclick = () => onPetBunny(el.dataset.castBunny);
+      });
+
+      renderRoomStatsStrip();
+      renderBathFoam();
+      renderRoomPanel();
+    }
+
+    function onPetBunny(id) {
+      rt.selectedBunny = id;
+      const b = BUNNIES[id];
+      const st = save.bunnies[id];
+      if (save.statusEffects && (st.isZombie || st.isGhost)) {
+        openReviveModal(id);
+        return;
+      }
+      st.mood = Math.min(100, st.mood + 6);
+      // Gentle exercise burns excess fat/bloat!
+      if (st.hunger > 100) st.hunger = Math.max(96, st.hunger - 4);
+      if (st.thirst > 100) st.thirst = Math.max(96, st.thirst - 4);
+      save.hearts += 2;
+      persistSave();
+      audio.playSfx('sparkle');
+      triggerBunnyHappy(id, 1900);
+      spawnBurst(0.5, 0.55, b.color, 9);
+      const line = b.petLines[Math.floor(Math.random() * b.petLines.length)];
+      speakBunny(id, line, `${id}_pet`);
+      renderRoomView();
+    }
+
+    function renderBathFoam() {
+      const layer = document.getElementById('bath-foam-layer');
+      layer.innerHTML = rt.bathBubbles.map(b =>
+        `<div class="bath-bubble" style="left:${b.x}%;top:${b.y}%;width:${b.size}px;height:${b.size}px;"></div>`
+      ).join('');
+    }
+
+    function renderRoomPanel() {
+      const rm = ROOMS[rt.curRoom];
+      const panel = document.getElementById('room-panel');
+
+      if (rm.type === 'kitchen') {
+        const pickedNames = rt.kitchenPicked.map(id => INGREDIENTS.find(x => x.id === id)?.name).join(' ＋ ');
+        const tabsHtml = `
+          <div class="subtab-row">
+            <button id="ktab-food" class="subtab-btn${rt.kitchenTab === 'food' ? ' active' : ''}">做點心</button>
+            <button id="ktab-drink" class="subtab-btn${rt.kitchenTab === 'drink' ? ' active' : ''}">喝水水</button>
+          </div>`;
+        if (rt.kitchenTab === 'drink') {
+          panel.innerHTML = `
+            ${tabsHtml}
+            <div class="panel-group">
+              ${DRINKS.map(dr => `
+                <button class="prop-action-btn" data-drink="${dr.id}">
+                  <img src="${dr.img}" alt="${dr.name}" />
+                  <span>${dr.name}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+          panel.querySelectorAll('[data-drink]').forEach(btn => btn.onclick = () => serveDrink(btn.dataset.drink));
+        } else {
+          panel.innerHTML = `
+            ${tabsHtml}
+            <div class="panel-group">
+              ${INGREDIENTS.map(ing => `
+                <button class="prop-action-btn${rt.kitchenPicked.includes(ing.id) ? ' picked' : ''}" data-ing="${ing.id}">
+                  <img src="${ing.img}" alt="${ing.name}" />
+                  <span>${ing.name}</span>
+                </button>
+              `).join('')}
+            </div>
+            <button id="kitchen-cook-btn" class="linen-btn primary" ${rt.kitchenPicked.length !== 2 ? 'disabled' : ''}>
+              <span>${rt.kitchenPicked.length === 2 ? `拌出特調（${pickedNames}）` : '任選兩樣食材'}</span>
+            </button>
+          `;
+          panel.querySelectorAll('[data-ing]').forEach(btn => btn.onclick = () => {
+            const id = btn.dataset.ing;
+            audio.playSfx('tap');
+            if (rt.kitchenPicked.includes(id)) rt.kitchenPicked = rt.kitchenPicked.filter(x => x !== id);
+            else if (rt.kitchenPicked.length < 2) rt.kitchenPicked.push(id);
+            renderRoomPanel();
+          });
+          const cookBtn = document.getElementById('kitchen-cook-btn');
+          if (cookBtn) cookBtn.onclick = () => cookKitchenTreat();
+        }
+        document.getElementById('ktab-food').onclick = () => { rt.kitchenTab = 'food'; audio.playSfx('tap'); renderRoomPanel(); };
+        document.getElementById('ktab-drink').onclick = () => { rt.kitchenTab = 'drink'; audio.playSfx('tap'); renderRoomPanel(); };
+      } else if (rm.type === 'bath') {
+        const labels = ['步驟一：搓泡泡', '步驟二：溫水沖掉', '步驟三：毛巾擦乾'];
+        panel.innerHTML = `
+          <div class="panel-group">
+            <button id="bath-soap-btn" class="prop-action-btn${rt.bathStep === 0 ? ' picked' : ''}">
+              <img src="assets/bunny_house/prop_bath_duck.webp" alt="搓泡泡" />
+              <span>搓香香泡泡</span>
+            </button>
+            <button id="bath-rinse-btn" class="linen-btn blue" ${rt.bathStep !== 1 ? 'disabled' : ''}>溫水沖乾淨</button>
+            <button id="bath-dry-btn" class="linen-btn moss" ${rt.bathStep !== 2 ? 'disabled' : ''}>暖風吹乾</button>
+          </div>
+          <div style="font-size:13px;color:var(--dusty-blue);white-space:nowrap;">${labels[rt.bathStep]}（${rt.bathProgress}%）</div>
+        `;
+        document.getElementById('bath-soap-btn').onclick = () => advanceBathAction(0);
+        document.getElementById('bath-rinse-btn').onclick = () => advanceBathAction(1);
+        document.getElementById('bath-dry-btn').onclick = () => advanceBathAction(2);
+      } else if (rm.type === 'living') {
+        panel.innerHTML = `
+          <div class="panel-group">
+            <button id="act-story-btn" class="prop-action-btn">
+              <img src="assets/bunny_house/prop_storybook.webp" alt="念繪本" />
+              <span>念繪本故事</span>
+            </button>
+            <button id="act-tea-btn" class="prop-action-btn">
+              <img src="assets/bunny_house/prop_strawberry_basket.webp" alt="下午茶" />
+              <span>開下午茶會</span>
+            </button>
+            <button id="act-blocks-btn" class="prop-action-btn">
+              <img src="assets/bunny_house/prop_blocks.webp" alt="疊積木" />
+              <span>疊木頭積木（${rt.blockHeight}層）</span>
+            </button>
+          </div>
+          <button id="act-photo-btn" class="linen-btn primary">拍全家福</button>
+        `;
+        document.getElementById('act-story-btn').onclick = () => playLivingStory();
+        document.getElementById('act-tea-btn').onclick = () => playLivingTeaParty();
+        document.getElementById('act-blocks-btn').onclick = () => playBlockStack();
+        document.getElementById('act-photo-btn').onclick = () => openFamilyPhotoModal();
+      } else {
+        // Bedrooms (Lamp + Blanket + Story + Wardrobe)
+        panel.innerHTML = `
+          <div class="panel-group">
+            <button id="bed-lamp-panel-btn" class="prop-action-btn${rt.lampOff ? ' picked' : ''}">
+              <img src="assets/bunny_house/prop_night_lamp.webp" alt="夜燈" />
+              <span>${rt.lampOff ? '開燈起床' : '關燈哄睡'}</span>
+            </button>
+            <button id="bed-blanket-btn" class="linen-btn blue">${rt.blanketOn ? '掀開小被被' : '蓋上小被被'}</button>
+            <button id="bed-story-btn" class="prop-action-btn">
+              <img src="assets/bunny_house/prop_storybook.webp" alt="床邊故事" />
+              <span>說床邊故事</span>
+            </button>
+          </div>
+          <button id="bed-dress-btn" class="linen-btn primary">換裝與被被</button>
+        `;
+        document.getElementById('bed-lamp-panel-btn').onclick = () => toggleBedroomLamp();
+        document.getElementById('bed-blanket-btn').onclick = () => toggleBedroomBlanket();
+        document.getElementById('bed-story-btn').onclick = () => playLivingStory();
+        document.getElementById('bed-dress-btn').onclick = () => openWardrobeModal();
+      }
+    }
+
+    function serveDrink(drinkId) {
+      const dr = DRINKS.find(x => x.id === drinkId);
+      if (!dr) return;
+      const present = getBunniesInRoom('kitchen');
+      if (!present.length) save.bunnies[rt.selectedBunny || 'lulu'].room = 'kitchen';
+      const drinkers = getBunniesInRoom('kitchen').filter(id => !(save.statusEffects && (save.bunnies[id].isZombie || save.bunnies[id].isGhost)));
+      if (!drinkers.length) { openReviveModal(getBunniesInRoom('kitchen')[0]); return; }
+      let bloatedAny = false;
+      drinkers.forEach(id => {
+        const st = save.bunnies[id];
+        const maxT = save.statusEffects ? 120 : 100;
+        st.thirst = Math.min(maxT, st.thirst + dr.thirst);
+        st.hunger = Math.min(save.statusEffects ? 120 : 100, st.hunger + dr.hunger);
+        st.mood = Math.min(100, st.mood + dr.mood);
+        st.thirstZeroAt = null;
+        if (st.thirst > 100) bloatedAny = true;
+      });
+      save.hearts += 5;
+      markDailyStamp('drink');
+      persistSave();
+      audio.playSfx('sip');
+      triggerBunnyHappy(drinkers, 2000);
+      spawnBurst(0.5, 0.5, '#589AC7', 10);
+      const sp = drinkers[0];
+      speakBunny(sp, bloatedAny ? '咕嚕咕嚕……喝太多水臉變圓嘟嘟水腫啦！去客廳跳跳消化吧！' : dr.line, `${sp}_snack`);
+      renderRoomView();
+    }
+
+    function cookKitchenTreat() {
+      const key = [...rt.kitchenPicked].sort().join('+');
+      const recipe = RECIPES[key] || { id: 'custom', name: '小屋特調點心', hunger: 26, mood: 18 };
+      const present = getBunniesInRoom('kitchen');
+      if (!present.length) {
+        for (const id of ['cibo', 'lulu', 'bobo']) save.bunnies[id].room = 'kitchen';
+      }
+      const eaters = getBunniesInRoom('kitchen').filter(id => !(save.statusEffects && (save.bunnies[id].isZombie || save.bunnies[id].isGhost)));
+      if (!eaters.length) { openReviveModal(getBunniesInRoom('kitchen')[0]); return; }
+      let speakerId = eaters[0] || 'cibo';
+      let hitFav = false;
+      let gotFat = false;
+      const maxH = save.statusEffects ? 120 : 100;
+      eaters.forEach(id => {
+        const b = BUNNIES[id], st = save.bunnies[id];
+        const isFav = b.favSnack === recipe.id;
+        if (isFav) { speakerId = id; hitFav = true; }
+        st.hunger = Math.min(maxH, st.hunger + recipe.hunger + (isFav ? 10 : 0));
+        if (recipe.id.includes('milk')) st.thirst = Math.min(maxH, st.thirst + 18);
+        st.mood = Math.min(100, st.mood + recipe.mood + (isFav ? 10 : 0));
+        st.hungerZeroAt = null;
+        if (st.hunger > 100) gotFat = true;
+      });
+      save.hearts += hitFav ? 10 : 6;
+      rt.kitchenPicked = [];
+      markDailyStamp('feed');
+      persistSave();
+      audio.playSfx(recipe.id.includes('milk') ? 'sip' : 'crunch');
+      triggerBunnyHappy(eaters, 2400);
+      spawnBurst(0.5, 0.5, '#E8B86D', 12);
+      const b = BUNNIES[speakerId];
+      const msg = gotFat
+        ? `做出【${recipe.name}】！吃得太撐肚肚圓滾滾變胖兔啦，去客廳玩積木動一動吧！`
+        : (hitFav ? `做出【${recipe.name}】！${b.snackFavLine}` : `做出【${recipe.name}】！${b.snackNormalLine}`);
+      speakBunny(speakerId, msg, `${speakerId}_snack`);
+      renderRoomView();
+    }
+
+    function advanceBathAction(step) {
+      const present = getBunniesInRoom('bath');
+      if (!present.length) save.bunnies[rt.selectedBunny].room = 'bath';
+      const who = getBunniesInRoom('bath')[0] || 'lulu';
+
+      if (step === 0) {
+        audio.playSfx('bubble_pop');
+        for (let i = 0; i < 6; i++) {
+          rt.bathBubbles.push({ x: 30 + Math.random() * 40, y: 38 + Math.random() * 34, size: 18 + Math.random() * 24 });
+        }
+        rt.bathProgress = Math.min(100, rt.bathProgress + 50);
+        if (rt.bathProgress >= 100) {
+          rt.bathStep = 1; rt.bathProgress = 0;
+          speakBunny(who, '好多香香的泡泡喔！接著用溫水幫我們沖掉吧！', 'lulu_bath');
+        } else {
+          speakBunny(who, '搓泡泡好舒服，再多搓一點點！');
+        }
+      } else if (step === 1) {
+        audio.playSfx('water_splash');
+        rt.bathBubbles = rt.bathBubbles.slice(Math.ceil(rt.bathBubbles.length / 2));
+        rt.bathProgress = Math.min(100, rt.bathProgress + 50);
+        if (rt.bathProgress >= 100) {
+          rt.bathBubbles = []; rt.bathStep = 2; rt.bathProgress = 0;
+          speakBunny(who, '水沖得亮晶晶了，最後用暖風吹乾毛毛！');
+        }
+      } else if (step === 2) {
+        audio.playSfx('sparkle');
+        rt.bathStep = 0; rt.bathProgress = 0;
+        getBunniesInRoom('bath').forEach(id => {
+          save.bunnies[id].clean = 100;
+          save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 18);
+          save.bunnies[id].energy = Math.min(100, save.bunnies[id].energy + 8);
+        });
+        save.hearts += 10;
+        markDailyStamp('bath');
+        persistSave();
+        triggerBunnyHappy(getBunniesInRoom('bath'), 2400);
+        spawnBurst(0.5, 0.5, '#6F8AA6', 14);
+        speakBunny(who, '哇，洗得香噴噴毛茸茸的好舒服！謝謝主人！', 'lulu_bath');
+      }
+      renderRoomView();
+    }
+
+    function playLivingStory() {
+      audio.playSfx('page_flip');
+      const present = getBunniesInRoom(rt.curRoom);
+      if (!present.includes('cibo')) save.bunnies.cibo.room = rt.curRoom;
+      getBunniesInRoom(rt.curRoom).forEach(id => {
+        save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 12);
+      });
+      save.hearts += 6;
+      persistSave();
+      triggerBunnyHappy(getBunniesInRoom(rt.curRoom), 2100);
+      spawnBurst(0.5, 0.48, '#CE6E82', 10);
+      speakBunny('cibo', '從前有一座溫暖的森林小屋，住著感情最好的兔兔三兄妹……', 'cibo_story');
+      renderRoomView();
+    }
+
+    function playLivingTeaParty() {
+      for (const id of ['cibo', 'lulu', 'bobo']) {
+        save.bunnies[id].room = 'living';
+        save.bunnies[id].hunger = Math.min(100, save.bunnies[id].hunger + 16);
+        save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 20);
+      }
+      save.hearts += 12;
+      persistSave();
+      audio.playSfx('chime');
+      triggerBunnyHappy(['cibo', 'lulu', 'bobo'], 2600);
+      spawnBurst(0.5, 0.52, '#E8B86D', 16);
+      speakBunny('cibo', '三兄妹客廳下午茶開動！草莓鬆餅配花草茶最幸福了！', 'cibo_snack');
+      renderRoomView();
+    }
+
+    function playBlockStack() {
+      rt.blockHeight++;
+      const present = getBunniesInRoom(rt.curRoom);
+      if (!present.includes('bobo')) save.bunnies.bobo.room = rt.curRoom;
+      save.bunnies.bobo.mood = Math.min(100, save.bunnies.bobo.mood + 8);
+      if (save.bunnies.bobo.hunger > 100) save.bunnies.bobo.hunger = Math.max(94, save.bunnies.bobo.hunger - 6);
+      if (save.bunnies.bobo.thirst > 100) save.bunnies.bobo.thirst = Math.max(94, save.bunnies.bobo.thirst - 6);
+      save.hearts += 3;
+      markDailyStamp('play');
+      persistSave();
+      audio.playSfx('crunch');
+      triggerBunnyHappy('bobo', 1800);
+      spawnBurst(0.5, 0.52, '#5B7F4E', 8);
+      speakBunny('bobo', `耶！木頭積木疊到第 ${rt.blockHeight} 層了，比姐姐還要高囉！`, 'bobo_pet');
+      renderRoomView();
+    }
+
+    function toggleBedroomBlanket() {
+      rt.blanketOn = !rt.blanketOn;
+      audio.playSfx('page_flip');
+      const present = getBunniesInRoom(rt.curRoom);
+      const who = present[0] || (rt.curRoom === 'cibo_room' ? 'cibo' : rt.curRoom === 'bobo_room' ? 'bobo' : 'lulu');
+      if (rt.blanketOn) {
+        present.forEach(id => { save.bunnies[id].energy = Math.min(100, save.bunnies[id].energy + 12); });
+        markDailyStamp('sleep');
+        persistSave();
+        speakBunny(who, '蓋好暖暖的小被被囉，好舒服喔……');
+      } else {
+        speakBunny(who, '掀開小被被伸個大懶腰！');
+      }
+      renderRoomView();
+    }
+
+    function toggleBedroomLamp() {
+      rt.lampOff = !rt.lampOff;
+      audio.playSfx('lamp_click');
+      audio.switchBgm(rt.lampOff ? 'night' : 'day');
+      const present = getBunniesInRoom(rt.curRoom);
+      const who = present[0] || (rt.curRoom === 'cibo_room' ? 'cibo' : rt.curRoom === 'bobo_room' ? 'bobo' : 'lulu');
+      if (rt.lampOff) {
+        rt.blanketOn = true;
+        present.forEach(id => { save.bunnies[id].energy = Math.min(100, save.bunnies[id].energy + 25); });
+        save.hearts += 6;
+        markDailyStamp('sleep');
+        persistSave();
+        speakBunny(who, '關上星星夜燈、蓋好小被被囉，大家晚安，祝你有個甜甜的好夢……', who === 'cibo' ? 'cibo_sleep' : 'lulu_sleep');
+      } else {
+        rt.blanketOn = false;
+        speakBunny(who, '早安！睡飽飽精神真好，今天要玩什麼呢？');
+      }
+      renderRoomView();
+    }
+
+    // Gentle live sleep recovery & real-time stat tick (every 15 seconds)
+    setInterval(() => {
+      applyElapsedDecay(save, Date.now());
+      if (rt.view === 'room' && ROOMS[rt.curRoom]?.type === 'bedroom' && (rt.lampOff || rt.blanketOn)) {
+        getBunniesInRoom(rt.curRoom).forEach(id => {
+          save.bunnies[id].energy = Math.min(100, save.bunnies[id].energy + 4);
+        });
+      }
+      persistSave();
+      if (rt.view === 'house') renderHouseOverview();
+      else if (rt.view === 'room') renderRoomStatsStrip();
+    }, 15000);
+
+    // ============================================================================
+    // GENTLE ZOMBIE REVIVE MODAL & DEMO SIMULATOR (from lulu.html!)
+    // ============================================================================
+    function openReviveModal(id) {
+      rt.reviveTarget = id;
+      const b = BUNNIES[id];
+      const isGhost = save.bunnies[id].isGhost;
+      document.getElementById('revive-title').textContent = isGhost ? `安撫飄飄小鬼魂 ${b.name}` : `搶救跳跳僵屍 ${b.name}`;
+      const im = document.getElementById('revive-img');
+      im.src = isGhost ? b.img : b.happyImg;
+      im.style.filter = isGhost
+        ? 'brightness(1.18) saturate(0.35) drop-shadow(0 0 14px rgba(142,124,195,0.8))'
+        : 'hue-rotate(150deg) saturate(0.72)';
+      document.getElementById('revive-desc').textContent = isGhost
+        ? `${b.name} 變成半透明的飄飄小鬼魂在小屋飄來飄去想找你！給牠一個暖暖的愛心擁抱，馬上恢復元氣！`
+        : `${b.name} 肚子餓到變成跳跳僵屍，舉著雙手一跳一跳找人討點心啦！快給牠一個愛心擁抱讓牠變回可愛小兔！`;
+      document.getElementById('revive-modal').classList.remove('hidden');
+    }
+
+    function reviveBunny(id) {
+      const st = save.bunnies[id];
+      if (!st) return;
+      st.isZombie = false;
+      st.isGhost = false;
+      st.hunger = 78;
+      st.thirst = 78;
+      st.clean = 86;
+      st.energy = 86;
+      st.mood = 92;
+      st.hungerZeroAt = null;
+      st.thirstZeroAt = null;
+      persistSave();
+      document.getElementById('revive-modal').classList.add('hidden');
+      audio.playSfx('chime');
+      triggerBunnyHappy(id, 2600);
+      if (rt.view === 'house') renderHouseOverview();
+      else if (rt.view === 'room') {
+        spawnBurst(0.5, 0.5, BUNNIES[id].color, 18);
+        speakBunny(id, `耶！謝謝主人的愛心擁抱，${BUNNIES[id].name}復活恢復滿滿活力啦！`, `${id}_welcome`);
+        renderRoomView();
+      }
+    }
+
+    function applyDemoStatus(mode) {
+      const id = rt.selectedBunny || 'lulu';
+      const st = save.bunnies[id];
+      save.statusEffects = true;
+      st.isZombie = false;
+      st.isGhost = false;
+      st.hungerZeroAt = null;
+      st.thirstZeroAt = null;
+      if (mode === 'slim')         { st.hunger = 18; st.thirst = 76; st.clean = 86; st.energy = 75; }
+      else if (mode === 'fat')     { st.hunger = 115; st.thirst = 80; st.clean = 86; st.energy = 85; }
+      else if (mode === 'bloated') { st.hunger = 80; st.thirst = 115; st.clean = 86; st.energy = 85; }
+      else if (mode === 'dirty')   { st.hunger = 80; st.thirst = 80; st.clean = 22; st.energy = 80; }
+      else if (mode === 'zombie')  { st.hunger = 0;  st.thirst = 0;  st.isZombie = true; }
+      else if (mode === 'ghost')   { st.hunger = 0;  st.thirst = 0;  st.isGhost = true; }
+      else {
+        for (const bid of ['cibo', 'lulu', 'bobo']) {
+          Object.assign(save.bunnies[bid], { isZombie: false, isGhost: false, hunger: 82, thirst: 82, clean: 90, energy: 88, mood: 92, hungerZeroAt: null, thirstZeroAt: null });
+        }
+      }
+      persistSave();
+      syncAudioUI();
+      document.getElementById('settings-modal').classList.add('hidden');
+      if (rt.view === 'house') renderHouseOverview();
+      else if (rt.view === 'room') renderRoomView();
+    }
+
+    // ============================================================================
+    // HIDE & SEEK (全屋躲貓貓)
+    // ============================================================================
+    function startHideAndSeek() {
+      const hiders = ['bobo', 'lulu', 'cibo'];
+      const bunnyId = Math.random() < 0.55 ? 'bobo' : hiders[Math.floor(Math.random() * hiders.length)];
+      const roomIds = Object.keys(ROOMS);
+      const roomId = roomIds[Math.floor(Math.random() * roomIds.length)];
+      rt.hideSeek = { bunnyId, roomId, found: false };
+      save.bunnies[bunnyId].room = roomId;
+      audio.playSfx('chime');
+      switchView('house');
+      if (save.voiceEnabled && availableVoices.has(`${bunnyId}_hide`)) {
+        audio.playVoice(`${bunnyId}_hide`);
+      }
+    }
+
+    function onFoundHider() {
+      if (!rt.hideSeek || rt.hideSeek.found) return;
+      const id = rt.hideSeek.bunnyId;
+      rt.hideSeek.found = true;
+      save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 24);
+      save.hearts += 15;
+      persistSave();
+      audio.playSfx('chime');
+      triggerBunnyHappy(id, 2600);
+      spawnBurst(0.68, 0.58, BUNNIES[id].color, 16);
+      speakBunny(id, `哇！被你找到啦！${BUNNIES[id].name}剛剛藏得超好對不對？愛心加 15！`, `${id}_found`);
+      renderRoomView();
+    }
+
+    // ============================================================================
+    // WARDROBE & FAMILY PHOTO POSTCARD
+    // ============================================================================
+    function openWardrobeModal() {
+      rt.wardrobeBunny = rt.selectedBunny || 'lulu';
+      renderWardrobeModal();
+      document.getElementById('wardrobe-modal').classList.remove('hidden');
+    }
+
+    function renderWardrobeModal() {
+      document.getElementById('wardrobe-bunny-tabs').innerHTML = ['cibo', 'lulu', 'bobo'].map(id => {
+        const b = BUNNIES[id];
+        return `<button class="linen-btn${rt.wardrobeBunny === id ? ' active-chip' : ''}" data-wb="${id}">${b.name} ${b.title}</button>`;
+      }).join('');
+      document.querySelectorAll('[data-wb]').forEach(btn => btn.onclick = () => {
+        rt.wardrobeBunny = btn.dataset.wb;
+        audio.playSfx('tap');
+        renderWardrobeModal();
+      });
+
+      document.getElementById('wardrobe-cat-tabs').innerHTML = `
+        <button class="linen-btn${rt.wardrobeCat === 'acc' ? ' active-chip' : ''}" data-wcat="acc">頭飾配件</button>
+        <button class="linen-btn${rt.wardrobeCat === 'blanket' ? ' active-chip' : ''}" data-wcat="blanket">小被被花色</button>
+      `;
+      document.querySelectorAll('[data-wcat]').forEach(btn => btn.onclick = () => {
+        rt.wardrobeCat = btn.dataset.wcat;
+        audio.playSfx('tap');
+        renderWardrobeModal();
+      });
+
+      if (rt.wardrobeCat === 'blanket') {
+        const curB = save.bunnies[rt.wardrobeBunny].blanket || 'cloud';
+        document.getElementById('wardrobe-items-grid').innerHTML = BLANKETS.map(bl => {
+          const unlocked = (save.unlockedBlankets || ['cloud']).includes(bl.id);
+          const eq = curB === bl.id;
+          return `<button class="wardrobe-card${eq ? ' equipped' : ''}" data-bl="${bl.id}">
+            <div class="sleep-blanket ${bl.cls}" style="position:static;transform:none;width:54px;height:36px;border-radius:10px;border-width:1.5px;box-shadow:none;"></div>
+            <span>${bl.name}</span>
+            <span style="font-size:12px;color:var(--rose-ribbon);">${eq ? '使用中' : unlocked ? '點擊換上' : `愛心 ${bl.cost} 解鎖`}</span>
+          </button>`;
+        }).join('');
+        document.querySelectorAll('[data-bl]').forEach(btn => btn.onclick = () => {
+          const bl = BLANKETS.find(x => x.id === btn.dataset.bl);
+          if (!bl) return;
+          if (!save.unlockedBlankets) save.unlockedBlankets = ['cloud'];
+          if (!save.unlockedBlankets.includes(bl.id)) {
+            if (save.hearts < bl.cost) { audio.playSfx('tap'); return; }
+            save.hearts -= bl.cost;
+            save.unlockedBlankets.push(bl.id);
+            audio.playSfx('chime');
+          } else {
+            audio.playSfx('sparkle');
+          }
+          save.bunnies[rt.wardrobeBunny].blanket = bl.id;
+          persistSave();
+          renderWardrobeModal();
+          if (rt.view === 'room') renderRoomView();
+        });
+        return;
+      }
+
+      const curAcc = save.bunnies[rt.wardrobeBunny].acc;
+      document.getElementById('wardrobe-items-grid').innerHTML = ACCESSORIES.map(acc => {
+        const unlocked = save.unlockedAcc.includes(acc.id);
+        const eq = curAcc === acc.id;
+        return `<button class="wardrobe-card${eq ? ' equipped' : ''}" data-acc="${acc.id}">
+          ${acc.img ? `<img src="${acc.img}" alt="${acc.name}" />` : `<div style="height:48px;display:flex;align-items:center;color:var(--dusty-blue);">原味</div>`}
+          <span>${acc.name}</span>
+          <span style="font-size:12px;color:var(--rose-ribbon);">${eq ? '穿戴中' : unlocked ? '點擊換上' : `愛心 ${acc.cost} 解鎖`}</span>
+        </button>`;
+      }).join('');
+
+      document.querySelectorAll('[data-acc]').forEach(btn => btn.onclick = () => {
+        const acc = ACCESSORIES.find(a => a.id === btn.dataset.acc);
+        if (!acc) return;
+        if (!save.unlockedAcc.includes(acc.id)) {
+          if (save.hearts < acc.cost) { audio.playSfx('tap'); return; }
+          save.hearts -= acc.cost;
+          save.unlockedAcc.push(acc.id);
+          audio.playSfx('chime');
+        } else {
+          audio.playSfx('sparkle');
+        }
+        save.bunnies[rt.wardrobeBunny].acc = acc.id;
+        persistSave();
+        triggerBunnyHappy(rt.wardrobeBunny, 2000);
+        renderWardrobeModal();
+        if (rt.view === 'room') renderRoomView();
+      });
+    }
+
+    function loadImg(src) {
+      return new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = rej;
+        im.src = src;
+      });
+    }
+
+    async function openFamilyPhotoModal() {
+      audio.playSfx('sparkle');
+      document.getElementById('photo-modal').classList.remove('hidden');
+      const canvas = document.getElementById('photo-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = save.theme === 'sunny' ? '#FFF9EE' : '#F5EFE6';
+      ctx.fillRect(0, 0, 960, 600);
+
+      try {
+        const bgUrl = THEME_BG[save.theme === 'sunny' ? 'sunny' : 'storybook'];
+        const [bg, cibo, lulu, bobo] = await Promise.all([
+          loadImg(bgUrl),
+          loadImg(BUNNIES.cibo.happyImg),
+          loadImg(BUNNIES.lulu.happyImg),
+          loadImg(BUNNIES.bobo.happyImg)
+        ]);
+        // Draw softly framed sunlit dollhouse backdrop
+        ctx.save();
+        ctx.globalAlpha = save.theme === 'sunny' ? 0.52 : 0.36;
+        ctx.drawImage(bg, 0, 0, 960, 540);
+        ctx.restore();
+
+        // Warm wooden floor strip
+        ctx.fillStyle = save.theme === 'sunny' ? '#FDEBD2' : '#DFC8AC';
+        ctx.fillRect(0, 440, 960, 160);
+
+        // Draw all 3 siblings happily hopping with perked ears at EXACT 1.23 : 1.00 : 1.00 ratio!
+        const drawSib = async (img, id, cx, hPx) => {
+          const wPx = hPx;
+          ctx.drawImage(img, cx - wPx / 2, 488 - hPx, wPx, hPx);
+          const accObj = ACCESSORIES.find(a => a.id === save.bunnies[id].acc);
+          if (accObj && accObj.img) {
+            const aim = await loadImg(accObj.img);
+            const aw = wPx * 0.34;
+            ctx.drawImage(aim, cx - aw / 2, 488 - hPx + hPx * 0.08, aw, aw);
+          }
+        };
+        await drawSib(cibo, 'cibo', 250, 326);  // 1.23x
+        await drawSib(lulu, 'lulu', 495, 265);  // 1.00x
+        await drawSib(bobo, 'bobo', 725, 265);  // 1.00x
+
+        // Postcard frame & date caption
+        ctx.strokeStyle = '#C89F76';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(14, 14, 932, 572);
+        ctx.fillStyle = '#4A382C';
+        ctx.font = '28px Huninn, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('兔兔三兄妹的小屋 · Cibo · LuLu · Bobo', 480, 545);
+      } catch (_) {}
+    }
+
+    // ============================================================================
+    // EVENT BINDINGS & VISIBILITYCHANGE
+    // ============================================================================
+    function bindEvents() {
+      document.getElementById('mode-free-btn').onclick = () => {
+        rt.startMode = 'free'; audio.unlockSync(); audio.playSfx('tap');
+        document.getElementById('mode-free-btn').classList.add('active-chip');
+        document.getElementById('mode-hide-btn').classList.remove('active-chip');
+      };
+      document.getElementById('mode-hide-btn').onclick = () => {
+        rt.startMode = 'hide'; audio.unlockSync(); audio.playSfx('tap');
+        document.getElementById('mode-hide-btn').classList.add('active-chip');
+        document.getElementById('mode-free-btn').classList.remove('active-chip');
+      };
+      document.getElementById('theme-toggle-btn').onclick = () => {
+        audio.unlockSync(); audio.playSfx('sparkle'); toggleTheme();
+      };
+
+      // Start CTA: MUST unlockSync() synchronously on line 1 for iPad Safari!
+      document.getElementById('start-enter-btn').onclick = () => {
+        audio.unlockSync();
+        audio.playSfx('door_open');
+        audio.startBgm('day');
+        if (rt.startMode === 'hide') startHideAndSeek();
+        else switchView('house');
+      };
+
+      document.getElementById('start-bgm-btn').onclick = () => {
+        audio.unlockSync(); audio.toggleBgm();
+        if (audio.bgmEnabled) audio.startBgm('day');
+        syncAudioUI();
+      };
+      document.getElementById('start-sfx-btn').onclick = () => {
+        audio.unlockSync(); audio.toggleSfx(); syncAudioUI();
+        if (audio.sfxEnabled) audio.playSfx('tap');
+      };
+
+      document.getElementById('house-home-btn').onclick = () => { audio.playSfx('tap'); switchView('start'); };
+      document.getElementById('house-gather-btn').onclick = () => {
+        for (const id of ['cibo', 'lulu', 'bobo']) save.bunnies[id].room = 'living';
+        persistSave();
+        enterRoom('living');
+      };
+      document.getElementById('house-hide-btn').onclick = () => startHideAndSeek();
+      document.getElementById('hideseek-cancel-btn').onclick = () => {
+        rt.hideSeek = null; audio.playSfx('tap'); renderHouseOverview();
+      };
+      document.getElementById('house-photo-btn').onclick = () => openFamilyPhotoModal();
+
+      document.querySelectorAll('.room-hotspot').forEach(btn => {
+        btn.onclick = () => enterRoom(btn.dataset.room);
+      });
+
+      document.getElementById('room-back-btn').onclick = () => { audio.playSfx('door_open'); switchView('house'); };
+      document.getElementById('room-invite-btn').onclick = () => {
+        for (const id of ['cibo', 'lulu', 'bobo']) {
+          if (!(rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.bunnyId === id)) {
+            save.bunnies[id].room = rt.curRoom;
+          }
+        }
+        persistSave();
+        audio.playSfx('chime');
+        speakBunny('cibo', `大家一起來${ROOMS[rt.curRoom].name}玩囉！`);
+        renderRoomView();
+      };
+      document.getElementById('room-wardrobe-btn').onclick = () => { audio.playSfx('tap'); openWardrobeModal(); };
+      document.getElementById('stage-lamp-btn').onclick = () => toggleBedroomLamp();
+      document.getElementById('hide-spot-btn').onclick = () => onFoundHider();
+
+      // Modals
+      const openSettings = () => { audio.playSfx('tap'); syncAudioUI(); document.getElementById('settings-modal').classList.remove('hidden'); };
+      document.getElementById('house-settings-btn').onclick = openSettings;
+      document.getElementById('room-settings-btn').onclick = openSettings;
+      document.getElementById('close-settings-btn').onclick = () => { audio.playSfx('tap'); document.getElementById('settings-modal').classList.add('hidden'); };
+      document.getElementById('set-bgm-btn').onclick = () => { audio.toggleBgm(); syncAudioUI(); };
+      document.getElementById('set-sfx-btn').onclick = () => { audio.toggleSfx(); syncAudioUI(); };
+      document.getElementById('set-voice-btn').onclick = () => { save.voiceEnabled = !save.voiceEnabled; persistSave(); syncAudioUI(); };
+      document.getElementById('set-fx-btn').onclick = () => {
+        save.statusEffects = !save.statusEffects;
+        if (!save.statusEffects) {
+          for (const id of ['cibo', 'lulu', 'bobo']) {
+            save.bunnies[id].isZombie = false;
+            save.bunnies[id].isGhost = false;
+            save.bunnies[id].hunger = Math.min(100, Math.max(40, save.bunnies[id].hunger));
+            save.bunnies[id].thirst = Math.min(100, Math.max(40, save.bunnies[id].thirst));
+          }
+        }
+        persistSave(); syncAudioUI();
+        if (rt.view === 'house') renderHouseOverview();
+        else if (rt.view === 'room') renderRoomView();
+      };
+      document.querySelectorAll('[data-sim]').forEach(btn => {
+        btn.onclick = () => { audio.playSfx('tap'); applyDemoStatus(btn.dataset.sim); };
+      });
+      document.getElementById('close-revive-btn').onclick = () => { audio.playSfx('tap'); document.getElementById('revive-modal').classList.add('hidden'); };
+      document.getElementById('do-revive-btn').onclick = () => { if (rt.reviveTarget) reviveBunny(rt.reviveTarget); };
+      document.getElementById('set-theme-btn').onclick = () => { audio.playSfx('sparkle'); toggleTheme(); };
+      document.getElementById('set-to-house-btn').onclick = () => { document.getElementById('settings-modal').classList.add('hidden'); switchView('house'); };
+      document.getElementById('set-to-start-btn').onclick = () => { document.getElementById('settings-modal').classList.add('hidden'); switchView('start'); };
+
+      document.getElementById('close-wardrobe-btn').onclick = () => { audio.playSfx('tap'); document.getElementById('wardrobe-modal').classList.add('hidden'); };
+      document.getElementById('close-photo-btn').onclick = () => { audio.playSfx('tap'); document.getElementById('photo-modal').classList.add('hidden'); };
+      document.getElementById('close-photo-btn-2').onclick = () => { audio.playSfx('tap'); document.getElementById('photo-modal').classList.add('hidden'); };
+      document.getElementById('download-photo-btn').onclick = () => {
+        const a = document.createElement('a');
+        a.download = 'bunny_family_photo.png';
+        a.href = document.getElementById('photo-canvas').toDataURL('image/png');
+        a.click();
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) audio.suspendForBackground();
+        else audio.resumeFromBackground();
+      });
+      window.addEventListener('resize', () => { fitDollhouseFrames(); resizeFxCanvas(); });
+    }
+
+    bindEvents();
+    syncAudioUI();
+    applyTheme();
+    fitDollhouseFrames();
+
+    window.__BUNNY_HOUSE_DEBUG = {
+      getState: () => ({ save, rt }),
+      enterRoom,
+      switchView,
+      startHideAndSeek,
+      openWardrobeModal,
+      openFamilyPhotoModal,
+      openReviveModal,
+      reviveBunny,
+      applyDemoStatus,
+      fitDollhouseFrames,
+      toggleTheme,
+      applyTheme,
+      BUNNIES,
+      ROOMS,
+    };
+  </script>
+</body>
+</html>
