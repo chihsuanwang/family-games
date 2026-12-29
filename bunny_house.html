@@ -988,7 +988,169 @@
       border-color: var(--rose-ribbon);
       background: rgba(206, 110, 130, 0.14);
     }
+    .wardrobe-card.is-locked {
+      opacity: 0.52;
+      position: relative;
+    }
+    .lock-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(74, 56, 44, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cocoa-ink);
+    }
     .wardrobe-card img { width: 48px; height: 48px; object-fit: contain; }
+
+    /* Held Food / Drink Over Cupped Paws */
+    .held-food-wrap {
+      position: absolute;
+      bottom: 24%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      z-index: 13;
+      pointer-events: none;
+      animation: heldPop 0.25s ease-out;
+    }
+    .held-food-wrap img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 6px rgba(74, 56, 44, 0.25));
+    }
+    @keyframes heldPop {
+      from { transform: translateX(-50%) scale(0.5); opacity: 0; }
+      to   { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+
+    /* Living Room Tea Party Table Props */
+    .tea-table-props {
+      position: absolute;
+      bottom: 22%;
+      right: 18%;
+      z-index: 9;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+      animation: heldPop 0.3s ease-out;
+    }
+    .tea-table-props img {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(74, 56, 44, 0.22));
+    }
+
+    /* Visible Wooden Blocks Stack Tower (1..8 layers -> wobble & collapse!) */
+    .blocks-tower {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      z-index: 11;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      gap: 2px;
+      pointer-events: none;
+    }
+    .block-brick {
+      height: 18px;
+      border-radius: 7px;
+      border: 1.5px solid var(--cocoa-ink);
+      box-shadow: 0 2px 5px rgba(74, 56, 44, 0.16);
+      animation: brickDrop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes brickDrop {
+      from { transform: translateY(-20px) scale(0.92); opacity: 0; }
+      to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes towerCollapse {
+      0%   { transform: rotate(0deg); opacity: 1; }
+      25%  { transform: rotate(-9deg); opacity: 1; }
+      50%  { transform: rotate(11deg); opacity: 1; }
+      100% { transform: translateY(34px) rotate(32deg); opacity: 0; }
+    }
+    .blocks-tower.collapsing {
+      transform-origin: bottom center;
+      animation: towerCollapse 0.85s ease-in forwards;
+    }
+
+    /* Room Hearts Pill + Flying Heart + Shake Warn */
+    .room-hearts-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(232, 184, 109, 0.24);
+      border: 1.5px solid rgba(200, 159, 118, 0.65);
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--rose-ribbon);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .flying-heart {
+      position: fixed;
+      z-index: 90;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      color: var(--rose-ribbon);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+    @keyframes shakeWarn {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-4px); }
+    }
+    .shake-warn { animation: shakeWarn 0.38s ease-in-out; }
+
+    /* Interactive 4-Page Storybook Modal */
+    .story-book-card {
+      border-radius: 18px;
+      border: 2px solid var(--warm-oak);
+      background: #FFFDF8;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .story-illus {
+      position: relative;
+      height: 240px;
+      background-repeat: no-repeat;
+      background-size: 260% auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 10px;
+      gap: 10px;
+    }
+    .story-illus img {
+      height: 148px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(74, 56, 44, 0.25));
+    }
+    .story-caption {
+      padding: 14px 18px;
+      font-size: 17px;
+      line-height: 1.55;
+      text-align: center;
+      color: var(--cocoa-ink);
+      border-top: 1.5px dashed rgba(200, 159, 118, 0.6);
+    }
 
     #photo-canvas {
       width: 100%;
@@ -1048,6 +1210,10 @@
       .panel-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
       .prop-action-btn { width: 100%; justify-content: center; padding: 4px 6px; font-size: 12px; min-height: 60px; }
       .prop-action-btn img { width: 32px; height: 32px; }
+      .held-food-wrap img { width: 30px; height: 30px; }
+      .tea-table-props img { width: 54px; height: 54px; }
+      .blocks-tower { right: 8px; bottom: 10px; }
+      .block-brick { height: 14px; }
     }
 
     /* Short Phone (iPhone SE 375x553) */
@@ -1226,6 +1392,15 @@
         <span style="font-size:13px;color:var(--rose-ribbon);">咦！有兔耳朵？點點看！</span>
       </button>
 
+      <!-- Living Room Tea Party Table Props -->
+      <div id="tea-table-props" class="tea-table-props hidden" aria-hidden="true">
+        <img src="assets/bunny_house/prop_strawberry_basket.webp" alt="下午茶點心籃" />
+        <img src="assets/bunny_house/prop_milk_carrot.webp" alt="下午茶暖暖牛奶" />
+      </div>
+
+      <!-- Visible Block Stacking Tower -->
+      <div id="blocks-tower" class="blocks-tower" aria-hidden="true"></div>
+
       <!-- Foam Bubbles Layer for Bath -->
       <div id="bath-foam-layer"></div>
 
@@ -1242,12 +1417,36 @@
     <div class="modal-sheet">
       <div class="modal-head">
         <h3 class="modal-title">三兄妹換裝與飾品</h3>
-        <button id="close-wardrobe-btn" class="linen-btn">關閉</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div id="wardrobe-hearts-pill" class="room-hearts-badge" style="padding:6px 12px;font-size:15px;">
+            <svg class="ico" style="width:16px;height:16px;fill:var(--rose-ribbon);color:var(--rose-ribbon);" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span id="wardrobe-hearts-num">40</span>
+          </div>
+          <button id="close-wardrobe-btn" class="linen-btn">關閉</button>
+        </div>
       </div>
       <div class="modal-body">
         <div class="grid-3" id="wardrobe-bunny-tabs"></div>
         <div class="grid-2" id="wardrobe-cat-tabs"></div>
+        <div id="wardrobe-hint" style="display:none;text-align:center;font-size:13.5px;color:var(--rose-ribbon);background:rgba(206,110,130,0.12);border:1.5px dashed var(--rose-ribbon);border-radius:12px;padding:6px 10px;"></div>
         <div class="grid-3" id="wardrobe-items-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 4-PAGE INTERACTIVE STORYBOOK ==================== -->
+  <div id="storybook-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="story-book-title" class="modal-title">小屋繪本故事（第 1 / 4 頁）</h3>
+        <button id="close-story-btn" class="linen-btn">收起繪本</button>
+      </div>
+      <div class="modal-body">
+        <div id="story-book-card" class="story-book-card" role="button" tabindex="0" aria-label="點擊翻到下一頁">
+          <div id="story-illus" class="story-illus"></div>
+          <div id="story-caption" class="story-caption"></div>
+        </div>
+        <button id="next-story-page-btn" class="linen-btn primary" style="width:100%;">點一下翻下一頁</button>
       </div>
     </div>
   </div>
@@ -1335,48 +1534,75 @@
         id: 'cibo', name: 'Cibo', title: '姐姐', color: '#CE6E82', heightRatio: 1.23,
         img: 'assets/bunny_house/bunny_cibo.webp',
         happyImg: 'assets/bunny_house/bunny_cibo_happy.webp',
+        sleepImg: 'assets/bunny_house/bunny_cibo_sleep.webp',
+        eatImg: 'assets/bunny_house/bunny_cibo_eat.webp',
         homeRoom: 'cibo_room',
         favSnack: 'strawberry_pancake',
+        welcomeLine: '哈囉！我是姐姐西寶，歡迎來到兔兔三兄妹的小屋，快進來一起玩吧！',
         petLines: [
-          '謝謝妳輕輕摸我，姐姐最喜歡看大家開開心心的！',
-          '我的粉紅蝴蝶結有沒有歪掉呀？嘻嘻！',
-          '等一下一起去客廳泡花草茶、念繪本好嗎？'
+          { text: '謝謝你輕輕摸我，姐姐最喜歡看大家開開心心的了！', key: 'cibo_pet' },
+          { text: '我的粉紅蝴蝶結有沒有歪掉呀？嘻嘻！', key: 'cibo_pet_2' },
+          { text: '等一下一起去客廳泡花草茶、念繪本好嗎？', key: 'cibo_pet_3' }
         ],
-        snackFavLine: '哇，是我最喜歡的蜂蜜草莓鬆餅！大家一起分著吃吧！',
-        snackNormalLine: '好好吃喔，謝謝主人的點心！'
+        snackFavLine: '哇！是我最喜歡的蜂蜜草莓鬆餅，大家一起分著吃最幸福了！',
+        snackNormalLine: '好好吃喔，謝謝主人的點心！',
+        drinkLine: '咕嚕咕嚕，喝完暖暖的飲料好舒服喔！',
+        bathLine: '好多香香的泡泡喔，輕輕搓一搓好舒服！',
+        bathDoneLine: '洗得香噴噴的，毛毛吹得好蓬鬆，謝謝你！',
+        sleepLine: '關上星星小夜燈囉，大家晚安，祝你有個甜甜的好夢。',
+        hideLine: '嘻嘻，姐姐西寶躲起來囉！快來小屋裡找找我在哪裡吧！',
+        foundLine: '哇！被你找到啦！你真是太厲害了！'
       },
       lulu: {
         id: 'lulu', name: 'LuLu', title: '二姐', color: '#6F8AA6', heightRatio: 1.00,
         img: 'assets/bunny_house/bunny_lulu.webp',
         happyImg: 'assets/bunny_house/bunny_lulu_happy.webp',
+        sleepImg: 'assets/bunny_house/bunny_lulu_sleep.webp',
+        eatImg: 'assets/bunny_house/bunny_lulu_eat.webp',
         homeRoom: 'lulu_room',
         favSnack: 'strawberry_milk',
+        welcomeLine: '耶！我是露露，你終於來看我們了，快摸摸我的長耳朵吧！',
         petLines: [
-          '好舒服喔！最喜歡你摸摸我的長耳朵了！',
-          '今天的毛巾裙也軟綿綿的，抱抱我吧！',
-          '我們等一下去玩泡泡洗澡還是換漂亮花環？'
+          { text: '好舒服喔！露露最喜歡你輕輕摸我的頭了，嘻嘻！', key: 'lulu_pet' },
+          { text: '今天的毛巾裙也軟綿綿的，抱抱我吧！', key: 'lulu_pet_2' },
+          { text: '我們等一下去玩泡泡洗澡還是換漂亮花環？', key: 'lulu_pet_3' }
         ],
-        snackFavLine: '耶！甜甜的草莓牛奶是露露的最愛，眼睛都亮起來了！',
-        snackNormalLine: '卡滋卡滋好好吃，謝謝妳！'
+        snackFavLine: '哇啊！甜甜的草莓牛奶是露露的最愛，好好吃喔！',
+        snackNormalLine: '卡滋卡滋好好吃，謝謝妳！',
+        drinkLine: '咕嚕咕嚕，甜甜的飲料好好喝，露露最喜歡了！',
+        bathLine: '好多香香的泡泡喔！接著用溫水幫我們沖掉吧！',
+        bathDoneLine: '哇，好多香香的泡泡喔！洗得毛茸茸的好舒服，謝謝你！',
+        sleepLine: '露露蓋好小被被了，晚安喔，明天早上再一起玩！',
+        hideLine: '嘻嘻，露露躲起來囉！猜猜看我藏在哪一間房？',
+        foundLine: '哇！被你找到啦！露露剛剛藏得很棒對不對？'
       },
       bobo: {
         id: 'bobo', name: 'Bobo', title: '弟弟', color: '#5B7F4E', heightRatio: 1.00,
         img: 'assets/bunny_house/bunny_bobo.webp',
         happyImg: 'assets/bunny_house/bunny_bobo_happy.webp',
+        sleepImg: 'assets/bunny_house/bunny_bobo_sleep.webp',
+        eatImg: 'assets/bunny_house/bunny_bobo_eat.webp',
         homeRoom: 'bobo_room',
         favSnack: 'carrot_milk',
+        welcomeLine: '嘿嘿！我是弟弟波波，快來跟我玩疊積木還是躲貓貓吧！',
         petLines: [
-          '嘿嘿，好癢喔！我的綠圍巾很帥吧！',
-          '我最會玩躲貓貓跟疊積木了，來跟我玩嘛！',
-          '肚子有點咕嚕咕嚕叫了，廚房有胡蘿蔔牛奶嗎？'
+          { text: '嘿嘿，好癢喔！我的綠圍巾是不是很帥呀？', key: 'bobo_pet' },
+          { text: '我最會玩躲貓貓跟疊積木了，來跟我玩嘛！', key: 'bobo_pet_2' },
+          { text: '肚子有點咕嚕咕嚕叫了，廚房有胡蘿蔔牛奶嗎？', key: 'bobo_pet_3' }
         ],
-        snackFavLine: '哇賽！暖暖胡蘿蔔牛奶！波波喝完力氣滿滿！',
-        snackNormalLine: '好香喔，波波吃得飽飽的！'
+        snackFavLine: '哇賽！暖暖胡蘿蔔牛奶，波波喝完力氣滿滿！',
+        snackNormalLine: '好香喔，波波吃得飽飽的！',
+        drinkLine: '咕嚕咕嚕，喝完飲料好解渴，波波又有精神了！',
+        bathLine: '哇，泡泡飛來飛去好好玩喔，幫波波搓乾淨！',
+        bathDoneLine: '哇賽！洗完澡好清爽喔，波波變回最帥的小兔子啦！',
+        sleepLine: '關燈睡覺囉，晚安，波波要去夢裡疊大積木了。',
+        hideLine: '嘿嘿，波波躲起來囉！快來屋子裡找找我藏在哪一間房！',
+        foundLine: '哇！被你找到啦！波波剛剛藏得超好對不對？'
       }
     };
-    // Preload all 6 bunny sprites (floppy-ear idle + perked-ear happy) so ear-pop is 0ms instant!
+    // Preload all 12 bunny sprites (idle, happy, sleep, eat) so pose switches are 0ms instant!
     Object.values(BUNNIES).forEach(b => {
-      [b.img, b.happyImg].forEach(src => { const im = new Image(); im.src = src; });
+      [b.img, b.happyImg, b.sleepImg, b.eatImg].forEach(src => { const im = new Image(); im.src = src; });
     });
 
     const THEME_BG = {
@@ -1417,11 +1643,35 @@
       }
     };
 
+    // Kitchen 6-image lookup table (ready for user-supplied custom WebPs; falls back to existing props until added)
+    const FOOD_ICON_TABLE = {
+      strawberry:   { file: 'food_strawberry',   custom: 'assets/bunny_house/food_strawberry.webp',    fallback: 'assets/bunny_house/prop_strawberry_basket.webp' },
+      pancake:      { file: 'food_pancake',      custom: 'assets/bunny_house/food_pancake.webp',       fallback: 'assets/bunny_house/prop_strawberry_basket.webp' },
+      milk:         { file: 'food_milk',         custom: 'assets/bunny_house/food_milk.webp',          fallback: 'assets/bunny_house/prop_milk_carrot.webp' },
+      carrot:       { file: 'food_carrot',       custom: 'assets/bunny_house/food_carrot.webp',        fallback: 'assets/bunny_house/prop_milk_carrot.webp' },
+      water:        { file: 'drink_water',       custom: 'assets/bunny_house/drink_water.webp',        fallback: 'assets/bunny_house/prop_milk_carrot.webp' },
+      carrot_juice: { file: 'drink_carrot_juice',custom: 'assets/bunny_house/drink_carrot_juice.webp', fallback: 'assets/bunny_house/prop_milk_carrot.webp' }
+    };
+    const availableFoodIcons = new Set();
+    function getFoodImg(key) {
+      const entry = FOOD_ICON_TABLE[key];
+      if (!entry) return 'assets/bunny_house/prop_strawberry_basket.webp';
+      return (availableFoodIcons.has(key) || availableFoodIcons.has(entry.file)) ? entry.custom : entry.fallback;
+    }
+    fetch('assets/bunny_house/food_manifest.json')
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (!data || !Array.isArray(data.available) || !data.available.length) return;
+        data.available.forEach(k => availableFoodIcons.add(k));
+        if (rt.view === 'room') renderRoomPanel();
+      })
+      .catch(() => {});
+
     const INGREDIENTS = [
-      { id: 'strawberry', name: '甜草莓',   img: 'assets/bunny_house/prop_strawberry_basket.webp' },
-      { id: 'pancake',    name: '蜂蜜鬆餅', img: 'assets/bunny_house/prop_strawberry_basket.webp' },
-      { id: 'milk',       name: '暖暖牛奶', img: 'assets/bunny_house/prop_milk_carrot.webp' },
-      { id: 'carrot',     name: '脆胡蘿蔔', img: 'assets/bunny_house/prop_milk_carrot.webp' }
+      { id: 'strawberry', name: '甜草莓',   iconKey: 'strawberry' },
+      { id: 'pancake',    name: '蜂蜜鬆餅', iconKey: 'pancake' },
+      { id: 'milk',       name: '暖暖牛奶', iconKey: 'milk' },
+      { id: 'carrot',     name: '脆胡蘿蔔', iconKey: 'carrot' }
     ];
 
     const RECIPES = {
@@ -1434,10 +1684,19 @@
     };
 
     const DRINKS = [
-      { id: 'water', name: '溫開水',   thirst: 34, hunger: 0,  mood: 8,  img: 'assets/bunny_house/prop_milk_carrot.webp', line: '咕嚕咕嚕，喝完溫開水好解渴喔！' },
-      { id: 'milk',  name: '暖暖牛奶', thirst: 30, hunger: 10, mood: 14, img: 'assets/bunny_house/prop_milk_carrot.webp', line: '暖呼呼的牛奶！嘴巴上有一圈白鬍子嗎？' },
-      { id: 'juice', name: '胡蘿蔔汁', thirst: 32, hunger: 6,  mood: 16, img: 'assets/bunny_house/prop_milk_carrot.webp', line: '甜甜的胡蘿蔔汁，好好喝喔！' }
+      { id: 'water', name: '溫開水',   thirst: 34, hunger: 0,  mood: 8,  iconKey: 'water' },
+      { id: 'milk',  name: '暖暖牛奶', thirst: 30, hunger: 10, mood: 14, iconKey: 'milk' },
+      { id: 'juice', name: '胡蘿蔔汁', thirst: 32, hunger: 6,  mood: 16, iconKey: 'carrot_juice' }
     ];
+
+    const BLOCK_COLORS = ['#CE6E82', '#E8B86D', '#6F8AA6', '#5B7F4E', '#C89F76', '#9D83B8', '#E28C9A', '#7DA4C2'];
+    const STORY_PAGES = [
+      { roomId: 'living',    bunnies: ['cibo', 'lulu', 'bobo'], text: '從前有一座溫暖的小屋，裡面住著感情最好的兔兔三兄妹。' },
+      { roomId: 'kitchen',   bunnies: ['cibo', 'lulu'],         text: '早上大家在廚房烤香噴噴的蜂蜜草莓鬆餅，還倒了暖暖的牛奶。' },
+      { roomId: 'bath',      bunnies: ['lulu', 'bobo'],         text: '下午玩完疊積木和躲貓貓，一起跳進泡泡浴室洗得香噴噴的。' },
+      { roomId: 'cibo_room', bunnies: ['cibo', 'lulu', 'bobo'], text: '晚上點亮星星小夜燈，蓋好軟綿綿的小被被，三兄妹甜甜地進入夢鄉。' }
+    ];
+    const LOCK_SVG = `<span class="lock-badge" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>`;
 
     const ACCESSORIES = [
       { id: 'none',   name: '原味造型',   img: null, cost: 0 },
@@ -1605,7 +1864,7 @@
         const allDone = DAILY_STAMP_KEYS.every(s => save.dailyStamps[s.key]);
         if (allDone && !save.dailyBonusClaimed) {
           save.dailyBonusClaimed = true;
-          save.hearts += 20;
+          awardHearts(20, rt.selectedBunny);
           audio.playSfx('chime');
         }
         persistSave();
@@ -1639,21 +1898,43 @@
     // ============================================================================
     const audio = new FamilyAudioEngine({ bgmVolume: 0.4, sfxVolume: 0.8, duckVolume: 0.15 });
     const ALL_VOICE_MAP = {
-      cibo_welcome: 'audio/bunny_house/voice/cibo_welcome.m4a',
-      cibo_pet:     'audio/bunny_house/voice/cibo_pet.m4a',
-      cibo_snack:   'audio/bunny_house/voice/cibo_snack.m4a',
-      cibo_story:   'audio/bunny_house/voice/cibo_story.m4a',
-      cibo_sleep:   'audio/bunny_house/voice/cibo_sleep.m4a',
-      lulu_welcome: 'audio/bunny_house/voice/lulu_welcome.m4a',
-      lulu_pet:     'audio/bunny_house/voice/lulu_pet.m4a',
-      lulu_snack:   'audio/bunny_house/voice/lulu_snack.m4a',
-      lulu_bath:    'audio/bunny_house/voice/lulu_bath.m4a',
-      lulu_sleep:   'audio/bunny_house/voice/lulu_sleep.m4a',
-      bobo_welcome: 'audio/bunny_house/voice/bobo_welcome.m4a',
-      bobo_pet:     'audio/bunny_house/voice/bobo_pet.m4a',
-      bobo_snack:   'audio/bunny_house/voice/bobo_snack.m4a',
-      bobo_hide:    'audio/bunny_house/voice/bobo_hide.m4a',
-      bobo_found:   'audio/bunny_house/voice/bobo_found.m4a',
+      cibo_welcome:     'audio/bunny_house/voice/cibo_welcome.m4a',
+      cibo_pet:         'audio/bunny_house/voice/cibo_pet.m4a',
+      cibo_pet_2:       'audio/bunny_house/voice/cibo_pet_2.m4a',
+      cibo_pet_3:       'audio/bunny_house/voice/cibo_pet_3.m4a',
+      cibo_snack:       'audio/bunny_house/voice/cibo_snack.m4a',
+      cibo_drink:       'audio/bunny_house/voice/cibo_drink.m4a',
+      cibo_bath:        'audio/bunny_house/voice/cibo_bath.m4a',
+      cibo_bath_done:   'audio/bunny_house/voice/cibo_bath_done.m4a',
+      cibo_story:       'audio/bunny_house/voice/cibo_story.m4a',
+      cibo_sleep:       'audio/bunny_house/voice/cibo_sleep.m4a',
+      cibo_hide:        'audio/bunny_house/voice/cibo_hide.m4a',
+      cibo_found:       'audio/bunny_house/voice/cibo_found.m4a',
+      cibo_unlock_hint: 'audio/bunny_house/voice/cibo_unlock_hint.m4a',
+      lulu_welcome:     'audio/bunny_house/voice/lulu_welcome.m4a',
+      lulu_pet:         'audio/bunny_house/voice/lulu_pet.m4a',
+      lulu_pet_2:       'audio/bunny_house/voice/lulu_pet_2.m4a',
+      lulu_pet_3:       'audio/bunny_house/voice/lulu_pet_3.m4a',
+      lulu_snack:       'audio/bunny_house/voice/lulu_snack.m4a',
+      lulu_drink:       'audio/bunny_house/voice/lulu_drink.m4a',
+      lulu_bath:        'audio/bunny_house/voice/lulu_bath.m4a',
+      lulu_sleep:       'audio/bunny_house/voice/lulu_sleep.m4a',
+      lulu_hide:        'audio/bunny_house/voice/lulu_hide.m4a',
+      lulu_found:       'audio/bunny_house/voice/lulu_found.m4a',
+      lulu_unlock_hint: 'audio/bunny_house/voice/lulu_unlock_hint.m4a',
+      bobo_welcome:     'audio/bunny_house/voice/bobo_welcome.m4a',
+      bobo_pet:         'audio/bunny_house/voice/bobo_pet.m4a',
+      bobo_pet_2:       'audio/bunny_house/voice/bobo_pet_2.m4a',
+      bobo_pet_3:       'audio/bunny_house/voice/bobo_pet_3.m4a',
+      bobo_snack:       'audio/bunny_house/voice/bobo_snack.m4a',
+      bobo_drink:       'audio/bunny_house/voice/bobo_drink.m4a',
+      bobo_blocks:      'audio/bunny_house/voice/bobo_blocks.m4a',
+      bobo_bath:        'audio/bunny_house/voice/bobo_bath.m4a',
+      bobo_bath_done:   'audio/bunny_house/voice/bobo_bath_done.m4a',
+      bobo_sleep:       'audio/bunny_house/voice/bobo_sleep.m4a',
+      bobo_hide:        'audio/bunny_house/voice/bobo_hide.m4a',
+      bobo_found:       'audio/bunny_house/voice/bobo_found.m4a',
+      bobo_unlock_hint: 'audio/bunny_house/voice/bobo_unlock_hint.m4a',
     };
     const availableVoices = new Set();
 
@@ -1786,16 +2067,28 @@
       bathBubbles: [],
       isScrubbing: false,
       blockHeight: 0,
+      blockCollapsing: false,
+      teaPartyTimer: null,
+      storyPage: 0,
       hideSeek: null,      // { bunnyId, roomId, found: false }
       happyUntil: { cibo: 0, lulu: 0, bobo: 0 },
+      eatUntil:   { cibo: 0, lulu: 0, bobo: 0 },
+      heldFood:   { cibo: null, lulu: null, bobo: null },
+      lastPetHeartAt: { cibo: 0, lulu: 0, bobo: 0 },
     };
 
     function isBunnyHappy(id) {
       return performance.now() < (rt.happyUntil[id] || 0);
     }
-    function getBunnySpriteSrc(id) {
+    function isBunnyEating(id) {
+      return performance.now() < (rt.eatUntil[id] || 0);
+    }
+    function getBunnySpriteSrc(id, isBed = false) {
       const b = BUNNIES[id];
-      return isBunnyHappy(id) ? b.happyImg : b.img;
+      if (isBed && (rt.lampOff || rt.blanketOn)) return b.sleepImg;
+      if (isBunnyEating(id)) return b.eatImg;
+      if (isBunnyHappy(id)) return b.happyImg;
+      return b.img;
     }
     function triggerBunnyHappy(ids, durationMs = 1900) {
       const list = Array.isArray(ids) ? ids : [ids];
@@ -1804,12 +2097,12 @@
         if (!BUNNIES[id]) return;
         rt.happyUntil[id] = Math.max(rt.happyUntil[id] || 0, until);
       });
-      // Immediately reflect perked-ear pose & hop if rendered
+      const isBed = ROOMS[rt.curRoom]?.type === 'bedroom';
       list.forEach(id => {
         const sp = document.getElementById(`sprite-${id}`);
         if (sp) {
           const im = sp.querySelector('img.b-body');
-          if (im) im.src = BUNNIES[id].happyImg;
+          if (im) im.src = getBunnySpriteSrc(id, isBed);
           sp.classList.remove('plush-hop');
           void sp.offsetWidth;
           sp.classList.add('plush-hop');
@@ -1817,16 +2110,89 @@
       });
       setTimeout(() => {
         const now = performance.now();
+        const bedNow = ROOMS[rt.curRoom]?.type === 'bedroom';
         list.forEach(id => {
           if (now >= (rt.happyUntil[id] || 0)) {
             const sp = document.getElementById(`sprite-${id}`);
             if (sp) {
               const im = sp.querySelector('img.b-body');
-              if (im) im.src = BUNNIES[id].img;
+              if (im) im.src = getBunnySpriteSrc(id, bedNow);
             }
           }
         });
       }, durationMs + 60);
+    }
+    function triggerBunnyEat(ids, foodImgs = [], durationMs = 2000) {
+      const list = Array.isArray(ids) ? ids : [ids];
+      const until = performance.now() + durationMs;
+      const imgs = Array.isArray(foodImgs) && foodImgs.length ? foodImgs : null;
+      list.forEach(id => {
+        if (!BUNNIES[id]) return;
+        rt.eatUntil[id] = Math.max(rt.eatUntil[id] || 0, until);
+        rt.heldFood[id] = imgs;
+      });
+      setTimeout(() => {
+        const now = performance.now();
+        let changed = false;
+        list.forEach(id => {
+          if (now >= (rt.eatUntil[id] || 0)) {
+            rt.heldFood[id] = null;
+            changed = true;
+          }
+        });
+        if (changed && rt.view === 'room') renderRoomView();
+      }, durationMs + 60);
+    }
+
+    function syncHeartsDisplay() {
+      const h1 = document.getElementById('hud-hearts');
+      if (h1) h1.textContent = String(save.hearts);
+      const h2 = document.getElementById('room-hearts-num');
+      if (h2) h2.textContent = String(save.hearts);
+      const h3 = document.getElementById('wardrobe-hearts-num');
+      if (h3) h3.textContent = String(save.hearts);
+    }
+
+    function flyHeartToCounter(sourceBunnyId = null) {
+      if (rt.view !== 'room') return;
+      const target = document.getElementById('room-hearts-badge');
+      if (!target) return;
+      const srcEl = (sourceBunnyId && document.getElementById(`sprite-${sourceBunnyId}`)) || document.getElementById('room-stage');
+      if (!srcEl) return;
+      const sRect = srcEl.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      if (!sRect.width || !tRect.width) return;
+      const sx = sRect.left + sRect.width / 2 - 12;
+      const sy = sRect.top + sRect.height * 0.35 - 12;
+      const tx = tRect.left + tRect.width / 2 - 12;
+      const ty = tRect.top + tRect.height / 2 - 12;
+      const heart = document.createElement('div');
+      heart.className = 'flying-heart';
+      heart.style.left = `${sx}px`;
+      heart.style.top = `${sy}px`;
+      heart.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+      document.body.appendChild(heart);
+      requestAnimationFrame(() => {
+        heart.style.transform = `translate(${tx - sx}px, ${ty - sy}px) scale(0.65)`;
+        heart.style.opacity = '0.2';
+      });
+      setTimeout(() => heart.remove(), 680);
+    }
+
+    function awardHearts(delta, sourceBunnyId = null) {
+      save.hearts += delta;
+      syncHeartsDisplay();
+      if (delta > 0) flyHeartToCounter(sourceBunnyId);
+    }
+
+    function shakeHeartsBadge() {
+      ['wardrobe-hearts-pill', 'room-hearts-badge'].forEach(elId => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.classList.remove('shake-warn');
+        void el.offsetWidth;
+        el.classList.add('shake-warn');
+      });
     }
 
     // ============================================================================
@@ -1955,8 +2321,10 @@
       requestAnimationFrame(fitDollhouseFrames);
       if (v === 'start') {
         audio.stopVoices(0.1);
+        hideTeaPartyProps();
       } else if (v === 'house') {
         audio.stopVoices(0.1);
+        hideTeaPartyProps();
         rt.lampOff = false;
         rt.blanketOn = false;
         audio.switchBgm('day');
@@ -2158,6 +2526,29 @@
     // ============================================================================
     // ROOM CLOSE-UP & ALL INTERACTIONS
     // ============================================================================
+    function hideTeaPartyProps() {
+      if (rt.teaPartyTimer) { clearTimeout(rt.teaPartyTimer); rt.teaPartyTimer = null; }
+      const tp = document.getElementById('tea-table-props');
+      if (tp) tp.classList.add('hidden');
+    }
+
+    function renderBlocksTower() {
+      const tower = document.getElementById('blocks-tower');
+      if (!tower) return;
+      if (ROOMS[rt.curRoom]?.type !== 'living' || rt.blockHeight <= 0) {
+        tower.innerHTML = '';
+        tower.classList.remove('collapsing');
+        return;
+      }
+      const bricks = [];
+      for (let i = 0; i < rt.blockHeight; i++) {
+        const w = Math.max(44, 74 - i * 3);
+        const col = BLOCK_COLORS[i % BLOCK_COLORS.length];
+        bricks.push(`<div class="block-brick" style="width:${w}px;background:${col};"></div>`);
+      }
+      tower.innerHTML = bricks.join('');
+    }
+
     function enterRoom(roomId) {
       rt.curRoom = roomId;
       rt.lampOff = false;
@@ -2167,6 +2558,8 @@
       rt.bathProgress = 0;
       rt.bathBubbles = [];
       rt.blockHeight = 0;
+      rt.blockCollapsing = false;
+      hideTeaPartyProps();
       audio.playSfx('door_open');
       switchView('room');
 
@@ -2176,18 +2569,18 @@
         const lead = rt.selectedBunny;
         const info = getBunnyStatusInfo(lead);
         if (info.key === 'ghost') {
-          speakBunny(lead, `${BUNNIES[lead].name}變成飄飄小鬼魂找你討抱抱啦！快點點牠擁抱復活！`);
+          speakBunny(lead, `${BUNNIES[lead].name}變成飄飄小鬼魂找你討抱抱啦！快點點牠擁抱復活！`, null);
         } else if (info.key === 'zombie') {
-          speakBunny(lead, `${BUNNIES[lead].name}變成跳跳僵屍一直在原地跳來跳去找人吃點心！快點點牠擁抱復活！`);
+          speakBunny(lead, `${BUNNIES[lead].name}變成跳跳僵屍一直在原地跳來跳去找人吃點心！快點點牠擁抱復活！`, null);
         } else if (present.length === 3 && roomId === 'living') {
-          speakBunny('cibo', '三兄妹都在客廳集合啦！一起開下午茶或聽故事吧！', 'cibo_welcome');
+          speakBunny('cibo', BUNNIES.cibo.welcomeLine, 'cibo_welcome');
         } else {
-          speakBunny(lead, `歡迎來到${ROOMS[roomId].name}，點我摸摸或用下面小物一起玩吧！`, `${lead}_welcome`);
+          speakBunny(lead, BUNNIES[lead].welcomeLine, `${lead}_welcome`);
         }
       } else if (rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.roomId === roomId) {
-        speakBunny(rt.hideSeek.bunnyId, '噓……安靜不要出聲，主人好像走進來了！', `${rt.hideSeek.bunnyId}_hide`);
+        speakBunny(rt.hideSeek.bunnyId, '噓……安靜不要出聲，主人好像走進來了！', null);
       } else {
-        speakBunny('lulu', `${ROOMS[roomId].name}現在沒人在喔，點右上「邀大家來」把三兄妹叫進來吧！`);
+        speakBunny('lulu', `${ROOMS[roomId].name}現在沒人在喔，點右上「邀大家來」把三兄妹叫進來吧！`, null);
       }
     }
 
@@ -2206,6 +2599,10 @@
         { lbl: '樂', val: Math.round(s.mood),   col: 'var(--rose-ribbon)' }
       ];
       strip.innerHTML = `
+        <div id="room-hearts-badge" class="room-hearts-badge" aria-label="小屋愛心">
+          <svg class="ico" style="width:14px;height:14px;fill:var(--rose-ribbon);color:var(--rose-ribbon);" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span id="room-hearts-num">${save.hearts}</span>
+        </div>
         <span style="font-size:12.5px;color:${b.color};white-space:nowrap;font-family:var(--font-num);font-weight:700;">${b.name}</span>
         ${info.label ? `<span class="status-tag-badge ${info.badgeCls}">${info.label}</span>` : ''}
         ${bars.map(x => `
@@ -2258,13 +2655,15 @@
         const blanketObj = BLANKETS.find(x => x.id === (st.blanket || 'cloud')) || BLANKETS[0];
         const sel = rt.selectedBunny === id;
         const animCls = info.key === 'ghost' ? 'plush-ghost' : (info.key === 'zombie' ? 'plush-zombie' : (isBunnyHappy(id) ? 'plush-hop' : info.anim));
-        const bodySrc = info.key === 'zombie' ? b.happyImg : (info.key === 'ghost' ? b.img : getBunnySpriteSrc(id));
+        const bodySrc = info.key === 'zombie' ? b.happyImg : (info.key === 'ghost' ? b.img : getBunnySpriteSrc(id, isBed));
+        const heldImgs = (isBunnyEating(id) && rt.heldFood[id] && rt.heldFood[id].length) ? rt.heldFood[id] : null;
         return `
           <div class="cast-bunny ${id} ${info.cls}" data-cast-bunny="${id}">
             <div class="cast-sprite-wrap ${animCls}" id="sprite-${id}">
               ${rt.lampOff ? `<span class="sleep-zzz float-soft">Zzz</span>` : ''}
               <img class="b-body" src="${bodySrc}" alt="${b.name}" />
               ${accObj && accObj.img ? `<img class="b-acc" src="${accObj.img}" alt="${accObj.name}" />` : ''}
+              ${heldImgs ? `<div class="held-food-wrap">${heldImgs.map(src => `<img src="${src}" alt="點心" />`).join('')}</div>` : ''}
               ${isBed && rt.blanketOn ? `<div class="bunny-blanket ${blanketObj.cls}" aria-label="${blanketObj.name}"></div>` : ''}
               ${info.key === 'zombie' ? ZOMBIE_TALISMAN_SVG : ''}
               ${info.key === 'ghost' ? GHOST_HALO_SVG : ''}
@@ -2293,6 +2692,7 @@
 
       renderRoomStatsStrip();
       renderBathFoam();
+      renderBlocksTower();
       renderRoomPanel();
     }
 
@@ -2308,13 +2708,18 @@
       // Gentle exercise burns excess fat/bloat!
       if (st.hunger > 100) st.hunger = Math.max(96, st.hunger - 4);
       if (st.thirst > 100) st.thirst = Math.max(96, st.thirst - 4);
-      save.hearts += 2;
+      const nowMs = Date.now();
+      const canGainHeart = nowMs - (rt.lastPetHeartAt[id] || 0) >= 10000;
+      if (canGainHeart) {
+        rt.lastPetHeartAt[id] = nowMs;
+        awardHearts(2, id);
+      }
       persistSave();
       audio.playSfx('sparkle');
       triggerBunnyHappy(id, 1900);
       spawnBurst(0.5, 0.55, b.color, 9);
-      const line = b.petLines[Math.floor(Math.random() * b.petLines.length)];
-      speakBunny(id, line, `${id}_pet`);
+      const pick = b.petLines[Math.floor(Math.random() * b.petLines.length)];
+      speakBunny(id, pick.text, pick.key);
       renderRoomView();
     }
 
@@ -2342,7 +2747,7 @@
             <div class="panel-group">
               ${DRINKS.map(dr => `
                 <button class="prop-action-btn" data-drink="${dr.id}">
-                  <img src="${dr.img}" alt="${dr.name}" />
+                  <img src="${getFoodImg(dr.iconKey)}" alt="${dr.name}" />
                   <span>${dr.name}</span>
                 </button>
               `).join('')}
@@ -2355,7 +2760,7 @@
             <div class="panel-group">
               ${INGREDIENTS.map(ing => `
                 <button class="prop-action-btn${rt.kitchenPicked.includes(ing.id) ? ' picked' : ''}" data-ing="${ing.id}">
-                  <img src="${ing.img}" alt="${ing.name}" />
+                  <img src="${getFoodImg(ing.iconKey)}" alt="${ing.name}" />
                   <span>${ing.name}</span>
                 </button>
               `).join('')}
@@ -2405,7 +2810,7 @@
             </button>
             <button id="act-blocks-btn" class="prop-action-btn">
               <img src="assets/bunny_house/prop_blocks.webp" alt="疊積木" />
-              <span>疊木頭積木（${rt.blockHeight}層）</span>
+              <span>疊木頭積木（${rt.blockHeight}/8層）</span>
             </button>
           </div>
           <button id="act-photo-btn" class="linen-btn primary">拍全家福</button>
@@ -2461,19 +2866,24 @@
         st.thirstZeroAt = null;
         if (st.thirst > 100) bloatedAny = true;
       });
-      save.hearts += 5;
+      const sp = drinkers[0];
+      awardHearts(5, sp);
       markDailyStamp('drink');
       persistSave();
       audio.playSfx('sip');
-      triggerBunnyHappy(drinkers, 2000);
+      triggerBunnyEat(drinkers, [getFoodImg(dr.iconKey)], 2000);
       spawnBurst(0.5, 0.5, '#589AC7', 10);
-      const sp = drinkers[0];
-      speakBunny(sp, bloatedAny ? '咕嚕咕嚕……喝太多水臉變圓嘟嘟水腫啦！去客廳跳跳消化吧！' : dr.line, `${sp}_snack`);
+      if (bloatedAny) {
+        speakBunny(sp, '咕嚕咕嚕……喝太多水臉變圓嘟嘟水腫啦！去客廳跳跳消化吧！', null);
+      } else {
+        speakBunny(sp, BUNNIES[sp].drinkLine, `${sp}_drink`);
+      }
       renderRoomView();
     }
 
     function cookKitchenTreat() {
-      const key = [...rt.kitchenPicked].sort().join('+');
+      const pickedKeys = [...rt.kitchenPicked];
+      const key = [...pickedKeys].sort().join('+');
       const recipe = RECIPES[key] || { id: 'custom', name: '小屋特調點心', hunger: 26, mood: 18 };
       const present = getBunniesInRoom('kitchen');
       if (!present.length) {
@@ -2501,18 +2911,22 @@
         st.hungerZeroAt = null;
         if (st.hunger > 100) gotFat = true;
       });
-      save.hearts += hitFav ? 10 : 6;
+      const heldImgs = pickedKeys.map(k => getFoodImg(k));
+      awardHearts(hitFav ? 10 : 6, speakerId);
       rt.kitchenPicked = [];
       markDailyStamp('feed');
       persistSave();
       audio.playSfx(recipe.id.includes('milk') ? 'sip' : 'crunch');
-      triggerBunnyHappy(eaters, 2400);
+      triggerBunnyEat(eaters, heldImgs, 2000);
       spawnBurst(0.5, 0.5, '#E8B86D', 12);
       const b = BUNNIES[speakerId];
-      const msg = gotFat
-        ? `做出【${recipe.name}】！吃得太撐肚肚圓滾滾變胖兔啦，去客廳玩積木動一動吧！`
-        : (hitFav ? `做出【${recipe.name}】！${b.snackFavLine}` : `做出【${recipe.name}】！${b.snackNormalLine}`);
-      speakBunny(speakerId, msg, `${speakerId}_snack`);
+      if (gotFat) {
+        speakBunny(speakerId, `做出【${recipe.name}】！吃得太撐肚肚圓滾滾變胖兔啦，去客廳玩積木動一動吧！`, null);
+      } else if (hitFav) {
+        speakBunny(speakerId, b.snackFavLine, `${speakerId}_snack`);
+      } else {
+        speakBunny(speakerId, `做出【${recipe.name}】！${b.snackNormalLine}`, null);
+      }
       renderRoomView();
     }
 
@@ -2533,9 +2947,10 @@
         rt.bathProgress = Math.min(100, rt.bathProgress + 50);
         if (rt.bathProgress >= 100) {
           rt.bathStep = 1; rt.bathProgress = 0;
-          speakBunny(who, '好多香香的泡泡喔！接著用溫水幫我們沖掉吧！', 'lulu_bath');
+          const bathVoice = (who === 'cibo' || who === 'bobo') ? `${who}_bath` : null;
+          speakBunny(who, BUNNIES[who].bathLine, bathVoice);
         } else {
-          speakBunny(who, '搓泡泡好舒服，再多搓一點點！');
+          speakBunny(who, '搓泡泡好舒服，再多搓一點點！', null);
         }
       } else if (step === 1) {
         audio.playSfx('water_splash');
@@ -2543,7 +2958,7 @@
         rt.bathProgress = Math.min(100, rt.bathProgress + 50);
         if (rt.bathProgress >= 100) {
           rt.bathBubbles = []; rt.bathStep = 2; rt.bathProgress = 0;
-          speakBunny(who, '水沖得亮晶晶了，最後用暖風吹乾毛毛！');
+          speakBunny(who, '水沖得亮晶晶了，最後用暖風吹乾毛毛！', null);
         }
       } else if (step === 2) {
         audio.playSfx('sparkle');
@@ -2553,14 +2968,56 @@
           save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 18);
           save.bunnies[id].energy = Math.min(100, save.bunnies[id].energy + 8);
         });
-        save.hearts += 10;
+        awardHearts(10, who);
         markDailyStamp('bath');
         persistSave();
         triggerBunnyHappy(getBunniesInRoom('bath'), 2400);
         spawnBurst(0.5, 0.5, '#6F8AA6', 14);
-        speakBunny(who, '哇，洗得香噴噴毛茸茸的好舒服！謝謝主人！', 'lulu_bath');
+        const doneVoice = who === 'lulu' ? 'lulu_bath' : `${who}_bath_done`;
+        speakBunny(who, BUNNIES[who].bathDoneLine, doneVoice);
       }
       renderRoomView();
+    }
+
+    function renderStorybookPage() {
+      const page = STORY_PAGES[rt.storyPage] || STORY_PAGES[0];
+      const titleEl = document.getElementById('story-book-title');
+      if (titleEl) titleEl.textContent = `小屋繪本故事（第 ${rt.storyPage + 1} / ${STORY_PAGES.length} 頁）`;
+      const illus = document.getElementById('story-illus');
+      if (illus) {
+        const bgSrc = THEME_BG[save.theme === 'sunny' ? 'sunny' : 'storybook'];
+        const rm = ROOMS[page.roomId] || ROOMS.living;
+        const sp = save.theme === 'sunny' ? rm.sunnySpot : rm.spot;
+        const cx = sp.l + sp.w / 2;
+        const cy = sp.t + sp.h / 2;
+        illus.style.backgroundImage = `url('${bgSrc}')`;
+        illus.style.backgroundPosition = `${cx}% ${cy}%`;
+        const isLast = rt.storyPage === STORY_PAGES.length - 1;
+        illus.innerHTML = page.bunnies.map(id => {
+          const src = isLast ? BUNNIES[id].sleepImg : BUNNIES[id].img;
+          return `<img src="${src}" alt="${BUNNIES[id].name}" />`;
+        }).join('');
+      }
+      const cap = document.getElementById('story-caption');
+      if (cap) cap.textContent = page.text;
+      const nextBtn = document.getElementById('next-story-page-btn');
+      if (nextBtn) nextBtn.textContent = rt.storyPage < STORY_PAGES.length - 1 ? '點一下翻下一頁' : '看完了・收起繪本';
+    }
+
+    function openStorybook() {
+      rt.storyPage = 0;
+      renderStorybookPage();
+      document.getElementById('storybook-modal').classList.remove('hidden');
+    }
+
+    function flipStorybookPage() {
+      audio.playSfx('page_flip');
+      if (rt.storyPage < STORY_PAGES.length - 1) {
+        rt.storyPage++;
+        renderStorybookPage();
+      } else {
+        document.getElementById('storybook-modal').classList.add('hidden');
+      }
     }
 
     function playLivingStory() {
@@ -2577,12 +3034,13 @@
         save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 12);
       });
       const narrator = listeners.includes('cibo') ? 'cibo' : (listeners[0] || pickNonHidingBunny('lulu') || 'lulu');
-      save.hearts += 6;
+      awardHearts(6, narrator);
       persistSave();
       triggerBunnyHappy(listeners, 2100);
       spawnBurst(0.5, 0.48, '#CE6E82', 10);
-      speakBunny(narrator, '從前有一座溫暖的森林小屋，住著感情最好的兔兔三兄妹……', narrator === 'cibo' ? 'cibo_story' : `${narrator}_pet`);
+      speakBunny(narrator, STORY_PAGES[0].text, narrator === 'cibo' ? 'cibo_story' : null);
       renderRoomView();
+      openStorybook();
     }
 
     function playLivingTeaParty() {
@@ -2595,16 +3053,25 @@
         guests.push(id);
       }
       const host = guests.includes('cibo') ? 'cibo' : (guests[0] || 'lulu');
-      save.hearts += 12;
+      awardHearts(12, host);
       persistSave();
       audio.playSfx('chime');
-      triggerBunnyHappy(guests, 2600);
+      triggerBunnyEat(guests, [], 2500);
+      const tp = document.getElementById('tea-table-props');
+      if (tp) {
+        const imgs = tp.querySelectorAll('img');
+        if (imgs[1]) imgs[1].src = getFoodImg('milk');
+        tp.classList.remove('hidden');
+        if (rt.teaPartyTimer) clearTimeout(rt.teaPartyTimer);
+        rt.teaPartyTimer = setTimeout(() => tp.classList.add('hidden'), 4200);
+      }
       spawnBurst(0.5, 0.52, '#E8B86D', 16);
-      speakBunny(host, guests.length === 3 ? '三兄妹客廳下午茶開動！草莓鬆餅配花草茶最幸福了！' : '溫馨下午茶開動！草莓鬆餅配花草茶最幸福了！', `${host}_snack`);
+      speakBunny(host, guests.length === 3 ? '三兄妹客廳下午茶開動！草莓鬆餅配花草茶最幸福了！' : '溫馨下午茶開動！草莓鬆餅配花草茶最幸福了！', null);
       renderRoomView();
     }
 
     function playBlockStack() {
+      if (rt.blockCollapsing) return;
       rt.blockHeight++;
       const present = getBunniesInRoom(rt.curRoom);
       let builder = null;
@@ -2620,15 +3087,36 @@
         if (save.bunnies[builder].hunger > 100) save.bunnies[builder].hunger = Math.max(94, save.bunnies[builder].hunger - 6);
         if (save.bunnies[builder].thirst > 100) save.bunnies[builder].thirst = Math.max(94, save.bunnies[builder].thirst - 6);
       }
-      save.hearts += 3;
+      awardHearts(3, builder || 'bobo');
       markDailyStamp('play');
       persistSave();
       audio.playSfx('crunch');
-      if (builder) triggerBunnyHappy(builder, 1800);
-      spawnBurst(0.5, 0.52, '#5B7F4E', 8);
       const sp = builder || 'lulu';
-      speakBunny(sp, `耶！木頭積木疊到第 ${rt.blockHeight} 層了，越疊越高囉！`, `${sp}_pet`);
-      renderRoomView();
+      if (rt.blockHeight >= 8) {
+        rt.blockCollapsing = true;
+        const allPresent = getBunniesInRoom(rt.curRoom);
+        triggerBunnyHappy(allPresent.length ? allPresent : [sp], 1800);
+        spawnBurst(0.84, 0.72, '#E8B86D', 16);
+        audio.playSfx('chime');
+        speakBunny(sp, '哇呀！積木塔晃一晃倒下來啦，哈哈好好玩，再重疊一次！', null);
+        renderRoomView();
+        const tower = document.getElementById('blocks-tower');
+        if (tower) tower.classList.add('collapsing');
+        setTimeout(() => {
+          rt.blockHeight = 0;
+          rt.blockCollapsing = false;
+          if (rt.view === 'room') renderRoomView();
+        }, 900);
+      } else {
+        if (builder) triggerBunnyHappy(builder, 1500);
+        spawnBurst(0.84, 0.72, '#5B7F4E', 8);
+        if (sp === 'bobo') {
+          speakBunny('bobo', '耶！木頭積木越疊越高囉，快來幫波波一起疊！', 'bobo_blocks');
+        } else {
+          speakBunny(sp, '耶！木頭積木越疊越高囉！', null);
+        }
+        renderRoomView();
+      }
     }
 
     function toggleBedroomBlanket() {
@@ -2640,9 +3128,9 @@
         present.forEach(id => { save.bunnies[id].energy = Math.min(100, save.bunnies[id].energy + 12); });
         markDailyStamp('sleep');
         persistSave();
-        speakBunny(who, '蓋好暖暖的小被被囉，好舒服喔……');
+        speakBunny(who, '蓋好暖暖的小被被囉，好舒服喔……', null);
       } else {
-        speakBunny(who, '掀開小被被伸個大懶腰！');
+        speakBunny(who, '掀開小被被伸個大懶腰！', null);
       }
       renderRoomView();
     }
@@ -2656,13 +3144,13 @@
       if (rt.lampOff) {
         rt.blanketOn = true;
         present.forEach(id => { save.bunnies[id].energy = Math.min(100, save.bunnies[id].energy + 25); });
-        save.hearts += 6;
+        awardHearts(6, who);
         markDailyStamp('sleep');
         persistSave();
-        speakBunny(who, '關上星星夜燈、蓋好小被被囉，大家晚安，祝你有個甜甜的好夢……', who === 'cibo' ? 'cibo_sleep' : 'lulu_sleep');
+        speakBunny(who, BUNNIES[who].sleepLine, `${who}_sleep`);
       } else {
         rt.blanketOn = false;
-        speakBunny(who, '早安！睡飽飽精神真好，今天要玩什麼呢？');
+        speakBunny(who, '早安！睡飽飽精神真好，今天要玩什麼呢？', null);
       }
       renderRoomView();
     }
@@ -2718,7 +3206,7 @@
       if (rt.view === 'house') renderHouseOverview();
       else if (rt.view === 'room') {
         spawnBurst(0.5, 0.5, BUNNIES[id].color, 18);
-        speakBunny(id, `耶！謝謝主人的愛心擁抱，${BUNNIES[id].name}復活恢復滿滿活力啦！`, `${id}_welcome`);
+        speakBunny(id, `耶！謝謝主人的愛心擁抱，${BUNNIES[id].name}復活恢復滿滿活力啦！`, null);
         renderRoomView();
       }
     }
@@ -2774,12 +3262,12 @@
       rt.hideSeek.found = true;
       save.bunnies[id].room = rt.hideSeek.roomId;
       save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 24);
-      save.hearts += 15;
+      awardHearts(15, id);
       persistSave();
       audio.playSfx('chime');
       triggerBunnyHappy(id, 2600);
       spawnBurst(0.68, 0.58, BUNNIES[id].color, 16);
-      speakBunny(id, `哇！被你找到啦！${BUNNIES[id].name}剛剛藏得超好對不對？愛心加 15！`, `${id}_found`);
+      speakBunny(id, BUNNIES[id].foundLine, `${id}_found`);
       renderRoomView();
     }
 
@@ -2788,11 +3276,26 @@
     // ============================================================================
     function openWardrobeModal() {
       rt.wardrobeBunny = rt.selectedBunny || 'lulu';
+      const hint = document.getElementById('wardrobe-hint');
+      if (hint) hint.style.display = 'none';
       renderWardrobeModal();
       document.getElementById('wardrobe-modal').classList.remove('hidden');
     }
 
+    function showWardrobeLockedFeedback() {
+      audio.playSfx('tap');
+      shakeHeartsBadge();
+      const msg = '再多收集一點愛心就可以囉！';
+      const hint = document.getElementById('wardrobe-hint');
+      if (hint) {
+        hint.textContent = `${BUNNIES[rt.wardrobeBunny].name}：${msg}`;
+        hint.style.display = 'block';
+      }
+      speakBunny(rt.wardrobeBunny, msg, `${rt.wardrobeBunny}_unlock_hint`);
+    }
+
     function renderWardrobeModal() {
+      syncHeartsDisplay();
       document.getElementById('wardrobe-bunny-tabs').innerHTML = ['cibo', 'lulu', 'bobo'].map(id => {
         const b = BUNNIES[id];
         return `<button class="linen-btn${rt.wardrobeBunny === id ? ' active-chip' : ''}" data-wb="${id}">${b.name} ${b.title}</button>`;
@@ -2817,8 +3320,10 @@
         const curB = save.bunnies[rt.wardrobeBunny].blanket || 'cloud';
         document.getElementById('wardrobe-items-grid').innerHTML = BLANKETS.map(bl => {
           const unlocked = (save.unlockedBlankets || ['cloud']).includes(bl.id);
+          const locked = !unlocked && save.hearts < bl.cost;
           const eq = curB === bl.id;
-          return `<button class="wardrobe-card${eq ? ' equipped' : ''}" data-bl="${bl.id}">
+          return `<button class="wardrobe-card${eq ? ' equipped' : ''}${locked ? ' is-locked' : ''}" data-bl="${bl.id}">
+            ${locked ? LOCK_SVG : ''}
             <div class="blanket-swatch ${bl.cls}"></div>
             <span>${bl.name}</span>
             <span style="font-size:12px;color:var(--rose-ribbon);">${eq ? '使用中' : unlocked ? '點擊換上' : `愛心 ${bl.cost} 解鎖`}</span>
@@ -2829,7 +3334,7 @@
           if (!bl) return;
           if (!save.unlockedBlankets) save.unlockedBlankets = ['cloud'];
           if (!save.unlockedBlankets.includes(bl.id)) {
-            if (save.hearts < bl.cost) { audio.playSfx('tap'); return; }
+            if (save.hearts < bl.cost) { showWardrobeLockedFeedback(); return; }
             save.hearts -= bl.cost;
             save.unlockedBlankets.push(bl.id);
             audio.playSfx('chime');
@@ -2838,6 +3343,7 @@
           }
           save.bunnies[rt.wardrobeBunny].blanket = bl.id;
           persistSave();
+          syncHeartsDisplay();
           renderWardrobeModal();
           if (rt.view === 'room') renderRoomView();
         });
@@ -2847,8 +3353,10 @@
       const curAcc = save.bunnies[rt.wardrobeBunny].acc;
       document.getElementById('wardrobe-items-grid').innerHTML = ACCESSORIES.map(acc => {
         const unlocked = save.unlockedAcc.includes(acc.id);
+        const locked = !unlocked && save.hearts < acc.cost;
         const eq = curAcc === acc.id;
-        return `<button class="wardrobe-card${eq ? ' equipped' : ''}" data-acc="${acc.id}">
+        return `<button class="wardrobe-card${eq ? ' equipped' : ''}${locked ? ' is-locked' : ''}" data-acc="${acc.id}">
+          ${locked ? LOCK_SVG : ''}
           ${acc.img ? `<img src="${acc.img}" alt="${acc.name}" />` : `<div style="height:48px;display:flex;align-items:center;color:var(--dusty-blue);">原味</div>`}
           <span>${acc.name}</span>
           <span style="font-size:12px;color:var(--rose-ribbon);">${eq ? '穿戴中' : unlocked ? '點擊換上' : `愛心 ${acc.cost} 解鎖`}</span>
@@ -2859,7 +3367,7 @@
         const acc = ACCESSORIES.find(a => a.id === btn.dataset.acc);
         if (!acc) return;
         if (!save.unlockedAcc.includes(acc.id)) {
-          if (save.hearts < acc.cost) { audio.playSfx('tap'); return; }
+          if (save.hearts < acc.cost) { showWardrobeLockedFeedback(); return; }
           save.hearts -= acc.cost;
           save.unlockedAcc.push(acc.id);
           audio.playSfx('chime');
@@ -2868,6 +3376,7 @@
         }
         save.bunnies[rt.wardrobeBunny].acc = acc.id;
         persistSave();
+        syncHeartsDisplay();
         triggerBunnyHappy(rt.wardrobeBunny, 2000);
         renderWardrobeModal();
         if (rt.view === 'room') renderRoomView();
@@ -3046,6 +3555,9 @@
       document.getElementById('set-to-start-btn').onclick = () => { document.getElementById('settings-modal').classList.add('hidden'); switchView('start'); };
 
       document.getElementById('close-wardrobe-btn').onclick = () => { audio.playSfx('tap'); document.getElementById('wardrobe-modal').classList.add('hidden'); };
+      document.getElementById('close-story-btn').onclick = () => { audio.playSfx('tap'); document.getElementById('storybook-modal').classList.add('hidden'); };
+      document.getElementById('story-book-card').onclick = () => flipStorybookPage();
+      document.getElementById('next-story-page-btn').onclick = () => flipStorybookPage();
       document.getElementById('close-photo-btn').onclick = () => { audio.playSfx('tap'); document.getElementById('photo-modal').classList.add('hidden'); };
       document.getElementById('close-photo-btn-2').onclick = () => { audio.playSfx('tap'); document.getElementById('photo-modal').classList.add('hidden'); };
       document.getElementById('download-photo-btn').onclick = () => {
@@ -3099,6 +3611,8 @@
       fitRoomBackground,
       toggleTheme,
       applyTheme,
+      FOOD_ICON_TABLE,
+      getFoodImg,
       BUNNIES,
       ROOMS,
     };
