@@ -868,6 +868,190 @@
       touch-action: none;
       z-index: 4;
     }
+
+    /* Mini-Game 6: Interactive Tea Party (三兄妹下午茶派對 — 按住倒茶＋擺點心＋乾杯！) */
+    .tea-party-row {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 18px;
+      width: 100%;
+      padding: 8px 14px 12px;
+      margin-top: auto;
+    }
+    .tea-seat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 18px;
+      background: rgba(245, 239, 230, 0.72);
+      border: 2px solid transparent;
+      min-width: 112px;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+    .tea-seat.active-seat {
+      border-color: var(--rose-ribbon);
+      background: rgba(255, 253, 248, 0.96);
+      box-shadow: 0 8px 18px rgba(206, 110, 130, 0.22);
+    }
+    .tea-seat.done-seat {
+      border-color: var(--moss-scarf);
+      background: rgba(91, 127, 78, 0.14);
+    }
+    .tea-seat img.tea-bunny {
+      height: min(150px, 22dvh);
+      width: auto;
+      object-fit: contain;
+    }
+    .tea-seat.cibo img.tea-bunny { height: min(182px, 26dvh); }
+    .tea-table-slot {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+    }
+    .tea-cup-wrap {
+      position: relative;
+      width: 54px;
+      height: 62px;
+      border-radius: 8px 8px 20px 20px;
+      border: 2.5px solid var(--cocoa-ink);
+      background: rgba(255, 253, 248, 0.95);
+      overflow: hidden;
+    }
+    .tea-cup-zone {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 65%;
+      height: 25%;
+      background: rgba(91, 127, 78, 0.22);
+      border-top: 2px dashed var(--moss-scarf);
+      border-bottom: 2px dashed var(--moss-scarf);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .tea-cup-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: linear-gradient(180deg, var(--honey-lamp), var(--warm-oak));
+      transition: height 0.05s linear;
+      z-index: 1;
+    }
+    .tea-cup-fill.overflowed {
+      background: linear-gradient(180deg, var(--rose-ribbon), var(--honey-lamp));
+    }
+    .tea-plate-slot {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      border: 2px dashed var(--warm-oak);
+      background: rgba(255, 253, 248, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tea-plate-slot img { width: 38px; height: 38px; object-fit: contain; }
+    body .linen-btn.tea-pour-btn {
+      min-height: 70px;
+      min-width: min(320px, 88%);
+      border-radius: 20px;
+      font-size: 19px;
+      background: var(--honey-lamp);
+      color: var(--cocoa-ink);
+      border: 2px solid var(--warm-oak);
+      touch-action: none;
+    }
+    body .linen-btn.tea-pour-btn.pouring {
+      background: var(--rose-ribbon);
+      color: var(--linen-cream);
+      border-color: var(--rose-ribbon);
+      transform: scale(0.98);
+    }
+
+    /* Mini-Game 7: Peek-a-Boo Ears (客廳抓耳朵躲貓貓 — 致敬露露小屋升級三兄妹版！) */
+    .peek-spots-row {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 16px;
+      width: 100%;
+      max-width: 780px;
+      padding: 12px 16px 22px;
+      margin-top: auto;
+    }
+    .peek-spot-btn {
+      position: relative;
+      flex: 1;
+      max-width: 220px;
+      min-height: 190px;
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0;
+    }
+    @keyframes peekSway {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50%      { transform: translateY(-10px) rotate(5deg); }
+    }
+    .peek-ears-wrap {
+      position: relative;
+      z-index: 1;
+      width: 112px;
+      height: 62px;
+      margin-bottom: -16px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      animation: peekSway 1.5s ease-in-out infinite;
+    }
+    .peek-ears-wrap img {
+      width: 124px;
+      height: 124px;
+      object-fit: cover;
+      object-position: top center;
+      filter: drop-shadow(0 4px 8px rgba(74, 56, 44, 0.2));
+    }
+    .peek-cover-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 132px;
+      border-radius: 24px;
+      border: 2.5px solid var(--warm-oak);
+      background: rgba(255, 253, 248, 0.96);
+      box-shadow: 0 10px 22px rgba(74, 56, 44, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+    .peek-spot-btn:active .peek-cover-card { transform: scale(0.95); }
+    .peek-cover-card.found-card {
+      border-color: var(--rose-ribbon);
+      background: rgba(245, 239, 230, 0.98);
+    }
+    .peek-cover-card img.found-bunny {
+      height: 92px;
+      width: auto;
+      object-fit: contain;
+    }
     .mg-result-card {
       position: absolute;
       inset: 0;
@@ -1725,6 +1909,19 @@
       .order-food-tray .prop-action-btn img { width: 28px; height: 28px; }
       .party-bunny-slot img { height: min(96px, 16dvh); }
       .party-bunny-slot.cibo img { height: min(116px, 19dvh); }
+      .tea-party-row { gap: 6px; padding: 4px 6px 8px; }
+      .tea-seat { min-width: 0; flex: 1; padding: 5px 4px; }
+      .tea-seat img.tea-bunny { height: min(98px, 16dvh); }
+      .tea-seat.cibo img.tea-bunny { height: min(118px, 19dvh); }
+      .tea-cup-wrap { width: 42px; height: 48px; }
+      .tea-plate-slot { width: 42px; height: 42px; }
+      .tea-plate-slot img { width: 30px; height: 30px; }
+      .peek-spots-row { gap: 8px; padding: 8px 8px 14px; }
+      .peek-spot-btn { min-height: 145px; }
+      .peek-ears-wrap { width: 78px; height: 46px; margin-bottom: -12px; }
+      .peek-ears-wrap img { width: 88px; height: 88px; }
+      .peek-cover-card { min-height: 108px; padding: 6px; border-radius: 18px; }
+      .peek-cover-card img.found-bunny { height: 70px; }
       .hs-progress-chips { flex-wrap: wrap; gap: 4px; }
       .room-panel .panel-group.living-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .room-panel .panel-group.living-grid .prop-action-btn { flex-direction: column; gap: 2px; font-size: 11px; padding: 3px 4px; }
@@ -3628,22 +3825,16 @@
               <img src="assets/bunny_house/prop_storybook.webp" alt="念繪本" />
               <span>念繪本</span>
             </button>
-            <button id="act-tea-btn" class="prop-action-btn">
-              <img src="assets/bunny_house/prop_strawberry_basket.webp" alt="下午茶" />
-              <span>下午茶</span>
-            </button>
-            <button id="act-blocks-btn" class="prop-action-btn">
-              <img src="assets/bunny_house/prop_blocks.webp" alt="疊積木" />
-              <span>積木 ${rt.blockHeight}/8</span>
-            </button>
+            <button id="act-tea-btn" class="linen-btn trio-game-btn${trioCls}">下午茶派對</button>
+            <button id="act-peek-btn" class="linen-btn trio-game-btn${trioCls}">抓耳朵躲貓貓</button>
             <button id="act-mg-catch" class="linen-btn trio-game-btn${trioCls}">接點心合作</button>
             <button id="act-mg-stack" class="linen-btn trio-game-btn${trioCls}">兔兔疊羅漢</button>
             <button id="act-photo-btn" class="linen-btn primary">拍全家福</button>
           </div>
         `;
         document.getElementById('act-story-btn').onclick = () => playLivingStory();
-        document.getElementById('act-tea-btn').onclick = () => playLivingTeaParty();
-        document.getElementById('act-blocks-btn').onclick = () => playBlockStack();
+        document.getElementById('act-tea-btn').onclick = () => openMiniGame('tea');
+        document.getElementById('act-peek-btn').onclick = () => openMiniGame('peek');
         document.getElementById('act-mg-catch').onclick = () => openMiniGame('catch');
         document.getElementById('act-mg-stack').onclick = () => openMiniGame('stack');
         document.getElementById('act-photo-btn').onclick = () => openFamilyPhotoModal();
@@ -4182,12 +4373,22 @@
       const restartBtn = document.getElementById('mg-restart-btn');
       restartBtn.onclick = () => openMiniGame(type);
 
-      const bgRoomMap = { sleep: ROOMS[rt.curRoom]?.type === 'bedroom' ? rt.curRoom : 'cibo_room', order: 'kitchen', catch: 'living', bubble: 'bath', stack: 'living' };
+      const bgRoomMap = {
+        sleep: ROOMS[rt.curRoom]?.type === 'bedroom' ? rt.curRoom : 'cibo_room',
+        order: 'kitchen',
+        catch: 'living',
+        bubble: 'bath',
+        stack: 'living',
+        tea: 'living',
+        peek: 'living'
+      };
       if (type === 'sleep') startSleepCheckMiniGame();
       else if (type === 'order') startOrderMemoryMiniGame('easy');
       else if (type === 'catch') startSnackCatchMiniGame();
       else if (type === 'bubble') startBubblePartyMiniGame();
       else if (type === 'stack') startBunnyStackMiniGame();
+      else if (type === 'tea') startTeaPartyMiniGame();
+      else if (type === 'peek') startPeekABooMiniGame();
       requestAnimationFrame(() => fitMiniGameRoomBg(bgRoomMap[type] || rt.curRoom));
     }
 
@@ -5266,6 +5467,346 @@
           window.removeEventListener('resize', resize);
         }
       };
+    }
+
+    // ---------- 6. 客廳：《三兄妹下午茶派對》（親手按住倒花草茶到香香線＋分點心＋乾杯開動！）----------
+    function startTeaPartyMiniGame() {
+      document.getElementById('mg-title').textContent = '下午茶派對';
+      const badge = document.getElementById('mg-badge');
+      const stage = document.getElementById('mg-stage');
+      const controls = document.getElementById('mg-controls');
+      const bgUrl = THEME_BG[save.theme === 'sunny' ? 'sunny' : 'storybook'];
+
+      const ORDER = ['cibo', 'lulu', 'bobo'];
+      const TREATS = [
+        { id: 'strawberry', name: '甜草莓',   iconKey: 'strawberry' },
+        { id: 'pancake',    name: '蜂蜜鬆餅', iconKey: 'pancake' },
+        { id: 'carrot',     name: '脆胡蘿蔔', iconKey: 'carrot' }
+      ];
+
+      const seats = {
+        cibo: { fill: 0, poured: false, perfect: false, treat: null },
+        lulu: { fill: 0, poured: false, perfect: false, treat: null },
+        bobo: { fill: 0, poured: false, perfect: false, treat: null }
+      };
+      let seatIdx = 0; // 0..2, 3 = ready to cheers!
+      let phase = 'pour'; // 'pour' | 'treat' | 'cheers' | 'done'
+      let pouring = false;
+      let rafId = 0;
+      let lastT = performance.now();
+      let lastPourSfxAt = 0;
+
+      stage.innerHTML = `
+        <div class="mg-stage-bg" style="background-image:url('${bgUrl}');"></div>
+        <div id="tea-status" class="mg-status-bar" style="margin-top:10px;">按住下方按鈕幫 Cibo 姐姐倒花草茶，停在綠色虛線香香區最棒喔！</div>
+        <div id="tea-row" class="tea-party-row"></div>
+      `;
+
+      const statusEl = document.getElementById('tea-status');
+      const rowEl = document.getElementById('tea-row');
+
+      function updateBadge() {
+        const doneCnt = ORDER.filter(id => seats[id].poured && seats[id].treat).length;
+        badge.textContent = `${doneCnt} / 3 份茶點`;
+      }
+
+      function renderSeats() {
+        updateBadge();
+        const curId = ORDER[seatIdx] || null;
+        rowEl.innerHTML = ORDER.map(id => {
+          const b = BUNNIES[id];
+          const s = seats[id];
+          const isCur = curId === id && phase !== 'cheers' && phase !== 'done';
+          const isDone = s.poured && Boolean(s.treat);
+          const imgSrc = phase === 'cheers' || isDone ? b.eatImg : (s.poured ? b.happyImg : b.img);
+          const treatObj = s.treat ? TREATS.find(x => x.id === s.treat) : null;
+          return `<div class="tea-seat ${id}${isCur ? ' active-seat' : ''}${isDone ? ' done-seat' : ''}">
+            <img class="tea-bunny" src="${imgSrc}" alt="${b.name}" />
+            <div class="tea-table-slot">
+              <div class="tea-cup-wrap" aria-label="${b.name} 的茶杯">
+                <div class="tea-cup-zone"></div>
+                <div id="tea-fill-${id}" class="tea-cup-fill${s.fill > 94 ? ' overflowed' : ''}" style="height:${Math.min(100, s.fill)}%;"></div>
+              </div>
+              <div class="tea-plate-slot">
+                ${treatObj ? `<img src="${getFoodImg(treatObj.iconKey)}" alt="${treatObj.name}" />` : `<span style="font-size:11px;color:var(--dusty-blue);">點心盤</span>`}
+              </div>
+            </div>
+            <span style="font-size:13px;color:${b.color};font-family:var(--font-num);font-weight:700;">${b.name} ${b.title}</span>
+          </div>`;
+        }).join('');
+      }
+
+      function renderControls() {
+        const curId = ORDER[seatIdx];
+        if (phase === 'pour' && curId) {
+          const b = BUNNIES[curId];
+          controls.innerHTML = `<button id="tea-pour-btn" class="linen-btn tea-pour-btn">按住：幫 ${b.name} 倒花草茶</button>`;
+          const pBtn = document.getElementById('tea-pour-btn');
+          const onDown = (e) => {
+            e.preventDefault();
+            if (phase !== 'pour') return;
+            pouring = true;
+            pBtn.classList.add('pouring');
+            pBtn.textContent = '倒茶中……到了綠線區就放開！';
+            audio.playSfx('sip');
+          };
+          pBtn.addEventListener('pointerdown', onDown);
+        } else if (phase === 'treat' && curId) {
+          const b = BUNNIES[curId];
+          controls.innerHTML = `
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;">
+              ${TREATS.map(tr => `
+                <button class="prop-action-btn" data-tea-treat="${tr.id}">
+                  <img src="${getFoodImg(tr.iconKey)}" alt="${tr.name}" />
+                  <span>給 ${b.name} ${tr.name}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+          controls.querySelectorAll('[data-tea-treat]').forEach(btn => {
+            btn.onclick = () => {
+              const tid = btn.dataset.teaTreat;
+              seats[curId].treat = tid;
+              audio.playSfx('crunch');
+              audio.playSfx('sparkle');
+              if (save.voiceEnabled && availableVoices.has(`${curId}_snack`)) {
+                audio.stopVoices(0.1);
+                audio.playVoice(`${curId}_snack`);
+              }
+              seatIdx++;
+              if (seatIdx < ORDER.length) {
+                phase = 'pour';
+                const nxt = BUNNIES[ORDER[seatIdx]];
+                statusEl.className = 'mg-status-bar';
+                statusEl.textContent = `好香喔！接著按住按鈕幫 ${nxt.name} ${nxt.title} 倒花草茶！`;
+              } else {
+                phase = 'cheers';
+                statusEl.className = 'mg-status-bar ok';
+                statusEl.textContent = '三份暖暖花草茶和點心都擺好囉！快點下面一起乾杯開動！';
+              }
+              renderSeats();
+              renderControls();
+            };
+          });
+        } else if (phase === 'cheers') {
+          controls.innerHTML = `<button id="tea-cheers-btn" class="linen-btn primary" style="min-width:280px;">三兄妹乾杯開動！</button>`;
+          document.getElementById('tea-cheers-btn').onclick = () => {
+            if (phase === 'done') return;
+            phase = 'done';
+            const perfectCnt = ORDER.filter(id => seats[id].perfect).length;
+            markDailyStamp('feed');
+            markDailyStamp('drink');
+            for (const id of ORDER) {
+              save.bunnies[id].hunger = Math.min(100, save.bunnies[id].hunger + 20);
+              save.bunnies[id].thirst = Math.min(100, save.bunnies[id].thirst + 20);
+              save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 22);
+            }
+            renderMiniGameResult(stage, {
+              title: '乾杯！下午茶大成功！',
+              subtitle: `幫三兄妹泡了 ${perfectCnt} 杯完美黃金水位花草茶，大家吃得好幸福！`,
+              hearts: 16 + perfectCnt * 3,
+              onReplay: () => openMiniGame('tea')
+            });
+          };
+        }
+      }
+
+      const finishPour = () => {
+        if (!pouring || phase !== 'pour') return;
+        pouring = false;
+        const curId = ORDER[seatIdx];
+        if (!curId) return;
+        const s = seats[curId];
+        const b = BUNNIES[curId];
+        if (s.fill < 58) {
+          audio.playSfx('tap');
+          statusEl.className = 'mg-status-bar warn';
+          statusEl.textContent = `只有一點點喔，再按住幫 ${b.name} 多倒一點到綠線區吧！`;
+          renderControls();
+          return;
+        }
+        s.poured = true;
+        if (s.fill <= 94) {
+          s.perfect = true;
+          audio.playSfx('sparkle');
+          statusEl.className = 'mg-status-bar ok';
+          statusEl.textContent = `太準了！完美香香花草茶！現在選一份點心放進 ${b.name} 的盤子！`;
+        } else {
+          s.perfect = false;
+          audio.playSfx('bubble_pop');
+          statusEl.className = 'mg-status-bar warn';
+          statusEl.textContent = `哈哈倒太滿變泡泡茶啦，${b.name} 笑得好開心！快再選一份點心給牠！`;
+        }
+        phase = 'treat';
+        renderSeats();
+        renderControls();
+      };
+
+      window.addEventListener('pointerup', finishPour);
+      window.addEventListener('pointercancel', finishPour);
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+        if (pouring && phase === 'pour') {
+          const curId = ORDER[seatIdx];
+          if (curId) {
+            const s = seats[curId];
+            s.fill = Math.min(100, s.fill + dt * 52);
+            const fillEl = document.getElementById(`tea-fill-${curId}`);
+            if (fillEl) {
+              fillEl.style.height = `${s.fill}%`;
+              fillEl.classList.toggle('overflowed', s.fill > 94);
+            }
+            if (now - lastPourSfxAt > 420) {
+              audio.playSfx('water_splash');
+              lastPourSfxAt = now;
+            }
+            if (s.fill >= 100) finishPour();
+          }
+        }
+        if (phase !== 'done') rafId = requestAnimationFrame(tick);
+      }
+
+      renderSeats();
+      renderControls();
+      rafId = requestAnimationFrame(tick);
+      rt.activeMiniGame = {
+        type: 'tea',
+        cleanup: () => {
+          phase = 'done';
+          pouring = false;
+          cancelAnimationFrame(rafId);
+          window.removeEventListener('pointerup', finishPour);
+          window.removeEventListener('pointercancel', finishPour);
+        }
+      };
+    }
+
+    // ---------- 7. 客廳：《抓耳朵躲貓貓》（致敬露露小屋超人氣躲貓貓，升級三兄妹輪流藏！）----------
+    function startPeekABooMiniGame() {
+      document.getElementById('mg-title').textContent = '抓耳朵躲貓貓';
+      const badge = document.getElementById('mg-badge');
+      const stage = document.getElementById('mg-stage');
+      const controls = document.getElementById('mg-controls');
+      const bgUrl = THEME_BG[save.theme === 'sunny' ? 'sunny' : 'storybook'];
+
+      const MAX_ROUNDS = 5;
+      let round = 0;
+      let foundScore = 0;
+      let locked = false;
+      let targetIdx = 0;
+      let hiderId = 'lulu';
+      let timers = [];
+      const addTimer = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+      const clearAllTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+      const SPOTS = [
+        {
+          name: '軟綿大沙發',
+          bg: 'rgba(206, 110, 130, 0.16)',
+          svg: `<svg width="68" height="54" viewBox="0 0 80 60" aria-hidden="true"><rect x="10" y="22" width="60" height="24" rx="10" fill="#E8B86D" stroke="#4A382C" stroke-width="2.6"/><rect x="6" y="26" width="12" height="22" rx="6" fill="#C89F76" stroke="#4A382C" stroke-width="2.4"/><rect x="62" y="26" width="12" height="22" rx="6" fill="#C89F76" stroke="#4A382C" stroke-width="2.4"/><path d="M18 22 C18 12, 62 12, 62 22" fill="#CE6E82" opacity="0.72" stroke="#4A382C" stroke-width="2.4"/></svg>`
+        },
+        {
+          name: '粉藍小窗簾',
+          bg: 'rgba(111, 138, 166, 0.16)',
+          svg: `<svg width="68" height="54" viewBox="0 0 80 60" aria-hidden="true"><rect x="14" y="8" width="52" height="44" rx="8" fill="#FFF9EE" stroke="#4A382C" stroke-width="2.6"/><path d="M14 8 H36 Q28 30 34 52 H14 Z" fill="#6F8AA6" opacity="0.82" stroke="#4A382C" stroke-width="2.2"/><path d="M66 8 H44 Q52 30 46 52 H66 Z" fill="#6F8AA6" opacity="0.82" stroke="#4A382C" stroke-width="2.2"/><line x1="8" y1="8" x2="72" y2="8" stroke="#4A382C" stroke-width="3.5" stroke-linecap="round"/></svg>`
+        },
+        {
+          name: '大點心籃子',
+          bg: 'rgba(232, 184, 109, 0.22)',
+          svg: `<svg width="68" height="54" viewBox="0 0 80 60" aria-hidden="true"><path d="M22 24 C22 8, 58 8, 58 24" fill="none" stroke="#C89F76" stroke-width="4.5" stroke-linecap="round"/><path d="M14 24 H66 L60 50 H20 Z" fill="#E8B86D" stroke="#4A382C" stroke-width="2.6" stroke-linejoin="round"/><line x1="16" y1="34" x2="64" y2="34" stroke="#4A382C" stroke-width="2"/><line x1="18" y1="42" x2="62" y2="42" stroke="#4A382C" stroke-width="2"/></svg>`
+        }
+      ];
+
+      stage.innerHTML = `
+        <div class="mg-stage-bg" style="background-image:url('${bgUrl}');"></div>
+        <div id="pk-status" class="mg-status-bar" style="margin-top:12px;">仔細看喔！哪個藏身處後面偷偷露出了兔耳朵？</div>
+        <div id="pk-row" class="peek-spots-row"></div>
+      `;
+      controls.innerHTML = `
+        <div style="font-size:14px;color:var(--cocoa-ink);">看到晃來晃去的長耳朵就點下去，把躲起來的兔兔抓出來！</div>
+      `;
+
+      const statusEl = document.getElementById('pk-status');
+      const rowEl = document.getElementById('pk-row');
+      const hiderSeq = ['lulu', 'bobo', 'cibo', 'bobo', 'lulu'];
+
+      function renderRound() {
+        if (round >= MAX_ROUNDS) {
+          markDailyStamp('play');
+          for (const id of ['cibo', 'lulu', 'bobo']) {
+            save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 20);
+          }
+          renderMiniGameResult(stage, {
+            title: '抓耳朵躲貓貓大成功！',
+            subtitle: `一口氣抓出三兄妹 ${foundScore} 次，眼睛好尖太厲害了！`,
+            hearts: 14 + foundScore * 2,
+            onReplay: () => openMiniGame('peek')
+          });
+          return;
+        }
+        round++;
+        locked = false;
+        targetIdx = Math.floor(Math.random() * 3);
+        hiderId = hiderSeq[(round - 1) % hiderSeq.length];
+        const hb = BUNNIES[hiderId];
+        badge.textContent = `第 ${round} / ${MAX_ROUNDS} 回合`;
+        statusEl.className = 'mg-status-bar';
+        statusEl.textContent = `仔細看喔！${hb.name} ${hb.title} 的長耳朵偷偷露出來晃呀晃了！`;
+        if (round === 1 && save.voiceEnabled && availableVoices.has(`${hiderId}_hide`)) {
+          audio.stopVoices(0.1);
+          audio.playVoice(`${hiderId}_hide`);
+        }
+
+        rowEl.innerHTML = SPOTS.map((sp, idx) => `
+          <button class="peek-spot-btn" data-pk-spot="${idx}" aria-label="檢查${sp.name}">
+            <div class="peek-ears-wrap" style="visibility:${idx === targetIdx ? 'visible' : 'hidden'};">
+              <img src="${hb.happyImg}" alt="露出立起的兔耳朵" />
+            </div>
+            <div class="peek-cover-card" style="background:${sp.bg};">
+              ${sp.svg}
+              <span style="font-size:14px;color:var(--cocoa-ink);">${sp.name}</span>
+            </div>
+          </button>
+        `).join('');
+
+        rowEl.querySelectorAll('[data-pk-spot]').forEach(btn => {
+          btn.onclick = () => {
+            if (locked) return;
+            const idx = Number(btn.dataset.pkSpot);
+            const card = btn.querySelector('.peek-cover-card');
+            if (idx === targetIdx) {
+              locked = true;
+              foundScore++;
+              audio.playSfx('chime');
+              audio.playSfx('sparkle');
+              if (save.voiceEnabled && availableVoices.has(`${hiderId}_found`)) {
+                audio.stopVoices(0.1);
+                audio.playVoice(`${hiderId}_found`);
+              }
+              card.classList.add('found-card');
+              card.innerHTML = `
+                <img class="found-bunny plush-hop" src="${hb.happyImg}" alt="${hb.name}" />
+                <span style="font-size:13px;color:var(--rose-ribbon);">${hb.name} 被找到啦！</span>
+              `;
+              statusEl.className = 'mg-status-bar ok';
+              statusEl.textContent = `哇！被你抓到 ${hb.name} ${hb.title} 啦，好厲害！`;
+              addTimer(renderRound, 1250);
+            } else {
+              audio.playSfx('tap');
+              card.classList.remove('shake-warn');
+              void card.offsetWidth;
+              card.classList.add('shake-warn');
+              statusEl.className = 'mg-status-bar warn';
+              statusEl.textContent = '嘻嘻，這裡面空空的喔！再找找哪裡有晃動的兔耳朵！';
+            }
+          };
+        });
+      }
+
+      rt.activeMiniGame = { type: 'peek', cleanup: clearAllTimers };
+      renderRound();
     }
 
     // ============================================================================
