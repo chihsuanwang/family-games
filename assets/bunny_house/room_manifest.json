@@ -1,5 +1,10 @@
 {
   "available": [
-    "living"
+    "living",
+    "cibo_room",
+    "lulu_room",
+    "bobo_room",
+    "kitchen",
+    "bath"
   ]
 }
