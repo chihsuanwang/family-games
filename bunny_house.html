@@ -2401,6 +2401,34 @@
       }
     };
 
+    // Dedicated High-Res Per-Room Backgrounds (auto-activates per room via room_manifest.json; falls back to dollhouse zoom!)
+    const ROOM_BG_TABLE = {
+      cibo_room: 'assets/bunny_house/room_cibo_room.webp',
+      lulu_room: 'assets/bunny_house/room_lulu_room.webp',
+      bobo_room: 'assets/bunny_house/room_bobo_room.webp',
+      living:    'assets/bunny_house/room_living.webp',
+      kitchen:   'assets/bunny_house/room_kitchen.webp',
+      bath:      'assets/bunny_house/room_bath.webp'
+    };
+    const availableRoomBgs = new Set();
+    function getCustomRoomBg(roomId) {
+      return availableRoomBgs.has(roomId) ? ROOM_BG_TABLE[roomId] : null;
+    }
+    fetch('assets/bunny_house/room_manifest.json')
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (!data || !Array.isArray(data.available) || !data.available.length) return;
+        data.available.forEach(k => {
+          if (ROOM_BG_TABLE[k]) {
+            availableRoomBgs.add(k);
+            const im = new Image();
+            im.src = ROOM_BG_TABLE[k];
+          }
+        });
+        if (rt.view === 'room') fitRoomBackground();
+      })
+      .catch(() => {});
+
     // Kitchen 6-image lookup table (ready for user-supplied custom WebPs; falls back to existing props until added)
     const FOOD_ICON_TABLE = {
       strawberry:   { file: 'food_strawberry',   custom: 'assets/bunny_house/food_strawberry.webp',    fallback: 'assets/bunny_house/prop_strawberry_basket.webp' },
@@ -2764,7 +2792,7 @@
       const bgSrc = THEME_BG[isSunny ? 'sunny' : 'storybook'];
       document.querySelectorAll('.dollhouse-bg').forEach(im => { im.src = bgSrc; });
       const bgZoom = document.getElementById('room-bg-zoom');
-      if (bgZoom) bgZoom.style.backgroundImage = `url('${bgSrc}')`;
+      if (bgZoom && !getCustomRoomBg(rt.curRoom)) bgZoom.style.backgroundImage = `url('${bgSrc}')`;
       document.querySelectorAll('.room-hotspot').forEach(btn => {
         const rm = ROOMS[btn.dataset.room];
         if (!rm) return;
@@ -3039,6 +3067,15 @@
       const bg = document.getElementById('room-bg-zoom');
       const rm = ROOMS[rt.curRoom];
       if (!stage || !bg || !rm) return;
+      const customUrl = getCustomRoomBg(rt.curRoom);
+      if (customUrl) {
+        bg.style.backgroundImage = `url('${customUrl}')`;
+        bg.style.backgroundSize = 'cover';
+        bg.style.backgroundPosition = 'center bottom';
+        return;
+      }
+      const bgSrc = THEME_BG[save.theme === 'sunny' ? 'sunny' : 'storybook'];
+      bg.style.backgroundImage = `url('${bgSrc}')`;
       const stageW = stage.clientWidth;
       const stageH = stage.clientHeight;
       if (stageW <= 0 || stageH <= 0) return;
@@ -4006,13 +4043,21 @@
       if (titleEl) titleEl.textContent = `小屋繪本故事（第 ${rt.storyPage + 1} / ${STORY_PAGES.length} 頁）`;
       const illus = document.getElementById('story-illus');
       if (illus) {
-        const bgSrc = THEME_BG[save.theme === 'sunny' ? 'sunny' : 'storybook'];
-        const rm = ROOMS[page.roomId] || ROOMS.living;
-        const sp = save.theme === 'sunny' ? rm.sunnySpot : rm.spot;
-        const cx = sp.l + sp.w / 2;
-        const cy = sp.t + sp.h / 2;
-        illus.style.backgroundImage = `url('${bgSrc}')`;
-        illus.style.backgroundPosition = `${cx}% ${cy}%`;
+        const customRoom = getCustomRoomBg(page.roomId);
+        if (customRoom) {
+          illus.style.backgroundImage = `url('${customRoom}')`;
+          illus.style.backgroundSize = 'cover';
+          illus.style.backgroundPosition = 'center bottom';
+        } else {
+          const bgSrc = THEME_BG[save.theme === 'sunny' ? 'sunny' : 'storybook'];
+          const rm = ROOMS[page.roomId] || ROOMS.living;
+          const sp = save.theme === 'sunny' ? rm.sunnySpot : rm.spot;
+          const cx = sp.l + sp.w / 2;
+          const cy = sp.t + sp.h / 2;
+          illus.style.backgroundImage = `url('${bgSrc}')`;
+          illus.style.backgroundSize = '260% auto';
+          illus.style.backgroundPosition = `${cx}% ${cy}%`;
+        }
         const isLast = rt.storyPage === STORY_PAGES.length - 1;
         illus.innerHTML = page.bunnies.map(id => {
           const src = isLast ? BUNNIES[id].sleepImg : BUNNIES[id].img;
@@ -4344,8 +4389,16 @@
     function fitMiniGameRoomBg(roomId) {
       const stage = document.getElementById('mg-stage');
       const bg = stage ? stage.querySelector('.mg-stage-bg') : null;
-      const rm = ROOMS[roomId] || ROOMS[rt.curRoom] || ROOMS.living;
+      const targetId = ROOMS[roomId] ? roomId : (ROOMS[rt.curRoom] ? rt.curRoom : 'living');
+      const rm = ROOMS[targetId];
       if (!stage || !bg || !rm) return;
+      const customUrl = getCustomRoomBg(targetId);
+      if (customUrl) {
+        bg.style.backgroundImage = `url('${customUrl}')`;
+        bg.style.backgroundSize = 'cover';
+        bg.style.backgroundPosition = 'center bottom';
+        return;
+      }
       const stageW = stage.clientWidth;
       const stageH = stage.clientHeight;
       if (stageW <= 0 || stageH <= 0) return;
@@ -6172,6 +6225,8 @@
       applyTheme,
       FOOD_ICON_TABLE,
       getFoodImg,
+      ROOM_BG_TABLE,
+      getCustomRoomBg,
       BUNNIES,
       ROOMS,
     };
