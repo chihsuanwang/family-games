@@ -393,9 +393,503 @@
       flex-direction: column;
       align-items: center;
       z-index: 6;
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
       transition: left 0.8s ease, bottom 0.8s ease;
     }
+    .house-bunny:active { cursor: grabbing; }
+    .house-bunny.is-dragging {
+      transition: none !important;
+      z-index: 30;
+      cursor: grabbing;
+      filter: drop-shadow(0 16px 22px rgba(74, 56, 44, 0.34));
+    }
+    @keyframes earSway {
+      0%, 100% { transform: rotate(-7deg) scale(1.1); }
+      50%      { transform: rotate(7deg) scale(1.1); }
+    }
+    .house-bunny.is-dragging .b-sprite-wrap {
+      transform-origin: 50% 18%;
+      animation: earSway 0.52s ease-in-out infinite;
+    }
+    .room-hotspot.drop-target {
+      background: rgba(232, 184, 109, 0.30);
+      border-color: var(--rose-ribbon);
+      border-width: 3px;
+      box-shadow: inset 0 0 0 3px rgba(245, 239, 230, 0.72);
+    }
+    .house-toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: rgba(245, 239, 230, 0.97);
+      border: 2px solid var(--rose-ribbon);
+      color: var(--cocoa-ink);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      box-shadow: 0 10px 24px rgba(74, 56, 44, 0.2);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .house-toast.hidden { opacity: 0; transform: translateX(-50%) translateY(8px); display: none; }
+
+    /* Sibling Circular Avatar Toggle Strip floating cleanly inside Room Stage */
+    .room-avatar-bar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 17;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .sib-avatar-toggle {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      min-width: 60px;
+      min-height: 60px;
+      border-radius: 999px;
+      border: 2.5px solid var(--warm-oak);
+      background: rgba(255, 253, 248, 0.96);
+      padding: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease, opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .sib-avatar-toggle img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .sib-avatar-toggle.in-room {
+      box-shadow: 0 4px 12px rgba(74, 56, 44, 0.18);
+    }
+    .sib-avatar-toggle.outside {
+      opacity: 0.44;
+      filter: grayscale(0.45);
+      border-style: dashed;
+    }
+    .sib-avatar-dot {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 2px solid var(--linen-cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--linen-cream);
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* Trio Reunion Glow Accent on Room Mini-Game Launcher (higher specificity than body.theme-sunny .linen-btn!) */
+    body .linen-btn.trio-game-btn {
+      background: rgba(232, 184, 109, 0.34);
+      border: 2px solid var(--rose-ribbon);
+      color: var(--cocoa-ink);
+    }
+    body .linen-btn.trio-game-btn.trio-ready {
+      background: var(--rose-ribbon);
+      color: var(--linen-cream);
+      border-color: var(--rose-ribbon);
+      box-shadow: 0 6px 16px rgba(206, 110, 130, 0.28);
+    }
+
+    /* Hide & Seek Multi-Hider Progress Chips */
+    .hs-progress-chips {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hs-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px 2px 4px;
+      border-radius: 999px;
+      background: rgba(245, 239, 230, 0.9);
+      border: 1.5px solid var(--warm-oak);
+      font-size: 12px;
+    }
+    .hs-chip img { width: 22px; height: 22px; object-fit: contain; }
+    .hs-chip.is-found { border-color: var(--moss-scarf); background: rgba(91, 127, 78, 0.2); }
+    .hs-chip.is-hiding { opacity: 0.65; border-style: dashed; }
+
+    /* ==================== FULL-SCREEN MINI-GAME STAGE OVERLAY ==================== */
+    .mg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: var(--linen-cream);
+      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .mg-overlay.hidden { display: none; }
+    .mg-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .mg-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+    .mg-title { font-size: 22px; color: var(--cocoa-ink); white-space: nowrap; }
+    .mg-badge {
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(232, 184, 109, 0.28);
+      border: 1.5px solid var(--warm-oak);
+      color: var(--cocoa-ink);
+      white-space: nowrap;
+    }
+    .mg-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 22px;
+      border: 2px solid rgba(200, 159, 118, 0.68);
+      background: var(--linen-cream);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .mg-stage-bg {
+      position: absolute;
+      inset: 0;
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.42;
+      pointer-events: none;
+      transition: filter 0.35s ease, opacity 0.35s ease;
+    }
+    .mg-stage.dark-check {
+      background: var(--cocoa-ink);
+    }
+    .mg-stage.dark-check .mg-stage-bg {
+      filter: brightness(0.32) saturate(0.7);
+      opacity: 0.55;
+    }
+    .mg-status-bar {
+      position: relative;
+      z-index: 6;
+      background: rgba(245, 239, 230, 0.96);
+      border: 2px solid var(--warm-oak);
+      border-radius: 18px;
+      padding: 8px 16px;
+      font-size: 15px;
+      color: var(--cocoa-ink);
+      text-align: center;
+      max-width: min(600px, 94%);
+      box-shadow: 0 6px 16px rgba(74, 56, 44, 0.14);
+    }
+    .mg-status-bar.warn {
+      border-color: var(--honey-lamp);
+      background: rgba(232, 184, 109, 0.35);
+    }
+    .mg-status-bar.danger {
+      border-color: var(--rose-ribbon);
+      background: rgba(206, 110, 130, 0.24);
+      color: var(--cocoa-ink);
+    }
+    .mg-status-bar.ok {
+      border-color: var(--moss-scarf);
+      background: rgba(91, 127, 78, 0.2);
+    }
+    .mg-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    /* Mini-Game 1: Sleep Check (查房啦！快裝睡) */
+    .sleep-bed-row {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 24px;
+      margin-top: auto;
+      padding-bottom: 18px;
+      width: 100%;
+    }
+    .sleep-bunny-slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .sleep-bunny-slot img {
+      height: min(230px, 34dvh);
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(74, 56, 44, 0.26));
+      transition: transform 0.22s ease;
+    }
+    .sleep-bunny-slot.cibo img { height: min(275px, 40dvh); }
+    @keyframes bedBounce {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50%      { transform: translateY(-22px) rotate(3deg); }
+    }
+    .sleep-bunny-slot.jumping img { animation: bedBounce 0.62s ease-in-out infinite; }
+    .sleep-bunny-slot.peeking img { transform: translateY(-8px) rotate(10deg); }
+    .sleep-lamp-indicator {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(245, 239, 230, 0.94);
+      border: 2px solid var(--warm-oak);
+      font-size: 13px;
+    }
+    .lamp-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--moss-scarf);
+    }
+    .lamp-dot.warn { background: var(--honey-lamp); }
+    .lamp-dot.red  { background: var(--rose-ribbon); }
+    body .linen-btn.sleep-hold-btn {
+      min-height: 76px;
+      min-width: min(380px, 92%);
+      border-radius: 22px;
+      font-size: 20px;
+      background: var(--dusty-blue);
+      color: var(--linen-cream);
+      border: 2px solid var(--dusty-blue);
+      box-shadow: 0 8px 20px rgba(74, 56, 44, 0.22);
+      touch-action: none;
+    }
+    body .linen-btn.sleep-hold-btn.holding {
+      background: var(--moss-scarf);
+      color: var(--linen-cream);
+      border-color: var(--moss-scarf);
+      transform: scale(0.98);
+    }
+
+    /* Mini-Game 2: Kitchen Order Memory (三兄妹點餐記憶大考驗) */
+    .order-cast-row {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 18px;
+      width: 100%;
+      padding: 8px 12px 14px;
+      margin-top: auto;
+    }
+    .order-bunny-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 18px;
+      border: 2px solid transparent;
+      background: rgba(245, 239, 230, 0.6);
+      cursor: pointer;
+      min-width: 108px;
+      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+    }
+    .order-bunny-card.is-target {
+      border-color: var(--rose-ribbon);
+      background: rgba(245, 239, 230, 0.96);
+      box-shadow: 0 8px 18px rgba(206, 110, 130, 0.24);
+    }
+    .order-bunny-card.is-served {
+      border-color: var(--moss-scarf);
+      background: rgba(91, 127, 78, 0.14);
+    }
+    .order-bubble {
+      min-width: 78px;
+      min-height: 62px;
+      padding: 6px 10px;
+      border-radius: 16px;
+      background: rgba(255, 253, 248, 0.98);
+      border: 2px solid var(--warm-oak);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 12px;
+      color: var(--cocoa-ink);
+    }
+    .order-bubble img { width: 40px; height: 40px; object-fit: contain; }
+    .order-bubble.hidden-mem {
+      background: rgba(138, 116, 184, 0.18);
+      border-color: var(--lilac-mist);
+      font-family: var(--font-num);
+      font-weight: 700;
+      font-size: 24px;
+      color: var(--lilac-mist);
+    }
+    .order-bunny-img {
+      height: min(170px, 24dvh);
+      width: auto;
+      object-fit: contain;
+    }
+    .order-bunny-card.cibo .order-bunny-img { height: min(204px, 28dvh); }
+    .order-food-tray {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    /* Mini-Game 3: Living Snack Catch Co-op (接點心大合作) */
+    .catch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      z-index: 4;
+    }
+    .catch-hud-row {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .catch-pill {
+      background: rgba(245, 239, 230, 0.94);
+      border: 1.5px solid var(--warm-oak);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13px;
+      color: var(--cocoa-ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Mini-Game 4: Bath 3-Color Bubble Party (三色泡泡派對) */
+    .bubble-arena {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .party-bubble-btn {
+      position: absolute;
+      border-radius: 999px;
+      border: 2.5px solid rgba(255, 253, 248, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset -6px -8px 14px rgba(74, 56, 44, 0.14), 0 8px 16px rgba(74, 56, 44, 0.14);
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.1s ease;
+    }
+    .party-bubble-btn:active { transform: scale(1.14); }
+    .party-bubble-btn img { width: 64%; height: 64%; object-fit: contain; pointer-events: none; }
+    .party-bunnies-footer {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      pointer-events: none;
+      padding: 0 12px;
+    }
+    .party-bunny-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .party-bunny-slot img {
+      height: min(145px, 22dvh);
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 12px rgba(74, 56, 44, 0.22));
+    }
+    .party-bunny-slot.cibo img { height: min(176px, 26dvh); }
+
+    /* Mini-Game 5: Bunny Stack Tower (客廳兔兔疊羅漢) */
+    .stack-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      z-index: 4;
+    }
+    .mg-result-card {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      background: rgba(245, 239, 230, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .mg-result-card.hidden { display: none; }
+    .mg-result-bunnies {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+    }
+    .mg-result-bunnies img { height: min(150px, 24dvh); width: auto; object-fit: contain; }
+    .mg-result-bunnies img.cibo-tall { height: min(184px, 29dvh); }
     .house-bunny .b-sprite-wrap {
       position: relative;
       display: flex;
@@ -1160,6 +1654,12 @@
       display: block;
     }
 
+    /* ==================== TABLET PORTRAIT (601px - 960px) ==================== */
+    @media (max-width: 960px) and (min-width: 601px) {
+      .room-panel { flex-wrap: wrap; justify-content: center; overflow-x: visible; }
+      .panel-group { flex-wrap: wrap; justify-content: center; }
+    }
+
     /* ==================== PHONE PORTRAIT (<= 600px) ==================== */
     @media (max-width: 600px) {
       #view-start, #view-house, #view-room {
@@ -1190,12 +1690,46 @@
       .stat-chip { font-size: 10.5px; gap: 3px; }
       .stat-track { min-width: 20px; }
 
-      #view-room .topbar { gap: 4px; }
+      #view-room .topbar { gap: 4px; flex-wrap: nowrap; }
       #view-room .topbar-left, #view-room .topbar-right { gap: 4px; }
       #room-back-btn { padding: 0; width: 60px; }
       #room-back-btn .back-lbl { display: none; }
-      #room-title { font-size: 17px !important; letter-spacing: 0.02em; }
+      #room-title { font-size: 16px !important; letter-spacing: 0.01em; }
+      #room-sub { display: none; }
       #room-invite-btn, #room-wardrobe-btn, #room-settings-btn { padding: 0 6px; font-size: 12px; min-width: 60px; }
+      .room-avatar-bar {
+        top: 64px;
+        left: 50%;
+        transform: translateX(-50%);
+        flex-direction: row;
+        gap: 10px;
+      }
+      .sib-avatar-toggle { width: 60px; height: 60px; min-width: 60px; min-height: 60px; }
+      .sib-avatar-toggle img { width: 42px; height: 42px; }
+      #mg-close-btn { padding: 0; width: 60px; }
+      #mg-close-btn span { display: none; }
+      .mg-title { font-size: 17px; }
+      .mg-badge { font-size: 12px; padding: 3px 9px; }
+      .mg-status-bar { font-size: 13px; padding: 6px 10px; }
+      .sleep-bed-row { gap: 8px; padding-bottom: 10px; }
+      .sleep-bunny-slot img { height: min(140px, 24dvh); }
+      .sleep-bunny-slot.cibo img { height: min(168px, 29dvh); }
+      .order-cast-row { gap: 6px; padding: 4px 6px 8px; }
+      .order-bunny-card { min-width: 0; flex: 1; padding: 5px 4px; }
+      .order-bunny-img { height: min(110px, 18dvh); }
+      .order-bunny-card.cibo .order-bunny-img { height: min(132px, 21dvh); }
+      .order-bubble { min-width: 58px; min-height: 50px; padding: 4px 6px; font-size: 11px; }
+      .order-bubble img { width: 30px; height: 30px; }
+      .order-food-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+      .order-food-tray .prop-action-btn { flex-direction: column; gap: 2px; padding: 4px; font-size: 11px; }
+      .order-food-tray .prop-action-btn img { width: 28px; height: 28px; }
+      .party-bunny-slot img { height: min(96px, 16dvh); }
+      .party-bunny-slot.cibo img { height: min(116px, 19dvh); }
+      .hs-progress-chips { flex-wrap: wrap; gap: 4px; }
+      .room-panel .panel-group.living-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .room-panel .panel-group.living-grid .prop-action-btn { flex-direction: column; gap: 2px; font-size: 11px; padding: 3px 4px; }
+      .room-panel .panel-group.living-grid .prop-action-btn img { width: 26px; height: 26px; }
+      .room-panel .panel-group.living-grid .linen-btn { padding: 0 4px; font-size: 12px; width: 100%; }
 
       .room-cast { gap: 4px; padding: 0 4px 10px; }
       .cast-bunny { max-width: 33%; }
@@ -1218,12 +1752,13 @@
 
     /* Short Phone (iPhone SE 375x553) */
     @media (max-height: 600px) and (max-width: 600px) {
-      .m-room-btn { min-height: 52px; padding: 3px 4px; font-size: 11px; }
+      .m-room-btn { min-height: 60px; padding: 3px 4px; font-size: 11px; }
       .m-room-avatars { display: none; }
-      .cast-bunny.cibo img.b-body { height: 112px; }
-      .cast-bunny.lulu img.b-body { height: 91px; }
-      .cast-bunny.bobo img.b-body { height: 91px; }
+      .cast-bunny.cibo img.b-body { height: 104px; }
+      .cast-bunny.lulu img.b-body { height: 85px; }
+      .cast-bunny.bobo img.b-body { height: 85px; }
       .mini-needs { display: none; }
+      .room-avatar-bar { top: 58px; gap: 6px; }
     }
   </style>
 </head>
@@ -1311,9 +1846,13 @@
     </header>
 
     <div id="hideseek-banner" class="hideseek-banner hidden">
-      <span id="hideseek-text">躲貓貓開始！Bobo 躲進其中一間房了，點進各房間找找看！</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;">
+        <span id="hideseek-text">躲貓貓進行中！三兄妹躲進不同房間了，把牠們全部找出來！</span>
+        <div id="hideseek-chips" class="hs-progress-chips"></div>
+      </div>
       <button id="hideseek-cancel-btn" class="linen-btn">結束躲貓貓</button>
     </div>
+    <div id="house-toast" class="house-toast hidden" role="status" aria-live="polite"></div>
 
     <div id="house-sos-banner" class="sos-banner hidden">
       <span id="house-sos-text">有兔兔需要你幫忙喔！</span>
@@ -1341,7 +1880,7 @@
 
     <footer class="house-dock">
       <div id="sibling-bar" class="sibling-bar"></div>
-      <div class="house-hint-txt" style="font-size:13px;color:var(--dusty-blue);white-space:nowrap;">點任意房間即可走進去互動</div>
+      <div class="house-hint-txt" style="font-size:13px;color:var(--dusty-blue);white-space:nowrap;">點房間進去玩，或直接按住兔兔拖曳換房間</div>
     </footer>
   </section>
 
@@ -1359,7 +1898,7 @@
         </div>
       </div>
       <div class="topbar-right">
-        <button id="room-invite-btn" class="linen-btn blue">邀大家來</button>
+        <button id="room-invite-btn" class="linen-btn blue">全體合體</button>
         <button id="room-wardrobe-btn" class="linen-btn">換裝</button>
         <button id="room-settings-btn" class="linen-btn col" aria-label="設定">
           <svg class="ico" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
@@ -1380,6 +1919,9 @@
         <span id="speech-speaker" class="speech-speaker" style="background:var(--dusty-blue)">LuLu</span>
         <span id="speech-text">歡迎來到客廳！摸摸我們或一起玩吧！</span>
       </div>
+
+      <!-- Sibling Circular Avatar Toggles (lit = inside room, dimmed = outside) -->
+      <div id="room-avatar-bar" class="room-avatar-bar" aria-label="三兄妹進出房間開關"></div>
 
       <!-- Optional Stage Props (Lamp in bedrooms, Hide & Seek Peek-a-boo Spot) -->
       <button id="stage-lamp-btn" class="stage-prop-btn hidden" style="top:18%;right:4%;" aria-label="開關星星夜燈">
@@ -1519,6 +2061,25 @@
       </div>
     </div>
   </div>
+
+  <!-- ==================== OVERLAY: TRIO MINI-GAMES ==================== -->
+  <section id="minigame-overlay" class="mg-overlay hidden" aria-label="三兄妹歡樂小遊戲">
+    <header class="mg-topbar">
+      <div class="mg-title-wrap">
+        <button id="mg-close-btn" class="linen-btn" aria-label="返回房間">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>回房間</span>
+        </button>
+        <h2 id="mg-title" class="mg-title">三兄妹小遊戲</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="mg-badge" class="mg-badge">0 / 5</span>
+        <button id="mg-restart-btn" class="linen-btn blue">重玩</button>
+      </div>
+    </header>
+    <div id="mg-stage" class="mg-stage"></div>
+    <div id="mg-controls" class="mg-controls"></div>
+  </section>
 
   <script type="module">
     import { FamilyAudioEngine } from './audio-engine.js';
@@ -2070,7 +2631,10 @@
       blockCollapsing: false,
       teaPartyTimer: null,
       storyPage: 0,
-      hideSeek: null,      // { bunnyId, roomId, found: false }
+      hideSeek: null,      // { hiders: { cibo:{roomId,spotIdx,found}, lulu:{...}, bobo:{...} } }
+      activeMiniGame: null,// { type, cleanup, ... }
+      toastTimer: null,
+      stackPhotoMode: false,
       happyUntil: { cibo: 0, lulu: 0, bobo: 0 },
       eatUntil:   { cibo: 0, lulu: 0, bobo: 0 },
       heldFood:   { cibo: null, lulu: null, bobo: null },
@@ -2303,17 +2867,37 @@
     }
 
     // ============================================================================
-    // VIEW SWITCHING & DOLLHOUSE RENDERING
+    // VIEW SWITCHING & DOLLHOUSE RENDERING (WITH DRAG-TO-ROOM & 3-HIDER HIDE-SEEK)
     // ============================================================================
+    function hasActiveHideSeek() {
+      return Boolean(rt.hideSeek && rt.hideSeek.hiders && Object.values(rt.hideSeek.hiders).some(h => !h.found));
+    }
     function isHiding(id) {
-      return Boolean(rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.bunnyId === id);
+      return Boolean(rt.hideSeek && rt.hideSeek.hiders && rt.hideSeek.hiders[id] && !rt.hideSeek.hiders[id].found);
+    }
+    function getHidersInRoom(roomId) {
+      if (!hasActiveHideSeek()) return [];
+      return ['cibo', 'lulu', 'bobo'].filter(id => {
+        const h = rt.hideSeek.hiders[id];
+        return h && !h.found && h.roomId === roomId;
+      });
     }
     function pickNonHidingBunny(preferred = null) {
       if (preferred && BUNNIES[preferred] && !isHiding(preferred)) return preferred;
       return ['cibo', 'lulu', 'bobo'].find(id => !isHiding(id)) || null;
     }
 
+    function showHouseToast(msg, durationMs = 2600) {
+      const el = document.getElementById('house-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (rt.toastTimer) clearTimeout(rt.toastTimer);
+      rt.toastTimer = setTimeout(() => el.classList.add('hidden'), durationMs);
+    }
+
     function switchView(v) {
+      if (rt.activeMiniGame) closeMiniGame(false);
       rt.view = v;
       document.getElementById('view-start').classList.toggle('active', v === 'start');
       document.getElementById('view-house').classList.toggle('active', v === 'house');
@@ -2341,7 +2925,7 @@
     function getBunnyThought(id) {
       const s = save.bunnies[id];
       const info = getBunnyStatusInfo(id);
-      if (rt.hideSeek && rt.hideSeek.bunnyId === id && !rt.hideSeek.found) return '躲起來了！';
+      if (isHiding(id)) return '躲起來了！';
       if (info.label) return info.label;
       if (s.hunger < 55) return '肚肚餓了';
       if (s.thirst < 55) return '有點口渴';
@@ -2367,9 +2951,20 @@
       }
 
       const banner = document.getElementById('hideseek-banner');
-      if (rt.hideSeek && !rt.hideSeek.found) {
-        const hb = BUNNIES[rt.hideSeek.bunnyId];
-        document.getElementById('hideseek-text').textContent = `躲貓貓進行中！${hb.name} 躲進小屋裡某間房了，點各房間進去把牠找出來！`;
+      if (hasActiveHideSeek()) {
+        const foundCount = ['cibo', 'lulu', 'bobo'].filter(id => rt.hideSeek.hiders[id]?.found).length;
+        document.getElementById('hideseek-text').textContent = `三兄妹躲貓貓！已找到 ${foundCount} / 3 隻，點進各房間把牠們全部找出來！`;
+        const chipsEl = document.getElementById('hideseek-chips');
+        if (chipsEl) {
+          chipsEl.innerHTML = ['cibo', 'lulu', 'bobo'].map(id => {
+            const b = BUNNIES[id];
+            const found = Boolean(rt.hideSeek.hiders[id]?.found);
+            return `<span class="hs-chip ${found ? 'is-found' : 'is-hiding'}">
+              <img src="${found ? b.happyImg : b.img}" alt="${b.name}" />
+              <span>${b.name}${found ? ' 找到' : ' 躲藏'}</span>
+            </span>`;
+          }).join('');
+        }
         banner.classList.remove('hidden');
       } else {
         banner.classList.add('hidden');
@@ -2378,7 +2973,7 @@
       // SOS urgent care banner
       const sos = getFirstUrgentSOS();
       const sosEl = document.getElementById('house-sos-banner');
-      if (sos && !(rt.hideSeek && !rt.hideSeek.found)) {
+      if (sos && !hasActiveHideSeek()) {
         const b = BUNNIES[sos.id];
         sosEl.classList.remove('hidden');
         sosEl.classList.toggle('zombie-mode', sos.key === 'zombie' || sos.key === 'ghost');
@@ -2405,13 +3000,13 @@
       }
 
       document.querySelectorAll('.room-hotspot').forEach(btn => {
-        btn.classList.toggle('has-hider', Boolean(rt.hideSeek && !rt.hideSeek.found));
+        btn.classList.toggle('has-hider', hasActiveHideSeek());
       });
 
       // Group bunnies by room so multiple bunnies in the same room stand nicely side-by-side!
       const byRoom = {};
       for (const id of ['cibo', 'lulu', 'bobo']) {
-        if (rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.bunnyId === id) continue; // Hidden!
+        if (isHiding(id)) continue; // Hidden!
         const rm = save.bunnies[id].room;
         if (!byRoom[rm]) byRoom[rm] = [];
         byRoom[rm].push(id);
@@ -2430,11 +3025,11 @@
           const spriteSrc = info.key === 'zombie' ? b.happyImg : b.img;
           const thoughtTxt = info.key === 'zombie' ? '跳跳找人中！' : (info.key === 'ghost' ? '飄呀飄找你～' : getBunnyThought(id));
           html.push(`
-            <div class="house-bunny ${id} ${info.cls} ${info.anim}" style="left:${anchor.x + offset}%;bottom:${anchor.y}%;animation-delay:${i * 0.4}s;">
+            <div class="house-bunny ${id} ${info.cls} ${info.anim}" data-house-bunny="${id}" role="button" aria-label="拖曳或點擊 ${b.name}" style="left:${anchor.x + offset}%;bottom:${anchor.y}%;animation-delay:${i * 0.4}s;">
               <div class="thought-chip${info.urgent ? ' urgent' : ''}"><span class="dot" style="background:${b.color}"></span>${b.name} · ${thoughtTxt}</div>
               <div class="b-sprite-wrap">
-                <img class="b-body" src="${spriteSrc}" alt="${b.name}" />
-                ${accObj && accObj.img ? `<img class="b-acc" src="${accObj.img}" alt="${accObj.name}" />` : ''}
+                <img class="b-body" src="${spriteSrc}" alt="${b.name}" draggable="false" />
+                ${accObj && accObj.img ? `<img class="b-acc" src="${accObj.img}" alt="${accObj.name}" draggable="false" />` : ''}
                 ${info.key === 'zombie' ? ZOMBIE_TALISMAN_SVG : ''}
                 ${info.key === 'ghost' ? GHOST_HALO_SVG : ''}
                 ${info.key === 'dirty' ? DIRTY_SPECKS_SVG : ''}
@@ -2444,6 +3039,7 @@
         });
       }
       layer.innerHTML = html.join('');
+      bindHouseBunnyDrag();
 
       // Mobile Quick 6-Room Grid
       const mGrid = document.getElementById('mobile-room-grid');
@@ -2465,7 +3061,7 @@
       document.getElementById('sibling-bar').innerHTML = ['cibo', 'lulu', 'bobo'].map(id => {
         const b = BUNNIES[id];
         const info = getBunnyStatusInfo(id);
-        const isHidden = rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.bunnyId === id;
+        const isHidden = isHiding(id);
         const rmName = isHidden ? '躲起來囉' : (info.label || ROOMS[save.bunnies[id].room].name);
         return `<button class="sib-btn" data-jump-bunny="${id}">
           <img src="${b.img}" alt="${b.name}" />
@@ -2479,8 +3075,9 @@
       document.querySelectorAll('[data-jump-bunny]').forEach(btn => {
         btn.onclick = () => {
           const id = btn.dataset.jumpBunny;
-          if (rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.bunnyId === id) {
+          if (isHiding(id)) {
             audio.playSfx('chime');
+            showHouseToast(`${BUNNIES[id].name}正在某間房躲貓貓喔！點房間找找看！`);
             return;
           }
           rt.selectedBunny = id;
@@ -2494,9 +3091,122 @@
       requestAnimationFrame(fitDollhouseFrames);
     }
 
+    function bindHouseBunnyDrag() {
+      const frame = document.getElementById('dollhouse-frame');
+      if (!frame) return;
+      const hotspots = Array.from(frame.querySelectorAll('.room-hotspot'));
+
+      frame.querySelectorAll('[data-house-bunny]').forEach(el => {
+        const id = el.dataset.houseBunny;
+        let pointerId = null;
+        let startX = 0, startY = 0;
+        let dragging = false;
+        let hoveredRoom = null;
+
+        const clearHotspotHighlights = () => {
+          hotspots.forEach(h => h.classList.remove('drop-target'));
+        };
+
+        const findRoomAtPoint = (cx, cy) => {
+          for (const h of hotspots) {
+            const r = h.getBoundingClientRect();
+            if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) {
+              return h.dataset.room;
+            }
+          }
+          return null;
+        };
+
+        el.addEventListener('pointerdown', (e) => {
+          if (pointerId !== null) return;
+          pointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          dragging = false;
+          hoveredRoom = null;
+          try { el.setPointerCapture(pointerId); } catch (_) {}
+          e.stopPropagation();
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (e.pointerId !== pointerId) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (!dragging && Math.hypot(dx, dy) > 10) {
+            dragging = true;
+            el.classList.add('is-dragging');
+            audio.playSfx('tap');
+          }
+          if (!dragging) return;
+          const fRect = frame.getBoundingClientRect();
+          if (fRect.width <= 0 || fRect.height <= 0) return;
+          const pctX = Math.max(8, Math.min(92, ((e.clientX - fRect.left) / fRect.width) * 100));
+          const pctBottom = Math.max(4, Math.min(72, ((fRect.bottom - e.clientY) / fRect.height) * 100 - 8));
+          el.style.left = `${pctX}%`;
+          el.style.bottom = `${pctBottom}%`;
+
+          hoveredRoom = findRoomAtPoint(e.clientX, e.clientY);
+          clearHotspotHighlights();
+          if (hoveredRoom) {
+            const targetBtn = hotspots.find(h => h.dataset.room === hoveredRoom);
+            if (targetBtn) targetBtn.classList.add('drop-target');
+          }
+        });
+
+        const finishDrag = (e) => {
+          if (e.pointerId !== pointerId) return;
+          try { el.releasePointerCapture(pointerId); } catch (_) {}
+          pointerId = null;
+          el.classList.remove('is-dragging');
+          clearHotspotHighlights();
+
+          if (!dragging) {
+            // Single tap -> enter this bunny's room directly!
+            rt.selectedBunny = id;
+            if (save.statusEffects && (save.bunnies[id].isZombie || save.bunnies[id].isGhost)) {
+              openReviveModal(id);
+            } else {
+              enterRoom(save.bunnies[id].room);
+            }
+            return;
+          }
+
+          const dropRoom = hoveredRoom || findRoomAtPoint(e.clientX, e.clientY);
+          if (dropRoom && ROOMS[dropRoom]) {
+            moveBunnyToRoomFromOverview(id, dropRoom);
+          } else {
+            renderHouseOverview();
+          }
+        };
+
+        el.addEventListener('pointerup', finishDrag);
+        el.addEventListener('pointercancel', finishDrag);
+      });
+    }
+
+    function moveBunnyToRoomFromOverview(bunnyId, targetRoom) {
+      if (!BUNNIES[bunnyId] || !ROOMS[targetRoom]) return;
+      save.bunnies[bunnyId].room = targetRoom;
+      rt.selectedBunny = bunnyId;
+      persistSave();
+      const inTarget = ['cibo', 'lulu', 'bobo'].filter(id => !isHiding(id) && save.bunnies[id].room === targetRoom);
+      if (inTarget.length === 3) {
+        audio.playSfx('chime');
+        showHouseToast(`三兄妹在${ROOMS[targetRoom].name}大合體！點房間一起玩合體小遊戲！`, 3200);
+        if (save.voiceEnabled && availableVoices.has(`${bunnyId}_welcome`)) {
+          audio.stopVoices(0.1);
+          audio.playVoice(`${bunnyId}_welcome`);
+        }
+      } else {
+        audio.playSfx('sparkle');
+        showHouseToast(`把 ${BUNNIES[bunnyId].name} 放進${ROOMS[targetRoom].name}囉！`, 2200);
+      }
+      renderHouseOverview();
+    }
+
     // Jiangshi Zombie & Ghost bunnies actively hop/drift from room to room looking for siblings & player!
     setInterval(() => {
-      if (rt.view !== 'house' || (rt.hideSeek && !rt.hideSeek.found) || !save.statusEffects) return;
+      if (rt.view !== 'house' || hasActiveHideSeek() || !save.statusEffects) return;
       const roomIds = Object.keys(ROOMS);
       let moved = false;
       for (const id of ['cibo', 'lulu', 'bobo']) {
@@ -2514,7 +3224,7 @@
 
     // Gentle autonomous wandering when on House Overview
     setInterval(() => {
-      if (rt.view !== 'house' || (rt.hideSeek && !rt.hideSeek.found)) return;
+      if (rt.view !== 'house' || hasActiveHideSeek()) return;
       const ids = ['cibo', 'lulu', 'bobo'];
       const pick = ids[Math.floor(Math.random() * ids.length)];
       const roomIds = Object.keys(ROOMS);
@@ -2560,11 +3270,25 @@
       rt.blockHeight = 0;
       rt.blockCollapsing = false;
       hideTeaPartyProps();
+
+      // Never-empty room feel: outside Hide & Seek, if entering an empty room, all 3 siblings happily rush in together!
+      let autoGathered = false;
+      if (!hasActiveHideSeek() && getBunniesInRoom(roomId).length === 0) {
+        for (const id of ['cibo', 'lulu', 'bobo']) {
+          save.bunnies[id].room = roomId;
+        }
+        persistSave();
+        autoGathered = true;
+      }
+
       audio.playSfx('door_open');
       switchView('room');
 
       const present = getBunniesInRoom(roomId);
-      if (present.length) {
+      const hidersHere = getHidersInRoom(roomId);
+      if (hidersHere.length) {
+        speakBunny(hidersHere[0], '噓……安靜不要出聲，主人好像走進來找我們了！', null);
+      } else if (present.length) {
         if (!present.includes(rt.selectedBunny)) rt.selectedBunny = present[0];
         const lead = rt.selectedBunny;
         const info = getBunnyStatusInfo(lead);
@@ -2572,15 +3296,24 @@
           speakBunny(lead, `${BUNNIES[lead].name}變成飄飄小鬼魂找你討抱抱啦！快點點牠擁抱復活！`, null);
         } else if (info.key === 'zombie') {
           speakBunny(lead, `${BUNNIES[lead].name}變成跳跳僵屍一直在原地跳來跳去找人吃點心！快點點牠擁抱復活！`, null);
-        } else if (present.length === 3 && roomId === 'living') {
-          speakBunny('cibo', BUNNIES.cibo.welcomeLine, 'cibo_welcome');
+        } else if (autoGathered) {
+          triggerBunnyHappy(present, 1800);
+          speakBunny('cibo', `三兄妹都跑來${ROOMS[roomId].name}集合囉！點左邊大頭貼可以隨時切換誰在房裡喔！`, 'cibo_welcome');
+        } else if (present.length === 3) {
+          const rmType = ROOMS[roomId].type;
+          const trioHint = rmType === 'bedroom'
+            ? '三兄妹睡衣派對！可以一起玩《查房啦！快裝睡》喔！'
+            : rmType === 'kitchen'
+              ? '三兄妹都到廚房排排坐囉！快來玩《點餐記憶大考驗》！'
+              : rmType === 'bath'
+                ? '三兄妹一起擠浴室！可以玩《三色泡泡派對》喔！'
+                : '三兄妹在客廳合體囉！可以玩《接點心大合作》或《兔兔疊羅漢》！';
+          speakBunny('cibo', trioHint, 'cibo_welcome');
         } else {
           speakBunny(lead, BUNNIES[lead].welcomeLine, `${lead}_welcome`);
         }
-      } else if (rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.roomId === roomId) {
-        speakBunny(rt.hideSeek.bunnyId, '噓……安靜不要出聲，主人好像走進來了！', null);
       } else {
-        speakBunny('lulu', `${ROOMS[roomId].name}現在沒人在喔，點右上「邀大家來」把三兄妹叫進來吧！`, null);
+        speakBunny('lulu', `${ROOMS[roomId].name}看起來安安靜靜的，這間沒有兔兔躲在這裡喔！`, null);
       }
     }
 
@@ -2617,9 +3350,83 @@
 
     function getBunniesInRoom(roomId) {
       return ['cibo', 'lulu', 'bobo'].filter(id => {
-        if (rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.bunnyId === id) return false;
+        if (isHiding(id)) return false;
         return save.bunnies[id].room === roomId;
       });
+    }
+
+    const HIDE_SPOTS = [
+      { bottom: '18%', right: '10%', left: 'auto', text: '咦！櫃子旁邊露出兔耳朵？點點看！' },
+      { bottom: '20%', left: '12%', right: 'auto', text: '咦！窗簾後面有兔耳朵在晃？點點看！' },
+      { bottom: '15%', right: '26%', left: 'auto', text: '咦！家具後面好像藏了一隻兔兔！' }
+    ];
+
+    function renderRoomAvatarBar() {
+      const bar = document.getElementById('room-avatar-bar');
+      if (!bar) return;
+      const present = getBunniesInRoom(rt.curRoom);
+      bar.innerHTML = ['cibo', 'lulu', 'bobo'].map(id => {
+        const b = BUNNIES[id];
+        const hiddenNow = isHiding(id);
+        const inRoom = !hiddenNow && present.includes(id);
+        const badgeChar = hiddenNow ? '?' : (inRoom ? '✓' : '+');
+        const badgeBg = hiddenNow ? 'var(--dusty-blue)' : (inRoom ? 'var(--moss-scarf)' : 'var(--warm-oak)');
+        return `<button class="sib-avatar-toggle ${inRoom ? 'in-room' : 'outside'}" data-toggle-sib="${id}" style="border-color:${inRoom ? b.color : 'var(--warm-oak)'};" aria-label="${inRoom ? `請 ${b.name} 暫時去別房` : `叫 ${b.name} 進來房間`}">
+          <img src="${inRoom ? b.happyImg : b.img}" alt="${b.name}" />
+          <span class="sib-avatar-dot" style="background:${badgeBg};">${badgeChar}</span>
+        </button>`;
+      }).join('');
+
+      bar.querySelectorAll('[data-toggle-sib]').forEach(btn => {
+        btn.onclick = () => toggleBunnyInCurrentRoom(btn.dataset.toggleSib);
+      });
+    }
+
+    function toggleBunnyInCurrentRoom(id) {
+      if (!BUNNIES[id]) return;
+      if (isHiding(id)) {
+        audio.playSfx('tap');
+        speakBunny(pickNonHidingBunny(rt.selectedBunny) || 'lulu', `${BUNNIES[id].name}現在正在玩躲貓貓藏起來了，先到處找找牠吧！`, null);
+        return;
+      }
+      const present = getBunniesInRoom(rt.curRoom);
+      const inRoom = present.includes(id);
+      if (inRoom) {
+        if (present.length <= 1) {
+          audio.playSfx('tap');
+          triggerBunnyHappy(id, 1200);
+          speakBunny(id, `${BUNNIES[id].name}想留在這裡陪你玩喔！點暗掉的頭像可以把兄妹叫進來！`, null);
+          return;
+        }
+        const fallbackRoom = BUNNIES[id].homeRoom !== rt.curRoom
+          ? BUNNIES[id].homeRoom
+          : (rt.curRoom !== 'living' ? 'living' : 'kitchen');
+        save.bunnies[id].room = fallbackRoom;
+        if (rt.selectedBunny === id) {
+          const remain = getBunniesInRoom(rt.curRoom);
+          if (remain.length) rt.selectedBunny = remain[0];
+        }
+        persistSave();
+        audio.playSfx('door_open');
+        speakBunny(rt.selectedBunny, `${BUNNIES[id].name}先去${ROOMS[fallbackRoom].name}逛一下，想牠隨時再點頭像叫回來！`, null);
+        renderRoomView();
+      } else {
+        save.bunnies[id].room = rt.curRoom;
+        rt.selectedBunny = id;
+        persistSave();
+        audio.playSfx('door_open');
+        triggerBunnyHappy(id, 1800);
+        const nowPresent = getBunniesInRoom(rt.curRoom);
+        if (nowPresent.length === 3) {
+          audio.playSfx('chime');
+          spawnBurst(0.5, 0.45, BUNNIES[id].color, 14);
+          speakBunny(id, `耶！三兄妹都在${ROOMS[rt.curRoom].name}合體啦！點下方亮起的按鈕一起玩合體小遊戲吧！`, `${id}_welcome`);
+        } else {
+          spawnBurst(0.5, 0.5, BUNNIES[id].color, 10);
+          speakBunny(id, `${BUNNIES[id].name}跑來陪你玩囉！`, `${id}_welcome`);
+        }
+        renderRoomView();
+      }
     }
 
     function renderRoomView() {
@@ -2636,13 +3443,24 @@
       lampBtn.classList.toggle('hidden', !isBed);
       document.getElementById('stage-lamp-lbl').textContent = rt.lampOff ? '開燈起床' : '關燈睡覺';
 
-      // Hide & Seek peek-a-boo spot if hider is in this room
+      // Hide & Seek peek-a-boo spot if any unfound hider is in this room
       const hideBtn = document.getElementById('hide-spot-btn');
-      const hiderHere = Boolean(rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.roomId === rt.curRoom);
-      hideBtn.classList.toggle('hidden', !hiderHere);
-      if (hiderHere) {
-        document.getElementById('hide-spot-img').src = BUNNIES[rt.hideSeek.bunnyId].img;
+      const hidersHere = getHidersInRoom(rt.curRoom);
+      const hiderId = hidersHere[0] || null;
+      hideBtn.classList.toggle('hidden', !hiderId);
+      if (hiderId) {
+        const hInfo = rt.hideSeek.hiders[hiderId];
+        const spot = HIDE_SPOTS[(hInfo.spotIdx || 0) % HIDE_SPOTS.length];
+        hideBtn.style.bottom = spot.bottom;
+        hideBtn.style.left = spot.left;
+        hideBtn.style.right = spot.right;
+        hideBtn.dataset.hiderId = hiderId;
+        document.getElementById('hide-spot-img').src = BUNNIES[hiderId].img;
+        const lblSpan = hideBtn.querySelector('span');
+        if (lblSpan) lblSpan.textContent = spot.text;
       }
+
+      renderRoomAvatarBar();
 
       // Render bunnies standing in this room at EXACT 1.23 : 1.00 : 1.00 ratio + live body morphs + individual blankets!
       const present = getBunniesInRoom(rt.curRoom);
@@ -2733,6 +3551,8 @@
     function renderRoomPanel() {
       const rm = ROOMS[rt.curRoom];
       const panel = document.getElementById('room-panel');
+      const trioReady = getBunniesInRoom(rt.curRoom).length === 3;
+      const trioCls = trioReady ? ' trio-ready' : '';
 
       if (rm.type === 'kitchen') {
         const pickedNames = rt.kitchenPicked.map(id => INGREDIENTS.find(x => x.id === id)?.name).join(' ＋ ');
@@ -2740,6 +3560,7 @@
           <div class="subtab-row">
             <button id="ktab-food" class="subtab-btn${rt.kitchenTab === 'food' ? ' active' : ''}">做點心</button>
             <button id="ktab-drink" class="subtab-btn${rt.kitchenTab === 'drink' ? ' active' : ''}">喝水水</button>
+            <button id="act-mg-order" class="linen-btn trio-game-btn${trioCls}">點餐記憶</button>
           </div>`;
         if (rt.kitchenTab === 'drink') {
           panel.innerHTML = `
@@ -2781,6 +3602,7 @@
         }
         document.getElementById('ktab-food').onclick = () => { rt.kitchenTab = 'food'; audio.playSfx('tap'); renderRoomPanel(); };
         document.getElementById('ktab-drink').onclick = () => { rt.kitchenTab = 'drink'; audio.playSfx('tap'); renderRoomPanel(); };
+        document.getElementById('act-mg-order').onclick = () => openMiniGame('order');
       } else if (rm.type === 'bath') {
         const labels = ['步驟一：搓泡泡', '步驟二：溫水沖掉', '步驟三：毛巾擦乾'];
         panel.innerHTML = `
@@ -2791,53 +3613,61 @@
             </button>
             <button id="bath-rinse-btn" class="linen-btn blue" ${rt.bathStep !== 1 ? 'disabled' : ''}>溫水沖乾淨</button>
             <button id="bath-dry-btn" class="linen-btn moss" ${rt.bathStep !== 2 ? 'disabled' : ''}>暖風吹乾</button>
+            <button id="act-mg-bubble" class="linen-btn trio-game-btn${trioCls}">三色泡泡派對</button>
           </div>
           <div style="font-size:13px;color:var(--dusty-blue);white-space:nowrap;">${labels[rt.bathStep]}（${rt.bathProgress}%）</div>
         `;
         document.getElementById('bath-soap-btn').onclick = () => advanceBathAction(0);
         document.getElementById('bath-rinse-btn').onclick = () => advanceBathAction(1);
         document.getElementById('bath-dry-btn').onclick = () => advanceBathAction(2);
+        document.getElementById('act-mg-bubble').onclick = () => openMiniGame('bubble');
       } else if (rm.type === 'living') {
         panel.innerHTML = `
-          <div class="panel-group">
+          <div class="panel-group living-grid">
             <button id="act-story-btn" class="prop-action-btn">
               <img src="assets/bunny_house/prop_storybook.webp" alt="念繪本" />
-              <span>念繪本故事</span>
+              <span>念繪本</span>
             </button>
             <button id="act-tea-btn" class="prop-action-btn">
               <img src="assets/bunny_house/prop_strawberry_basket.webp" alt="下午茶" />
-              <span>開下午茶會</span>
+              <span>下午茶</span>
             </button>
             <button id="act-blocks-btn" class="prop-action-btn">
               <img src="assets/bunny_house/prop_blocks.webp" alt="疊積木" />
-              <span>疊木頭積木（${rt.blockHeight}/8層）</span>
+              <span>積木 ${rt.blockHeight}/8</span>
             </button>
+            <button id="act-mg-catch" class="linen-btn trio-game-btn${trioCls}">接點心合作</button>
+            <button id="act-mg-stack" class="linen-btn trio-game-btn${trioCls}">兔兔疊羅漢</button>
+            <button id="act-photo-btn" class="linen-btn primary">拍全家福</button>
           </div>
-          <button id="act-photo-btn" class="linen-btn primary">拍全家福</button>
         `;
         document.getElementById('act-story-btn').onclick = () => playLivingStory();
         document.getElementById('act-tea-btn').onclick = () => playLivingTeaParty();
         document.getElementById('act-blocks-btn').onclick = () => playBlockStack();
+        document.getElementById('act-mg-catch').onclick = () => openMiniGame('catch');
+        document.getElementById('act-mg-stack').onclick = () => openMiniGame('stack');
         document.getElementById('act-photo-btn').onclick = () => openFamilyPhotoModal();
       } else {
-        // Bedrooms (Lamp + Blanket + Story + Wardrobe)
+        // Bedrooms (Lamp + Blanket + Story + Sleep Check Mini-Game + Wardrobe)
         panel.innerHTML = `
           <div class="panel-group">
             <button id="bed-lamp-panel-btn" class="prop-action-btn${rt.lampOff ? ' picked' : ''}">
               <img src="assets/bunny_house/prop_night_lamp.webp" alt="夜燈" />
               <span>${rt.lampOff ? '開燈起床' : '關燈哄睡'}</span>
             </button>
-            <button id="bed-blanket-btn" class="linen-btn blue">${rt.blanketOn ? '掀開小被被' : '蓋上小被被'}</button>
+            <button id="bed-blanket-btn" class="linen-btn blue">${rt.blanketOn ? '掀小被被' : '蓋小被被'}</button>
             <button id="bed-story-btn" class="prop-action-btn">
               <img src="assets/bunny_house/prop_storybook.webp" alt="床邊故事" />
-              <span>說床邊故事</span>
+              <span>床邊故事</span>
             </button>
+            <button id="act-mg-sleep" class="linen-btn trio-game-btn${trioCls}">查房快裝睡</button>
           </div>
           <button id="bed-dress-btn" class="linen-btn primary">換裝與被被</button>
         `;
         document.getElementById('bed-lamp-panel-btn').onclick = () => toggleBedroomLamp();
         document.getElementById('bed-blanket-btn').onclick = () => toggleBedroomBlanket();
         document.getElementById('bed-story-btn').onclick = () => playLivingStory();
+        document.getElementById('act-mg-sleep').onclick = () => openMiniGame('sleep');
         document.getElementById('bed-dress-btn').onclick = () => openWardrobeModal();
       }
     }
@@ -3239,36 +4069,1203 @@
     }
 
     // ============================================================================
-    // HIDE & SEEK (全屋躲貓貓)
+    // HIDE & SEEK (升級版：三兄妹一起躲貓貓 — 3 隻同時躲在不同房間！)
     // ============================================================================
     function startHideAndSeek() {
-      const hiders = ['bobo', 'lulu', 'cibo'];
-      const bunnyId = Math.random() < 0.55 ? 'bobo' : hiders[Math.floor(Math.random() * hiders.length)];
-      const roomIds = Object.keys(ROOMS);
-      const roomId = roomIds[Math.floor(Math.random() * roomIds.length)];
-      rt.hideSeek = { bunnyId, roomId, found: false };
-      save.bunnies[bunnyId].room = roomId;
+      const roomPool = Object.keys(ROOMS);
+      for (let i = roomPool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [roomPool[i], roomPool[j]] = [roomPool[j], roomPool[i]];
+      }
+      const hiders = {};
+      ['cibo', 'lulu', 'bobo'].forEach((id, idx) => {
+        hiders[id] = { roomId: roomPool[idx], spotIdx: idx, found: false };
+        save.bunnies[id].room = roomPool[idx];
+      });
+      rt.hideSeek = { hiders };
+      persistSave();
       audio.playSfx('chime');
       switchView('house');
-      if (save.voiceEnabled && availableVoices.has(`${bunnyId}_hide`)) {
+      if (save.voiceEnabled && availableVoices.has('bobo_hide')) {
         audio.stopVoices(0.1);
-        audio.playVoice(`${bunnyId}_hide`);
+        audio.playVoice('bobo_hide');
       }
     }
 
     function onFoundHider() {
-      if (!rt.hideSeek || rt.hideSeek.found) return;
-      const id = rt.hideSeek.bunnyId;
-      rt.hideSeek.found = true;
-      save.bunnies[id].room = rt.hideSeek.roomId;
-      save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 24);
-      awardHearts(15, id);
+      if (!hasActiveHideSeek()) return;
+      const hidersHere = getHidersInRoom(rt.curRoom);
+      const id = hidersHere[0];
+      if (!id) return;
+      rt.hideSeek.hiders[id].found = true;
+      save.bunnies[id].room = rt.curRoom;
+      save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 20);
+      awardHearts(12, id);
+
+      const remaining = ['cibo', 'lulu', 'bobo'].filter(bid => !rt.hideSeek.hiders[bid].found);
+      if (remaining.length === 0) {
+        // All 3 found! Trio reunion in current room!
+        for (const bid of ['cibo', 'lulu', 'bobo']) {
+          save.bunnies[bid].room = rt.curRoom;
+          save.bunnies[bid].mood = Math.min(100, save.bunnies[bid].mood + 15);
+        }
+        awardHearts(20, id);
+        markDailyStamp('play');
+        persistSave();
+        audio.playSfx('chime');
+        triggerBunnyHappy(['cibo', 'lulu', 'bobo'], 2800);
+        spawnBurst(0.5, 0.5, BUNNIES[id].color, 22);
+        speakBunny(id, '哇！三兄妹全部被你找出來大合體啦！額外送你 20 顆大愛心！', `${id}_found`);
+        rt.hideSeek = null;
+      } else {
+        persistSave();
+        audio.playSfx('chime');
+        triggerBunnyHappy(id, 2400);
+        spawnBurst(0.65, 0.55, BUNNIES[id].color, 16);
+        speakBunny(id, `${BUNNIES[id].foundLine} 還有 ${remaining.length} 隻躲在別的房間喔！`, `${id}_found`);
+      }
+      renderRoomView();
+    }
+
+    // ============================================================================
+    // TRIO MINI-GAMES ENGINE (5 Joyful Zero-Stress Mini-Games!)
+    //   1. sleep  — 臥室：《查房啦！快裝睡》
+    //   2. order  — 廚房：《三兄妹點餐記憶大考驗》
+    //   3. catch  — 客廳：《接點心大合作》（支援 iPad 雙人左右分工）
+    //   4. bubble — 浴室：《三色泡泡派對》
+    //   5. stack  — 客廳：《兔兔疊羅漢》（撐住 3 秒自動拍搞怪合照）
+    // ============================================================================
+    function closeMiniGame(playBackSfx = true) {
+      if (rt.activeMiniGame && typeof rt.activeMiniGame.cleanup === 'function') {
+        try { rt.activeMiniGame.cleanup(); } catch (_) {}
+      }
+      rt.activeMiniGame = null;
+      document.getElementById('minigame-overlay').classList.add('hidden');
+      document.getElementById('mg-stage').innerHTML = '';
+      document.getElementById('mg-stage').className = 'mg-stage';
+      document.getElementById('mg-controls').innerHTML = '';
+      audio.switchBgm(rt.lampOff ? 'night' : 'day');
+      if (playBackSfx) audio.playSfx('tap');
+      if (rt.view === 'room') renderRoomView();
+      else if (rt.view === 'house') renderHouseOverview();
+    }
+
+    function fitMiniGameRoomBg(roomId) {
+      const stage = document.getElementById('mg-stage');
+      const bg = stage ? stage.querySelector('.mg-stage-bg') : null;
+      const rm = ROOMS[roomId] || ROOMS[rt.curRoom] || ROOMS.living;
+      if (!stage || !bg || !rm) return;
+      const stageW = stage.clientWidth;
+      const stageH = stage.clientHeight;
+      if (stageW <= 0 || stageH <= 0) return;
+      const sp = save.theme === 'sunny' ? rm.sunnySpot : rm.spot;
+      const imgW = Math.max(stageW / (sp.w / 100), (stageH / (sp.h / 100)) * (16 / 9));
+      const imgH = imgW * (9 / 16);
+      const x = stageW / 2 - ((sp.l + sp.w / 2) / 100) * imgW;
+      const y = stageH - ((sp.t + sp.h) / 100) * imgH;
+      bg.style.backgroundSize = `${imgW}px ${imgH}px`;
+      bg.style.backgroundPosition = `${x}px ${y}px`;
+    }
+
+    function openMiniGame(type) {
+      if (rt.activeMiniGame) closeMiniGame(false);
+      // Automatically gather all 3 non-hiding siblings into the current room so everyone joins!
+      for (const id of ['cibo', 'lulu', 'bobo']) {
+        if (!isHiding(id)) save.bunnies[id].room = rt.curRoom;
+      }
+      persistSave();
+      if (rt.view === 'room') renderRoomView();
+
+      audio.playSfx('chime');
+      const overlay = document.getElementById('minigame-overlay');
+      overlay.classList.remove('hidden');
+      const restartBtn = document.getElementById('mg-restart-btn');
+      restartBtn.onclick = () => openMiniGame(type);
+
+      const bgRoomMap = { sleep: ROOMS[rt.curRoom]?.type === 'bedroom' ? rt.curRoom : 'cibo_room', order: 'kitchen', catch: 'living', bubble: 'bath', stack: 'living' };
+      if (type === 'sleep') startSleepCheckMiniGame();
+      else if (type === 'order') startOrderMemoryMiniGame('easy');
+      else if (type === 'catch') startSnackCatchMiniGame();
+      else if (type === 'bubble') startBubblePartyMiniGame();
+      else if (type === 'stack') startBunnyStackMiniGame();
+      requestAnimationFrame(() => fitMiniGameRoomBg(bgRoomMap[type] || rt.curRoom));
+    }
+
+    function renderMiniGameResult(stageEl, { title, subtitle, hearts = 15, extraBtn = null, onReplay }) {
+      awardHearts(hearts, 'cibo');
       persistSave();
       audio.playSfx('chime');
-      triggerBunnyHappy(id, 2600);
-      spawnBurst(0.68, 0.58, BUNNIES[id].color, 16);
-      speakBunny(id, BUNNIES[id].foundLine, `${id}_found`);
-      renderRoomView();
+      const card = document.createElement('div');
+      card.className = 'mg-result-card';
+      card.innerHTML = `
+        <h3 style="font-size:24px;color:var(--cocoa-ink);">${title}</h3>
+        <p style="font-size:15px;color:var(--dusty-blue);max-width:440px;line-height:1.5;">${subtitle}</p>
+        <div class="mg-result-bunnies">
+          <img class="cibo-tall" src="${BUNNIES.cibo.happyImg}" alt="Cibo" />
+          <img src="${BUNNIES.lulu.happyImg}" alt="LuLu" />
+          <img src="${BUNNIES.bobo.happyImg}" alt="Bobo" />
+        </div>
+        <div class="mg-badge" style="font-size:16px;color:var(--rose-ribbon);">獲得愛心 +${hearts}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          ${extraBtn ? `<button id="mg-res-extra" class="linen-btn blue">${extraBtn.label}</button>` : ''}
+          <button id="mg-res-replay" class="linen-btn primary">再玩一次</button>
+          <button id="mg-res-back" class="linen-btn">回到房間</button>
+        </div>
+      `;
+      stageEl.appendChild(card);
+      card.querySelector('#mg-res-replay').onclick = () => { audio.playSfx('tap'); onReplay(); };
+      card.querySelector('#mg-res-back').onclick = () => closeMiniGame(true);
+      if (extraBtn) {
+        card.querySelector('#mg-res-extra').onclick = () => { audio.playSfx('sparkle'); extraBtn.onClick(); };
+      }
+    }
+
+    // ---------- 1. 臥室：《查房啦！快裝睡》----------
+    function startSleepCheckMiniGame() {
+      document.getElementById('mg-title').textContent = '查房啦！快裝睡';
+      const badge = document.getElementById('mg-badge');
+      const stage = document.getElementById('mg-stage');
+      const controls = document.getElementById('mg-controls');
+      const bgUrl = THEME_BG[save.theme === 'sunny' ? 'sunny' : 'storybook'];
+
+      const TOTAL_ROUNDS = 5;
+      let round = 0;
+      let perfectCount = 0;
+      let phase = 'play'; // 'play' | 'warn' | 'check' | 'reveal' | 'done'
+      let isHolding = false;
+      let caughtThisRound = false;
+      let checkStartedAt = 0;
+      let timers = [];
+      const addTimer = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+      const clearAllTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+      stage.innerHTML = `
+        <div class="mg-stage-bg" style="background-image:url('${bgUrl}');"></div>
+        <div class="sleep-lamp-indicator"><span id="slp-lamp-dot" class="lamp-dot"></span><span id="slp-lamp-txt">安全玩樂中</span></div>
+        <div id="slp-status" class="mg-status-bar" style="margin-top:12px;">音樂響起！三兄妹在床上開心跳跳，聽到腳步聲快按住「秒鑽被窩」！</div>
+        <div id="slp-bed-row" class="sleep-bed-row"></div>
+      `;
+      controls.innerHTML = `
+        <button id="slp-hold-btn" class="linen-btn sleep-hold-btn">按住：秒鑽被窩裝睡</button>
+      `;
+
+      const holdBtn = document.getElementById('slp-hold-btn');
+      const statusEl = document.getElementById('slp-status');
+      const lampDot = document.getElementById('slp-lamp-dot');
+      const lampTxt = document.getElementById('slp-lamp-txt');
+      const bedRow = document.getElementById('slp-bed-row');
+
+      function renderBunnies(caughtBunnyId = null) {
+        bedRow.innerHTML = ['cibo', 'lulu', 'bobo'].map(id => {
+          const b = BUNNIES[id];
+          const bl = BLANKETS.find(x => x.id === (save.bunnies[id].blanket || 'cloud')) || BLANKETS[0];
+          const sleeping = isHolding && caughtBunnyId !== id;
+          const peeking = caughtBunnyId === id;
+          const jumping = phase === 'play' && !isHolding;
+          const imgSrc = sleeping ? b.sleepImg : (peeking || jumping ? b.happyImg : b.img);
+          return `<div class="sleep-bunny-slot ${id}${jumping ? ' jumping' : ''}${peeking ? ' peeking' : ''}">
+            ${sleeping ? `<span class="sleep-zzz">Zzz</span>` : ''}
+            ${peeking ? `<span class="thought-chip urgent" style="margin-bottom:4px;">嘿嘿被抓包！</span>` : ''}
+            <img src="${imgSrc}" alt="${b.name}" />
+            ${sleeping ? `<div class="bunny-blanket ${bl.cls}" style="width:86%;height:42%;"></div>` : ''}
+          </div>`;
+        }).join('');
+      }
+
+      function setHolding(next) {
+        if (phase === 'done') return;
+        if (isHolding === next) return;
+        isHolding = next;
+        holdBtn.classList.toggle('holding', isHolding);
+        holdBtn.textContent = isHolding ? '裝睡中 Zzz（繼續按住！）' : '按住：秒鑽被窩裝睡';
+        audio.playSfx(isHolding ? 'page_flip' : 'tap');
+        if (phase === 'check' && !isHolding) {
+          // Released blanket during parent inspection -> Bobo peeks out!
+          triggerCaught();
+          return;
+        }
+        renderBunnies();
+      }
+
+      function triggerCaught() {
+        if (caughtThisRound || phase !== 'check') return;
+        caughtThisRound = true;
+        phase = 'reveal';
+        clearAllTimers();
+        stage.classList.remove('dark-check');
+        audio.playSfx('chime');
+        const naughty = Math.random() < 0.7 ? 'bobo' : 'lulu';
+        statusEl.className = 'mg-status-bar danger';
+        statusEl.textContent = `哈哈！太晚鑽被窩了，${BUNNIES[naughty].name} 露出一隻長耳朵偷笑被抓包啦！沒關係下一回合再來！`;
+        lampDot.className = 'lamp-dot red';
+        lampTxt.textContent = '被抓包偷笑中';
+        renderBunnies(naughty);
+        if (save.voiceEnabled && availableVoices.has(`${naughty}_pet`)) {
+          audio.stopVoices(0.1);
+          audio.playVoice(`${naughty}_pet`);
+        }
+        addTimer(nextRound, 2100);
+      }
+
+      function nextRound() {
+        if (round >= TOTAL_ROUNDS) {
+          phase = 'done';
+          isHolding = false;
+          stage.classList.remove('dark-check');
+          audio.switchBgm('day');
+          markDailyStamp('sleep');
+          for (const id of ['cibo', 'lulu', 'bobo']) {
+            save.bunnies[id].energy = Math.min(100, save.bunnies[id].energy + 20);
+            save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 18);
+          }
+          renderMiniGameResult(stage, {
+            title: '睡衣派對大成功！',
+            subtitle: `5 回合查房裡完美裝睡了 ${perfectCount} 次！三兄妹笑得好開心，元氣滿滿！`,
+            hearts: 12 + perfectCount * 3,
+            onReplay: () => openMiniGame('sleep')
+          });
+          return;
+        }
+        round++;
+        caughtThisRound = false;
+        phase = 'play';
+        badge.textContent = `第 ${round} / ${TOTAL_ROUNDS} 回合`;
+        stage.classList.remove('dark-check');
+        audio.switchBgm('day');
+        lampDot.className = 'lamp-dot';
+        lampTxt.textContent = '安全玩樂中';
+        statusEl.className = 'mg-status-bar';
+        statusEl.textContent = '放開按鈕讓三兄妹在床上開心跳跳，聽到腳步聲再快鑽被窩！';
+        renderBunnies();
+
+        const playDur = 2100 + Math.random() * 1600;
+        addTimer(() => {
+          phase = 'warn';
+          audio.playSfx('lamp_click');
+          lampDot.className = 'lamp-dot warn';
+          lampTxt.textContent = '有腳步聲！';
+          statusEl.className = 'mg-status-bar warn';
+          statusEl.textContent = '叩叩叩！爸媽靠近房門了！快按住「秒鑽被窩裝睡」！';
+          renderBunnies();
+
+          addTimer(() => {
+            phase = 'check';
+            checkStartedAt = performance.now();
+            stage.classList.add('dark-check');
+            audio.switchBgm('night');
+            audio.playSfx('door_open');
+            lampDot.className = 'lamp-dot red';
+            lampTxt.textContent = '爸媽查房中！';
+            statusEl.className = 'mg-status-bar danger';
+            statusEl.textContent = '爸媽探頭進來了！按住被被別動，假裝睡著 Zzz！';
+            renderBunnies();
+
+            // Grace window 700ms for young kids to press & hold
+            addTimer(() => {
+              if (phase === 'check' && !isHolding) {
+                triggerCaught();
+              }
+            }, 720);
+
+            addTimer(() => {
+              if (phase !== 'check') return;
+              if (!isHolding) { triggerCaught(); return; }
+              phase = 'reveal';
+              perfectCount++;
+              stage.classList.remove('dark-check');
+              audio.playSfx('sparkle');
+              lampDot.className = 'lamp-dot';
+              lampTxt.textContent = '安全過關！';
+              statusEl.className = 'mg-status-bar ok';
+              statusEl.textContent = '太棒了！三兄妹完美裝睡騙過爸媽，繼續開睡衣派對！';
+              if (save.voiceEnabled && availableVoices.has('cibo_sleep')) {
+                audio.stopVoices(0.1);
+                audio.playVoice('cibo_sleep');
+              }
+              renderBunnies();
+              addTimer(nextRound, 1500);
+            }, 2200);
+          }, 1250);
+        }, playDur);
+      }
+
+      const onDown = (e) => { e.preventDefault(); setHolding(true); };
+      const onUp = () => { setHolding(false); };
+      holdBtn.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+
+      rt.activeMiniGame = {
+        type: 'sleep',
+        cleanup: () => {
+          clearAllTimers();
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+        }
+      };
+      nextRound();
+    }
+
+    // ---------- 2. 廚房：《三兄妹點餐記憶大考驗》----------
+    function startOrderMemoryMiniGame(diffMode = 'easy') {
+      document.getElementById('mg-title').textContent = '三兄妹點餐記憶';
+      const badge = document.getElementById('mg-badge');
+      const stage = document.getElementById('mg-stage');
+      const controls = document.getElementById('mg-controls');
+      const bgUrl = THEME_BG[save.theme === 'sunny' ? 'sunny' : 'storybook'];
+
+      const MENU = [
+        { id: 'strawberry',   name: '甜草莓',   iconKey: 'strawberry',   sfx: 'crunch' },
+        { id: 'pancake',      name: '蜂蜜鬆餅', iconKey: 'pancake',      sfx: 'crunch' },
+        { id: 'milk',         name: '暖暖牛奶', iconKey: 'milk',         sfx: 'sip' },
+        { id: 'carrot',       name: '脆胡蘿蔔', iconKey: 'carrot',       sfx: 'crunch' },
+        { id: 'water',        name: '溫開水',   iconKey: 'water',        sfx: 'sip' },
+        { id: 'carrot_juice', name: '胡蘿蔔汁', iconKey: 'carrot_juice', sfx: 'sip' }
+      ];
+
+      const TOTAL_ROUNDS = 3;
+      let round = 0;
+      let mode = diffMode; // 'easy' (bubbles always visible) | 'memory' (hide after 3.2s)
+      let orders = {};     // { cibo: menuItem, lulu: menuItem, bobo: menuItem }
+      let served = {};     // { cibo: bool, lulu: bool, bobo: bool }
+      let bubblesHidden = false;
+      let targetBunny = 'cibo';
+      let timers = [];
+      const addTimer = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+      const clearAllTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+      stage.innerHTML = `
+        <div class="mg-stage-bg" style="background-image:url('${bgUrl}');"></div>
+        <div style="position:relative;z-index:6;display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center;">
+          <button id="ord-mode-easy" class="linen-btn${mode === 'easy' ? ' active-chip' : ''}">妹妹輕鬆版</button>
+          <button id="ord-mode-mem" class="linen-btn${mode === 'memory' ? ' active-chip' : ''}">記憶挑戰版</button>
+          <button id="ord-peek-btn" class="linen-btn blue hidden">偷看一下</button>
+        </div>
+        <div id="ord-status" class="mg-status-bar" style="margin-top:6px;">三兄妹排排坐好囉！點下面的餐點送給紅框框的兔兔！</div>
+        <div id="ord-cast-row" class="order-cast-row"></div>
+      `;
+
+      controls.innerHTML = `
+        <div class="order-food-tray">
+          ${MENU.map(m => `
+            <button class="prop-action-btn" data-ord-food="${m.id}" style="width:100%;justify-content:center;">
+              <img src="${getFoodImg(m.iconKey)}" alt="${m.name}" />
+              <span>${m.name}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      const statusEl = document.getElementById('ord-status');
+      const castRow = document.getElementById('ord-cast-row');
+      const peekBtn = document.getElementById('ord-peek-btn');
+
+      document.getElementById('mg-restart-btn').onclick = () => {
+        audio.playSfx('tap');
+        clearAllTimers();
+        startOrderMemoryMiniGame(mode);
+      };
+      document.getElementById('ord-mode-easy').onclick = () => {
+        audio.playSfx('tap');
+        clearAllTimers();
+        startOrderMemoryMiniGame('easy');
+        requestAnimationFrame(() => fitMiniGameRoomBg('kitchen'));
+      };
+      document.getElementById('ord-mode-mem').onclick = () => {
+        audio.playSfx('tap');
+        clearAllTimers();
+        startOrderMemoryMiniGame('memory');
+        requestAnimationFrame(() => fitMiniGameRoomBg('kitchen'));
+      };
+      peekBtn.onclick = () => {
+        if (!bubblesHidden) return;
+        audio.playSfx('page_flip');
+        bubblesHidden = false;
+        renderCast();
+        addTimer(() => {
+          bubblesHidden = true;
+          renderCast();
+        }, 1600);
+      };
+
+      function renderCast() {
+        castRow.innerHTML = ['cibo', 'lulu', 'bobo'].map(id => {
+          const b = BUNNIES[id];
+          const item = orders[id];
+          const done = Boolean(served[id]);
+          const isTgt = !done && targetBunny === id;
+          const imgSrc = done ? b.eatImg : b.img;
+          let bubbleHtml = '';
+          if (done) {
+            bubbleHtml = `<div class="order-bubble" style="border-color:var(--moss-scarf);color:var(--moss-scarf);"><span>吃飽囉！</span></div>`;
+          } else if (bubblesHidden) {
+            bubbleHtml = `<div class="order-bubble hidden-mem">?</div>`;
+          } else {
+            bubbleHtml = `<div class="order-bubble"><img src="${getFoodImg(item.iconKey)}" alt="${item.name}" /><span>${item.name}</span></div>`;
+          }
+          return `<div class="order-bunny-card ${id}${isTgt ? ' is-target' : ''}${done ? ' is-served' : ''}" data-ord-bunny="${id}" role="button" aria-label="送餐給 ${b.name}">
+            ${bubbleHtml}
+            <img class="order-bunny-img" src="${imgSrc}" alt="${b.name}" />
+            <span style="font-size:13px;color:${b.color};font-family:var(--font-num);font-weight:700;">${b.name} ${b.title}</span>
+          </div>`;
+        }).join('');
+
+        castRow.querySelectorAll('[data-ord-bunny]').forEach(el => {
+          el.onclick = () => {
+            const bid = el.dataset.ordBunny;
+            if (served[bid]) return;
+            targetBunny = bid;
+            audio.playSfx('tap');
+            statusEl.className = 'mg-status-bar';
+            statusEl.textContent = `現在要送餐點給 ${BUNNIES[bid].name} ${BUNNIES[bid].title}！點下面的點心吧！`;
+            renderCast();
+          };
+        });
+      }
+
+      function nextRound() {
+        clearAllTimers();
+        if (round >= TOTAL_ROUNDS) {
+          markDailyStamp('feed');
+          for (const id of ['cibo', 'lulu', 'bobo']) {
+            save.bunnies[id].hunger = Math.min(100, save.bunnies[id].hunger + 22);
+            save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 18);
+          }
+          renderMiniGameResult(stage, {
+            title: mode === 'memory' ? '超級記憶小主廚！' : '三兄妹吃得好開心！',
+            subtitle: '全部餐點都送對囉，Cibo、LuLu 和 Bobo 都吃得飽飽又幸福！',
+            hearts: mode === 'memory' ? 24 : 18,
+            onReplay: () => startOrderMemoryMiniGame(mode)
+          });
+          return;
+        }
+        round++;
+        badge.textContent = `第 ${round} / ${TOTAL_ROUNDS} 輪`;
+        // Pick 3 distinct menu items so every sibling wants something different
+        const pool = [...MENU].sort(() => Math.random() - 0.5);
+        orders = { cibo: pool[0], lulu: pool[1], bobo: pool[2] };
+        served = { cibo: false, lulu: false, bobo: false };
+        targetBunny = 'cibo';
+        bubblesHidden = false;
+        peekBtn.classList.add('hidden');
+        statusEl.className = 'mg-status-bar';
+        statusEl.textContent = mode === 'memory'
+          ? '快記住三兄妹要吃什麼！3 秒後點餐泡泡會收起來喔！'
+          : '看兔兔頭上的點餐泡泡，點下面的點心送給紅框框的兔兔！';
+        renderCast();
+
+        if (mode === 'memory') {
+          addTimer(() => {
+            bubblesHidden = true;
+            peekBtn.classList.remove('hidden');
+            statusEl.className = 'mg-status-bar warn';
+            statusEl.textContent = '泡泡蓋起來囉！憑記憶把正確的點心送給三兄妹吧！';
+            renderCast();
+          }, 3200);
+        }
+      }
+
+      controls.querySelectorAll('[data-ord-food]').forEach(btn => {
+        btn.onclick = () => {
+          const foodId = btn.dataset.ordFood;
+          if (!targetBunny || served[targetBunny]) {
+            const firstUnserved = ['cibo', 'lulu', 'bobo'].find(id => !served[id]);
+            if (!firstUnserved) return;
+            targetBunny = firstUnserved;
+          }
+          const want = orders[targetBunny];
+          if (want && want.id === foodId) {
+            served[targetBunny] = true;
+            audio.playSfx(want.sfx);
+            audio.playSfx('sparkle');
+            statusEl.className = 'mg-status-bar ok';
+            statusEl.textContent = `答對了！${BUNNIES[targetBunny].name} 開心地吃著${want.name}！`;
+            if (save.voiceEnabled && availableVoices.has(`${targetBunny}_snack`)) {
+              audio.stopVoices(0.1);
+              audio.playVoice(`${targetBunny}_snack`);
+            }
+            const nextTgt = ['cibo', 'lulu', 'bobo'].find(id => !served[id]);
+            if (nextTgt) {
+              targetBunny = nextTgt;
+              renderCast();
+            } else {
+              renderCast();
+              addTimer(nextRound, 1100);
+            }
+          } else {
+            audio.playSfx('tap');
+            statusEl.className = 'mg-status-bar warn';
+            statusEl.textContent = `咦？${BUNNIES[targetBunny].name} 好像不是點這個喔，再試試看別的點心！`;
+          }
+        };
+      });
+
+      rt.activeMiniGame = { type: 'order', cleanup: clearAllTimers };
+      nextRound();
+    }
+
+    // ---------- 3. 客廳：《接點心大合作》（支援 iPad 雙人多指左右分工＋單人）----------
+    function startSnackCatchMiniGame() {
+      document.getElementById('mg-title').textContent = '接點心大合作';
+      const badge = document.getElementById('mg-badge');
+      const stage = document.getElementById('mg-stage');
+      const controls = document.getElementById('mg-controls');
+      const bgUrl = THEME_BG[save.theme === 'sunny' ? 'sunny' : 'storybook'];
+
+      const GOAL = 15;
+      badge.textContent = `0 / ${GOAL}`;
+      stage.innerHTML = `
+        <div class="mg-stage-bg" style="background-image:url('${bgUrl}');"></div>
+        <div class="catch-hud-row">
+          <div class="catch-pill" style="border-color:var(--dusty-blue);"><span>左邊滑動：LuLu</span><span id="catch-lulu-cnt" class="num-bold" style="color:var(--dusty-blue);">0</span></div>
+          <div class="catch-pill" style="border-color:var(--moss-scarf);"><span>右邊滑動：Bobo</span><span id="catch-bobo-cnt" class="num-bold" style="color:var(--moss-scarf);">0</span></div>
+        </div>
+        <canvas id="catch-canvas" class="catch-canvas"></canvas>
+      `;
+      controls.innerHTML = `
+        <div style="font-size:14px;color:var(--cocoa-ink);text-align:center;">
+          Cibo 姐姐從上面丟點心！同一台 iPad 左半邊滑動控 LuLu、右半邊滑動控 Bobo，一起接滿 ${GOAL} 個點心開派對！
+        </div>
+      `;
+
+      const canvas = document.getElementById('catch-canvas');
+      const ctx = canvas.getContext('2d');
+      let W = 600, H = 400;
+      const resize = () => {
+        const r = stage.getBoundingClientRect();
+        W = Math.max(240, r.width);
+        H = Math.max(220, r.height);
+        canvas.width = Math.round(W * 2);
+        canvas.height = Math.round(H * 2);
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      const imgs = {};
+      const imgUrls = {
+        cibo: BUNNIES.cibo.happyImg,
+        lulu: BUNNIES.lulu.img,
+        luluHappy: BUNNIES.lulu.happyImg,
+        bobo: BUNNIES.bobo.img,
+        boboHappy: BUNNIES.bobo.happyImg,
+        strawberry: getFoodImg('strawberry'),
+        pancake: getFoodImg('pancake'),
+        carrot: getFoodImg('carrot'),
+        milk: getFoodImg('milk')
+      };
+      for (const [k, u] of Object.entries(imgUrls)) {
+        const im = new Image();
+        im.src = u;
+        imgs[k] = im;
+      }
+
+      const snacksPool = ['strawberry', 'pancake', 'carrot', 'milk'];
+      const st = {
+        ciboX: 0.5,
+        ciboDir: 1,
+        luluX: 0.25,
+        boboX: 0.75,
+        luluHappyUntil: 0,
+        boboHappyUntil: 0,
+        luluScore: 0,
+        boboScore: 0,
+        totalScore: 0,
+        items: [],
+        pops: [],
+        spawnAcc: 0.5,
+        done: false
+      };
+
+      // Multi-touch pointer tracking: left half -> LuLu, right half -> Bobo!
+      const activePointers = new Map();
+      const onPointerDown = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const nx = Math.max(0.06, Math.min(0.94, (e.clientX - r.left) / r.width));
+        const who = nx < 0.5 ? 'lulu' : 'bobo';
+        activePointers.set(e.pointerId, who);
+        if (who === 'lulu') st.luluX = Math.max(0.08, Math.min(0.46, nx));
+        else st.boboX = Math.max(0.54, Math.min(0.92, nx));
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      };
+      const onPointerMove = (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        const who = activePointers.get(e.pointerId);
+        const r = canvas.getBoundingClientRect();
+        const nx = Math.max(0.06, Math.min(0.94, (e.clientX - r.left) / r.width));
+        if (who === 'lulu') st.luluX = Math.max(0.08, Math.min(0.47, nx));
+        else st.boboX = Math.max(0.53, Math.min(0.92, nx));
+      };
+      const onPointerUp = (e) => { activePointers.delete(e.pointerId); };
+
+      canvas.addEventListener('pointerdown', onPointerDown);
+      canvas.addEventListener('pointermove', onPointerMove);
+      canvas.addEventListener('pointerup', onPointerUp);
+      canvas.addEventListener('pointercancel', onPointerUp);
+
+      let rafId = 0;
+      let lastT = performance.now();
+
+      function drawCatcher(nx, yBase, img, basketColor, label) {
+        const cx = nx * W;
+        const bh = Math.min(108, H * 0.25);
+        const bw = bh;
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.drawImage(img, cx - bw / 2, yBase - bh, bw, bh);
+        }
+        // Woven pastel snack basket in front of paws
+        const bskW = Math.max(66, Math.min(92, W * 0.13));
+        const bskH = 26;
+        ctx.fillStyle = basketColor;
+        ctx.beginPath();
+        ctx.roundRect(cx - bskW / 2, yBase - 34, bskW, bskH, [6, 6, 14, 14]);
+        ctx.fill();
+        ctx.strokeStyle = '#4A382C';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#FFF9EE';
+        ctx.font = '700 12px Quicksand, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, cx, yBase - 17);
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        // Move Cibo across top dropping snacks
+        st.ciboX += st.ciboDir * dt * 0.26;
+        if (st.ciboX > 0.84) { st.ciboX = 0.84; st.ciboDir = -1; }
+        if (st.ciboX < 0.16) { st.ciboX = 0.16; st.ciboDir = 1; }
+
+        st.spawnAcc -= dt;
+        if (st.spawnAcc <= 0 && !st.done) {
+          st.spawnAcc = 0.92;
+          const isYarn = Math.random() < 0.16;
+          const kind = isYarn ? 'yarn' : snacksPool[Math.floor(Math.random() * snacksPool.length)];
+          st.items.push({
+            x: st.ciboX * W + (Math.random() - 0.5) * 30,
+            y: 78,
+            vy: Math.max(125, H * 0.34) + Math.random() * 45,
+            kind,
+            rot: 0,
+            vrot: (Math.random() - 0.5) * 2.5
+          });
+        }
+
+        const catchY = H - 36;
+        const catchRadius = Math.max(46, Math.min(64, W * 0.085));
+
+        for (let i = st.items.length - 1; i >= 0; i--) {
+          const it = st.items[i];
+          it.y += it.vy * dt;
+          it.rot += it.vrot * dt;
+
+          let caughtBy = null;
+          if (Math.abs(it.y - (catchY - 20)) < 32) {
+            if (Math.abs(it.x - st.luluX * W) < catchRadius) caughtBy = 'lulu';
+            else if (Math.abs(it.x - st.boboX * W) < catchRadius) caughtBy = 'bobo';
+          }
+          if (caughtBy) {
+            st.items.splice(i, 1);
+            if (it.kind === 'yarn') {
+              audio.playSfx('tap');
+              st.pops.push({ x: it.x, y: it.y, text: '毛線球彈走！', color: '#8A74B8', life: 0.85 });
+            } else {
+              audio.playSfx('sparkle');
+              st.totalScore++;
+              if (caughtBy === 'lulu') { st.luluScore++; st.luluHappyUntil = now + 700; }
+              else { st.boboScore++; st.boboHappyUntil = now + 700; }
+              document.getElementById('catch-lulu-cnt').textContent = String(st.luluScore);
+              document.getElementById('catch-bobo-cnt').textContent = String(st.boboScore);
+              badge.textContent = `${st.totalScore} / ${GOAL}`;
+              st.pops.push({ x: it.x, y: it.y, text: '+1 好棒！', color: '#CE6E82', life: 0.8 });
+
+              if (st.totalScore >= GOAL && !st.done) {
+                st.done = true;
+                markDailyStamp('play');
+                for (const id of ['cibo', 'lulu', 'bobo']) {
+                  save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 20);
+                  save.bunnies[id].hunger = Math.min(100, save.bunnies[id].hunger + 12);
+                }
+                renderMiniGameResult(stage, {
+                  title: '點心派對大豐收！',
+                  subtitle: `LuLu 接了 ${st.luluScore} 個、Bobo 接了 ${st.boboScore} 個，三兄妹合作超棒！`,
+                  hearts: 20,
+                  onReplay: () => openMiniGame('catch')
+                });
+              }
+            }
+            continue;
+          }
+          if (it.y > H + 30) st.items.splice(i, 1);
+        }
+
+        // Draw frame
+        ctx.clearRect(0, 0, W, H);
+        // Subtle center divider showing left/right co-op zones
+        ctx.save();
+        ctx.strokeStyle = 'rgba(200, 159, 118, 0.35)';
+        ctx.setLineDash([6, 8]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2, 95);
+        ctx.lineTo(W / 2, H - 10);
+        ctx.stroke();
+        ctx.restore();
+
+        // Top Cibo tossing snacks
+        const cImg = imgs.cibo;
+        if (cImg && cImg.complete && cImg.naturalWidth > 0) {
+          const ch = Math.min(82, H * 0.19);
+          ctx.drawImage(cImg, st.ciboX * W - ch / 2, 16, ch, ch);
+        }
+
+        // Falling items
+        for (const it of st.items) {
+          ctx.save();
+          ctx.translate(it.x, it.y);
+          ctx.rotate(it.rot);
+          if (it.kind === 'yarn') {
+            ctx.fillStyle = '#8A74B8';
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#F5EFE6';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(-3, -2, 10, 0.2, 2.6);
+            ctx.moveTo(-12, 5);
+            ctx.lineTo(12, -5);
+            ctx.stroke();
+          } else {
+            const im = imgs[it.kind];
+            if (im && im.complete && im.naturalWidth > 0) {
+              ctx.drawImage(im, -24, -24, 48, 48);
+            }
+          }
+          ctx.restore();
+        }
+
+        // Bottom catchers
+        drawCatcher(st.luluX, H - 6, now < st.luluHappyUntil ? imgs.luluHappy : imgs.lulu, '#6F8AA6', 'LuLu');
+        drawCatcher(st.boboX, H - 6, now < st.boboHappyUntil ? imgs.boboHappy : imgs.bobo, '#5B7F4E', 'Bobo');
+
+        // Floating feedback texts
+        for (let i = st.pops.length - 1; i >= 0; i--) {
+          const p = st.pops[i];
+          p.life -= dt;
+          p.y -= 36 * dt;
+          if (p.life <= 0) { st.pops.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.font = '700 16px Huninn, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+
+        if (!st.done) rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+      rt.activeMiniGame = {
+        type: 'catch',
+        cleanup: () => {
+          st.done = true;
+          cancelAnimationFrame(rafId);
+          window.removeEventListener('resize', resize);
+        }
+      };
+    }
+
+    // ---------- 4. 浴室：《三色泡泡派對》----------
+    function startBubblePartyMiniGame() {
+      document.getElementById('mg-title').textContent = '三色泡泡派對';
+      const badge = document.getElementById('mg-badge');
+      const stage = document.getElementById('mg-stage');
+      const controls = document.getElementById('mg-controls');
+      const bgUrl = THEME_BG[save.theme === 'sunny' ? 'sunny' : 'storybook'];
+
+      const GOAL = 18;
+      let popped = 0;
+      let done = false;
+      badge.textContent = `0 / ${GOAL}`;
+
+      stage.innerHTML = `
+        <div class="mg-stage-bg" style="background-image:url('${bgUrl}');"></div>
+        <div id="bp-status" class="mg-status-bar" style="position:absolute;top:10px;z-index:7;">戳破粉紅、淡紫、薄荷綠和金色小鴨泡泡，兔兔們會開心立耳拍手喔！</div>
+        <div id="bp-arena" class="bubble-arena"></div>
+        <div class="party-bunnies-footer">
+          <div id="bp-slot-cibo" class="party-bunny-slot cibo"><img src="${BUNNIES.cibo.img}" alt="Cibo" /><span class="catch-pill" style="border-color:#CE6E82;">粉紅 · Cibo</span></div>
+          <div id="bp-slot-lulu" class="party-bunny-slot lulu"><img src="${BUNNIES.lulu.img}" alt="LuLu" /><span class="catch-pill" style="border-color:#8A74B8;">淡紫 · LuLu</span></div>
+          <div id="bp-slot-bobo" class="party-bunny-slot bobo"><img src="${BUNNIES.bobo.img}" alt="Bobo" /><span class="catch-pill" style="border-color:#5B7F4E;">薄荷 · Bobo</span></div>
+        </div>
+      `;
+      controls.innerHTML = `
+        <div style="font-size:14px;color:var(--cocoa-ink);">戳滿 ${GOAL} 顆泡泡就能把三兄妹洗得香噴噴的！金色小鴨泡泡一次 +3 喔！</div>
+      `;
+
+      const arena = document.getElementById('bp-arena');
+      const statusEl = document.getElementById('bp-status');
+      const BUBBLE_TYPES = [
+        { owner: 'cibo', bg: 'radial-gradient(circle at 30% 30%, rgba(255,253,248,0.94), rgba(206,110,130,0.52))', line: 'Cibo 立耳拍手：粉紅泡泡好香喔！' },
+        { owner: 'lulu', bg: 'radial-gradient(circle at 30% 30%, rgba(255,253,248,0.94), rgba(138,116,184,0.52))', line: 'LuLu 開心跳跳：淡紫泡泡亮晶晶！' },
+        { owner: 'bobo', bg: 'radial-gradient(circle at 30% 30%, rgba(255,253,248,0.94), rgba(91,127,78,0.52))',  line: 'Bobo 嘿嘿笑：薄荷泡泡破掉啦！' }
+      ];
+
+      const bubbles = [];
+      let rafId = 0;
+      let lastT = performance.now();
+      let spawnAcc = 0.25;
+      let cheerTimers = {};
+
+      function cheerBunny(ownerId) {
+        const targets = ownerId === 'all' ? ['cibo', 'lulu', 'bobo'] : [ownerId];
+        targets.forEach(id => {
+          const slot = document.getElementById(`bp-slot-${id}`);
+          if (!slot) return;
+          const im = slot.querySelector('img');
+          if (im) im.src = BUNNIES[id].happyImg;
+          slot.classList.remove('plush-hop');
+          void slot.offsetWidth;
+          slot.classList.add('plush-hop');
+          if (cheerTimers[id]) clearTimeout(cheerTimers[id]);
+          cheerTimers[id] = setTimeout(() => {
+            if (im) im.src = BUNNIES[id].img;
+          }, 900);
+        });
+      }
+
+      function spawnBubble() {
+        const isDuck = Math.random() < 0.16;
+        const size = isDuck ? 84 : (72 + Math.floor(Math.random() * 18));
+        const rect = arena.getBoundingClientRect();
+        const maxX = Math.max(40, rect.width - size - 16);
+        const x = 8 + Math.random() * maxX;
+        const y = Math.max(120, rect.height - 90);
+        const type = isDuck ? null : BUBBLE_TYPES[Math.floor(Math.random() * BUBBLE_TYPES.length)];
+
+        const btn = document.createElement('button');
+        btn.className = 'party-bubble-btn';
+        btn.style.width = `${size}px`;
+        btn.style.height = `${size}px`;
+        btn.style.left = `${x}px`;
+        btn.style.top = `${y}px`;
+        btn.style.background = isDuck
+          ? 'radial-gradient(circle at 30% 30%, rgba(255,253,248,0.96), rgba(232,184,109,0.72))'
+          : type.bg;
+        btn.setAttribute('aria-label', isDuck ? '金色小鴨泡泡' : `${BUNNIES[type.owner].name} 的泡泡`);
+        if (isDuck) {
+          btn.innerHTML = `<img src="assets/bunny_house/prop_bath_duck.webp" alt="小鴨" />`;
+        }
+
+        const bObj = {
+          el: btn, x, y, size,
+          vy: 56 + Math.random() * 38,
+          phase: Math.random() * Math.PI * 2,
+          alive: true
+        };
+
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (!bObj.alive || done) return;
+          bObj.alive = false;
+          btn.remove();
+          audio.playSfx(isDuck ? 'chime' : 'bubble_pop');
+          popped = Math.min(GOAL, popped + (isDuck ? 3 : 1));
+          badge.textContent = `${popped} / ${GOAL}`;
+          if (isDuck) {
+            cheerBunny('all');
+            statusEl.className = 'mg-status-bar ok';
+            statusEl.textContent = '哇！戳到金色小鴨大泡泡！三兄妹一起歡呼 +3！';
+          } else {
+            cheerBunny(type.owner);
+            statusEl.className = 'mg-status-bar';
+            statusEl.textContent = type.line;
+            if (popped % 5 === 0 && save.voiceEnabled && availableVoices.has(`${type.owner}_bath`)) {
+              audio.stopVoices(0.1);
+              audio.playVoice(`${type.owner}_bath`);
+            }
+          }
+          if (popped >= GOAL && !done) {
+            done = true;
+            bubbles.forEach(x => { x.alive = false; x.el.remove(); });
+            markDailyStamp('bath');
+            for (const id of ['cibo', 'lulu', 'bobo']) {
+              save.bunnies[id].clean = 100;
+              save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 20);
+            }
+            renderMiniGameResult(stage, {
+              title: '三色泡泡派對完成！',
+              subtitle: '三兄妹的毛毛都洗得香噴噴亮晶晶，好舒服喔！',
+              hearts: 18,
+              onReplay: () => openMiniGame('bubble')
+            });
+          }
+        });
+
+        arena.appendChild(btn);
+        bubbles.push(bObj);
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+        spawnAcc -= dt;
+        if (spawnAcc <= 0 && bubbles.filter(b => b.alive).length < 7 && !done) {
+          spawnBubble();
+          spawnAcc = 0.65;
+        }
+        for (let i = bubbles.length - 1; i >= 0; i--) {
+          const b = bubbles[i];
+          if (!b.alive) { bubbles.splice(i, 1); continue; }
+          b.y -= b.vy * dt;
+          b.phase += dt * 2.2;
+          const drawX = b.x + Math.sin(b.phase) * 14;
+          b.el.style.left = `${drawX}px`;
+          b.el.style.top = `${b.y}px`;
+          if (b.y < -b.size) {
+            b.alive = false;
+            b.el.remove();
+            bubbles.splice(i, 1);
+          }
+        }
+        if (!done) rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+      rt.activeMiniGame = {
+        type: 'bubble',
+        cleanup: () => {
+          done = true;
+          cancelAnimationFrame(rafId);
+          Object.values(cheerTimers).forEach(clearTimeout);
+          bubbles.forEach(b => b.el.remove());
+        }
+      };
+    }
+
+    // ---------- 5. 客廳：《兔兔疊羅漢》（撐住 3 秒自動拍下搞怪合照）----------
+    function startBunnyStackMiniGame() {
+      document.getElementById('mg-title').textContent = '客廳兔兔疊羅漢';
+      const badge = document.getElementById('mg-badge');
+      const stage = document.getElementById('mg-stage');
+      const controls = document.getElementById('mg-controls');
+      const bgUrl = THEME_BG[save.theme === 'sunny' ? 'sunny' : 'storybook'];
+
+      badge.textContent = '第 1 / 2 層';
+      stage.innerHTML = `
+        <div class="mg-stage-bg" style="background-image:url('${bgUrl}');"></div>
+        <div id="stk-status" class="mg-status-bar" style="position:absolute;top:10px;z-index:6;">看準時機點一下「跳上去！」，讓 LuLu 跳上 Cibo 姐姐的肩膀！</div>
+        <canvas id="stack-canvas" class="stack-canvas"></canvas>
+      `;
+      controls.innerHTML = `
+        <button id="stk-drop-btn" class="linen-btn primary" style="min-width:260px;">跳上去疊羅漢！</button>
+      `;
+
+      const statusEl = document.getElementById('stk-status');
+      const dropBtn = document.getElementById('stk-drop-btn');
+      const canvas = document.getElementById('stack-canvas');
+      const ctx = canvas.getContext('2d');
+      let W = 600, H = 400;
+      const resize = () => {
+        const r = stage.getBoundingClientRect();
+        W = Math.max(240, r.width);
+        H = Math.max(220, r.height);
+        canvas.width = Math.round(W * 2);
+        canvas.height = Math.round(H * 2);
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      const imgs = {
+        cibo: new Image(), lulu: new Image(), bobo: new Image(),
+        ciboH: new Image(), luluH: new Image(), boboH: new Image()
+      };
+      imgs.cibo.src = BUNNIES.cibo.img;
+      imgs.lulu.src = BUNNIES.lulu.img;
+      imgs.bobo.src = BUNNIES.bobo.img;
+      imgs.ciboH.src = BUNNIES.cibo.happyImg;
+      imgs.luluH.src = BUNNIES.lulu.happyImg;
+      imgs.boboH.src = BUNNIES.bobo.happyImg;
+
+      // Phases: 'aim_lulu' -> 'drop_lulu' -> 'aim_bobo' -> 'drop_bobo' -> 'hold' -> 'done'
+      const st = {
+        phase: 'aim_lulu',
+        swingT: 0,
+        moverX: 0.5,
+        moverY: 0.24,
+        luluOffset: 0,
+        boboOffset: 0,
+        holdLeft: 3.0,
+        wobbleT: 0,
+        done: false
+      };
+
+      function triggerDrop() {
+        if (st.phase === 'aim_lulu') {
+          st.phase = 'drop_lulu';
+          audio.playSfx('tap');
+        } else if (st.phase === 'aim_bobo') {
+          st.phase = 'drop_bobo';
+          audio.playSfx('tap');
+        }
+      }
+
+      dropBtn.onclick = triggerDrop;
+      canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerDrop(); });
+
+      let rafId = 0;
+      let lastT = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        const baseH = Math.min(138, H * 0.30);
+        const midH  = Math.round(baseH * 0.82);
+        const topH  = Math.round(baseH * 0.82);
+        const floorY = H - 14;
+        const ciboTopY = floorY - baseH * 0.68;
+        const luluTopY = ciboTopY - midH * 0.68;
+        const tol = Math.max(54, baseH * 0.55);
+
+        if (st.phase === 'aim_lulu') {
+          st.swingT += dt * 2.1;
+          st.moverX = 0.5 + Math.sin(st.swingT) * 0.30;
+          st.moverY = Math.max(76, ciboTopY - midH - 28);
+        } else if (st.phase === 'drop_lulu') {
+          st.moverY += H * 1.15 * dt;
+          if (st.moverY >= ciboTopY - midH) {
+            const dx = st.moverX * W - W * 0.5;
+            if (Math.abs(dx) <= tol) {
+              st.luluOffset = dx * 0.45;
+              st.phase = 'aim_bobo';
+              st.swingT = 0;
+              st.moverX = 0.5;
+              st.moverY = Math.max(60, luluTopY - topH - 20);
+              badge.textContent = '第 2 / 2 層';
+              audio.playSfx('sparkle');
+              statusEl.className = 'mg-status-bar ok';
+              statusEl.textContent = '漂亮！LuLu 穩穩站上去了！再點一下讓 Bobo 跳到最頂端！';
+            } else {
+              // Gentle bounce retry!
+              audio.playSfx('tap');
+              st.phase = 'aim_lulu';
+              statusEl.className = 'mg-status-bar warn';
+              statusEl.textContent = '哎呀偏了一點點，LuLu 滾到軟墊上笑哈哈！再試一次！';
+            }
+          }
+        } else if (st.phase === 'aim_bobo') {
+          st.swingT += dt * 2.45;
+          st.moverX = 0.5 + Math.sin(st.swingT) * 0.32;
+          st.moverY = Math.max(56, luluTopY - topH - 22);
+        } else if (st.phase === 'drop_bobo') {
+          st.moverY += H * 1.15 * dt;
+          if (st.moverY >= luluTopY - topH) {
+            const targetX = W * 0.5 + st.luluOffset;
+            const dx = st.moverX * W - targetX;
+            if (Math.abs(dx) <= tol) {
+              st.boboOffset = st.luluOffset + dx * 0.45;
+              st.phase = 'hold';
+              st.holdLeft = 3.0;
+              dropBtn.disabled = true;
+              dropBtn.textContent = '搖搖晃晃撐住 3 秒！';
+              audio.playSfx('chime');
+              statusEl.className = 'mg-status-bar ok';
+              statusEl.textContent = '疊成三兄妹兔兔塔啦！撐住 3 秒就要拍搞怪合照囉！';
+            } else {
+              audio.playSfx('tap');
+              st.phase = 'aim_bobo';
+              statusEl.className = 'mg-status-bar warn';
+              statusEl.textContent = '嘿嘿差一點點，Bobo 跳下來笑哈哈再試一次！';
+            }
+          }
+        } else if (st.phase === 'hold') {
+          st.wobbleT += dt * 5.2;
+          st.holdLeft -= dt;
+          const secShow = Math.max(1, Math.ceil(st.holdLeft));
+          badge.textContent = `撐住 ${secShow} 秒！`;
+          if (st.holdLeft <= 0 && !st.done) {
+            st.done = true;
+            st.phase = 'done';
+            markDailyStamp('play');
+            for (const id of ['cibo', 'lulu', 'bobo']) {
+              save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 22);
+            }
+            audio.playSfx('sparkle');
+            renderMiniGameResult(stage, {
+              title: '三兄妹兔兔塔大成功！',
+              subtitle: '咔嚓！完美撐住 3 秒，把搞怪疊羅漢合照拍下來囉！',
+              hearts: 20,
+              extraBtn: {
+                label: '查看疊羅漢搞怪合照',
+                onClick: () => {
+                  closeMiniGame(false);
+                  openFamilyPhotoModal(true);
+                }
+              },
+              onReplay: () => openMiniGame('stack')
+            });
+          }
+        }
+
+        // Render tower
+        ctx.clearRect(0, 0, W, H);
+        // Soft rug pad at bottom
+        ctx.fillStyle = 'rgba(232, 184, 109, 0.36)';
+        ctx.beginPath();
+        ctx.ellipse(W * 0.5, floorY - 4, baseH * 0.9, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const wobbleRad = st.phase === 'hold' ? Math.sin(st.wobbleT) * 0.055 : 0;
+        ctx.save();
+        ctx.translate(W * 0.5, floorY);
+        ctx.rotate(wobbleRad);
+        const cIm = st.phase === 'hold' || st.phase === 'done' ? imgs.ciboH : imgs.cibo;
+        if (cIm.complete && cIm.naturalWidth > 0) {
+          ctx.drawImage(cIm, -baseH / 2, -baseH, baseH, baseH);
+        }
+        if (st.phase === 'aim_bobo' || st.phase === 'drop_bobo' || st.phase === 'hold' || st.phase === 'done') {
+          const lIm = st.phase === 'hold' || st.phase === 'done' ? imgs.luluH : imgs.lulu;
+          if (lIm.complete && lIm.naturalWidth > 0) {
+            ctx.drawImage(lIm, st.luluOffset - midH / 2, -baseH * 0.68 - midH, midH, midH);
+          }
+        }
+        if (st.phase === 'hold' || st.phase === 'done') {
+          const bIm = imgs.boboH;
+          if (bIm.complete && bIm.naturalWidth > 0) {
+            ctx.drawImage(bIm, st.boboOffset - topH / 2, -baseH * 0.68 - midH * 0.68 - topH, topH, topH);
+          }
+        }
+        ctx.restore();
+
+        // Draw swinging / dropping bunny
+        if (st.phase === 'aim_lulu' || st.phase === 'drop_lulu') {
+          if (imgs.luluH.complete && imgs.luluH.naturalWidth > 0) {
+            ctx.drawImage(imgs.luluH, st.moverX * W - midH / 2, st.moverY, midH, midH);
+          }
+        } else if (st.phase === 'aim_bobo' || st.phase === 'drop_bobo') {
+          if (imgs.boboH.complete && imgs.boboH.naturalWidth > 0) {
+            ctx.drawImage(imgs.boboH, st.moverX * W - topH / 2, st.moverY, topH, topH);
+          }
+        }
+
+        if (!st.done) rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+      rt.activeMiniGame = {
+        type: 'stack',
+        cleanup: () => {
+          st.done = true;
+          cancelAnimationFrame(rafId);
+          window.removeEventListener('resize', resize);
+        }
+      };
     }
 
     // ============================================================================
@@ -3392,7 +5389,8 @@
       });
     }
 
-    async function openFamilyPhotoModal() {
+    async function openFamilyPhotoModal(stackPose = false) {
+      rt.stackPhotoMode = Boolean(stackPose);
       audio.playSfx('sparkle');
       document.getElementById('photo-modal').classList.remove('hidden');
       const canvas = document.getElementById('photo-canvas');
@@ -3418,20 +5416,32 @@
         ctx.fillStyle = save.theme === 'sunny' ? '#FDEBD2' : '#DFC8AC';
         ctx.fillRect(0, 440, 960, 160);
 
-        // Draw all 3 siblings happily hopping with perked ears at EXACT 1.23 : 1.00 : 1.00 ratio!
-        const drawSib = async (img, id, cx, hPx) => {
+        const drawSib = async (img, id, cx, bottomY, hPx, rotRad = 0) => {
           const wPx = hPx;
-          ctx.drawImage(img, cx - wPx / 2, 488 - hPx, wPx, hPx);
+          ctx.save();
+          ctx.translate(cx, bottomY);
+          ctx.rotate(rotRad);
+          ctx.drawImage(img, -wPx / 2, -hPx, wPx, hPx);
           const accObj = ACCESSORIES.find(a => a.id === save.bunnies[id].acc);
           if (accObj && accObj.img) {
             const aim = await loadImg(accObj.img);
             const aw = wPx * 0.34;
-            ctx.drawImage(aim, cx - aw / 2, 488 - hPx + hPx * 0.08, aw, aw);
+            ctx.drawImage(aim, -aw / 2, -hPx + hPx * 0.08, aw, aw);
           }
+          ctx.restore();
         };
-        await drawSib(cibo, 'cibo', 250, 326);  // 1.23x
-        await drawSib(lulu, 'lulu', 495, 265);  // 1.00x
-        await drawSib(bobo, 'bobo', 725, 265);  // 1.00x
+
+        if (rt.stackPhotoMode) {
+          // Hilarious Trio Bunny Stack Pose!
+          await drawSib(cibo, 'cibo', 480, 500, 240, 0);
+          await drawSib(lulu, 'lulu', 482, 342, 195, -0.04);
+          await drawSib(bobo, 'bobo', 476, 212, 190, 0.06);
+        } else {
+          // Draw all 3 siblings happily hopping with perked ears at EXACT 1.23 : 1.00 : 1.00 ratio!
+          await drawSib(cibo, 'cibo', 250, 488, 326, 0);  // 1.23x
+          await drawSib(lulu, 'lulu', 495, 488, 265, 0);  // 1.00x
+          await drawSib(bobo, 'bobo', 725, 488, 265, 0);  // 1.00x
+        }
 
         // Postcard frame & date caption
         ctx.strokeStyle = '#C89F76';
@@ -3440,7 +5450,10 @@
         ctx.fillStyle = '#4A382C';
         ctx.font = '28px Huninn, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('兔兔三兄妹的小屋 · Cibo · LuLu · Bobo', 480, 545);
+        ctx.fillText(
+          rt.stackPhotoMode ? '兔兔三兄妹疊羅漢搞怪合照 · Cibo · LuLu · Bobo' : '兔兔三兄妹的小屋 · Cibo · LuLu · Bobo',
+          480, 550
+        );
       } catch (_) {}
     }
 
@@ -3503,15 +5516,15 @@
       });
 
       document.getElementById('room-back-btn').onclick = () => { audio.playSfx('door_open'); switchView('house'); };
+      document.getElementById('mg-close-btn').onclick = () => closeMiniGame(true);
       document.getElementById('room-invite-btn').onclick = () => {
         for (const id of ['cibo', 'lulu', 'bobo']) {
-          if (!(rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.bunnyId === id)) {
-            save.bunnies[id].room = rt.curRoom;
-          }
+          if (!isHiding(id)) save.bunnies[id].room = rt.curRoom;
         }
         persistSave();
         audio.playSfx('chime');
-        speakBunny('cibo', `大家一起來${ROOMS[rt.curRoom].name}玩囉！`);
+        triggerBunnyHappy(getBunniesInRoom(rt.curRoom), 1800);
+        speakBunny('cibo', `三兄妹全部來${ROOMS[rt.curRoom].name}大合體囉！點下方亮起的按鈕一起玩小遊戲吧！`, 'cibo_welcome');
         renderRoomView();
       };
       document.getElementById('room-wardrobe-btn').onclick = () => { audio.playSfx('tap'); openWardrobeModal(); };
@@ -3601,6 +5614,11 @@
       enterRoom,
       switchView,
       startHideAndSeek,
+      onFoundHider,
+      openMiniGame,
+      closeMiniGame,
+      moveBunnyToRoomFromOverview,
+      toggleBunnyInCurrentRoom,
       openWardrobeModal,
       openFamilyPhotoModal,
       openReviveModal,
