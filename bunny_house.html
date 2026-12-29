@@ -205,25 +205,6 @@
     .plush-shiver { animation: thirstShiver 0.5s ease-in-out infinite; transform-origin: bottom center; }
     .float-soft { animation: floatSoft 2.8s ease-in-out infinite; }
 
-    /* Bunny Body Morphs (Slim / Fat / Bloated / Dirty / Jiangshi Zombie / Floating Ghost) */
-    .morph-slim img.b-body { transform: scaleX(0.84) scaleY(1.04); filter: saturate(0.84) drop-shadow(0 10px 14px rgba(74, 56, 44, 0.22)); }
-    .morph-fat img.b-body { transform: scaleX(1.18) scaleY(0.95); }
-    .morph-bloated img.b-body { transform: scale(1.10, 1.06); filter: drop-shadow(0 0 12px rgba(88, 154, 199, 0.65)); }
-    .morph-dirty img.b-body { filter: sepia(0.28) brightness(0.92) drop-shadow(0 10px 14px rgba(74, 56, 44, 0.28)); }
-    .morph-zombie img.b-body { filter: hue-rotate(150deg) saturate(0.72) brightness(0.94) drop-shadow(0 10px 16px rgba(138, 116, 184, 0.45)); }
-    .morph-ghost img.b-body { opacity: 0.74; filter: brightness(1.18) saturate(0.35) drop-shadow(0 0 16px rgba(142, 124, 195, 0.8)); }
-
-    .ghost-halo {
-      position: absolute;
-      top: 1%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 34%;
-      min-width: 24px;
-      pointer-events: none;
-      z-index: 8;
-    }
-
     .zombie-talisman {
       position: absolute;
       top: 22%;
@@ -231,6 +212,16 @@
       transform: translateX(-50%) rotate(-4deg);
       width: 18%;
       min-width: 20px;
+      pointer-events: none;
+      z-index: 8;
+    }
+    .ghost-halo {
+      position: absolute;
+      top: 1%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34%;
+      min-width: 24px;
       pointer-events: none;
       z-index: 8;
     }
@@ -396,7 +387,8 @@
     /* Bunnies inside Dollhouse Overview (Container-Scaled EXACT 1.23 : 1.00 : 1.00 ratio — NEVER DRIFTS!) */
     .house-bunny {
       position: absolute;
-      transform: translateX(-50%);
+      transform: none;
+      translate: -50% 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -543,34 +535,39 @@
     }
     .stat-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
-    /* Sleep Blanket Overlay in Bedroom */
-    .sleep-blanket {
+    /* Individual Per-Bunny Sleep Blanket (covers body 62%..100% — NEVER covers face!) */
+    .bunny-blanket {
       position: absolute;
-      left: 8%;
-      right: 8%;
+      left: 50%;
+      transform: translateX(-50%);
       bottom: 0;
-      height: 40%;
-      border-radius: 32px 32px 0 0;
-      border: 2.5px solid var(--warm-oak);
-      border-bottom: none;
-      box-shadow: 0 -10px 24px rgba(74, 56, 44, 0.16);
-      z-index: 14;
+      width: 76%;
+      height: 38%;
+      border-radius: 18px 18px 10px 10px;
+      border: 2px solid var(--warm-oak);
+      box-shadow: 0 -4px 12px rgba(74, 56, 44, 0.14);
+      z-index: 11;
       pointer-events: none;
-      transform: translateY(115%);
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      animation: blanketPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .sleep-blanket.on { transform: translateY(0); }
-    .sleep-blanket.pat-cloud {
-      background: radial-gradient(circle at 24px 24px, rgba(255,255,255,0.65) 10px, transparent 11px) 0 0 / 56px 56px, #A9CBE6;
+    @keyframes blanketPop {
+      from { transform: translateX(-50%) translateY(18px); opacity: 0; }
+      to   { transform: translateX(-50%) translateY(0); opacity: 1; }
     }
-    .sleep-blanket.pat-berry {
-      background: radial-gradient(circle at 20px 20px, rgba(255,255,255,0.55) 7px, transparent 8px) 0 0 / 44px 44px, #F2A2B4;
+    .pat-cloud {
+      background: radial-gradient(circle at 18px 18px, rgba(255,255,255,0.68) 7px, transparent 8px) 0 0 / 36px 36px, #A9CBE6;
     }
-    .sleep-blanket.pat-star {
-      background: repeating-linear-gradient(45deg, rgba(255,255,255,0.28) 0 14px, transparent 14px 28px), #F3D17C;
+    .pat-berry {
+      background: radial-gradient(circle at 14px 14px, rgba(255,255,255,0.58) 5px, transparent 6px) 0 0 / 28px 28px, #F2A2B4;
+    }
+    .pat-star {
+      background: repeating-linear-gradient(45deg, rgba(255,255,255,0.3) 0 10px, transparent 10px 20px), #F3D17C;
+    }
+    .blanket-swatch {
+      width: 54px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid var(--warm-oak);
     }
 
     /* Kitchen Sub-Tabs */
@@ -692,7 +689,8 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 16;
-      max-width: min(560px, 90%);
+      width: max-content;
+      max-width: min(560px, 92%);
       background: rgba(245, 239, 230, 0.96);
       border: 1.5px solid var(--warm-oak);
       border-radius: 18px;
@@ -827,10 +825,42 @@
     .cast-plate-top {
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 5px;
       font-size: 13px;
+      white-space: nowrap;
+      flex-wrap: nowrap;
     }
     .cast-plate-top .en { font-family: var(--font-num); font-weight: 700; }
+
+    /* High-Specificity Body Morph Filters (overrides .house-bunny / .cast-bunny img.b-body cleanly!) */
+    .house-bunny.morph-slim img.b-body,
+    .cast-bunny.morph-slim img.b-body {
+      transform: scaleX(0.84) scaleY(1.04);
+      filter: saturate(0.82) drop-shadow(0 8px 12px rgba(74, 56, 44, 0.22));
+    }
+    .house-bunny.morph-fat img.b-body,
+    .cast-bunny.morph-fat img.b-body {
+      transform: scaleX(1.18) scaleY(0.95);
+    }
+    .house-bunny.morph-bloated img.b-body,
+    .cast-bunny.morph-bloated img.b-body {
+      transform: scale(1.10, 1.06);
+      filter: drop-shadow(0 0 12px rgba(88, 154, 199, 0.72));
+    }
+    .house-bunny.morph-dirty img.b-body,
+    .cast-bunny.morph-dirty img.b-body {
+      filter: sepia(0.32) brightness(0.90) drop-shadow(0 8px 12px rgba(74, 56, 44, 0.30));
+    }
+    .house-bunny.morph-zombie img.b-body,
+    .cast-bunny.morph-zombie img.b-body {
+      filter: hue-rotate(150deg) saturate(0.72) brightness(0.94) drop-shadow(0 10px 16px rgba(138, 116, 184, 0.50));
+    }
+    .house-bunny.morph-ghost img.b-body,
+    .cast-bunny.morph-ghost img.b-body {
+      opacity: 0.74;
+      filter: brightness(1.18) saturate(0.35) drop-shadow(0 0 16px rgba(142, 124, 195, 0.85));
+    }
     .mini-needs {
       display: flex;
       gap: 6px;
@@ -998,7 +1028,13 @@
       .stat-chip { font-size: 10.5px; gap: 3px; }
       .stat-track { min-width: 20px; }
 
-      .room-bg-zoom { background-size: auto 255% !important; }
+      #view-room .topbar { gap: 4px; }
+      #view-room .topbar-left, #view-room .topbar-right { gap: 4px; }
+      #room-back-btn { padding: 0; width: 60px; }
+      #room-back-btn .back-lbl { display: none; }
+      #room-title { font-size: 17px !important; letter-spacing: 0.02em; }
+      #room-invite-btn, #room-wardrobe-btn, #room-settings-btn { padding: 0 6px; font-size: 12px; min-width: 60px; }
+
       .room-cast { gap: 4px; padding: 0 4px 10px; }
       .cast-bunny { max-width: 33%; }
       .cast-bunny.cibo img.b-body { height: min(136px, 26dvh); }
@@ -1007,7 +1043,7 @@
       .cast-plate { min-width: 0; padding: 3px 5px; }
       .cast-plate-top { font-size: 11px; gap: 3px; }
       .mini-needs { font-size: 9.5px; gap: 3px; }
-      .room-speech { font-size: 12.5px; padding: 6px 10px; top: 6px; }
+      .room-speech { font-size: 12.5px; padding: 6px 12px; top: 6px; }
       .room-panel { flex-direction: column; align-items: stretch; padding: 6px 8px; gap: 6px; overflow-x: visible; }
       .panel-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
       .prop-action-btn { width: 100%; justify-content: center; padding: 4px 6px; font-size: 12px; min-height: 60px; }
@@ -1054,13 +1090,13 @@
     <div class="start-stage">
       <div class="dollhouse-frame">
         <img class="dollhouse-bg" src="assets/bunny_house/bg_bunny_house.webp" alt="兔兔三兄妹的兩層樓溫馨小屋" />
-        <div class="house-bunny cibo plush-breathe" style="left:50%;bottom:8%;">
+        <div id="start-bunny-cibo" class="house-bunny cibo plush-breathe" style="left:50%;bottom:7%;">
           <div class="b-sprite-wrap"><img class="b-body" src="assets/bunny_house/bunny_cibo.webp" alt="Cibo 姐姐" /></div>
         </div>
-        <div class="house-bunny lulu plush-breathe" style="left:30%;bottom:9%;animation-delay:0.5s;">
+        <div id="start-bunny-lulu" class="house-bunny lulu plush-breathe" style="left:27%;bottom:7%;animation-delay:0.5s;">
           <div class="b-sprite-wrap"><img class="b-body" src="assets/bunny_house/bunny_lulu.webp" alt="LuLu 二姐" /></div>
         </div>
-        <div class="house-bunny bobo plush-breathe" style="left:70%;bottom:43%;animation-delay:1.1s;">
+        <div id="start-bunny-bobo" class="house-bunny bobo plush-breathe" style="left:73%;bottom:42%;animation-delay:1.1s;">
           <div class="b-sprite-wrap"><img class="b-body" src="assets/bunny_house/bunny_bobo.webp" alt="Bobo 弟弟" /></div>
         </div>
       </div>
@@ -1149,7 +1185,7 @@
       <div class="topbar-left">
         <button id="room-back-btn" class="linen-btn" aria-label="回到小屋全景">
           <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-          <span>回小屋</span>
+          <span class="back-lbl">回小屋</span>
         </button>
         <div class="title-group">
           <h2 id="room-title" class="game-title" style="font-size:24px;">客廳</h2>
@@ -1173,9 +1209,6 @@
       <div id="room-bg-zoom" class="room-bg-zoom"></div>
       <div class="room-night-veil"></div>
       <canvas id="fx-canvas"></canvas>
-
-      <!-- Cozy Quilted Blanket Overlay (Bedrooms) -->
-      <div id="sleep-blanket" class="sleep-blanket pat-cloud"></div>
 
       <div id="room-speech" class="room-speech">
         <span id="speech-speaker" class="speech-speaker" style="background:var(--dusty-blue)">LuLu</span>
@@ -1353,40 +1386,34 @@
 
     const ROOMS = {
       cibo_room: {
-        id: 'cibo_room', name: 'Cibo 的房間', type: 'bedroom',
-        bgPos: '19% 26%', sunnyBgPos: '20% 34%', bgSize: '255% auto',
-        houseAnchor: { x: 28, y: 44 }, sunnyAnchor: { x: 27, y: 42 },
-        spot: { l: 17.5, t: 27, w: 21.5, h: 28 }, sunnySpot: { l: 16, t: 27, w: 22, h: 32 }
+        id: 'cibo_room', name: 'Cibo 的房間', shortName: 'Cibo 房', type: 'bedroom',
+        houseAnchor: { x: 27.9, y: 44.5 }, sunnyAnchor: { x: 27.0, y: 41.2 },
+        spot: { l: 17.6, t: 28.0, w: 20.6, h: 27.5 }, sunnySpot: { l: 16.2, t: 27.5, w: 21.7, h: 31.3 }
       },
       lulu_room: {
-        id: 'lulu_room', name: 'LuLu 的房間', type: 'bedroom',
-        bgPos: '50% 26%', sunnyBgPos: '50% 34%', bgSize: '255% auto',
-        houseAnchor: { x: 50, y: 44 }, sunnyAnchor: { x: 50, y: 42 },
-        spot: { l: 40, t: 27, w: 20.5, h: 28 }, sunnySpot: { l: 39, t: 27, w: 22, h: 32 }
+        id: 'lulu_room', name: 'LuLu 的房間', shortName: 'LuLu 房', type: 'bedroom',
+        houseAnchor: { x: 50.3, y: 44.5 }, sunnyAnchor: { x: 50.0, y: 41.2 },
+        spot: { l: 40.0, t: 28.0, w: 20.7, h: 27.5 }, sunnySpot: { l: 39.1, t: 27.5, w: 21.7, h: 31.3 }
       },
       bobo_room: {
-        id: 'bobo_room', name: 'Bobo 的房間', type: 'bedroom',
-        bgPos: '81% 26%', sunnyBgPos: '80% 34%', bgSize: '255% auto',
-        houseAnchor: { x: 72, y: 44 }, sunnyAnchor: { x: 73, y: 42 },
-        spot: { l: 61.5, t: 27, w: 21, h: 28 }, sunnySpot: { l: 62, t: 27, w: 22, h: 32 }
+        id: 'bobo_room', name: 'Bobo 的房間', shortName: 'Bobo 房', type: 'bedroom',
+        houseAnchor: { x: 72.3, y: 44.5 }, sunnyAnchor: { x: 72.9, y: 41.2 },
+        spot: { l: 62.3, t: 28.0, w: 20.1, h: 27.5 }, sunnySpot: { l: 62.0, t: 27.5, w: 21.8, h: 31.3 }
       },
       living: {
-        id: 'living', name: '溫馨客廳', type: 'living',
-        bgPos: '19% 84%', sunnyBgPos: '20% 88%', bgSize: '245% auto',
-        houseAnchor: { x: 28, y: 9 }, sunnyAnchor: { x: 27, y: 7 },
-        spot: { l: 17.5, t: 56.5, w: 21.5, h: 34 }, sunnySpot: { l: 16, t: 61, w: 22, h: 32 }
+        id: 'living', name: '溫馨客廳', shortName: '客廳', type: 'living',
+        houseAnchor: { x: 27.9, y: 10.0 }, sunnyAnchor: { x: 27.0, y: 7.2 },
+        spot: { l: 17.6, t: 59.5, w: 20.6, h: 30.5 }, sunnySpot: { l: 16.2, t: 61.1, w: 21.7, h: 31.7 }
       },
       kitchen: {
-        id: 'kitchen', name: '暖暖廚房', type: 'kitchen',
-        bgPos: '50% 84%', sunnyBgPos: '50% 88%', bgSize: '245% auto',
-        houseAnchor: { x: 50, y: 9 }, sunnyAnchor: { x: 50, y: 7 },
-        spot: { l: 40, t: 56.5, w: 20.5, h: 34 }, sunnySpot: { l: 39, t: 61, w: 22, h: 32 }
+        id: 'kitchen', name: '暖暖廚房', shortName: '廚房', type: 'kitchen',
+        houseAnchor: { x: 50.3, y: 10.0 }, sunnyAnchor: { x: 50.0, y: 7.2 },
+        spot: { l: 40.0, t: 59.5, w: 20.7, h: 30.5 }, sunnySpot: { l: 39.1, t: 61.1, w: 21.7, h: 31.7 }
       },
       bath: {
-        id: 'bath', name: '泡泡浴室', type: 'bath',
-        bgPos: '81% 84%', sunnyBgPos: '80% 88%', bgSize: '245% auto',
-        houseAnchor: { x: 72, y: 9 }, sunnyAnchor: { x: 73, y: 7 },
-        spot: { l: 61.5, t: 56.5, w: 21, h: 34 }, sunnySpot: { l: 62, t: 61, w: 22, h: 32 }
+        id: 'bath', name: '泡泡浴室', shortName: '浴室', type: 'bath',
+        houseAnchor: { x: 72.3, y: 10.0 }, sunnyAnchor: { x: 72.9, y: 7.2 },
+        spot: { l: 62.3, t: 59.5, w: 20.1, h: 30.5 }, sunnySpot: { l: 62.0, t: 61.1, w: 21.8, h: 31.7 }
       }
     };
 
@@ -1474,8 +1501,12 @@
     }
 
     function applyElapsedDecay(targetSave, nowMs) {
-      const elapsedMs = Math.max(0, nowMs - (targetSave.lastActiveAt || nowMs));
-      if (elapsedMs < 1000) return;
+      const lastMs = Number.isFinite(targetSave.lastActiveAt) ? targetSave.lastActiveAt : nowMs;
+      const elapsedMs = Math.max(0, nowMs - lastMs);
+      if (elapsedMs <= 0) {
+        targetSave.lastActiveAt = nowMs;
+        return;
+      }
       const hrs = elapsedMs / 3600000;
       const fxOn = Boolean(targetSave.statusEffects);
       const dropH = hrs * DECAY_PER_HR;
@@ -1486,11 +1517,11 @@
         const b = targetSave.bunnies[id];
         if (fxOn && b.isGhost) continue;
         const prevH = b.hunger;
-        const nextH = Math.max(fxOn ? 0 : 28, Math.round((prevH - dropH) * 10) / 10);
+        const nextH = Math.max(fxOn ? 0 : 28, prevH - dropH);
         b.hunger = nextH;
         if (fxOn) {
           if (nextH <= 0) {
-            if (!b.hungerZeroAt) b.hungerZeroAt = (targetSave.lastActiveAt || nowMs) + (prevH / DECAY_PER_HR) * 3600000;
+            if (!b.hungerZeroAt) b.hungerZeroAt = lastMs + (prevH / DECAY_PER_HR) * 3600000;
             if (nowMs - b.hungerZeroAt >= GHOST_ZERO_MS) { b.isGhost = true; b.isZombie = false; }
             else if (nowMs - b.hungerZeroAt >= ZOMBIE_ZERO_MS) b.isZombie = true;
           } else {
@@ -1498,51 +1529,68 @@
           }
         }
         const prevT = b.thirst;
-        const nextT = Math.max(fxOn ? 0 : 28, Math.round((prevT - dropT) * 10) / 10);
+        const nextT = Math.max(fxOn ? 0 : 28, prevT - dropT);
         b.thirst = nextT;
         if (fxOn) {
           if (nextT <= 0) {
-            if (!b.thirstZeroAt) b.thirstZeroAt = (targetSave.lastActiveAt || nowMs) + (prevT / DECAY_PER_HR) * 3600000;
+            if (!b.thirstZeroAt) b.thirstZeroAt = lastMs + (prevT / DECAY_PER_HR) * 3600000;
             if (nowMs - b.thirstZeroAt >= GHOST_ZERO_MS) { b.isGhost = true; b.isZombie = false; }
             else if (nowMs - b.thirstZeroAt >= ZOMBIE_ZERO_MS) b.isZombie = true;
           } else {
             b.thirstZeroAt = null;
           }
         }
-        b.clean = Math.max(fxOn ? 0 : 40, Math.round((b.clean - dropC) * 10) / 10);
-        b.energy = Math.max(fxOn ? 5 : 35, Math.round((b.energy - dropE) * 10) / 10);
+        b.clean = Math.max(fxOn ? 0 : 40, b.clean - dropC);
+        b.energy = Math.max(fxOn ? 5 : 35, b.energy - dropE);
       }
       targetSave.lastActiveAt = nowMs;
+    }
+
+    function sanitizeSave(parsed) {
+      const def = defaultSave();
+      const merged = {
+        ...def,
+        ...(parsed && typeof parsed === 'object' ? parsed : {}),
+        bunnies: {
+          cibo: { ...def.bunnies.cibo, ...(parsed?.bunnies?.cibo || {}) },
+          lulu: { ...def.bunnies.lulu, ...(parsed?.bunnies?.lulu || {}) },
+          bobo: { ...def.bunnies.bobo, ...(parsed?.bunnies?.bobo || {}) }
+        },
+        dailyStamps: { ...def.dailyStamps, ...(parsed?.dailyStamps && typeof parsed.dailyStamps === 'object' ? parsed.dailyStamps : {}) }
+      };
+      if (!Number.isFinite(merged.hearts)) merged.hearts = def.hearts;
+      if (!Number.isFinite(merged.warmth)) merged.warmth = def.warmth;
+      if (!Number.isFinite(merged.lastActiveAt)) merged.lastActiveAt = Date.now();
+      if (!Array.isArray(merged.unlockedAcc) || !merged.unlockedAcc.length) merged.unlockedAcc = ['none'];
+      if (!Array.isArray(merged.unlockedBlankets) || !merged.unlockedBlankets.length) merged.unlockedBlankets = ['cloud'];
+      for (const id of ['cibo', 'lulu', 'bobo']) {
+        const b = merged.bunnies[id];
+        const db = def.bunnies[id];
+        if (!ROOMS[b.room]) b.room = BUNNIES[id].homeRoom;
+        if (!Number.isFinite(b.hunger)) b.hunger = db.hunger;
+        if (!Number.isFinite(b.thirst)) b.thirst = db.thirst;
+        if (!Number.isFinite(b.clean))  b.clean  = db.clean;
+        if (!Number.isFinite(b.energy)) b.energy = db.energy;
+        if (!Number.isFinite(b.mood))   b.mood   = db.mood;
+      }
+      if (merged.dailyDate !== todayKey()) {
+        merged.dailyDate = todayKey();
+        merged.dailyStamps = { feed: false, drink: false, bath: false, play: false, sleep: false };
+        merged.dailyBonusClaimed = false;
+      }
+      applyElapsedDecay(merged, Date.now());
+      return merged;
     }
 
     let save = (() => {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const def = defaultSave();
-          const merged = {
-            ...def, ...parsed,
-            bunnies: {
-              cibo: { ...def.bunnies.cibo, ...(parsed.bunnies?.cibo || {}) },
-              lulu: { ...def.bunnies.lulu, ...(parsed.bunnies?.lulu || {}) },
-              bobo: { ...def.bunnies.bobo, ...(parsed.bunnies?.bobo || {}) }
-            },
-            dailyStamps: { ...def.dailyStamps, ...(parsed.dailyStamps || {}) }
-          };
-          if (merged.dailyDate !== todayKey()) {
-            merged.dailyDate = todayKey();
-            merged.dailyStamps = { feed: false, drink: false, bath: false, play: false, sleep: false };
-            merged.dailyBonusClaimed = false;
-          }
-          applyElapsedDecay(merged, Date.now());
-          return merged;
-        }
+        if (raw) return sanitizeSave(JSON.parse(raw));
       } catch (_) {}
       return defaultSave();
     })();
     function persistSave() {
-      save.lastActiveAt = Date.now();
+      applyElapsedDecay(save, Date.now());
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
     }
 
@@ -1655,6 +1703,7 @@
         tx.textContent = text;
       }
       if (save.voiceEnabled && voiceKey && availableVoices.has(voiceKey)) {
+        audio.stopVoices(0.1);
         audio.playVoice(voiceKey);
       }
     }
@@ -1686,13 +1735,29 @@
         btn.style.width = sp.w + '%';
         btn.style.height = sp.h + '%';
       });
+      // Keep Start Screen trio aligned with active theme room centers
+      const startMap = {
+        'start-bunny-cibo': 'kitchen',
+        'start-bunny-lulu': 'living',
+        'start-bunny-bobo': 'bobo_room',
+      };
+      for (const [elId, rmId] of Object.entries(startMap)) {
+        const el = document.getElementById(elId);
+        if (!el) continue;
+        const anc = isSunny ? ROOMS[rmId].sunnyAnchor : ROOMS[rmId].houseAnchor;
+        el.style.left = anc.x + '%';
+        el.style.bottom = anc.y + '%';
+      }
       const label = isSunny ? '陽光露露風' : '溫馨繪本風';
       const tBtn = document.getElementById('theme-toggle-btn');
       if (tBtn) tBtn.textContent = `畫風：${label}`;
       const stBtn = document.getElementById('set-theme-btn');
       if (stBtn) stBtn.textContent = `小屋畫風：${label}`;
       if (rt.view === 'house') renderHouseOverview();
-      else if (rt.view === 'room') renderRoomView();
+      else if (rt.view === 'room') {
+        renderRoomView();
+        fitRoomBackground();
+      }
     }
 
     function toggleTheme() {
@@ -1821,7 +1886,7 @@
     requestAnimationFrame(tickFx);
 
     // ============================================================================
-    // EXACT 16:9 DOLLHOUSE FRAME SIZING (ZERO DRIFT ON ANY WINDOW RESIZE!)
+    // EXACT 16:9 DOLLHOUSE & SINGLE-ROOM BACKGROUND FIT (ZERO DRIFT, ZERO OUTER WALL!)
     // ============================================================================
     function fitDollhouseFrames() {
       document.querySelectorAll('.start-stage').forEach(stage => {
@@ -1842,28 +1907,66 @@
       });
     }
 
+    function fitRoomBackground() {
+      const stage = document.getElementById('room-stage');
+      const bg = document.getElementById('room-bg-zoom');
+      const rm = ROOMS[rt.curRoom];
+      if (!stage || !bg || !rm) return;
+      const stageW = stage.clientWidth;
+      const stageH = stage.clientHeight;
+      if (stageW <= 0 || stageH <= 0) return;
+      const sp = save.theme === 'sunny' ? rm.sunnySpot : rm.spot;
+      const imgW = Math.max(stageW / (sp.w / 100), (stageH / (sp.h / 100)) * (16 / 9));
+      const imgH = imgW * (9 / 16);
+      const x = stageW / 2 - ((sp.l + sp.w / 2) / 100) * imgW;
+      const y = stageH - ((sp.t + sp.h) / 100) * imgH;
+      bg.style.backgroundSize = `${imgW}px ${imgH}px`;
+      bg.style.backgroundPosition = `${x}px ${y}px`;
+    }
+
     if (typeof ResizeObserver !== 'undefined') {
       const stageObs = new ResizeObserver(() => fitDollhouseFrames());
       document.querySelectorAll('.start-stage').forEach(st => stageObs.observe(st));
+      const roomStageEl = document.getElementById('room-stage');
+      if (roomStageEl) {
+        new ResizeObserver(() => {
+          fitRoomBackground();
+          resizeFxCanvas();
+        }).observe(roomStageEl);
+      }
     }
 
     // ============================================================================
     // VIEW SWITCHING & DOLLHOUSE RENDERING
     // ============================================================================
+    function isHiding(id) {
+      return Boolean(rt.hideSeek && !rt.hideSeek.found && rt.hideSeek.bunnyId === id);
+    }
+    function pickNonHidingBunny(preferred = null) {
+      if (preferred && BUNNIES[preferred] && !isHiding(preferred)) return preferred;
+      return ['cibo', 'lulu', 'bobo'].find(id => !isHiding(id)) || null;
+    }
+
     function switchView(v) {
       rt.view = v;
       document.getElementById('view-start').classList.toggle('active', v === 'start');
       document.getElementById('view-house').classList.toggle('active', v === 'house');
       document.getElementById('view-room').classList.toggle('active', v === 'room');
       requestAnimationFrame(fitDollhouseFrames);
-      if (v === 'house') {
+      if (v === 'start') {
+        audio.stopVoices(0.1);
+      } else if (v === 'house') {
+        audio.stopVoices(0.1);
         rt.lampOff = false;
         rt.blanketOn = false;
         audio.switchBgm('day');
         renderHouseOverview();
       } else if (v === 'room') {
-        setTimeout(resizeFxCanvas, 60);
         renderRoomView();
+        requestAnimationFrame(() => {
+          fitRoomBackground();
+          resizeFxCanvas();
+        });
       }
     }
 
@@ -2124,26 +2227,17 @@
 
     function renderRoomView() {
       const rm = ROOMS[rt.curRoom];
-      document.getElementById('room-title').textContent = rm.name;
-      const bg = document.getElementById('room-bg-zoom');
-      bg.style.backgroundPosition = save.theme === 'sunny' ? rm.sunnyBgPos : rm.bgPos;
-      bg.style.backgroundSize = rm.bgSize;
+      document.getElementById('room-title').textContent = window.innerWidth <= 600 ? rm.shortName : rm.name;
+      fitRoomBackground();
 
       const stage = document.getElementById('room-stage');
       stage.classList.toggle('night-mode', rt.lampOff);
 
-      // Lamp & Blanket only in bedrooms
+      // Lamp button only in bedrooms
       const lampBtn = document.getElementById('stage-lamp-btn');
       const isBed = rm.type === 'bedroom';
       lampBtn.classList.toggle('hidden', !isBed);
       document.getElementById('stage-lamp-lbl').textContent = rt.lampOff ? '開燈起床' : '關燈睡覺';
-
-      const blanketEl = document.getElementById('sleep-blanket');
-      if (blanketEl) {
-        const bId = save.bunnies[rt.selectedBunny || 'lulu'].blanket || 'cloud';
-        const bObj = BLANKETS.find(x => x.id === bId) || BLANKETS[0];
-        blanketEl.className = `sleep-blanket ${bObj.cls}${isBed && rt.blanketOn ? ' on' : ''}`;
-      }
 
       // Hide & Seek peek-a-boo spot if hider is in this room
       const hideBtn = document.getElementById('hide-spot-btn');
@@ -2153,7 +2247,7 @@
         document.getElementById('hide-spot-img').src = BUNNIES[rt.hideSeek.bunnyId].img;
       }
 
-      // Render bunnies standing in this room at EXACT 1.23 : 1.00 : 1.00 ratio + live body morphs!
+      // Render bunnies standing in this room at EXACT 1.23 : 1.00 : 1.00 ratio + live body morphs + individual blankets!
       const present = getBunniesInRoom(rt.curRoom);
       const cast = document.getElementById('room-cast');
       cast.innerHTML = present.map(id => {
@@ -2161,6 +2255,7 @@
         const st = save.bunnies[id];
         const info = getBunnyStatusInfo(id);
         const accObj = ACCESSORIES.find(a => a.id === st.acc);
+        const blanketObj = BLANKETS.find(x => x.id === (st.blanket || 'cloud')) || BLANKETS[0];
         const sel = rt.selectedBunny === id;
         const animCls = info.key === 'ghost' ? 'plush-ghost' : (info.key === 'zombie' ? 'plush-zombie' : (isBunnyHappy(id) ? 'plush-hop' : info.anim));
         const bodySrc = info.key === 'zombie' ? b.happyImg : (info.key === 'ghost' ? b.img : getBunnySpriteSrc(id));
@@ -2170,6 +2265,7 @@
               ${rt.lampOff ? `<span class="sleep-zzz float-soft">Zzz</span>` : ''}
               <img class="b-body" src="${bodySrc}" alt="${b.name}" />
               ${accObj && accObj.img ? `<img class="b-acc" src="${accObj.img}" alt="${accObj.name}" />` : ''}
+              ${isBed && rt.blanketOn ? `<div class="bunny-blanket ${blanketObj.cls}" aria-label="${blanketObj.name}"></div>` : ''}
               ${info.key === 'zombie' ? ZOMBIE_TALISMAN_SVG : ''}
               ${info.key === 'ghost' ? GHOST_HALO_SVG : ''}
               ${info.key === 'dirty' ? DIRTY_SPECKS_SVG : ''}
@@ -2179,8 +2275,8 @@
                 <span class="dot" style="background:${b.color}"></span>
                 <span class="en">${b.name}</span>
                 <span>${b.title}</span>
-                ${info.label ? `<span class="status-tag-badge ${info.badgeCls}">${info.label}</span>` : ''}
               </div>
+              ${info.label ? `<span class="status-tag-badge ${info.badgeCls}">${info.label}</span>` : ''}
               <div class="mini-needs">
                 <span>飽 ${Math.round(st.hunger)}</span>
                 <span>水 ${Math.round(st.thirst)}</span>
@@ -2345,9 +2441,16 @@
       const dr = DRINKS.find(x => x.id === drinkId);
       if (!dr) return;
       const present = getBunniesInRoom('kitchen');
-      if (!present.length) save.bunnies[rt.selectedBunny || 'lulu'].room = 'kitchen';
-      const drinkers = getBunniesInRoom('kitchen').filter(id => !(save.statusEffects && (save.bunnies[id].isZombie || save.bunnies[id].isGhost)));
-      if (!drinkers.length) { openReviveModal(getBunniesInRoom('kitchen')[0]); return; }
+      if (!present.length) {
+        const guest = pickNonHidingBunny(rt.selectedBunny);
+        if (guest) save.bunnies[guest].room = 'kitchen';
+      }
+      const inKitchen = getBunniesInRoom('kitchen');
+      const drinkers = inKitchen.filter(id => !(save.statusEffects && (save.bunnies[id].isZombie || save.bunnies[id].isGhost)));
+      if (!drinkers.length) {
+        if (inKitchen[0]) openReviveModal(inKitchen[0]);
+        return;
+      }
       let bloatedAny = false;
       drinkers.forEach(id => {
         const st = save.bunnies[id];
@@ -2374,10 +2477,16 @@
       const recipe = RECIPES[key] || { id: 'custom', name: '小屋特調點心', hunger: 26, mood: 18 };
       const present = getBunniesInRoom('kitchen');
       if (!present.length) {
-        for (const id of ['cibo', 'lulu', 'bobo']) save.bunnies[id].room = 'kitchen';
+        for (const id of ['cibo', 'lulu', 'bobo']) {
+          if (!isHiding(id)) save.bunnies[id].room = 'kitchen';
+        }
       }
-      const eaters = getBunniesInRoom('kitchen').filter(id => !(save.statusEffects && (save.bunnies[id].isZombie || save.bunnies[id].isGhost)));
-      if (!eaters.length) { openReviveModal(getBunniesInRoom('kitchen')[0]); return; }
+      const inKitchen = getBunniesInRoom('kitchen');
+      const eaters = inKitchen.filter(id => !(save.statusEffects && (save.bunnies[id].isZombie || save.bunnies[id].isGhost)));
+      if (!eaters.length) {
+        if (inKitchen[0]) openReviveModal(inKitchen[0]);
+        return;
+      }
       let speakerId = eaters[0] || 'cibo';
       let hitFav = false;
       let gotFat = false;
@@ -2409,8 +2518,12 @@
 
     function advanceBathAction(step) {
       const present = getBunniesInRoom('bath');
-      if (!present.length) save.bunnies[rt.selectedBunny].room = 'bath';
-      const who = getBunniesInRoom('bath')[0] || 'lulu';
+      if (!present.length) {
+        const guest = pickNonHidingBunny(rt.selectedBunny);
+        if (guest) save.bunnies[guest].room = 'bath';
+      }
+      const inBath = getBunniesInRoom('bath');
+      const who = inBath[0] || pickNonHidingBunny('lulu') || 'lulu';
 
       if (step === 0) {
         audio.playSfx('bubble_pop');
@@ -2453,47 +2566,68 @@
     function playLivingStory() {
       audio.playSfx('page_flip');
       const present = getBunniesInRoom(rt.curRoom);
-      if (!present.includes('cibo')) save.bunnies.cibo.room = rt.curRoom;
-      getBunniesInRoom(rt.curRoom).forEach(id => {
+      if (!present.includes('cibo') && !isHiding('cibo')) save.bunnies.cibo.room = rt.curRoom;
+      let listeners = getBunniesInRoom(rt.curRoom);
+      if (!listeners.length) {
+        const guest = pickNonHidingBunny(rt.selectedBunny);
+        if (guest) save.bunnies[guest].room = rt.curRoom;
+        listeners = getBunniesInRoom(rt.curRoom);
+      }
+      listeners.forEach(id => {
         save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 12);
       });
+      const narrator = listeners.includes('cibo') ? 'cibo' : (listeners[0] || pickNonHidingBunny('lulu') || 'lulu');
       save.hearts += 6;
       persistSave();
-      triggerBunnyHappy(getBunniesInRoom(rt.curRoom), 2100);
+      triggerBunnyHappy(listeners, 2100);
       spawnBurst(0.5, 0.48, '#CE6E82', 10);
-      speakBunny('cibo', '從前有一座溫暖的森林小屋，住著感情最好的兔兔三兄妹……', 'cibo_story');
+      speakBunny(narrator, '從前有一座溫暖的森林小屋，住著感情最好的兔兔三兄妹……', narrator === 'cibo' ? 'cibo_story' : `${narrator}_pet`);
       renderRoomView();
     }
 
     function playLivingTeaParty() {
+      const guests = [];
       for (const id of ['cibo', 'lulu', 'bobo']) {
+        if (isHiding(id)) continue;
         save.bunnies[id].room = 'living';
         save.bunnies[id].hunger = Math.min(100, save.bunnies[id].hunger + 16);
         save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 20);
+        guests.push(id);
       }
+      const host = guests.includes('cibo') ? 'cibo' : (guests[0] || 'lulu');
       save.hearts += 12;
       persistSave();
       audio.playSfx('chime');
-      triggerBunnyHappy(['cibo', 'lulu', 'bobo'], 2600);
+      triggerBunnyHappy(guests, 2600);
       spawnBurst(0.5, 0.52, '#E8B86D', 16);
-      speakBunny('cibo', '三兄妹客廳下午茶開動！草莓鬆餅配花草茶最幸福了！', 'cibo_snack');
+      speakBunny(host, guests.length === 3 ? '三兄妹客廳下午茶開動！草莓鬆餅配花草茶最幸福了！' : '溫馨下午茶開動！草莓鬆餅配花草茶最幸福了！', `${host}_snack`);
       renderRoomView();
     }
 
     function playBlockStack() {
       rt.blockHeight++;
       const present = getBunniesInRoom(rt.curRoom);
-      if (!present.includes('bobo')) save.bunnies.bobo.room = rt.curRoom;
-      save.bunnies.bobo.mood = Math.min(100, save.bunnies.bobo.mood + 8);
-      if (save.bunnies.bobo.hunger > 100) save.bunnies.bobo.hunger = Math.max(94, save.bunnies.bobo.hunger - 6);
-      if (save.bunnies.bobo.thirst > 100) save.bunnies.bobo.thirst = Math.max(94, save.bunnies.bobo.thirst - 6);
+      let builder = null;
+      if (!isHiding('bobo')) {
+        if (!present.includes('bobo')) save.bunnies.bobo.room = rt.curRoom;
+        builder = 'bobo';
+      } else {
+        builder = present[0] || pickNonHidingBunny(rt.selectedBunny);
+        if (builder && !present.includes(builder)) save.bunnies[builder].room = rt.curRoom;
+      }
+      if (builder) {
+        save.bunnies[builder].mood = Math.min(100, save.bunnies[builder].mood + 8);
+        if (save.bunnies[builder].hunger > 100) save.bunnies[builder].hunger = Math.max(94, save.bunnies[builder].hunger - 6);
+        if (save.bunnies[builder].thirst > 100) save.bunnies[builder].thirst = Math.max(94, save.bunnies[builder].thirst - 6);
+      }
       save.hearts += 3;
       markDailyStamp('play');
       persistSave();
       audio.playSfx('crunch');
-      triggerBunnyHappy('bobo', 1800);
+      if (builder) triggerBunnyHappy(builder, 1800);
       spawnBurst(0.5, 0.52, '#5B7F4E', 8);
-      speakBunny('bobo', `耶！木頭積木疊到第 ${rt.blockHeight} 層了，比姐姐還要高囉！`, 'bobo_pet');
+      const sp = builder || 'lulu';
+      speakBunny(sp, `耶！木頭積木疊到第 ${rt.blockHeight} 層了，越疊越高囉！`, `${sp}_pet`);
       renderRoomView();
     }
 
@@ -2592,21 +2726,22 @@
     function applyDemoStatus(mode) {
       const id = rt.selectedBunny || 'lulu';
       const st = save.bunnies[id];
-      save.statusEffects = true;
-      st.isZombie = false;
-      st.isGhost = false;
-      st.hungerZeroAt = null;
-      st.thirstZeroAt = null;
-      if (mode === 'slim')         { st.hunger = 18; st.thirst = 76; st.clean = 86; st.energy = 75; }
-      else if (mode === 'fat')     { st.hunger = 115; st.thirst = 80; st.clean = 86; st.energy = 85; }
-      else if (mode === 'bloated') { st.hunger = 80; st.thirst = 115; st.clean = 86; st.energy = 85; }
-      else if (mode === 'dirty')   { st.hunger = 80; st.thirst = 80; st.clean = 22; st.energy = 80; }
-      else if (mode === 'zombie')  { st.hunger = 0;  st.thirst = 0;  st.isZombie = true; }
-      else if (mode === 'ghost')   { st.hunger = 0;  st.thirst = 0;  st.isGhost = true; }
-      else {
+      if (mode === 'healthy') {
         for (const bid of ['cibo', 'lulu', 'bobo']) {
           Object.assign(save.bunnies[bid], { isZombie: false, isGhost: false, hunger: 82, thirst: 82, clean: 90, energy: 88, mood: 92, hungerZeroAt: null, thirstZeroAt: null });
         }
+      } else {
+        save.statusEffects = true;
+        st.isZombie = false;
+        st.isGhost = false;
+        st.hungerZeroAt = null;
+        st.thirstZeroAt = null;
+        if (mode === 'slim')         { st.hunger = 18; st.thirst = 76; st.clean = 86; st.energy = 75; }
+        else if (mode === 'fat')     { st.hunger = 115; st.thirst = 80; st.clean = 86; st.energy = 85; }
+        else if (mode === 'bloated') { st.hunger = 80; st.thirst = 115; st.clean = 86; st.energy = 85; }
+        else if (mode === 'dirty')   { st.hunger = 80; st.thirst = 80; st.clean = 22; st.energy = 80; }
+        else if (mode === 'zombie')  { st.hunger = 0;  st.thirst = 0;  st.isZombie = true; }
+        else if (mode === 'ghost')   { st.hunger = 0;  st.thirst = 0;  st.isGhost = true; }
       }
       persistSave();
       syncAudioUI();
@@ -2628,6 +2763,7 @@
       audio.playSfx('chime');
       switchView('house');
       if (save.voiceEnabled && availableVoices.has(`${bunnyId}_hide`)) {
+        audio.stopVoices(0.1);
         audio.playVoice(`${bunnyId}_hide`);
       }
     }
@@ -2636,6 +2772,7 @@
       if (!rt.hideSeek || rt.hideSeek.found) return;
       const id = rt.hideSeek.bunnyId;
       rt.hideSeek.found = true;
+      save.bunnies[id].room = rt.hideSeek.roomId;
       save.bunnies[id].mood = Math.min(100, save.bunnies[id].mood + 24);
       save.hearts += 15;
       persistSave();
@@ -2682,7 +2819,7 @@
           const unlocked = (save.unlockedBlankets || ['cloud']).includes(bl.id);
           const eq = curB === bl.id;
           return `<button class="wardrobe-card${eq ? ' equipped' : ''}" data-bl="${bl.id}">
-            <div class="sleep-blanket ${bl.cls}" style="position:static;transform:none;width:54px;height:36px;border-radius:10px;border-width:1.5px;box-shadow:none;"></div>
+            <div class="blanket-swatch ${bl.cls}"></div>
             <span>${bl.name}</span>
             <span style="font-size:12px;color:var(--rose-ribbon);">${eq ? '使用中' : unlocked ? '點擊換上' : `愛心 ${bl.cost} 解鎖`}</span>
           </button>`;
@@ -2822,7 +2959,10 @@
         audio.playSfx('door_open');
         audio.startBgm('day');
         if (rt.startMode === 'hide') startHideAndSeek();
-        else switchView('house');
+        else {
+          rt.hideSeek = null;
+          switchView('house');
+        }
       };
 
       document.getElementById('start-bgm-btn').onclick = () => {
@@ -2837,7 +2977,9 @@
 
       document.getElementById('house-home-btn').onclick = () => { audio.playSfx('tap'); switchView('start'); };
       document.getElementById('house-gather-btn').onclick = () => {
-        for (const id of ['cibo', 'lulu', 'bobo']) save.bunnies[id].room = 'living';
+        for (const id of ['cibo', 'lulu', 'bobo']) {
+          if (!isHiding(id)) save.bunnies[id].room = 'living';
+        }
         persistSave();
         enterRoom('living');
       };
@@ -2874,7 +3016,12 @@
       document.getElementById('close-settings-btn').onclick = () => { audio.playSfx('tap'); document.getElementById('settings-modal').classList.add('hidden'); };
       document.getElementById('set-bgm-btn').onclick = () => { audio.toggleBgm(); syncAudioUI(); };
       document.getElementById('set-sfx-btn').onclick = () => { audio.toggleSfx(); syncAudioUI(); };
-      document.getElementById('set-voice-btn').onclick = () => { save.voiceEnabled = !save.voiceEnabled; persistSave(); syncAudioUI(); };
+      document.getElementById('set-voice-btn').onclick = () => {
+        save.voiceEnabled = !save.voiceEnabled;
+        if (!save.voiceEnabled) audio.stopVoices(0.1);
+        persistSave();
+        syncAudioUI();
+      };
       document.getElementById('set-fx-btn').onclick = () => {
         save.statusEffects = !save.statusEffects;
         if (!save.statusEffects) {
@@ -2909,10 +3056,27 @@
       };
 
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) audio.suspendForBackground();
-        else audio.resumeFromBackground();
+        if (document.hidden) {
+          audio.suspendForBackground();
+        } else {
+          audio.resumeFromBackground();
+          applyElapsedDecay(save, Date.now());
+          persistSave();
+          if (rt.view === 'house') renderHouseOverview();
+          else if (rt.view === 'room') renderRoomView();
+        }
       });
-      window.addEventListener('resize', () => { fitDollhouseFrames(); resizeFxCanvas(); });
+      const onViewportChange = () => {
+        fitDollhouseFrames();
+        fitRoomBackground();
+        resizeFxCanvas();
+        if (rt.view === 'room' && ROOMS[rt.curRoom]) {
+          const rm = ROOMS[rt.curRoom];
+          document.getElementById('room-title').textContent = window.innerWidth <= 600 ? rm.shortName : rm.name;
+        }
+      };
+      window.addEventListener('resize', onViewportChange);
+      window.addEventListener('orientationchange', () => setTimeout(onViewportChange, 120));
     }
 
     bindEvents();
@@ -2930,7 +3094,9 @@
       openReviveModal,
       reviveBunny,
       applyDemoStatus,
+      applyElapsedDecay,
       fitDollhouseFrames,
+      fitRoomBackground,
       toggleTheme,
       applyTheme,
       BUNNIES,
