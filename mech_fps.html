@@ -27,6 +27,8 @@
       --enemy-yellow: #F5C518;
       --enemy-violet: #6E3EA8;
       --boss-crimson: #C9333F;
+      --od-ready-bg: #8A4A1C;
+      --od-active-bg: #16343A;
       --font-zh: 'Chiron GoRound TC', sans-serif;
       --font-num: 'Russo One', sans-serif;
     }
@@ -571,15 +573,15 @@
     #hud-overdrive-btn.ready {
       border-color: var(--accent-gold);
       color: var(--ink-light);
-      background: rgba(233, 125, 62, 0.48);
+      background: var(--od-ready-bg);
     }
-    #hud-overdrive-btn.ready #od-fill { height: 100%; background: rgba(242, 193, 78, 0.45); }
+    #hud-overdrive-btn.ready #od-fill { height: 100%; background: transparent; }
     #hud-overdrive-btn.active {
       border-color: var(--accent-cyan);
       color: var(--accent-gold);
-      background: rgba(34, 181, 167, 0.35);
+      background: var(--od-active-bg);
     }
-    #hud-overdrive-btn.active #od-fill { background: rgba(34, 181, 167, 0.40); }
+    #hud-overdrive-btn.active #od-fill { background: rgba(34, 181, 167, 0.32); }
     #overdrive-aura {
       position: fixed;
       inset: 0;
@@ -991,6 +993,70 @@
       color: var(--ink-muted);
     }
 
+    /* Generous iPad / Tablet Touch Controls (width >= 900px & height >= 600px) */
+    @media (min-width: 900px) and (min-height: 600px) {
+      #hud-pause-btn, #hud-bgm-btn, #hud-sfx-btn, #start-settings-btn {
+        width: 76px;
+        height: 76px;
+        min-width: 76px;
+        min-height: 76px;
+      }
+      #hud-pause-btn svg, #hud-bgm-btn svg, #hud-sfx-btn svg, #start-settings-btn svg {
+        width: 28px;
+        height: 28px;
+      }
+      .wave-pill { padding: 9px 18px; gap: 16px; }
+      .wave-lbl { font-size: 13px; }
+      .wave-num { font-size: 24px; }
+      .hud-bottom-left, .hud-bottom-right { gap: 10px; }
+      .status-box { min-width: 240px; padding: 11px 16px; gap: 8px; }
+      .hp-bar-wrap { height: 14px; }
+      .shield-bar-wrap { height: 10px; }
+      .num-val { font-size: 22px; min-width: 40px; }
+      .num-val.shield-num { font-size: 16px; }
+      #hud-autofire-btn {
+        min-width: 98px;
+        min-height: 78px;
+        padding: 6px 12px;
+        font-size: 14px;
+        gap: 4px;
+      }
+      #hud-autofire-btn svg { width: 24px; height: 24px; }
+      #hud-weapon-btn {
+        min-width: 92px;
+        min-height: 78px;
+        padding: 0 14px;
+        font-size: 17px;
+      }
+      #hud-weapon-btn .wpn-sub { font-size: 13px; }
+      #hud-jump-btn {
+        width: 88px;
+        height: 88px;
+        min-width: 88px;
+        min-height: 88px;
+      }
+      #hud-jump-btn svg { width: 36px; height: 34px; }
+      #hud-jump-btn .jump-lbl { font-size: 13px; }
+      #hud-reload-btn {
+        min-width: 88px;
+        min-height: 78px;
+        font-size: 18px;
+      }
+      .ammo-box { padding: 12px 18px; }
+      #hud-ammo { font-size: 26px; }
+      .ammo-max { font-size: 16px; }
+      #hud-overdrive-btn {
+        width: 98px;
+        height: 78px;
+        bottom: 118px;
+        right: max(20px, env(safe-area-inset-right));
+      }
+      #od-lbl { font-size: 16px; }
+      #od-val { font-size: 17px; }
+      .start-actions .tac-btn { min-height: 74px; padding: 0 24px; font-size: 17px; }
+      .start-actions .tac-btn.cta { font-size: 23px; padding: 0 36px; }
+    }
+
     /* Compact Phone Landscape (height <= 430px) */
     @media (max-height: 430px) {
       #start-overlay, #hud-layer {
@@ -1148,11 +1214,11 @@
     <div class="start-demo-hints">
       <div class="demo-ring">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2.2"><polyline points="12 5 12 19"/><polyline points="5 12 19 12"/></svg>
-        <span>左滑移動</span>
+        <span id="demo-left-lbl">左滑移動</span>
       </div>
       <div class="demo-ring">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="var(--accent-gold)"/></svg>
-        <span>右滑瞄準</span>
+        <span id="demo-right-lbl">右滑瞄準</span>
       </div>
     </div>
 
@@ -1276,12 +1342,20 @@
         <button id="close-settings-btn" class="tac-btn" type="button">繼續</button>
       </div>
       <div class="setting-row">
-        <label for="sens-slider">右拇指視角靈敏度：<span id="sens-val" style="font-family:var(--font-num);color:var(--accent-gold);">1.0</span></label>
+        <label for="sens-slider">視角轉動速度：<span id="sens-val" style="font-family:var(--font-num);color:var(--accent-gold);">1.0</span></label>
         <input id="sens-slider" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+      </div>
+      <div class="setting-row">
+        <label>左右手操作</label>
+        <button id="set-hand-btn" class="tac-btn" type="button">左移右瞄（預設）</button>
       </div>
       <div class="setting-row">
         <label>開火方式</label>
         <button id="set-autofire-btn" class="tac-btn active" type="button">自動鎖定開火</button>
+      </div>
+      <div class="setting-row">
+        <label>畫面震動</label>
+        <button id="set-shake-btn" class="tac-btn active" type="button">震動開</button>
       </div>
       <div class="setting-row">
         <label>背景音樂 / 音效</label>
@@ -1363,6 +1437,7 @@
         </div>
       </div>
       <div id="res-loot-summary" style="font-size:13px;color:var(--ink-muted);text-align:center;">累計收集 0 顆晶體</div>
+      <div id="res-unlock-note" class="hidden" style="font-size:15px;color:var(--accent-gold);background:rgba(242,193,78,0.14);border:1.5px solid var(--accent-gold);border-radius:10px;padding:8px 12px;text-align:center;">困難和無盡模式開放了！回首頁就能選</div>
       <div style="display:flex;gap:10px;">
         <button id="res-retry-btn" class="tac-btn cta" type="button" style="flex:2;">馬上再戰</button>
         <button id="res-home-btn" class="tac-btn" type="button" style="flex:1;">回首頁</button>
@@ -1420,7 +1495,8 @@
     const IS_TUNE = new URLSearchParams(location.search).get('tune') === '1';
 
     function loadSave() {
-      const def = { bestWave: 0, bestWaveHard: 0, bestWaveEndless: 0, difficulty: 'normal', mapId: 'hangar', unlockedHard: false, lookSens: 1.0, autoFire: true };
+      const prefersReduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const def = { bestWave: 0, bestWaveHard: 0, bestWaveEndless: 0, difficulty: 'normal', mapId: 'hangar', unlockedHard: false, lookSens: 1.0, autoFire: true, screenShake: !prefersReduced, leftAim: false };
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return def;
@@ -1439,7 +1515,9 @@
           mapId,
           unlockedHard: unlocked,
           lookSens: Number.isFinite(p.lookSens) ? Math.max(0.4, Math.min(2.4, p.lookSens)) : 1.0,
-          autoFire: typeof p.autoFire === 'boolean' ? p.autoFire : true
+          autoFire: typeof p.autoFire === 'boolean' ? p.autoFire : true,
+          screenShake: typeof p.screenShake === 'boolean' ? p.screenShake : !prefersReduced,
+          leftAim: typeof p.leftAim === 'boolean' ? p.leftAim : false
         };
       } catch (_) { return def; }
     }
@@ -1566,7 +1644,7 @@
           { x:  -6.0, z: -12.0 }, { x:   6.0, z: -12.0 },
           { x: -10.0, z:   0.0 }, { x:  10.0, z:   0.0 },
           { x:   0.0, z:   0.0 }, { x: -18.0, z:   5.5 },
-          { x:  18.0, z:   5.5 }, { x:   0.0, z:  14.2 }
+          { x:  18.0, z:   5.5 }, { x:   4.0, z:  14.2 }
         ]
       }
     };
@@ -2814,9 +2892,14 @@
         offscreenArrowEl.classList.add('hidden');
         return;
       }
-      // Screen-plane direction: +X right, +Y down (so screenY = -localY)
-      let sx = _arrLocal.x;
-      let sy = -_arrLocal.y;
+      // Horizontal projection relative to player yaw so enemies behind (even high drones) point DOWN!
+      const dx = nearest.pos.x - pPos.x, dz = nearest.pos.z - pPos.z;
+      const yaw = state.player.yaw;
+      const fwd  = -Math.sin(yaw) * dx - Math.cos(yaw) * dz;
+      const side =  Math.cos(yaw) * dx - Math.sin(yaw) * dz;
+      let sx = side, sy = -fwd;
+      // Only point straight up/down by pitch when enemy is roughly ahead but above/below viewport
+      if (fwd > 0 && Math.abs(side) < fwd * 0.6) { sx = 0; sy = -_arrLocal.y; }
       if (Math.hypot(sx, sy) < 0.05) { sx = 0; sy = 1; }
       // SVG triangle points UP (-Y at 0 deg), so angle = atan2(sy, sx) + 90 deg
       const deg = (Math.atan2(sy, sx) * 180 / Math.PI) + 90;
@@ -3123,6 +3206,8 @@
       ownedWeapons: ['rifle'],
       ammoByWeapon: { rifle: 24, shotgun: 8, railgun: 6 },
       upgrades: { dmg: 0, rate: 0, shield: 0, armor: 0, boots: 0 },
+      coreLevel: 0,
+      shieldTipShown: false,
       waveIdx: 0,
       spawnCursor: 0,
       navBfsTimer: 0,
@@ -3150,9 +3235,15 @@
     };
 
     // ==================== V2.0 STATS, WEAPONS, UPGRADES, DROPS & BARRELS ====================
+    function allUpgradesMaxed() {
+      return UPGRADE_DEFS.every(u => state.upgrades[u.key] >= u.costs.length);
+    }
+    function getCoreCost() {
+      return 200 + state.coreLevel * 100;
+    }
     function getWeaponStats(id = state.weaponId) {
       const w = WEAPONS[id] || WEAPONS.rifle;
-      const dmgMul = 1 + state.upgrades.dmg * 0.18;
+      const dmgMul = 1 + state.upgrades.dmg * 0.18 + state.coreLevel * 0.06;
       const cdMul = Math.pow(0.90, state.upgrades.rate);
       const magMul = 1 + state.upgrades.rate * 0.25;
       const relMul = Math.pow(0.89, state.upgrades.rate);
@@ -3298,6 +3389,18 @@
     }
 
     function buyUpgrade(key) {
+      if (key === 'core') {
+        if (!isEndlessMode() || !allUpgradesMaxed()) return false;
+        const cost = getCoreCost();
+        if (state.coins < cost) return false;
+        state.coins -= cost;
+        state.coreLevel += 1;
+        audio.playSfx('upgrade');
+        applyWeaponVisual();
+        syncHud();
+        renderShopUI();
+        return true;
+      }
       if (key === 'repair') {
         const p = state.player;
         if (state.coins < REPAIR_COST || p.hp >= p.maxHp) return false;
@@ -3393,7 +3496,31 @@
 
       const uGrid = document.getElementById('shop-upgrades-grid');
       uGrid.innerHTML = '';
+      const showCore = isEndlessMode() && allUpgradesMaxed();
       for (const def of UPGRADE_DEFS) {
+        if (showCore && def.key === 'dmg') {
+          const coreCost = getCoreCost();
+          const canBuyCore = state.coins >= coreCost;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shop-card' + (canBuyCore ? ' affordable' : ' disabled');
+          btn.dataset.shopUpgrade = 'core';
+          const coreLbl = state.coreLevel === 0 ? '強化核心' : `強化核心 Lv.${state.coreLevel}`;
+          const coreDesc = `全武器傷害 +6%（目前 +${state.coreLevel * 6}%，無限強化）`;
+          btn.innerHTML = `<div class="shop-card-top"><span>${coreLbl}</span><span class="shop-price">${coreCost}</span></div><div class="shop-card-sub">${coreDesc}</div>`;
+          btn.onclick = () => {
+            if (canBuyCore) {
+              requestShopConfirm({
+                title: `強化核心 Lv.${state.coreLevel + 1}`,
+                desc: coreDesc,
+                cost: coreCost,
+                onConfirm: () => buyUpgrade('core')
+              });
+            }
+          };
+          uGrid.appendChild(btn);
+          continue;
+        }
         const lvl = state.upgrades[def.key];
         const isMax = lvl >= def.costs.length;
         const cost = isMax ? 0 : def.costs[lvl];
@@ -3451,8 +3578,7 @@
       document.getElementById('manual-fire-btn').classList.add('hidden');
       document.getElementById('hud-overdrive-btn').classList.add('hidden');
       document.getElementById('overdrive-aura').classList.remove('show');
-      document.getElementById('center-banner').classList.add('hidden');
-      state.bannerTimer = 0;
+      hideBanner();
       document.getElementById('crosshair').classList.add('hidden');
       document.getElementById('offscreen-arrow').classList.add('hidden');
       hideAllEnemyHpBars();
@@ -3600,11 +3726,12 @@
           medkitInstMesh.setMatrixAt(i, _dummy.matrix);
           continue;
         }
-        if (dist < 4.2 && p.hp < p.maxHp) {
+        if ((dist < 4.2 || magnetAll) && p.hp < p.maxHp) {
           const inv = 1 / Math.max(0.01, dist);
-          m.x += dx * inv * 13 * dt;
-          m.y += dy * inv * 13 * dt;
-          m.z += dz * inv * 13 * dt;
+          const mSpd = magnetAll ? 24 : 13;
+          m.x += dx * inv * mSpd * dt;
+          m.y += dy * inv * mSpd * dt;
+          m.z += dz * inv * mSpd * dt;
         } else {
           m.vy -= 16 * dt;
           const limX = activeMap.halfX - 0.8, limZ = activeMap.halfZ - 0.8;
@@ -3638,6 +3765,7 @@
     }
 
     function addScreenShake(amount) {
+      if (!save.screenShake) return;
       state.shakeMag = Math.min(0.28, Math.max(state.shakeMag, amount));
     }
 
@@ -3890,8 +4018,10 @@
     canvas.addEventListener('pointerdown', (e) => {
       if (state.mode !== 'play') return;
       audio.unlockSync();
-      const isLeft = e.clientX < window.innerWidth * 0.5;
-      if (isLeft && input.movePointerId === null) {
+      const isLeftHalf = e.clientX < window.innerWidth * 0.5;
+      const isMoveSide = save.leftAim ? !isLeftHalf : isLeftHalf;
+      const isMouseAim = e.pointerType === 'mouse' && !save.autoFire;
+      if (!isMouseAim && isMoveSide && input.movePointerId === null) {
         input.movePointerId = e.pointerId;
         input.moveOriginX = e.clientX;
         input.moveOriginY = e.clientY;
@@ -3902,11 +4032,15 @@
         stickKnob.style.transform = 'translate(0px, 0px)';
         stickBase.classList.add('active');
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-      } else if (!isLeft && input.lookPointerId === null) {
+      } else if ((isMouseAim || !isMoveSide) && input.lookPointerId === null) {
         input.lookPointerId = e.pointerId;
         input.lookLastX = e.clientX;
         input.lookLastY = e.clientY;
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        if (!save.autoFire) {
+          input.manualFiring = true;
+          fireWeapon();
+        }
       }
     });
 
@@ -3940,6 +4074,7 @@
         stickKnob.style.transform = 'translate(0px, 0px)';
       } else if (e.pointerId === input.lookPointerId) {
         input.lookPointerId = null;
+        if (!fireBtnPointer) input.manualFiring = false;
       }
     }
     canvas.addEventListener('pointerup', releasePointer);
@@ -4272,6 +4407,10 @@
         if (info.shieldBlocked) {
           en.shieldFlashLeft = 0.16;
           audio.playSfx('shield');
+          if (!state.shieldTipShown) {
+            state.shieldTipShown = true;
+            showBanner('打頭，或繞到旁邊！', 2.2);
+          }
           spawnDebrisBurst(en.pos.x, en.pos.y + 1.15, en.pos.z, 3, 0x4CC9F0, 0xFFFFFF, true);
           applyDamageToEnemy(en, info.dmg, false, info.dir, ws.kbMul * 0.35, 'shield');
         } else {
@@ -4402,11 +4541,24 @@
     }
 
     // ==================== WAVE SPAWNER & MATCH LIFECYCLE ====================
+    let bannerTimeoutId = null;
+    function hideBanner() {
+      if (bannerTimeoutId !== null) {
+        clearTimeout(bannerTimeoutId);
+        bannerTimeoutId = null;
+      }
+      document.getElementById('center-banner').classList.add('hidden');
+      state.bannerTimer = 0;
+    }
     function showBanner(text, sec = 2.0) {
       const el = document.getElementById('center-banner');
       el.textContent = text;
       el.classList.remove('hidden');
-      state.bannerTimer = sec;
+      if (bannerTimeoutId !== null) clearTimeout(bannerTimeoutId);
+      bannerTimeoutId = setTimeout(() => {
+        bannerTimeoutId = null;
+        el.classList.add('hidden');
+      }, Math.max(100, Math.round(sec * 1000)));
     }
 
     function clearArenaEntities() {
@@ -4455,6 +4607,7 @@
       const sz = gate.z + (Math.random() - 0.5) * 1.4;
       const sy = getGroundHeight(sx, sz) + (spec.flying ? 2.75 : 0);
       view.root.position.set(sx, sy, sz);
+      view.root.rotation.y = Math.atan2(state.player.pos.x - sx, state.player.pos.z - sz);
       scene.add(view.root);
 
       const waveHpMul = getWaveHpMul(state.waveIdx, type);
@@ -4532,6 +4685,8 @@
       state.ownedWeapons = ['rifle'];
       state.ammoByWeapon = { rifle: 24, shotgun: 8, railgun: 6 };
       state.upgrades = { dmg: 0, rate: 0, shield: 0, armor: 0, boots: 0 };
+      state.coreLevel = 0;
+      state.shieldTipShown = false;
       state.player.pos.set(activeMap.playerStart[0], activeMap.playerStart[1], activeMap.playerStart[2]);
       state.player.vy = 0;
       state.player.grounded = true;
@@ -4577,7 +4732,8 @@
       } else {
         if (clearedWaves > save.bestWave) { save.bestWave = clearedWaves; persistSave(); }
       }
-      if (victory && !save.unlockedHard) {
+      const firstUnlock = Boolean(victory && !save.unlockedHard);
+      if (firstUnlock) {
         save.unlockedHard = true;
         persistSave();
       }
@@ -4591,8 +4747,7 @@
       document.getElementById('manual-fire-btn').classList.add('hidden');
       document.getElementById('hud-overdrive-btn').classList.add('hidden');
       document.getElementById('overdrive-aura').classList.remove('show');
-      document.getElementById('center-banner').classList.add('hidden');
-      state.bannerTimer = 0;
+      hideBanner();
       document.getElementById('boss-bar-wrap').classList.add('hidden');
       closeShopConfirm();
       document.getElementById('shop-modal').classList.add('hidden');
@@ -4604,6 +4759,7 @@
       document.getElementById('res-kills').textContent = String(state.kills);
       const wNames = state.ownedWeapons.map(id => WEAPONS[id].short).join('・');
       document.getElementById('res-loot-summary').textContent = `累計收集 ${state.totalCoins} 顆晶體・解鎖武器：${wNames}`;
+      document.getElementById('res-unlock-note').classList.toggle('hidden', !firstUnlock);
       syncControlUI();
       document.getElementById('result-modal').classList.remove('hidden');
     }
@@ -4621,8 +4777,7 @@
       document.getElementById('manual-fire-btn').classList.add('hidden');
       document.getElementById('hud-overdrive-btn').classList.add('hidden');
       document.getElementById('overdrive-aura').classList.remove('show');
-      document.getElementById('center-banner').classList.add('hidden');
-      state.bannerTimer = 0;
+      hideBanner();
       document.getElementById('settings-modal').classList.add('hidden');
       closeShopConfirm();
       document.getElementById('shop-modal').classList.add('hidden');
@@ -4708,8 +4863,17 @@
         const dist = Math.hypot(dx, dz) || 0.01;
         const nx = dx / dist, nz = dz / dist;
 
-        // Face player
-        en.view.root.rotation.y = Math.atan2(dx, dz);
+        // Face player (Shielder turns slowly so player can flank its shield!)
+        const targetYaw = Math.atan2(dx, dz);
+        if (en.type === 'shielder') {
+          let diff = targetYaw - en.view.root.rotation.y;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          const maxTurn = (dist <= 10 ? 0.35 : 2.0) * dt;
+          en.view.root.rotation.y += Math.max(-maxTurn, Math.min(maxTurn, diff));
+        } else {
+          en.view.root.rotation.y = targetYaw;
+        }
 
         // Check if enemy currently has clean line-of-sight to player
         const losOriginY = en.pos.y + spec.height * 0.62;
@@ -4949,7 +5113,7 @@
     function syncControlUI() {
       document.getElementById('start-firemode-btn').textContent = save.autoFire ? '自動開火' : '手動開火';
       document.getElementById('start-firemode-btn').classList.toggle('active', save.autoFire);
-      document.getElementById('set-autofire-btn').textContent = save.autoFire ? '自動鎖定開火' : '手動按鈕開火';
+      document.getElementById('set-autofire-btn').textContent = save.autoFire ? '自動鎖定開火' : '手動按螢幕開火';
       document.getElementById('set-autofire-btn').classList.toggle('active', save.autoFire);
       const hudAutoBtn = document.getElementById('hud-autofire-btn');
       if (hudAutoBtn) {
@@ -4957,7 +5121,26 @@
         hudAutoBtn.classList.toggle('manual-mode', !save.autoFire);
         document.getElementById('hud-autofire-lbl').textContent = save.autoFire ? '自動開火' : '手動開火';
       }
-      document.getElementById('manual-fire-btn').classList.toggle('hidden', state.mode !== 'play' || save.autoFire);
+      // Manual fire now fires directly by touching/holding the aim screen area (no floating button clutter!)
+      document.getElementById('manual-fire-btn').classList.add('hidden');
+
+      const handBtn = document.getElementById('set-hand-btn');
+      if (handBtn) {
+        handBtn.textContent = save.leftAim ? '左瞄右移（左手瞄準）' : '左移右瞄（預設）';
+        handBtn.classList.toggle('active', save.leftAim);
+      }
+      const dLeft = document.getElementById('demo-left-lbl');
+      const dRight = document.getElementById('demo-right-lbl');
+      if (dLeft && dRight) {
+        dLeft.textContent = save.leftAim ? '左滑瞄準' : '左滑移動';
+        dRight.textContent = save.leftAim ? '右滑移動' : '右滑瞄準';
+      }
+
+      const shakeBtn = document.getElementById('set-shake-btn');
+      if (shakeBtn) {
+        shakeBtn.textContent = save.screenShake ? '震動開' : '震動關';
+        shakeBtn.classList.toggle('active', save.screenShake);
+      }
 
       const mapBtn = document.getElementById('start-map-btn');
       if (mapBtn) {
@@ -5092,7 +5275,7 @@
 
         // Apply First-Person Camera + Damped Explosion Screen Shake
         let shX = 0, shY = 0;
-        if (state.shakeMag > 0.002) {
+        if (save.screenShake && state.shakeMag > 0.002) {
           shX = (Math.random() - 0.5) * state.shakeMag;
           shY = (Math.random() - 0.5) * state.shakeMag;
           state.shakeMag *= Math.max(0, 1 - dt * 11);
@@ -5343,16 +5526,12 @@
         }
         smokeMesh.instanceMatrix.needsUpdate = true;
 
-        // 6. Directional Damage Edge Fade + Center Banner Timer
+        // 6. Directional Damage Edge Fade
         for (const side of ['top', 'bottom', 'left', 'right']) {
           if (state.dmgFlash[side] > 0) state.dmgFlash[side] = Math.max(0, state.dmgFlash[side] - dt);
           const el = document.getElementById(`dmg-${side}`);
           el.classList.toggle('show', state.dmgFlash[side] > 0);
           el.classList.toggle('shield-hit', state.dmgFlashShield);
-        }
-        if (state.bannerTimer > 0) {
-          state.bannerTimer -= dt;
-          if (state.bannerTimer <= 0) document.getElementById('center-banner').classList.add('hidden');
         }
 
         if (IS_TUNE) {
@@ -5434,6 +5613,15 @@
     document.getElementById('set-autofire-btn').onclick = () => {
       audio.playSfx('click'); save.autoFire = !save.autoFire; persistSave(); syncControlUI();
     };
+    document.getElementById('set-hand-btn').onclick = () => {
+      audio.playSfx('click'); save.leftAim = !save.leftAim; persistSave(); syncControlUI();
+    };
+    document.getElementById('set-shake-btn').onclick = () => {
+      audio.playSfx('click');
+      save.screenShake = !save.screenShake;
+      if (!save.screenShake) state.shakeMag = 0;
+      persistSave(); syncControlUI();
+    };
     document.getElementById('hud-bgm-btn').addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation(); audio.unlockSync();
       audio.toggleBgm(); syncControlUI();
@@ -5449,7 +5637,8 @@
       persistSave();
       syncControlUI();
       audio.playSfx('click');
-      showBanner(save.autoFire ? '已切換：自動開火' : '已切換：手動開火（按右側開火鍵）', 1.2);
+      const aimSide = save.leftAim ? '左側' : '右側';
+      showBanner(save.autoFire ? '已切換：自動開火' : `已切換：手動開火（按住${aimSide}螢幕即可開火）`, 1.5);
     });
     document.getElementById('shop-cfm-cancel').onclick = () => {
       audio.playSfx('click');
@@ -5511,7 +5700,7 @@
       startGame, startWave, fireWeapon, triggerPlayerJump, findCrosshairEnemy, findRayTargets,
       hurtPlayer, applyDamageToEnemy, finishRun,
       selectWeapon, switchWeaponNext, buyWeaponOrEquip, buyUpgrade, openShop, closeShopAndStartWave,
-      requestShopConfirm, closeShopConfirm,
+      requestShopConfirm, closeShopConfirm, allUpgradesMaxed, getCoreCost, getWeaponStats, addScreenShake, showBanner, hideBanner,
       detonateBarrel, detonateBomber, spawnFloatingText, updateNavBFS, updateEnemies, spawnEnemy, WAVES, getWaveSpec, NAV_GRIDS,
       addOverdrive, triggerOverdrive, syncOverdriveUI, isEndlessMode,
       pauseCombat, updateOffscreenArrow, getActiveDifficulty, getDifficultyConfig, persistSave, syncControlUI,
