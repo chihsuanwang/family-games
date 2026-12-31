@@ -332,6 +332,7 @@
     .dmg-pop.boom { font-size: 27px; color: var(--crate-orange); }
     .dmg-pop.coin { font-size: 19px; color: var(--accent-gold); font-family: var(--font-zh); }
     .dmg-pop.heal { font-size: 19px; color: var(--accent-cyan); font-family: var(--font-zh); }
+    .dmg-pop.shield { font-size: 16px; color: var(--sky-top); font-family: var(--font-zh); }
 
     /* Floating Dynamic Left Virtual Joystick */
     #move-stick-base {
@@ -458,7 +459,7 @@
     #manual-fire-btn {
       position: fixed;
       right: max(22px, env(safe-area-inset-right));
-      bottom: 152px;
+      bottom: 156px;
       width: 78px;
       height: 78px;
       border-radius: 999px;
@@ -474,6 +475,68 @@
       justify-content: center;
       touch-action: none;
     }
+
+    /* Overdrive Ultimate Charge & Activate Button (>= 60px, positioned cleanly below Manual Fire & above bottom bar!) */
+    #hud-overdrive-btn {
+      position: fixed;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: 84px;
+      width: 78px;
+      height: 62px;
+      border-radius: 12px;
+      border: 2px solid var(--hud-border);
+      background: var(--hud-bg);
+      color: var(--ink-muted);
+      font-family: var(--font-zh);
+      z-index: 20;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.08s ease, border-color 0.2s ease;
+    }
+    #hud-overdrive-btn:active { transform: scale(0.95); }
+    #od-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      background: rgba(242, 193, 78, 0.26);
+      pointer-events: none;
+      transition: height 0.14s ease;
+    }
+    #od-lbl, #od-val { position: relative; z-index: 1; line-height: 1.1; pointer-events: none; }
+    #od-lbl { font-size: 13px; }
+    #od-val { font-family: var(--font-num); font-size: 14px; }
+    #hud-overdrive-btn.ready {
+      border-color: var(--accent-gold);
+      color: var(--ink-light);
+      background: rgba(233, 125, 62, 0.48);
+    }
+    #hud-overdrive-btn.ready #od-fill { height: 100%; background: rgba(242, 193, 78, 0.45); }
+    #hud-overdrive-btn.active {
+      border-color: var(--accent-cyan);
+      color: var(--accent-gold);
+      background: rgba(34, 181, 167, 0.35);
+    }
+    #hud-overdrive-btn.active #od-fill { background: rgba(34, 181, 167, 0.40); }
+    #overdrive-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 13;
+      border: 4px solid var(--accent-gold);
+      box-shadow: inset 0 0 28px rgba(242, 193, 78, 0.32);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    #overdrive-aura.show { opacity: 1; }
     #hud-jump-btn {
       min-width: 64px;
       min-height: 64px;
@@ -751,7 +814,12 @@
     #start-diff-btn.hard-mode {
       border-color: var(--boss-crimson);
       color: var(--accent-gold);
-      background: rgba(201, 51, 63, 0.28);
+      background: rgba(42, 48, 60, 0.92);
+    }
+    #start-diff-btn.endless-mode {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      background: rgba(42, 48, 60, 0.92);
     }
     #start-diff-btn .diff-sub {
       font-size: 11px;
@@ -974,6 +1042,14 @@
   <!-- Manual Fire Button (shown only when autoFire is OFF) -->
   <button id="manual-fire-btn" class="hidden" type="button" aria-label="開火">開火</button>
 
+  <!-- Overdrive Ultimate Button (fills on kills; tap at 100% for 8s infinite ammo + 2x fire rate!) -->
+  <div id="overdrive-aura" aria-hidden="true"></div>
+  <button id="hud-overdrive-btn" class="hidden" type="button" aria-label="超載大招">
+    <span id="od-fill"></span>
+    <span id="od-lbl">超載</span>
+    <span id="od-val">0%</span>
+  </button>
+
   <!-- SETTINGS / PAUSE MODAL -->
   <div id="settings-modal" class="modal-backdrop hidden">
     <div class="modal-panel">
@@ -1106,18 +1182,20 @@
     const IS_TUNE = new URLSearchParams(location.search).get('tune') === '1';
 
     function loadSave() {
-      const def = { bestWave: 0, bestWaveHard: 0, difficulty: 'normal', unlockedHard: false, lookSens: 1.0, autoFire: true };
+      const def = { bestWave: 0, bestWaveHard: 0, bestWaveEndless: 0, difficulty: 'normal', unlockedHard: false, lookSens: 1.0, autoFire: true };
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return def;
         const p = JSON.parse(raw);
         const bw = Number.isFinite(p.bestWave) ? Math.max(0, Math.min(6, p.bestWave)) : 0;
         const bwh = Number.isFinite(p.bestWaveHard) ? Math.max(0, Math.min(6, p.bestWaveHard)) : 0;
+        const bwe = Number.isFinite(p.bestWaveEndless) ? Math.max(0, Math.floor(p.bestWaveEndless)) : 0;
         const unlocked = Boolean(p.unlockedHard) || bw >= 6;
-        const diff = (unlocked && p.difficulty === 'hard') ? 'hard' : 'normal';
+        const diff = (unlocked && (p.difficulty === 'hard' || p.difficulty === 'endless')) ? p.difficulty : 'normal';
         return {
           bestWave: bw,
           bestWaveHard: bwh,
+          bestWaveEndless: bwe,
           difficulty: diff,
           unlockedHard: unlocked,
           lookSens: Number.isFinite(p.lookSens) ? Math.max(0.4, Math.min(2.4, p.lookSens)) : 1.0,
@@ -1205,7 +1283,7 @@
       { x:  0.0, z: -2.5 }
     ];
 
-    // ==================== DIFFICULTY SCALING (NORMAL & HARD) ====================
+    // ==================== DIFFICULTY SCALING (NORMAL, HARD & ENDLESS) ====================
     const DIFFICULTY_TABLE = {
       normal: {
         label: '普通',
@@ -1216,47 +1294,109 @@
         label: '困難',
         hpMul:  [1, 1.2, 1.6, 2.1, 2.7, 1],
         dmgMul: [1, 1.2, 1.5, 1.9, 2.3, 2.4]
+      },
+      endless: {
+        label: '無盡',
+        hpMul:  [1, 1.1, 1.3, 1.6, 1.9, 1],
+        dmgMul: [1, 1,   1.15, 1.3, 1.5, 1.5]
       }
     };
     function getActiveDifficulty() {
-      return (save.unlockedHard && save.difficulty === 'hard') ? 'hard' : 'normal';
+      if (!save.unlockedHard) return 'normal';
+      if (save.difficulty === 'hard' || save.difficulty === 'endless') return save.difficulty;
+      return 'normal';
     }
-    function getDifficultyConfig() {
-      return DIFFICULTY_TABLE[getActiveDifficulty()];
+    function isEndlessMode() { return getActiveDifficulty() === 'endless'; }
+    function getDifficultyConfig() { return DIFFICULTY_TABLE[getActiveDifficulty()]; }
+    function getWaveHpMul(waveIdx, type) {
+      if (waveIdx < 6) return getDifficultyConfig().hpMul[waveIdx] ?? 1;
+      // Endless Wave 7+ continuous escalation
+      const extra = waveIdx - 5; // 1 for W7, 2 for W8, ...
+      if (type === 'boss') return 1 + 0.30 * Math.max(1, Math.floor((waveIdx - 4) / 5));
+      return 1.9 + extra * 0.25;
+    }
+    function getWaveDmgMul(waveIdx) {
+      if (waveIdx < 6) return getDifficultyConfig().dmgMul[waveIdx] ?? 1;
+      const extra = waveIdx - 5;
+      return Math.min(3.0, 1.5 + extra * 0.12);
     }
 
-    // ==================== WAVE & ENEMY CONFIG ====================
+    // ==================== WAVE & ENEMY CONFIG (V2.1: 7 ARCHETYPES + ENDLESS!) ====================
     const ENEMY_SPECS = {
       scout: {
         name: '巡邏機兵', hp: 75, speed: 3.3, radius: 0.65, height: 2.1,
         bodyColor: 0x2F6FE4, accentColor: 0xF5F2EA, damage: 10, fireCd: 2.2, range: 16,
-        debrisCount: 8, dropCount: 2, dropVal: 8
+        debrisCount: 8, dropCount: 2, dropVal: 8, odGain: 15
       },
       dasher: {
         name: '衝鋒滑輪機', hp: 45, speed: 6.2, radius: 0.68, height: 1.35,
         bodyColor: 0xF5C518, accentColor: 0x36404F, damage: 14, fireCd: 1.5, range: 2.4,
-        debrisCount: 8, dropCount: 2, dropVal: 9
+        debrisCount: 8, dropCount: 2, dropVal: 9, odGain: 14
+      },
+      drone: {
+        name: '空中無人機', hp: 58, speed: 4.2, radius: 0.62, height: 1.05, flying: true,
+        bodyColor: 0x1F9D8B, accentColor: 0xF5F2EA, damage: 11, fireCd: 2.4, range: 20,
+        debrisCount: 8, dropCount: 2, dropVal: 10, odGain: 16
+      },
+      bomber: {
+        name: '紅光自爆球', hp: 42, speed: 5.4, radius: 0.62, height: 1.25,
+        bodyColor: 0xE84855, accentColor: 0x36404F, damage: 24, fireCd: 1.0, range: 2.0,
+        debrisCount: 10, dropCount: 2, dropVal: 10, odGain: 18
+      },
+      shielder: {
+        name: '舉盾衛兵', hp: 165, speed: 2.35, radius: 0.82, height: 2.45, hasFrontShield: true,
+        bodyColor: 0x3B5998, accentColor: 0xCFE8FA, damage: 13, fireCd: 2.5, range: 16,
+        debrisCount: 10, dropCount: 3, dropVal: 11, odGain: 22
       },
       heavy: {
         name: '重甲砲台機', hp: 270, speed: 1.85, radius: 1.05, height: 2.85,
         bodyColor: 0x6E3EA8, accentColor: 0xC7B1E6, damage: 20, fireCd: 3.1, range: 22,
-        debrisCount: 12, dropCount: 4, dropVal: 11
+        debrisCount: 12, dropCount: 4, dropVal: 11, odGain: 28
       },
       boss: {
         name: '巨型核心守衛者', hp: 6000, speed: 2.25, radius: 1.55, height: 4.5,
         bodyColor: 0xC9333F, accentColor: 0xF5F4F0, damage: 18, fireCd: 2.5, range: 28,
-        debrisCount: 20, dropCount: 10, dropVal: 15
+        debrisCount: 20, dropCount: 10, dropVal: 15, odGain: 100
       }
     };
 
     const WAVES = [
-      { id: 1, title: '第 1 波・暖身巡邏',       scout: 5, dasher: 0, heavy: 0, boss: 0, maxAlive: 5, barrels: 3 },
-      { id: 2, title: '第 2 波・滑輪突襲',       scout: 4, dasher: 4, heavy: 0, boss: 0, maxAlive: 6, barrels: 3 },
-      { id: 3, title: '第 3 波・重甲登場',       scout: 5, dasher: 4, heavy: 1, boss: 0, maxAlive: 7, barrels: 3 },
-      { id: 4, title: '第 4 波・四面夾擊',       scout: 6, dasher: 6, heavy: 2, boss: 0, maxAlive: 8, barrels: 4 },
-      { id: 5, title: '第 5 波・全面總攻',       scout: 8, dasher: 7, heavy: 3, boss: 0, maxAlive: 10, barrels: 4 },
-      { id: 6, title: '最終波・巨型核心守衛者',  scout: 3, dasher: 2, heavy: 0, boss: 1, maxAlive: 8, barrels: 4 }
+      { id: 1, title: '第 1 波・暖身巡邏',       scout: 5, dasher: 0, drone: 0, bomber: 0, shielder: 0, heavy: 0, boss: 0, maxAlive: 5, barrels: 3 },
+      { id: 2, title: '第 2 波・滑輪與自爆球',   scout: 3, dasher: 3, drone: 0, bomber: 2, shielder: 0, heavy: 0, boss: 0, maxAlive: 6, barrels: 3 },
+      { id: 3, title: '第 3 波・空中無人機來襲', scout: 4, dasher: 3, drone: 2, bomber: 1, shielder: 0, heavy: 1, boss: 0, maxAlive: 7, barrels: 3 },
+      { id: 4, title: '第 4 波・舉盾防線突圍',   scout: 4, dasher: 4, drone: 2, bomber: 2, shielder: 2, heavy: 1, boss: 0, maxAlive: 8, barrels: 4 },
+      { id: 5, title: '第 5 波・全兵種總攻',     scout: 5, dasher: 4, drone: 3, bomber: 3, shielder: 2, heavy: 2, boss: 0, maxAlive: 9, barrels: 4 },
+      { id: 6, title: '最終波・巨型核心守衛者',  scout: 2, dasher: 1, drone: 2, bomber: 2, shielder: 0, heavy: 0, boss: 1, maxAlive: 8, barrels: 4 }
     ];
+
+    function getWaveSpec(waveNumber) {
+      if (waveNumber <= WAVES.length) return WAVES[waveNumber - 1];
+      // Endless Mode dynamic wave generator (Wave 7+: Boss every 5th wave: 10, 15, 20...)
+      const isBossWave = (waveNumber % 5 === 0);
+      const tier = waveNumber - 6;
+      if (isBossWave) {
+        return {
+          id: waveNumber,
+          title: `無盡第 ${waveNumber} 波・強化魔王降臨！`,
+          scout: 2, dasher: 2, drone: 2, bomber: 2, shielder: 1, heavy: 0, boss: 1,
+          maxAlive: Math.min(10, 8 + Math.floor(tier / 5)),
+          barrels: 4
+        };
+      }
+      return {
+        id: waveNumber,
+        title: `無盡第 ${waveNumber} 波・極限生存`,
+        scout: 4 + Math.min(4, Math.floor(tier / 3)),
+        dasher: 3 + Math.min(4, Math.floor(tier / 2)),
+        drone: 2 + Math.min(3, Math.floor(tier / 3)),
+        bomber: 2 + Math.min(4, Math.floor(tier / 2)),
+        shielder: 2 + Math.min(3, Math.floor(tier / 3)),
+        heavy: 1 + Math.min(3, Math.floor(tier / 3)),
+        boss: 0,
+        maxAlive: Math.min(11, 8 + Math.floor(tier / 3)),
+        barrels: 4
+      };
+    }
 
     const SPAWN_GATES = [
       { x: 0,     z: -13.2 }, // North Gate A
@@ -2140,6 +2280,7 @@
     // ==================== HIGH-CONTRAST ENEMY BUILDERS ====================
     const WHEEL_GEO = new THREE.CylinderGeometry(0.42, 0.42, 0.22, 12);
     const HUB_GEO = new THREE.CylinderGeometry(0.18, 0.18, 0.25, 10);
+    const BOMBER_CORE_GEO = new THREE.IcosahedronGeometry(0.56, 0);
 
     function createEnemyMesh(type) {
       const spec = ENEMY_SPECS[type];
@@ -2158,6 +2299,9 @@
       root.add(sh);
 
       let wheels = [];
+      let rotors = [];
+      let shieldMat = null;
+      let bomberCap = null;
       let orbitRing = null;
 
       if (type === 'scout') {
@@ -2190,6 +2334,48 @@
         addPart(bodyGroup, 0.66, 0.18, 0.10, 0, 0.92, 0.30, mats.enemyGlow);
         addPart(bodyGroup, 0.10, 0.42, 0.38, 0, 1.26, -0.18, bodyMat, -0.25, 0, 0);
         addPart(bodyGroup, 0.96, 0.16, 0.22, 0, 0.34, 0.72, accMat);
+      } else if (type === 'drone') {
+        // Aerial Hover Drone: Teal core + White twin rotor arms + spinning blades + crimson eye lens
+        addPart(bodyGroup, 0.86, 0.52, 0.78, 0, 0.52, 0, bodyMat);
+        addPart(bodyGroup, 1.64, 0.14, 0.24, 0, 0.66, 0, accMat);
+        addPart(bodyGroup, 0.46, 0.24, 0.12, 0, 0.52, 0.40, mats.enemyGlow);
+        addPart(bodyGroup, 0.24, 0.26, 0.34, 0, 0.18, 0.18, mats.darkJoint);
+        addPart(bodyGroup, 0.14, 0.14, 0.18, 0, 0.18, 0.38, mats.coreGold);
+        for (const sx of [-0.78, 0.78]) {
+          addPart(bodyGroup, 0.16, 0.22, 0.16, sx, 0.78, 0, mats.darkJoint);
+          const blade = addPart(bodyGroup, 0.76, 0.04, 0.14, sx, 0.92, 0, mats.darkJoint);
+          rotors.push(blade);
+        }
+      } else if (type === 'bomber') {
+        // Fiery Red Rolling Bomb Core (rolls forward & chain-explodes when shot!)
+        const core = new THREE.Mesh(BOMBER_CORE_GEO, bodyMat);
+        core.position.y = 0.62;
+        bodyGroup.add(core);
+        addPart(bodyGroup, 1.18, 0.16, 1.18, 0, 0.62, 0, accMat);
+        addPart(bodyGroup, 0.16, 1.18, 1.18, 0, 0.62, 0, accMat);
+        bomberCap = addPart(bodyGroup, 0.34, 0.34, 0.34, 0, 0.62, 0.44, mats.coreGold);
+      } else if (type === 'shielder') {
+        // Steel Indigo Aegis Guard + Translucent Cyan Energy Front Shield!
+        addPart(bodyGroup, 0.34, 0.80, 0.38, -0.34, 0.40, 0, mats.darkJoint);
+        addPart(bodyGroup, 0.34, 0.80, 0.38,  0.34, 0.40, 0, mats.darkJoint);
+        addPart(bodyGroup, 0.42, 0.20, 0.54, -0.34, 0.10, 0.06, bodyMat);
+        addPart(bodyGroup, 0.42, 0.20, 0.54,  0.34, 0.10, 0.06, bodyMat);
+        addPart(bodyGroup, 1.24, 1.04, 0.78, 0, 1.32, 0, bodyMat);
+        addPart(bodyGroup, 1.32, 0.22, 0.82, 0, 1.76, 0, accMat);
+        // Exposed Head above Shield (Clear Weak-Point Target!)
+        addPart(bodyGroup, 0.68, 0.52, 0.58, 0, 2.16, 0.02, bodyMat);
+        addPart(bodyGroup, 0.52, 0.16, 0.10, 0, 2.18, 0.32, mats.coreGold);
+        // Side Cannon
+        addPart(bodyGroup, 0.24, 0.24, 0.85, 0.78, 1.42, 0.36, mats.darkJoint);
+        addPart(bodyGroup, 0.16, 0.16, 0.18, 0.78, 1.42, 0.82, mats.enemyGlow);
+        // Wide Frontal Energy Shield (blocks frontal body shots unless headshot/flank/railgun/explosion!)
+        shieldMat = new THREE.MeshStandardMaterial({
+          color: 0x4CC9F0, emissive: 0x22B5A7, emissiveIntensity: 0.55,
+          transparent: true, opacity: 0.72, roughness: 0.15, metalness: 0.1
+        });
+        addPart(bodyGroup, 1.56, 1.76, 0.14, -0.06, 1.08, 0.74, shieldMat);
+        addPart(bodyGroup, 1.64, 0.12, 0.18, -0.06, 1.94, 0.74, accMat);
+        addPart(bodyGroup, 1.64, 0.12, 0.18, -0.06, 0.22, 0.74, accMat);
       } else if (type === 'heavy') {
         // Rich Berry Violet Heavy Armor + Lavender Trim + Golden Core + Neon Pink Cannons!
         addPart(bodyGroup, 0.56, 0.94, 0.64, -0.58, 0.47, 0, mats.darkJoint);
@@ -2241,7 +2427,7 @@
         bodyGroup.add(orbitRing);
       }
 
-      return { root, bodyGroup, bodyMat, accMat, wheels, orbitRing };
+      return { root, bodyGroup, bodyMat, accMat, shadow: sh, wheels, rotors, shieldMat, bomberCap, orbitRing };
     }
 
     // ==================== GAME RUNTIME STATE ====================
@@ -2271,6 +2457,8 @@
       },
       coins: 0,
       totalCoins: 0,
+      overdrive: 0,
+      overdriveLeft: 0,
       weaponId: 'rifle',
       ownedWeapons: ['rifle'],
       ammoByWeapon: { rifle: 24, shotgun: 8, railgun: 6 },
@@ -2323,16 +2511,73 @@
       gunVisuals.rifle.visible   = (w.id === 'rifle');
       gunVisuals.shotgun.visible = (w.id === 'shotgun');
       gunVisuals.railgun.visible = (w.id === 'railgun');
-      const glowHex = state.upgrades.dmg >= 4 ? 0xF2C14E : w.glowHex;
+      const glowHex = state.overdriveLeft > 0 ? 0xFFE066 : (state.upgrades.dmg >= 4 ? 0xF2C14E : w.glowHex);
       mats.gunGlow.color.setHex(glowHex);
       mats.gunGlow.emissive.setHex(glowHex);
-      muzzleFlash.material = mats[w.boltMatKey];
+      muzzleFlash.material = state.overdriveLeft > 0 ? mats.coreGold : mats[w.boltMatKey];
       const btn = document.getElementById('hud-weapon-btn');
       const nameEl = document.getElementById('hud-weapon-name');
       if (btn && nameEl) {
         nameEl.textContent = w.short;
         btn.classList.toggle('hidden', state.ownedWeapons.length < 2);
       }
+    }
+
+    function syncOverdriveUI() {
+      const btn = document.getElementById('hud-overdrive-btn');
+      const fill = document.getElementById('od-fill');
+      const lbl = document.getElementById('od-lbl');
+      const val = document.getElementById('od-val');
+      const aura = document.getElementById('overdrive-aura');
+      if (!btn) return;
+      const showBtn = state.mode === 'play';
+      btn.classList.toggle('hidden', !showBtn);
+      if (state.overdriveLeft > 0) {
+        const pct = Math.max(0, Math.min(100, (state.overdriveLeft / 8.0) * 100));
+        fill.style.height = `${pct.toFixed(0)}%`;
+        lbl.textContent = '超載中';
+        val.textContent = `${state.overdriveLeft.toFixed(1)}s`;
+        btn.classList.add('active');
+        btn.classList.remove('ready');
+        aura.classList.add('show');
+      } else {
+        const pct = Math.max(0, Math.min(100, Math.floor(state.overdrive)));
+        fill.style.height = `${pct}%`;
+        const isReady = pct >= 100;
+        lbl.textContent = isReady ? '超載就緒' : '超載';
+        val.textContent = isReady ? 'GO' : `${pct}%`;
+        btn.classList.toggle('ready', isReady);
+        btn.classList.remove('active');
+        aura.classList.remove('show');
+      }
+    }
+
+    function addOverdrive(amount) {
+      if (state.overdriveLeft > 0 || amount <= 0) return;
+      const wasReady = state.overdrive >= 100;
+      state.overdrive = Math.min(100, state.overdrive + amount);
+      if (!wasReady && state.overdrive >= 100) {
+        audio.playSfx('upgrade');
+        showBanner('超載能量已滿！點擊右下角啟動！', 1.6);
+      }
+      syncOverdriveUI();
+    }
+
+    function triggerOverdrive() {
+      if (state.mode !== 'play' || state.overdrive < 100 || state.overdriveLeft > 0) return;
+      state.overdrive = 0;
+      state.overdriveLeft = 8.0;
+      const p = state.player;
+      const ws = getWeaponStats(state.weaponId);
+      p.reloading = false;
+      p.reloadLeft = 0;
+      p.ammo = ws.mag;
+      document.getElementById('reload-tag').classList.add('hidden');
+      audio.playSfx('wave_clear');
+      applyWeaponVisual();
+      showBanner('超載啟動！8 秒無限子彈＋雙倍射速！', 1.8);
+      syncOverdriveUI();
+      syncHud();
     }
 
     function selectWeapon(id) {
@@ -2482,10 +2727,12 @@
     function openShop(nextWaveNum) {
       state.mode = 'shop';
       state.shopPendingWave = nextWaveNum;
-      input.movePointerId = null; input.lookPointerId = null;
-      input.moveX = 0; input.moveZ = 0; input.manualFiring = false;
-      stickBase.classList.remove('active');
+      clearCombatInputs();
       document.getElementById('manual-fire-btn').classList.add('hidden');
+      document.getElementById('hud-overdrive-btn').classList.add('hidden');
+      document.getElementById('overdrive-aura').classList.remove('show');
+      document.getElementById('center-banner').classList.add('hidden');
+      state.bannerTimer = 0;
       document.getElementById('crosshair').classList.add('hidden');
       document.getElementById('offscreen-arrow').classList.add('hidden');
       renderShopUI();
@@ -2748,6 +2995,57 @@
       }
     }
 
+    function detonateBomber(en, hitPlayer = false) {
+      if (!en || en.bomberDetonated) return;
+      en.bomberDetonated = true;
+      audio.playSfx('explode');
+      spawnDebrisBurst(en.pos.x, en.pos.y + 0.65, en.pos.z, 12, 0xE84855, 0xF2C14E, false);
+      spawnSmokeBurst(en.pos.x, en.pos.y + 0.85, en.pos.z, 5, 1.6);
+
+      const swMat = mats.shockwaveMat.clone();
+      const swMesh = new THREE.Mesh(SHOCK_GEO, swMat);
+      swMesh.rotation.x = -Math.PI / 2;
+      swMesh.position.set(en.pos.x, getGroundHeight(en.pos.x, en.pos.z) + 0.14, en.pos.z);
+      scene.add(swMesh);
+      state.shockwaves.push({ mesh: swMesh, mat: swMat, life: 0.38, maxLife: 0.38, maxRadius: 5.4 });
+
+      if (hitPlayer) {
+        hurtPlayer(en.spec.damage, en.pos);
+        // Self-destruct without crystal drops if it blew up on the player!
+        scene.remove(en.view.root);
+        en.view.bodyMat.dispose();
+        en.view.accMat.dispose();
+        state.enemies = state.enemies.filter(x => x !== en);
+        syncHud();
+        return;
+      }
+
+      // Shot by player -> Chain-blast all unobstructed enemies & barrels within 5.4m!
+      const blastRadius = 5.4;
+      const blastDmg = 88 + state.waveIdx * 12;
+      const others = state.enemies.slice();
+      let hitCnt = 0;
+      for (const o of others) {
+        if (o === en || o.hp <= 0) continue;
+        const dx = o.pos.x - en.pos.x, dz = o.pos.z - en.pos.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist <= blastRadius) {
+          if (segmentHitsObstacle(en.pos.x, en.pos.y + 0.65, en.pos.z, o.pos.x, o.pos.y + o.spec.height * 0.55, o.pos.z, 0.08)) continue;
+          hitCnt++;
+          const falloff = 1 - (dist / blastRadius) * 0.3;
+          const dir = new THREE.Vector3(dx, 0, dz).normalize();
+          applyDamageToEnemy(o, Math.round(blastDmg * falloff), true, dir, 1.9, 'boom');
+        }
+      }
+      if (hitCnt >= 1) showBanner(`自爆球連鎖引爆！炸中 ${hitCnt} 隻！`, 1.3);
+
+      for (const br of state.barrels) {
+        if (br.alive && br.fuseLeft < 0 && br.pos.distanceTo(en.pos) <= blastRadius) {
+          br.fuseLeft = 0.10;
+        }
+      }
+    }
+
     function updateShockwaves(dt) {
       for (let i = state.shockwaves.length - 1; i >= 0; i--) {
         const sw = state.shockwaves[i];
@@ -2940,12 +3238,14 @@
     bindActionDragButton(document.getElementById('hud-jump-btn'), () => triggerPlayerJump());
     bindActionDragButton(document.getElementById('hud-reload-btn'), () => startReload());
     bindActionDragButton(document.getElementById('hud-weapon-btn'), () => switchWeaponNext());
+    bindActionDragButton(document.getElementById('hud-overdrive-btn'), () => triggerOverdrive());
 
-    // Desktop Keyboard convenience (WASD move, Space jump, R reload, F manual fire, 1/2/3/Q switch weapon)
+    // Desktop Keyboard convenience (WASD move, Space jump, R reload, E overdrive, F manual fire, 1/2/3/Q switch weapon)
     window.addEventListener('keydown', (e) => {
       input.keys[e.code] = true;
       if (e.code === 'Space' && state.mode === 'play') { e.preventDefault(); triggerPlayerJump(); }
       if (e.code === 'KeyR' && state.mode === 'play') startReload();
+      if (e.code === 'KeyE' && state.mode === 'play') triggerOverdrive();
       if (e.code === 'KeyQ' && state.mode === 'play') switchWeaponNext();
       if (e.code === 'Digit1' && state.mode === 'play' && state.ownedWeapons.includes('rifle')) { audio.playSfx('reload'); selectWeapon('rifle'); }
       if (e.code === 'Digit2' && state.mode === 'play' && state.ownedWeapons.includes('shotgun')) { audio.playSfx('reload'); selectWeapon('shotgun'); }
@@ -3023,11 +3323,15 @@
         const pz = origin.z + dir.z * t;
         const horiz = Math.hypot(px - ex, pz - ez);
         const maxR = spec.radius * forgiveScale;
-        if (horiz <= maxR && py >= en.pos.y + 0.05 && py <= en.pos.y + spec.height + 0.05) {
+        const yMin = spec.flying ? (en.pos.y - 0.14) : (en.pos.y + 0.05);
+        const yMax = spec.flying ? (en.pos.y + spec.height + 0.16) : (en.pos.y + spec.height + 0.05);
+        if (horiz <= maxR && py >= yMin && py <= yMax) {
           const clampY = Math.max(en.pos.y + 0.25, Math.min(en.pos.y + spec.height - 0.1, py));
           if (!segmentHitsObstacle(origin.x, origin.y, origin.z, px, py, pz, 0.03) &&
               !segmentHitsObstacle(px, py, pz, ex, clampY, ez, 0.02)) {
-            const critY = (en.type === 'heavy' || en.type === 'boss') ? (en.pos.y + spec.height * 0.56) : (en.pos.y + spec.height * 0.84);
+            const critY = (en.type === 'heavy' || en.type === 'boss')
+              ? (en.pos.y + spec.height * 0.56)
+              : (en.type === 'drone' || en.type === 'bomber' ? (en.pos.y + spec.height * 0.52) : (en.pos.y + spec.height * 0.84));
             const isCrit = Math.abs(py - critY) < (en.type === 'boss' ? 0.50 : 0.30) && horiz < spec.radius * 0.58;
             hits.push({ kind: 'enemy', enemy: en, dist: t, isCrit, hitPt: new THREE.Vector3(px, py, pz) });
           }
@@ -3086,11 +3390,12 @@
     function fireWeapon() {
       const p = state.player;
       const ws = getWeaponStats(state.weaponId);
+      const odActive = state.overdriveLeft > 0;
       if (p.reloading || p.fireCd > 0) return;
-      if (p.ammo <= 0) { startReload(); return; }
+      if (!odActive && p.ammo <= 0) { startReload(); return; }
 
-      p.ammo--;
-      p.fireCd = ws.cd;
+      if (!odActive) p.ammo--;
+      p.fireCd = odActive ? Math.max(0.06, ws.cd * 0.50) : ws.cd;
       p.recoil = ws.id === 'rifle' ? 1.0 : 1.55;
       p.muzzleLeft = ws.id === 'rifle' ? 0.045 : 0.07;
       audio.playSfx(ws.sfx);
@@ -3114,8 +3419,8 @@
         const targets = findRayTargets(origin, _pelletDir, ws.id === 'shotgun' ? 1.02 : 0.92, ws.pierce || 1);
         const maxDist = targets.length ? targets[targets.length - 1].dist : 36;
 
-        // Visible weapon plasma / rail bolt
-        const boltMesh = new THREE.Mesh(UNIT_BOX, mats[ws.boltMatKey]);
+        // Visible weapon plasma / rail bolt (turns blazing gold during Overdrive!)
+        const boltMesh = new THREE.Mesh(UNIT_BOX, odActive ? mats.coreGold : mats[ws.boltMatKey]);
         boltMesh.scale.set(ws.boltScale[0], ws.boltScale[1], ws.boltScale[2]);
         const startPos = origin.clone().addScaledVector(_pelletDir, 0.9);
         startPos.y -= 0.14;
@@ -3135,20 +3440,42 @@
             spawnDebrisBurst(t.hitPt.x, t.hitPt.y, t.hitPt.z, 3, 0xF2C14E, 0xC9333F, true);
             if (t.barrel.hp <= 0) detonateBarrel(t.barrel);
           } else if (t.kind === 'enemy' && t.enemy.hp > 0) {
-            const dmg = t.isCrit ? Math.round(ws.dmg * ws.critMul) : ws.dmg;
-            const prev = hitTotals.get(t.enemy) || { dmg: 0, isCrit: false, dir: _pelletDir.clone() };
+            const en = t.enemy;
+            let dmg = t.isCrit ? Math.round(ws.dmg * ws.critMul) : ws.dmg;
+            let blockedByShield = false;
+            // Shielder Frontal Shield Check (bypassed by headshots, flank/back, Railgun piercing, or explosions!)
+            if (en.spec.hasFrontShield && ws.id !== 'railgun' && t.hitPt.y < en.pos.y + en.spec.height * 0.78) {
+              const fwdX = Math.sin(en.view.root.rotation.y);
+              const fwdZ = Math.cos(en.view.root.rotation.y);
+              const toSX = origin.x - en.pos.x, toSZ = origin.z - en.pos.z;
+              const toLen = Math.hypot(toSX, toSZ) || 1;
+              const facingDot = (fwdX * toSX + fwdZ * toSZ) / toLen;
+              if (facingDot > 0.35) {
+                blockedByShield = true;
+                dmg = Math.max(2, Math.round(dmg * 0.22));
+              }
+            }
+            const prev = hitTotals.get(en) || { dmg: 0, isCrit: false, shieldBlocked: true, dir: _pelletDir.clone() };
             prev.dmg += dmg;
-            prev.isCrit = prev.isCrit || t.isCrit;
-            hitTotals.set(t.enemy, prev);
+            prev.isCrit = prev.isCrit || (t.isCrit && !blockedByShield);
+            prev.shieldBlocked = prev.shieldBlocked && blockedByShield;
+            hitTotals.set(en, prev);
           }
         }
       }
 
       for (const [en, info] of hitTotals.entries()) {
-        applyDamageToEnemy(en, info.dmg, info.isCrit, info.dir, ws.kbMul, info.isCrit ? 'crit' : 'norm');
+        if (info.shieldBlocked) {
+          en.shieldFlashLeft = 0.16;
+          audio.playSfx('shield');
+          spawnDebrisBurst(en.pos.x, en.pos.y + 1.15, en.pos.z, 3, 0x4CC9F0, 0xFFFFFF, true);
+          applyDamageToEnemy(en, info.dmg, false, info.dir, ws.kbMul * 0.35, 'shield');
+        } else {
+          applyDamageToEnemy(en, info.dmg, info.isCrit, info.dir, ws.kbMul, info.isCrit ? 'crit' : 'norm');
+        }
       }
 
-      if (p.ammo <= 0) startReload();
+      if (!odActive && p.ammo <= 0) startReload();
       syncHud();
     }
 
@@ -3172,10 +3499,14 @@
 
       spawnDebrisBurst(en.pos.x, en.pos.y + en.spec.height * 0.6, en.pos.z, 3, isCrit ? 0xFFE066 : en.spec.bodyColor, 0x22E5D4, true);
 
+      if (en.type === 'boss' && dmg > 0) {
+        addOverdrive(dmg * 0.015);
+      }
+
       if (en.hp <= 0) {
         killEnemy(en);
       } else {
-        audio.playSfx(isCrit ? 'crit' : 'hit');
+        if (popKind !== 'shield') audio.playSfx(isCrit ? 'crit' : 'hit');
         // Boss 50% HP summon shockwave!
         if (en.type === 'boss' && !en.summonedHalf && en.hp <= en.maxHp * 0.5) {
           en.summonedHalf = true;
@@ -3191,8 +3522,10 @@
     }
 
     function killEnemy(en) {
+      const wasBomber = en.type === 'bomber';
       audio.playSfx('explode');
       state.kills++;
+      addOverdrive(en.spec.odGain || 15);
       spawnDropsFromEnemy(en);
       spawnDebrisBurst(
         en.pos.x, en.pos.y + en.spec.height * 0.55, en.pos.z,
@@ -3206,9 +3539,13 @@
       scene.remove(en.view.root);
       en.view.bodyMat.dispose();
       en.view.accMat.dispose();
+      if (en.view.shieldMat) en.view.shieldMat.dispose();
       state.enemies = state.enemies.filter(x => x !== en);
       if (en.type === 'boss') {
         document.getElementById('boss-bar-wrap').classList.add('hidden');
+      }
+      if (wasBomber) {
+        detonateBomber(en, false);
       }
     }
 
@@ -3216,7 +3553,7 @@
     function hurtPlayer(dmg, sourcePos) {
       if (state.mode !== 'play') return;
       const p = state.player;
-      const waveDmgMul = getDifficultyConfig().dmgMul[state.waveIdx] ?? 1;
+      const waveDmgMul = getWaveDmgMul(state.waveIdx);
       const reduced = Math.max(1, Math.round(dmg * waveDmgMul * (1 - getArmorDR())));
       p.shieldDelay = 3.6;
 
@@ -3273,6 +3610,7 @@
         scene.remove(en.view.root);
         en.view.bodyMat.dispose();
         en.view.accMat.dispose();
+        if (en.view.shieldMat) en.view.shieldMat.dispose();
       }
       state.enemies = [];
       for (const b of state.bolts) scene.remove(b.mesh);
@@ -3309,11 +3647,11 @@
       const view = createEnemyMesh(type);
       const sx = gate.x + (Math.random() - 0.5) * 2.4;
       const sz = gate.z + (Math.random() - 0.5) * 1.4;
-      const sy = getGroundHeight(sx, sz);
+      const sy = getGroundHeight(sx, sz) + (spec.flying ? 2.75 : 0);
       view.root.position.set(sx, sy, sz);
       scene.add(view.root);
 
-      const waveHpMul = getDifficultyConfig().hpMul[state.waveIdx] ?? 1;
+      const waveHpMul = getWaveHpMul(state.waveIdx, type);
       const scaledHp = Math.max(20, Math.round(spec.hp * waveHpMul * tune.enemyHpMul));
       const en = {
         type, spec, view,
@@ -3322,12 +3660,15 @@
         hp: scaledHp,
         maxHp: scaledHp,
         flashLeft: 0,
+        shieldFlashLeft: 0,
         recoilPitch: 0,
         fireCd: 1.0 + Math.random() * 1.0,
         strafeDir: Math.random() < 0.5 ? -1 : 1,
         strafeTimer: 1.5 + Math.random() * 2,
+        bobPhase: Math.random() * Math.PI * 2,
         chargeLeft: 0,
         bounceBackLeft: 0,
+        bomberDetonated: false,
         bossSkillIdx: 0,
         summonedHalf: false
       };
@@ -3340,29 +3681,30 @@
     }
 
     function startWave(waveNumber) {
-      const idx = Math.max(0, Math.min(WAVES.length - 1, waveNumber - 1));
-      state.waveIdx = idx;
-      const w = WAVES[idx];
+      const wNum = isEndlessMode() ? Math.max(1, waveNumber) : Math.max(1, Math.min(WAVES.length, waveNumber));
+      state.waveIdx = wNum - 1;
+      const w = getWaveSpec(wNum);
       const q = [];
       const mul = tune.enemyCountMul;
-      const nScout  = Math.round(w.scout * mul);
-      const nDasher = Math.round(w.dasher * mul);
-      const nHeavy  = w.heavy > 0 ? Math.max(1, Math.round(w.heavy * mul)) : 0;
-      for (let i = 0; i < nScout; i++) q.push('scout');
-      for (let i = 0; i < nDasher; i++) q.push('dasher');
+      for (const t of ['scout', 'dasher', 'drone', 'bomber', 'shielder']) {
+        const cnt = Math.round((w[t] || 0) * mul);
+        for (let i = 0; i < cnt; i++) q.push(t);
+      }
+      const nHeavy = (w.heavy || 0) > 0 ? Math.max(1, Math.round(w.heavy * mul)) : 0;
       for (let i = 0; i < nHeavy; i++) q.push('heavy');
       // Shuffle non-boss queue
       for (let i = q.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [q[i], q[j]] = [q[j], q[i]];
       }
-      if (w.boss > 0) q.unshift('boss');
+      if ((w.boss || 0) > 0) q.unshift('boss');
       state.spawnQueue = q;
       state.spawnTimer = 0.4;
       state.navBfsTimer = 0;
       updateNavBFS(state.player.pos.x, state.player.pos.y, state.player.pos.z);
       spawnWaveBarrels(w.barrels || 3);
       showBanner(w.title, 2.2);
+      syncOverdriveUI();
       syncHud();
     }
 
@@ -3378,6 +3720,8 @@
       state.lootCollectWait = 0;
       state.coins = jumpWave > 1 ? (jumpWave - 1) * 90 : 0;
       state.totalCoins = state.coins;
+      state.overdrive = 0;
+      state.overdriveLeft = 0;
       state.weaponId = 'rifle';
       state.ownedWeapons = ['rifle'];
       state.ammoByWeapon = { rifle: 24, shotgun: 8, railgun: 6 };
@@ -3410,15 +3754,18 @@
       document.getElementById('reload-tag').classList.add('hidden');
       applyWeaponVisual();
       syncControlUI();
+      syncOverdriveUI();
       startWave(jumpWave);
     }
 
     function finishRun(victory) {
       state.mode = victory ? 'win' : 'over';
       const reachedWave = state.waveIdx + 1;
-      const clearedWaves = victory ? WAVES.length : state.waveIdx;
       const diff = getActiveDifficulty();
-      if (diff === 'hard') {
+      const clearedWaves = (victory && diff !== 'endless') ? WAVES.length : state.waveIdx;
+      if (diff === 'endless') {
+        if (clearedWaves > save.bestWaveEndless) { save.bestWaveEndless = clearedWaves; persistSave(); }
+      } else if (diff === 'hard') {
         if (clearedWaves > save.bestWaveHard) { save.bestWaveHard = clearedWaves; persistSave(); }
       } else {
         if (clearedWaves > save.bestWave) { save.bestWave = clearedWaves; persistSave(); }
@@ -3427,20 +3774,24 @@
         save.unlockedHard = true;
         persistSave();
       }
-      const bestCleared = diff === 'hard' ? save.bestWaveHard : save.bestWave;
+      const bestCleared = diff === 'endless' ? save.bestWaveEndless : (diff === 'hard' ? save.bestWaveHard : save.bestWave);
       if (victory) audio.playSfx('wave_clear');
       else audio.playSfx('boss_warn');
 
       document.getElementById('crosshair').classList.add('hidden');
       document.getElementById('offscreen-arrow').classList.add('hidden');
       document.getElementById('manual-fire-btn').classList.add('hidden');
+      document.getElementById('hud-overdrive-btn').classList.add('hidden');
+      document.getElementById('overdrive-aura').classList.remove('show');
+      document.getElementById('center-banner').classList.add('hidden');
+      state.bannerTimer = 0;
       document.getElementById('boss-bar-wrap').classList.add('hidden');
       document.getElementById('shop-modal').classList.add('hidden');
-      const diffTag = diff === 'hard' ? '（困難）' : '';
+      const diffTag = diff === 'hard' ? '（困難）' : (diff === 'endless' ? '（無盡生存）' : '');
       document.getElementById('res-title').textContent = victory ? `全 6 波特訓通關${diffTag}！` : `機甲能量耗盡${diffTag}！`;
       document.getElementById('res-title').style.color = victory ? 'var(--accent-gold)' : 'var(--accent-danger)';
-      document.getElementById('res-wave').textContent = `${reachedWave} / 6`;
-      document.getElementById('res-best').textContent = `${bestCleared} / 6`;
+      document.getElementById('res-wave').textContent = diff === 'endless' ? `第 ${reachedWave} 波` : `${reachedWave} / 6`;
+      document.getElementById('res-best').textContent = diff === 'endless' ? `第 ${bestCleared} 波` : `${bestCleared} / 6`;
       document.getElementById('res-kills').textContent = String(state.kills);
       const wNames = state.ownedWeapons.map(id => WEAPONS[id].short).join('・');
       document.getElementById('res-loot-summary').textContent = `累計收集 ${state.totalCoins} 顆晶體・解鎖武器：${wNames}`;
@@ -3458,6 +3809,10 @@
       document.getElementById('crosshair').classList.add('hidden');
       document.getElementById('offscreen-arrow').classList.add('hidden');
       document.getElementById('manual-fire-btn').classList.add('hidden');
+      document.getElementById('hud-overdrive-btn').classList.add('hidden');
+      document.getElementById('overdrive-aura').classList.remove('show');
+      document.getElementById('center-banner').classList.add('hidden');
+      state.bannerTimer = 0;
       document.getElementById('settings-modal').classList.add('hidden');
       document.getElementById('shop-modal').classList.add('hidden');
       document.getElementById('result-modal').classList.add('hidden');
@@ -3522,6 +3877,21 @@
           en.kbVel.multiplyScalar(Math.max(0, 1 - dt * 10));
         }
 
+        // Shield flash recovery on Shielder
+        if (en.view.shieldMat) {
+          if (en.shieldFlashLeft > 0) {
+            en.shieldFlashLeft -= dt;
+            en.view.shieldMat.emissive.setHex(en.shieldFlashLeft > 0 ? 0xFFFFFF : 0x22B5A7);
+            en.view.shieldMat.emissiveIntensity = en.shieldFlashLeft > 0 ? 1.2 : 0.55;
+            en.view.shieldMat.opacity = en.shieldFlashLeft > 0 ? 0.92 : 0.72;
+          }
+        }
+        // Bomber gentle warning pulse (<= 1.6Hz, strictly within AGENTS.md <= 3Hz flash limit!)
+        if (en.view.bomberCap) {
+          const s = 0.34 * (1 + Math.sin(state.elapsedSec * 9.0 + en.bobPhase) * 0.14);
+          en.view.bomberCap.scale.setScalar(s);
+        }
+
         const dx = pPos.x - en.pos.x;
         const dz = pPos.z - en.pos.z;
         const dist = Math.hypot(dx, dz) || 0.01;
@@ -3535,10 +3905,47 @@
         const losBlocked = segmentHitsObstacle(en.pos.x, losOriginY, en.pos.z, pPos.x, pPos.y + 1.20, pPos.z, 0.14);
         const heightDiff = Math.abs(pPos.y - en.pos.y);
 
-        // Movement per archetype — use 0.5m Grid BFS Flow Field whenever LOS is blocked (or Dasher has >0.5m height diff)!
+        // Movement per archetype — 0.5m Grid BFS Flow Field for ground bots, 3D Hover Flight for Drone!
         let mvX = 0, mvZ = 0;
         let usingBfs = false;
-        if (en.type === 'dasher') {
+        if (en.type === 'drone') {
+          en.strafeTimer -= dt;
+          if (en.strafeTimer <= 0) {
+            en.strafeDir *= -1;
+            en.strafeTimer = 1.8 + Math.random() * 1.8;
+          }
+          for (const rot of en.view.rotors) rot.rotation.y += dt * 18;
+          if (losBlocked || dist > 13.5) {
+            mvX = (nx * 0.85 - nz * en.strafeDir * 0.55) * spec.speed;
+            mvZ = (nz * 0.85 + nx * en.strafeDir * 0.55) * spec.speed;
+          } else if (dist < 7.5) {
+            mvX = -nx * spec.speed * 0.55;
+            mvZ = -nz * spec.speed * 0.55;
+          } else {
+            mvX = -nz * en.strafeDir * spec.speed * 0.82;
+            mvZ =  nx * en.strafeDir * spec.speed * 0.82;
+          }
+        } else if (en.type === 'bomber') {
+          en.view.bodyGroup.rotation.x += dt * 6.8;
+          if (losBlocked || heightDiff > 0.5) {
+            const nav = getNavDirection(en, pPos.x, pPos.z);
+            if (nav) {
+              usingBfs = true;
+              mvX = nav.x * spec.speed;
+              mvZ = nav.z * spec.speed;
+            } else {
+              mvX = (nx * 0.7 - nz * en.strafeDir * 0.7) * spec.speed;
+              mvZ = (nz * 0.7 + nx * en.strafeDir * 0.7) * spec.speed;
+            }
+          } else if (dist > 1.85) {
+            mvX = nx * spec.speed;
+            mvZ = nz * spec.speed;
+          } else if (!segmentHitsObstacle(en.pos.x, en.pos.y + 0.65, en.pos.z, pPos.x, pPos.y + 0.9, pPos.z, 0.08)) {
+            detonateBomber(en, true);
+            i--;
+            continue;
+          }
+        } else if (en.type === 'dasher') {
           if (en.bounceBackLeft > 0) {
             en.bounceBackLeft -= dt;
             mvX = -nx * spec.speed * 0.45;
@@ -3570,7 +3977,7 @@
             en.strafeDir *= -1;
             en.strafeTimer = 1.6 + Math.random() * 1.8;
           }
-          const idealDist = en.type === 'heavy' ? 12.5 : (en.type === 'boss' ? 11.5 : 9.5);
+          const idealDist = en.type === 'heavy' ? 12.5 : (en.type === 'boss' ? 11.5 : (en.type === 'shielder' ? 7.8 : 9.5));
           if (losBlocked) {
             const nav = getNavDirection(en, pPos.x, pPos.z);
             if (nav) {
@@ -3598,6 +4005,7 @@
         for (let j = 0; j < state.enemies.length; j++) {
           if (i === j) continue;
           const o = state.enemies[j];
+          if (Boolean(spec.flying) !== Boolean(o.spec.flying)) continue;
           const sdx = en.pos.x - o.pos.x, sdz = en.pos.z - o.pos.z;
           const sd = Math.hypot(sdx, sdz);
           const minSep = spec.radius + o.spec.radius + 0.35;
@@ -3608,36 +4016,47 @@
           }
         }
 
-        const prevX = en.pos.x, prevZ = en.pos.z;
-        en.pos.x += mvX * dt;
-        if (!resolveCollision(en.pos, spec.radius, en.pos.y)) {
-          en.pos.x = prevX;
-          if (!usingBfs) en.strafeDir *= -1;
+        if (spec.flying) {
+          // Aerial hover drone moves smoothly inside arena bounds, avoiding tall pillars
+          en.pos.x = Math.max(-15.8, Math.min(15.8, en.pos.x + mvX * dt));
+          en.pos.z = Math.max(-12.8, Math.min(12.8, en.pos.z + mvZ * dt));
+          const gUnder = getGroundHeight(en.pos.x, en.pos.z);
+          const targetY = gUnder + 2.75 + Math.sin(state.elapsedSec * 3.0 + en.bobPhase) * 0.28;
+          en.pos.y += (targetY - en.pos.y) * Math.min(1, dt * 6);
+          if (en.view.shadow) en.view.shadow.position.y = gUnder - en.pos.y + 0.03;
+        } else {
+          const prevX = en.pos.x, prevZ = en.pos.z;
+          en.pos.x += mvX * dt;
+          if (!resolveCollision(en.pos, spec.radius, en.pos.y)) {
+            en.pos.x = prevX;
+            if (!usingBfs) en.strafeDir *= -1;
+          }
+          en.pos.z += mvZ * dt;
+          if (!resolveCollision(en.pos, spec.radius, en.pos.y)) {
+            en.pos.z = prevZ;
+            if (!usingBfs) en.strafeDir *= -1;
+          }
+          const targetY = getGroundHeight(en.pos.x, en.pos.z);
+          en.pos.y += (targetY - en.pos.y) * Math.min(1, dt * 12);
         }
-        en.pos.z += mvZ * dt;
-        if (!resolveCollision(en.pos, spec.radius, en.pos.y)) {
-          en.pos.z = prevZ;
-          if (!usingBfs) en.strafeDir *= -1;
-        }
-        const targetY = getGroundHeight(en.pos.x, en.pos.z);
-        en.pos.y += (targetY - en.pos.y) * Math.min(1, dt * 12);
         en.view.root.position.copy(en.pos);
 
         if (en.view.orbitRing) en.view.orbitRing.rotation.y += dt * 1.6;
 
-        // Ranged Attacks (Scout, Heavy, Boss) — strict obstacle LOS check (elevated bots can shoot down cleanly!)
-        if (en.type !== 'dasher') {
+        // Ranged Attacks (Scout, Drone, Shielder, Heavy, Boss) — strict obstacle LOS check!
+        if (en.type !== 'dasher' && en.type !== 'bomber') {
           en.fireCd -= dt;
           if (en.fireCd <= 0 && dist < spec.range) {
             const fireOrigin = new THREE.Vector3(en.pos.x, en.pos.y + spec.height * 0.62, en.pos.z);
             const targetPt = new THREE.Vector3(pPos.x, pPos.y + 1.20, pPos.z);
-            const blockedLow = heightDiff < 0.55
+            const blockedLow = (!spec.flying && heightDiff < 0.55)
               ? segmentHitsObstacle(en.pos.x, en.pos.y + 0.95, en.pos.z, pPos.x, pPos.y + 0.95, pPos.z, 0.10)
               : false;
             if (!losBlocked && !blockedLow) {
               const dir = targetPt.clone().sub(fireOrigin).normalize();
-              if (en.type === 'scout') {
-                fireEnemyProjectile(fireOrigin, dir, 19, spec.damage, false);
+              if (en.type === 'scout' || en.type === 'drone' || en.type === 'shielder') {
+                const spd = en.type === 'drone' ? 18.5 : (en.type === 'shielder' ? 17.5 : 19);
+                fireEnemyProjectile(fireOrigin, dir, spd, spec.damage, false);
                 en.fireCd = spec.fireCd + Math.random() * 0.45;
               } else if (en.type === 'heavy') {
                 let firedAny = false;
@@ -3690,10 +4109,10 @@
         shieldRow.classList.add('hidden');
       }
 
-      document.getElementById('hud-ammo').textContent = String(p.ammo);
+      document.getElementById('hud-ammo').textContent = state.overdriveLeft > 0 ? '∞' : String(p.ammo);
       document.getElementById('hud-ammo-max').textContent = `/ ${p.maxAmmo}`;
-      rifleAmmoBar.scale.z = Math.max(0.001, (p.ammo / Math.max(1, p.maxAmmo)) * 0.20);
-      document.getElementById('hud-wave').textContent = `${state.waveIdx + 1} / 6`;
+      rifleAmmoBar.scale.z = state.overdriveLeft > 0 ? 0.20 : Math.max(0.001, (p.ammo / Math.max(1, p.maxAmmo)) * 0.20);
+      document.getElementById('hud-wave').textContent = isEndlessMode() ? `第 ${state.waveIdx + 1} 波` : `${state.waveIdx + 1} / 6`;
       document.getElementById('hud-left').textContent = String(state.enemies.length + state.spawnQueue.length);
       document.getElementById('hud-coins').textContent = String(state.coins);
 
@@ -3722,26 +4141,37 @@
       document.getElementById('set-sfx-btn').textContent = sfxOn ? '音效開' : '音效關';
       document.getElementById('set-sfx-btn').classList.toggle('active', sfxOn);
 
-      // Start Screen Difficulty Toggle & Separate Best Cleared Record
+      // Start Screen Difficulty / Endless Mode Toggle & Separate Best Cleared Record
       const diff = getActiveDifficulty();
       const diffBtn = document.getElementById('start-diff-btn');
       const diffMain = document.getElementById('start-diff-main');
       const diffSub = document.getElementById('start-diff-sub');
-      const bestCleared = diff === 'hard' ? save.bestWaveHard : save.bestWave;
-      document.getElementById('start-best-wave').textContent = String(bestCleared);
-      document.getElementById('start-mode-meta').textContent = diff === 'hard' ? '困難模式・敵人更強更痛' : '普通模式・共 6 波含魔王';
+      const bestLbl = document.getElementById('start-best-label');
+      const playSpan = document.querySelector('#start-play-btn span');
+      if (diff === 'endless') {
+        bestLbl.innerHTML = `無盡最高清除：第 <span id="start-best-wave" class="num">${save.bestWaveEndless}</span> 波`;
+        document.getElementById('start-mode-meta').textContent = '無盡生存・每 5 波強化魔王';
+        if (playSpan) playSpan.textContent = '開始無盡生存';
+      } else {
+        const bestCleared = diff === 'hard' ? save.bestWaveHard : save.bestWave;
+        bestLbl.innerHTML = `最佳清除：第 <span id="start-best-wave" class="num">${bestCleared}</span> / 6 波`;
+        document.getElementById('start-mode-meta').textContent = diff === 'hard' ? '困難模式・敵人更強更痛' : '普通模式・共 6 波含魔王';
+        if (playSpan) playSpan.textContent = '開始特訓';
+      }
       if (!save.unlockedHard) {
         diffMain.textContent = '難度：普通';
-        diffSub.textContent = '打贏魔王後開放困難';
+        diffSub.textContent = '打贏魔王後開放困難與無盡';
         diffSub.classList.remove('hidden');
-        diffBtn.classList.remove('hard-mode', 'active');
+        diffBtn.classList.remove('hard-mode', 'endless-mode', 'active');
       } else {
-        diffMain.textContent = diff === 'hard' ? '難度：困難' : '難度：普通';
-        diffSub.textContent = '點擊切換難度';
+        diffMain.textContent = diff === 'hard' ? '難度：困難' : (diff === 'endless' ? '模式：無盡生存' : '難度：普通');
+        diffSub.textContent = '點擊切換（普通／困難／無盡）';
         diffSub.classList.remove('hidden');
         diffBtn.classList.toggle('hard-mode', diff === 'hard');
+        diffBtn.classList.toggle('endless-mode', diff === 'endless');
         diffBtn.classList.toggle('active', diff === 'normal');
       }
+      syncOverdriveUI();
     }
 
     let lastTs = performance.now();
@@ -3871,13 +4301,22 @@
           xh.classList.toggle('hit-flash', state.hitFlashLeft > 0);
         }
 
-        // 3. Wave Queue & Wave Progression (Auto-vacuum remaining crystals → Open Supply Shop!)
-        const curWave = WAVES[state.waveIdx];
+        // Overdrive Active Countdown (8s infinite ammo + 2x fire rate!)
+        if (state.overdriveLeft > 0) {
+          state.overdriveLeft = Math.max(0, state.overdriveLeft - dt);
+          if (state.overdriveLeft <= 0) {
+            applyWeaponVisual();
+            syncHud();
+          }
+          syncOverdriveUI();
+        }
+
+        // 3. Wave Queue & Wave Progression (Auto-vacuum remaining crystals → Open Supply Shop! Endless loops infinitely!)
+        const curWave = getWaveSpec(state.waveIdx + 1);
         if (state.lootCollectWait > 0) {
           state.lootCollectWait -= dt;
           const stillFlying = updateDrops(dt, true);
           if (state.lootCollectWait <= 0 || !stillFlying) {
-            // Credit any straggler crystals immediately before opening shop
             for (let i = 0; i < MAX_CRYSTALS; i++) {
               if (crystalDrops[i].active) {
                 state.coins += crystalDrops[i].val;
@@ -3900,15 +4339,20 @@
               syncHud();
             }
           } else if (state.spawnQueue.length === 0 && state.enemies.length === 0) {
-            if (state.waveIdx >= WAVES.length - 1) {
+            if (!isEndlessMode() && state.waveIdx >= WAVES.length - 1) {
               finishRun(true);
             } else {
               audio.playSfx('wave_clear');
-              const bonus = 20 + (state.waveIdx + 1) * 8;
+              const clearedNum = state.waveIdx + 1;
+              if (isEndlessMode() && clearedNum > save.bestWaveEndless) {
+                save.bestWaveEndless = clearedNum;
+                persistSave();
+              }
+              const bonus = 20 + clearedNum * 8;
               state.coins += bonus;
               state.totalCoins += bonus;
               p.hp = Math.min(p.maxHp, p.hp + 20);
-              showBanner(`第 ${state.waveIdx + 1} 波清除！獎勵 +${bonus} 晶體`, 1.4);
+              showBanner(`第 ${clearedNum} 波清除！獎勵 +${bonus} 晶體`, 1.4);
               state.lootCollectWait = 1.05;
               syncHud();
             }
@@ -4096,10 +4540,12 @@
     document.getElementById('start-diff-btn').onclick = () => {
       audio.unlockSync(); audio.playSfx('click');
       if (!save.unlockedHard) {
-        showBanner('先在普通模式打贏第 6 波魔王即可開放困難！', 2.0);
+        showBanner('先在普通模式打贏第 6 波魔王即可開放困難與無盡！', 2.0);
         return;
       }
-      save.difficulty = getActiveDifficulty() === 'hard' ? 'normal' : 'hard';
+      const order = ['normal', 'hard', 'endless'];
+      const cur = getActiveDifficulty();
+      save.difficulty = order[(order.indexOf(cur) + 1) % order.length];
       persistSave();
       syncControlUI();
     };
@@ -4181,7 +4627,8 @@
       startGame, startWave, fireWeapon, triggerPlayerJump, findCrosshairEnemy, findRayTargets,
       hurtPlayer, applyDamageToEnemy, finishRun,
       selectWeapon, switchWeaponNext, buyWeaponOrEquip, buyUpgrade, openShop, closeShopAndStartWave,
-      detonateBarrel, spawnFloatingText, updateNavBFS, updateEnemies, spawnEnemy, WAVES, NAV_GRIDS,
+      detonateBarrel, detonateBomber, spawnFloatingText, updateNavBFS, updateEnemies, spawnEnemy, WAVES, getWaveSpec, NAV_GRIDS,
+      addOverdrive, triggerOverdrive, syncOverdriveUI, isEndlessMode,
       pauseCombat, updateOffscreenArrow, getActiveDifficulty, getDifficultyConfig, persistSave, syncControlUI,
       rifle, viewModel, input, DMG_POP_POOL,
       getGroundHeight, segmentHitsObstacle, MAX_DEBRIS, MAX_SMOKE,

@@ -958,14 +958,18 @@
         }
       }
       const mfSave = JSON.parse(localStorage.getItem('fg_mech_fps_v1') || 'null');
-      if (mfSave && ((mfSave.bestWave || 0) > 0 || (mfSave.bestWaveHard || 0) > 0)) {
+      if (mfSave && ((mfSave.bestWave || 0) > 0 || (mfSave.bestWaveHard || 0) > 0 || (mfSave.bestWaveEndless || 0) > 0)) {
         const mfel = document.getElementById('mech-fps-record');
         if (mfel) {
           const bw = mfSave.bestWave || 0;
           const bwh = mfSave.bestWaveHard || 0;
-          if (bwh >= 6) mfel.textContent = '最高清除第 6 / 6 波（困難通關）';
-          else if (bw >= 6) mfel.textContent = bwh > 0 ? `最高清除第 6 / 6 波（通關・困難 ${bwh}/6）` : '最高清除第 6 / 6 波（已通關）';
-          else mfel.textContent = `最高清除第 ${bw} / 6 波`;
+          const bwe = mfSave.bestWaveEndless || 0;
+          let txt = '';
+          if (bwh >= 6) txt = '最高清除第 6 / 6 波（困難通關）';
+          else if (bw >= 6) txt = bwh > 0 ? `最高清除第 6 / 6 波（通關・困難 ${bwh}/6）` : '最高清除第 6 / 6 波（已通關）';
+          else txt = `最高清除第 ${bw} / 6 波`;
+          if (bwe > 0) txt += ` · 無盡 ${bwe} 波`;
+          mfel.textContent = txt;
           mfel.style.display = 'inline-block';
         }
       }
