@@ -725,22 +725,69 @@
     }
     .lvl-pip.on { background: var(--accent-gold); }
 
+    .boss-name-short { display: none; }
+    #offscreen-arrow {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 112px;
+      height: 112px;
+      margin-left: -56px;
+      margin-top: -56px;
+      pointer-events: none;
+      z-index: 17;
+    }
+    #offscreen-arrow svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 1px 3px rgba(26, 31, 40, 0.85));
+    }
+    #start-diff-btn {
+      flex-direction: column;
+      gap: 1px;
+      line-height: 1.15;
+    }
+    #start-diff-btn.hard-mode {
+      border-color: var(--boss-crimson);
+      color: var(--accent-gold);
+      background: rgba(201, 51, 63, 0.28);
+    }
+    #start-diff-btn .diff-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
     /* Compact Phone Landscape (height <= 430px) */
     @media (max-height: 430px) {
-      #start-overlay, #hud-layer { padding: 8px 12px; }
+      #start-overlay, #hud-layer {
+        padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      }
       .brand-bar { padding: 6px 12px; }
       .brand-bar h1 { font-size: 18px; }
-      .wave-pill { padding: 4px 10px; gap: 10px; }
-      .wave-num { font-size: 16px; }
+      .hud-top-left { gap: 6px; }
+      .wave-pill { padding: 4px 8px; gap: 7px; }
+      .wave-lbl { font-size: 10px; }
+      .wave-num { font-size: 15px; }
       .status-box { min-width: 146px; padding: 5px 9px; gap: 4px; }
       .num-val { font-size: 15px; min-width: 28px; }
       .tac-btn { padding: 0 11px; font-size: 13px; }
       .tac-btn.cta { padding: 0 20px; font-size: 15px; }
-      #boss-bar-wrap { top: 54px; padding: 4px 10px; }
+      #boss-bar-wrap {
+        top: max(10px, env(safe-area-inset-top));
+        left: calc(max(12px, env(safe-area-inset-left)) + 256px);
+        right: calc(max(12px, env(safe-area-inset-right)) + 136px);
+        width: auto;
+        transform: none;
+        padding: 4px 10px;
+      }
+      .boss-name-full { display: none; }
+      .boss-name-short { display: inline; }
+      #center-banner { top: 74px; font-size: 18px; padding: 7px 16px; }
       .demo-ring { width: 76px; height: 76px; font-size: 11px; }
       .shop-panel { padding: 7px 11px; gap: 4px; max-height: calc(100dvh - 10px); }
       .shop-body { gap: 5px; }
-      .shop-sec-title { font-size: 11px; }
+      .shop-sec-title { display: none; }
       .shop-grid-3 { gap: 5px; }
       .shop-card { min-height: 60px; padding: 5px 8px; gap: 1px; }
       .shop-card-top { font-size: 13px; }
@@ -795,11 +842,19 @@
     </svg>
   </div>
 
+  <!-- Off-screen Nearest Enemy Directional Arrow (shown when <= 3 enemies remain & nearest is off-screen) -->
+  <div id="offscreen-arrow" class="hidden" aria-hidden="true">
+    <svg viewBox="0 0 112 112" fill="none">
+      <polygon points="56,4 65,20 47,20" fill="var(--accent-gold)" stroke="var(--hud-surface)" stroke-width="2" stroke-linejoin="round" />
+    </svg>
+  </div>
+
   <!-- Boss HP Bar -->
   <div id="boss-bar-wrap" class="hidden">
     <div class="boss-bar-head">
-      <span>最終魔王：巨型核心守衛者</span>
-      <span id="boss-hp-num" style="font-family:var(--font-num);">1200 / 1200</span>
+      <span class="boss-name-full">最終魔王：巨型核心守衛者</span>
+      <span class="boss-name-short">魔王</span>
+      <span id="boss-hp-num" style="font-family:var(--font-num);">6000 / 6000</span>
     </div>
     <div class="boss-bar-track"><div id="boss-bar-fill"></div></div>
   </div>
@@ -813,8 +868,8 @@
       <div class="brand-bar">
         <h1>方塊前線：核心特訓</h1>
         <div class="brand-meta">
-          <span>最高紀錄：第 <span id="start-best-wave" class="num">0</span> / 6 波</span>
-          <span>共 6 波・含最終魔王</span>
+          <span id="start-best-label">最佳清除：第 <span id="start-best-wave" class="num">0</span> / 6 波</span>
+          <span id="start-mode-meta">普通模式・共 6 波含魔王</span>
         </div>
       </div>
       <div style="display:flex;gap:8px;">
@@ -842,7 +897,10 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
         <span>開始特訓</span>
       </button>
-      <button id="start-audio-btn" class="tac-btn" type="button">音效與音樂：開</button>
+      <button id="start-diff-btn" class="tac-btn" type="button">
+        <span id="start-diff-main">難度：普通</span>
+        <span id="start-diff-sub" class="diff-sub">打贏魔王後開放困難</span>
+      </button>
     </footer>
   </section>
 
@@ -962,7 +1020,7 @@
         <button id="shop-next-btn" class="tac-btn cta" type="button">開始第 2 波</button>
       </div>
       <div class="shop-body">
-        <div class="shop-sec-title">主武器庫（可一鍵切換，不抽卡直接解鎖）</div>
+        <div class="shop-sec-title">主武器庫（買了就能用，隨時可以換）</div>
         <div id="shop-weapons-grid" class="shop-grid-3"></div>
         <div class="shop-sec-title">武器強化與機甲護具</div>
         <div id="shop-upgrades-grid" class="shop-grid-3"></div>
@@ -982,7 +1040,7 @@
           <div id="res-wave" class="val">6 / 6</div>
         </div>
         <div class="stat-card">
-          <div class="lbl">最佳紀錄</div>
+          <div class="lbl">最佳清除</div>
           <div id="res-best" class="val">6 / 6</div>
         </div>
         <div class="stat-card">
@@ -1048,13 +1106,20 @@
     const IS_TUNE = new URLSearchParams(location.search).get('tune') === '1';
 
     function loadSave() {
-      const def = { bestWave: 0, lookSens: 1.0, autoFire: true };
+      const def = { bestWave: 0, bestWaveHard: 0, difficulty: 'normal', unlockedHard: false, lookSens: 1.0, autoFire: true };
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return def;
         const p = JSON.parse(raw);
+        const bw = Number.isFinite(p.bestWave) ? Math.max(0, Math.min(6, p.bestWave)) : 0;
+        const bwh = Number.isFinite(p.bestWaveHard) ? Math.max(0, Math.min(6, p.bestWaveHard)) : 0;
+        const unlocked = Boolean(p.unlockedHard) || bw >= 6;
+        const diff = (unlocked && p.difficulty === 'hard') ? 'hard' : 'normal';
         return {
-          bestWave: Number.isFinite(p.bestWave) ? p.bestWave : 0,
+          bestWave: bw,
+          bestWaveHard: bwh,
+          difficulty: diff,
+          unlockedHard: unlocked,
           lookSens: Number.isFinite(p.lookSens) ? Math.max(0.4, Math.min(2.4, p.lookSens)) : 1.0,
           autoFire: typeof p.autoFire === 'boolean' ? p.autoFire : true
         };
@@ -1122,7 +1187,7 @@
       { key: 'rate',   name: '射速彈匣', desc: '射速 +10%・彈匣 +25% / 級',       costs: [35, 65, 95, 140] },
       { key: 'shield', name: '能量護盾', desc: '自動回充藍盾（40→70→100→135）',  costs: [35, 65, 100, 140] },
       { key: 'armor',  name: '強化裝甲', desc: '生命 +25 並回血・減傷最高 40%',   costs: [40, 70, 105, 145] },
-      { key: 'boots',  name: '推進戰靴', desc: '移速跳高 +10%・Lv.2 解鎖二段跳',  costs: [35, 65, 95, 135] }
+      { key: 'boots',  name: '推進戰靴', desc: '移速跳高 +10%・買第 1 級就能二段跳',  costs: [35, 65, 95, 135] }
     ];
     const SHIELD_TIERS = [0, 40, 70, 100, 135];
     const ARMOR_DR_TIERS = [0, 0.12, 0.22, 0.31, 0.40];
@@ -1139,6 +1204,26 @@
       { x:  2.4, z: -7.8 },
       { x:  0.0, z: -2.5 }
     ];
+
+    // ==================== DIFFICULTY SCALING (NORMAL & HARD) ====================
+    const DIFFICULTY_TABLE = {
+      normal: {
+        label: '普通',
+        hpMul:  [1, 1.1, 1.3, 1.6, 1.9, 1],
+        dmgMul: [1, 1,   1.15, 1.3, 1.5, 1.5]
+      },
+      hard: {
+        label: '困難',
+        hpMul:  [1, 1.2, 1.6, 2.1, 2.7, 1],
+        dmgMul: [1, 1.2, 1.5, 1.9, 2.3, 2.4]
+      }
+    };
+    function getActiveDifficulty() {
+      return (save.unlockedHard && save.difficulty === 'hard') ? 'hard' : 'normal';
+    }
+    function getDifficultyConfig() {
+      return DIFFICULTY_TABLE[getActiveDifficulty()];
+    }
 
     // ==================== WAVE & ENEMY CONFIG ====================
     const ENEMY_SPECS = {
@@ -1158,7 +1243,7 @@
         debrisCount: 12, dropCount: 4, dropVal: 11
       },
       boss: {
-        name: '巨型核心守衛者', hp: 1450, speed: 2.25, radius: 1.55, height: 4.5,
+        name: '巨型核心守衛者', hp: 6000, speed: 2.25, radius: 1.55, height: 4.5,
         bodyColor: 0xC9333F, accentColor: 0xF5F4F0, damage: 18, fireCd: 2.5, range: 28,
         debrisCount: 20, dropCount: 10, dropVal: 15
       }
@@ -1457,6 +1542,202 @@
       return true;
     }
 
+    // ==================== 0.5m GRID BFS FLOW-FIELD PATHFINDING ====================
+    const NAV_CELL = 0.5;
+    const NAV_MIN_X = -17.0, NAV_MIN_Z = -14.0;
+    const NAV_GX = 68, NAV_GZ = 56, NAV_N = NAV_GX * NAV_GZ;
+    const NAV_STEP_MAX_UP = 0.4501;
+    const NAV_DIRS = [
+      [1, 0, false], [-1, 0, false], [0, 1, false], [0, -1, false],
+      [1, 1, true], [1, -1, true], [-1, 1, true], [-1, -1, true]
+    ];
+
+    function navWorldToCell(x, z) {
+      const cx = Math.max(0, Math.min(NAV_GX - 1, Math.floor((x - NAV_MIN_X) / NAV_CELL)));
+      const cz = Math.max(0, Math.min(NAV_GZ - 1, Math.floor((z - NAV_MIN_Z) / NAV_CELL)));
+      return [cx, cz];
+    }
+    function navCellToWorld(cx, cz) {
+      return [NAV_MIN_X + (cx + 0.5) * NAV_CELL, NAV_MIN_Z + (cz + 0.5) * NAV_CELL];
+    }
+
+    function buildNavGrid(radius) {
+      const r = Math.min(1.3, radius);
+      const heights = new Float32Array(NAV_N);
+      const walkable = new Uint8Array(NAV_N);
+      const dist = new Int16Array(NAV_N);
+      dist.fill(-1);
+      for (let cz = 0; cz < NAV_GZ; cz++) {
+        for (let cx = 0; cx < NAV_GX; cx++) {
+          const idx = cz * NAV_GX + cx;
+          const [wx, wz] = navCellToWorld(cx, cz);
+          const h = getGroundHeight(wx, wz);
+          heights[idx] = h;
+          if (wx < -17.0 + r || wx > 17.0 - r || wz < -14.0 + r || wz > 14.0 - r) {
+            walkable[idx] = 0;
+            continue;
+          }
+          let blocked = false;
+          for (let i = 0; i < colliders.length; i++) {
+            const b = colliders[i];
+            if (h + 1.6 < b.minY || h > b.maxY - 0.15) continue;
+            const clx = Math.max(b.minX, Math.min(wx, b.maxX));
+            const clz = Math.max(b.minZ, Math.min(wz, b.maxZ));
+            const d2 = (wx - clx) * (wx - clx) + (wz - clz) * (wz - clz);
+            if (d2 < (r - 0.02) * (r - 0.02)) { blocked = true; break; }
+          }
+          walkable[idx] = blocked ? 0 : 1;
+        }
+      }
+      return { radius: r, heights, walkable, dist, queue: new Int32Array(NAV_N) };
+    }
+
+    const NAV_GRIDS = {};
+    function getNavGridForRadius(radius) {
+      const key = Math.min(1.3, radius).toFixed(2);
+      if (!NAV_GRIDS[key]) NAV_GRIDS[key] = buildNavGrid(parseFloat(key));
+      return NAV_GRIDS[key];
+    }
+    // Pre-build grids for all enemy radii (0.65, 0.68, 1.05, 1.30)
+    for (const sp of Object.values(ENEMY_SPECS)) getNavGridForRadius(sp.radius);
+
+    // Check if an enemy can legally step from u=(ux,uz) to v=(vx,vz)
+    function navCanStep(grid, ux, uz, vx, vz) {
+      const uIdx = uz * NAV_GX + ux;
+      const vIdx = vz * NAV_GX + vx;
+      if (!grid.walkable[uIdx] || !grid.walkable[vIdx]) return false;
+      const hu = grid.heights[uIdx], hv = grid.heights[vIdx];
+      if (hv - hu > NAV_STEP_MAX_UP) return false;
+      if (ux !== vx && uz !== vz) {
+        // Diagonal move: BOTH adjacent cardinal cells must be walkable & smoothly traversable
+        const s1Idx = uz * NAV_GX + vx;
+        const s2Idx = vz * NAV_GX + ux;
+        if (!grid.walkable[s1Idx] || !grid.walkable[s2Idx]) return false;
+        const hs1 = grid.heights[s1Idx], hs2 = grid.heights[s2Idx];
+        if (hs1 - hu > NAV_STEP_MAX_UP || hs2 - hu > NAV_STEP_MAX_UP) return false;
+        if (hv - hs1 > NAV_STEP_MAX_UP || hv - hs2 > NAV_STEP_MAX_UP) return false;
+      }
+      return true;
+    }
+
+    function updateNavBFS(px, py, pz) {
+      const [pcx, pcz] = navWorldToCell(px, pz);
+      for (const grid of Object.values(NAV_GRIDS)) {
+        const dist = grid.dist;
+        const q = grid.queue;
+        dist.fill(-1);
+        let head = 0, tail = 0;
+
+        // Seed BFS at player's cell if walkable & matching height; otherwise find nearest walkable cell(s)
+        const pIdx = pcz * NAV_GX + pcx;
+        if (grid.walkable[pIdx] && Math.abs(grid.heights[pIdx] - py) <= 0.65) {
+          dist[pIdx] = 0;
+          q[tail++] = pIdx;
+        } else {
+          // Search outward rings: prefer same-height walkable cells first, then any nearest walkable cell (e.g. Boss on platform above alley!)
+          for (let pass = 0; pass < 2 && tail === 0; pass++) {
+            for (let rad = 1; rad <= 14 && tail === 0; rad++) {
+              for (let dz = -rad; dz <= rad; dz++) {
+                for (let dx = -rad; dx <= rad; dx++) {
+                  if (Math.abs(dx) !== rad && Math.abs(dz) !== rad) continue;
+                  const sx = pcx + dx, sz = pcz + dz;
+                  if (sx < 0 || sx >= NAV_GX || sz < 0 || sz >= NAV_GZ) continue;
+                  const sIdx = sz * NAV_GX + sx;
+                  if (!grid.walkable[sIdx]) continue;
+                  if (pass === 0 && Math.abs(grid.heights[sIdx] - py) > 0.65) continue;
+                  dist[sIdx] = 0;
+                  q[tail++] = sIdx;
+                }
+              }
+            }
+          }
+        }
+
+        // Standard BFS expanding outward from player: enemy moves u -> v, so check navCanStep(u -> v)
+        while (head < tail) {
+          const vIdx = q[head++];
+          const vx = vIdx % NAV_GX;
+          const vz = (vIdx - vx) / NAV_GX;
+          const nextD = dist[vIdx] + 1;
+          for (let d = 0; d < 8; d++) {
+            const ux = vx + NAV_DIRS[d][0];
+            const uz = vz + NAV_DIRS[d][1];
+            if (ux < 0 || ux >= NAV_GX || uz < 0 || uz >= NAV_GZ) continue;
+            const uIdx = uz * NAV_GX + ux;
+            if (dist[uIdx] !== -1) continue;
+            if (!navCanStep(grid, ux, uz, vx, vz)) continue;
+            dist[uIdx] = nextD;
+            q[tail++] = uIdx;
+          }
+        }
+      }
+    }
+
+    function getNavDirection(en, px, pz) {
+      const grid = getNavGridForRadius(en.spec.radius);
+      const [ecx, ecz] = navWorldToCell(en.pos.x, en.pos.z);
+      const curIdx = ecz * NAV_GX + ecx;
+      const curH = grid.heights[curIdx];
+
+      // Slope-side / unwalkable recovery: steer first to nearest same-height walkable cell!
+      if (!grid.walkable[curIdx] || Math.abs(curH - en.pos.y) > 0.45) {
+        let bestX = en.pos.x, bestZ = en.pos.z, bestScore = 1e9;
+        for (let rad = 1; rad <= 8 && bestScore === 1e9; rad++) {
+          for (let dz = -rad; dz <= rad; dz++) {
+            for (let dx = -rad; dx <= rad; dx++) {
+              const tx = ecx + dx, tz = ecz + dz;
+              if (tx < 0 || tx >= NAV_GX || tz < 0 || tz >= NAV_GZ) continue;
+              const tIdx = tz * NAV_GX + tx;
+              if (!grid.walkable[tIdx]) continue;
+              if (Math.abs(grid.heights[tIdx] - en.pos.y) > 0.45) continue;
+              const dScore = dx * dx + dz * dz + (grid.dist[tIdx] >= 0 ? grid.dist[tIdx] * 0.01 : 100);
+              if (dScore < bestScore) {
+                bestScore = dScore;
+                const [wx, wz] = navCellToWorld(tx, tz);
+                bestX = wx; bestZ = wz;
+              }
+            }
+          }
+        }
+        if (bestScore < 1e9) {
+          const rx = bestX - en.pos.x, rz = bestZ - en.pos.z;
+          const rlen = Math.hypot(rx, rz) || 1;
+          return { x: rx / rlen, z: rz / rlen };
+        }
+      }
+
+      const curD = grid.dist[curIdx];
+      let bestDist = curD >= 0 ? curD : 32767;
+      let bestTie = 1e9;
+      let bestNx = -1, bestNz = -1;
+
+      for (let d = 0; d < 8; d++) {
+        const vx = ecx + NAV_DIRS[d][0];
+        const vz = ecz + NAV_DIRS[d][1];
+        if (vx < 0 || vx >= NAV_GX || vz < 0 || vz >= NAV_GZ) continue;
+        const vIdx = vz * NAV_GX + vx;
+        const vd = grid.dist[vIdx];
+        if (vd < 0) continue;
+        if (!navCanStep(grid, ecx, ecz, vx, vz)) continue;
+        const [wx, wz] = navCellToWorld(vx, vz);
+        const tie = (wx - px) * (wx - px) + (wz - pz) * (wz - pz);
+        if (vd < bestDist || (vd === bestDist && tie < bestTie)) {
+          bestDist = vd;
+          bestTie = tie;
+          bestNx = vx;
+          bestNz = vz;
+        }
+      }
+
+      if (bestNx >= 0) {
+        const [wx, wz] = navCellToWorld(bestNx, bestNz);
+        const rx = wx - en.pos.x, rz = wz - en.pos.z;
+        const rlen = Math.hypot(rx, rz) || 1;
+        return { x: rx / rlen, z: rz / rlen };
+      }
+      return null;
+    }
+
     // Fast Segment vs AABB intersection against ALL bulletOccluders (walls, crates, pillars, AND raised platforms!)
     function segmentHitsObstacle(ax, ay, az, bx, by, bz, pad = 0) {
       const dx = bx - ax, dy = by - ay, dz = bz - az;
@@ -1497,10 +1778,11 @@
     camera.add(viewModel);
 
     const rifle = new THREE.Group();
-    // Tucked snugly lower-right so yellow Dasher Bots & right FOV are 100% unobstructed!
+    // Truly compact 0.5x scale (viewModel stays 1.0x so gun actually shrinks on screen!)
     const RIFLE_BASE = { x: 0.34, y: -0.28, z: -0.52 };
     rifle.position.set(RIFLE_BASE.x, RIFLE_BASE.y, RIFLE_BASE.z);
     rifle.rotation.set(0.03, -0.09, 0.02);
+    rifle.scale.setScalar(0.5);
     viewModel.add(rifle);
 
     function addPart(parent, w, h, d, x, y, z, mat, rx = 0, ry = 0, rz = 0) {
@@ -1595,14 +1877,18 @@
     const BARREL_CAP_GEO = new THREE.CylinderGeometry(0.24, 0.24, 0.12, 8);
     const SHOCK_GEO = new THREE.RingGeometry(0.65, 1.0, 24);
 
-    // Pooled DOM Floating Damage / Pickup Numbers (Zero GC)
+    // Pooled DOM Floating Damage / Pickup Numbers (Zero GC + 0.4s Same-Enemy Merge up to 6x!)
     const dmgLayerEl = document.getElementById('dmg-num-layer');
     const DMG_POP_POOL = [];
     for (let i = 0; i < 18; i++) {
       const el = document.createElement('div');
       el.className = 'dmg-pop';
       dmgLayerEl.appendChild(el);
-      DMG_POP_POOL.push({ el, active: false, world: new THREE.Vector3(), life: 0, maxLife: 0.72, rise: 1.0, screenOnly: false, sx: 0, sy: 0 });
+      DMG_POP_POOL.push({
+        el, active: false, world: new THREE.Vector3(), life: 0, maxLife: 0.72, rise: 1.0,
+        screenOnly: false, sx: 0, sy: 0,
+        ownerEnemy: null, totalDmg: 0, mergeCount: 0, lastHitAt: 0, kind: 'norm'
+      });
     }
     let dmgPopCursor = 0;
     const _projVec = new THREE.Vector3();
@@ -1611,6 +1897,11 @@
       const item = DMG_POP_POOL[dmgPopCursor % DMG_POP_POOL.length];
       dmgPopCursor++;
       item.active = true;
+      item.ownerEnemy = null;
+      item.totalDmg = 0;
+      item.mergeCount = 0;
+      item.lastHitAt = 0;
+      item.kind = kind;
       item.screenOnly = screenOnly;
       if (screenOnly) {
         item.sx = worldPos.x;
@@ -1628,6 +1919,39 @@
       item.el.textContent = text;
       item.el.className = kind === 'norm' ? 'dmg-pop' : `dmg-pop ${kind}`;
       item.el.style.opacity = '1';
+      return item;
+    }
+
+    function showEnemyDamageNumber(en, dmg, kind) {
+      const pos = new THREE.Vector3(en.pos.x, en.pos.y + en.spec.height + 0.15, en.pos.z);
+      const nowSec = performance.now() * 0.001;
+      // Explosion numbers stay separate; normal/crit hits on the same enemy within 0.4s merge up to 6x!
+      if (kind !== 'boom') {
+        const cur = en.lastDmgPop;
+        if (cur && cur.active && cur.ownerEnemy === en && cur.kind !== 'boom' &&
+            (nowSec - cur.lastHitAt) <= 0.4 && cur.mergeCount < 6) {
+          cur.totalDmg += dmg;
+          cur.mergeCount += 1;
+          cur.lastHitAt = nowSec;
+          cur.life = cur.maxLife;
+          if (kind === 'crit') cur.kind = 'crit';
+          cur.world.copy(pos);
+          cur.el.textContent = cur.kind === 'crit' ? `${cur.totalDmg}!` : String(cur.totalDmg);
+          cur.el.className = cur.kind === 'norm' ? 'dmg-pop' : `dmg-pop ${cur.kind}`;
+          cur.el.style.opacity = '1';
+          return cur;
+        }
+      }
+      const txt = (kind === 'crit' || kind === 'boom') ? `${dmg}!` : String(dmg);
+      const pop = spawnFloatingText(pos, txt, kind, false);
+      if (kind !== 'boom') {
+        pop.ownerEnemy = en;
+        pop.totalDmg = dmg;
+        pop.mergeCount = 1;
+        pop.lastHitAt = nowSec;
+        en.lastDmgPop = pop;
+      }
+      return pop;
     }
 
     function updateFloatingNumbers(dt) {
@@ -1638,6 +1962,7 @@
         it.life -= dt;
         if (it.life <= 0) {
           it.active = false;
+          it.ownerEnemy = null;
           it.el.style.opacity = '0';
           continue;
         }
@@ -1661,6 +1986,50 @@
           }
         }
       }
+    }
+
+    // Off-screen Nearest Enemy Directional Arrow (shown when <= 3 enemies remain & nearest is outside view)
+    const offscreenArrowEl = document.getElementById('offscreen-arrow');
+    const _arrLocal = new THREE.Vector3();
+    const _arrProj = new THREE.Vector3();
+    const _invCamQuat = new THREE.Quaternion();
+    function updateOffscreenArrow() {
+      const totalLeft = state.enemies.length + state.spawnQueue.length;
+      if (state.mode !== 'play' || totalLeft <= 0 || totalLeft > 3 || state.enemies.length === 0) {
+        offscreenArrowEl.classList.add('hidden');
+        return;
+      }
+      const pPos = state.player.pos;
+      let nearest = null, bestD2 = Infinity;
+      for (let i = 0; i < state.enemies.length; i++) {
+        const en = state.enemies[i];
+        if (en.hp <= 0) continue;
+        const dx = en.pos.x - pPos.x, dz = en.pos.z - pPos.z;
+        const d2 = dx * dx + dz * dz;
+        if (d2 < bestD2) { bestD2 = d2; nearest = en; }
+      }
+      if (!nearest) { offscreenArrowEl.classList.add('hidden'); return; }
+
+      const targetW = _arrProj.set(nearest.pos.x, nearest.pos.y + nearest.spec.height * 0.55, nearest.pos.z);
+      // Transform enemy into camera local coordinates (-Z is forward, +X right, +Y up)
+      _arrLocal.copy(targetW).sub(camera.position);
+      _invCamQuat.copy(camera.quaternion).invert();
+      _arrLocal.applyQuaternion(_invCamQuat);
+
+      targetW.project(camera);
+      const inView = (_arrLocal.z < -0.1) && Math.abs(targetW.x) <= 0.96 && Math.abs(targetW.y) <= 0.94;
+      if (inView) {
+        offscreenArrowEl.classList.add('hidden');
+        return;
+      }
+      // Screen-plane direction: +X right, +Y down (so screenY = -localY)
+      let sx = _arrLocal.x;
+      let sy = -_arrLocal.y;
+      if (Math.hypot(sx, sy) < 0.05) { sx = 0; sy = 1; }
+      // SVG triangle points UP (-Y at 0 deg), so angle = atan2(sy, sx) + 90 deg
+      const deg = (Math.atan2(sy, sx) * 180 / Math.PI) + 90;
+      offscreenArrowEl.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+      offscreenArrowEl.classList.remove('hidden');
     }
 
     // ==================== BOUNDED INSTANCED POOLS (LOCKED 60 FPS ON MOBILE!) ====================
@@ -1908,6 +2277,7 @@
       upgrades: { dmg: 0, rate: 0, shield: 0, armor: 0, boots: 0 },
       waveIdx: 0,
       spawnCursor: 0,
+      navBfsTimer: 0,
       spawnQueue: [],
       spawnTimer: 0,
       wavePauseLeft: 0,
@@ -2087,10 +2457,11 @@
         btn.className = 'shop-card' + (canBuy ? ' affordable' : (isMax || !canBuy ? ' disabled' : ''));
         btn.dataset.shopUpgrade = def.key;
         let pips = '<div class="lvl-pips">';
-        for (let k = 0; k < 5; k++) pips += `<span class="lvl-pip${k <= lvl ? ' on' : ''}"></span>`;
+        for (let k = 0; k < 4; k++) pips += `<span class="lvl-pip${k < lvl ? ' on' : ''}"></span>`;
         pips += '</div>';
+        const lvlText = lvl === 0 ? '未購買' : `Lv.${lvl}`;
         const priceHtml = isMax ? '<span class="shop-price maxed">已滿級</span>' : `<span class="shop-price">${cost}</span>`;
-        btn.innerHTML = `<div class="shop-card-top"><span>${def.name} Lv.${lvl + 1}</span>${priceHtml}</div><div class="shop-card-sub">${def.desc}</div>${pips}`;
+        btn.innerHTML = `<div class="shop-card-top"><span>${def.name} ${lvlText}</span>${priceHtml}</div><div class="shop-card-sub">${def.desc}</div>${pips}`;
         btn.onclick = () => buyUpgrade(def.key);
         uGrid.appendChild(btn);
       }
@@ -2116,6 +2487,7 @@
       stickBase.classList.remove('active');
       document.getElementById('manual-fire-btn').classList.add('hidden');
       document.getElementById('crosshair').classList.add('hidden');
+      document.getElementById('offscreen-arrow').classList.add('hidden');
       renderShopUI();
       document.getElementById('shop-modal').classList.remove('hidden');
     }
@@ -2202,18 +2574,16 @@
         const c = crystalDrops[i];
         if (!c.active) continue;
         anyCrystalActive = true;
-        c.life -= dt;
         const dx = p.pos.x - c.x, dy = (p.pos.y + 1.0) - c.y, dz = p.pos.z - c.z;
         const dist = Math.hypot(dx, dy, dz);
-        if (dist < 1.15 || c.life <= 0) {
+        // Crystals never expire during combat; collected on proximity!
+        if (dist < 1.15) {
           c.active = false;
-          if (dist < 1.15 || magnetAll) {
-            state.coins += c.val;
-            state.totalCoins += c.val;
-            audio.playSfx('coin');
-            spawnFloatingText({ x: window.innerWidth * 0.5, y: window.innerHeight * 0.64 }, `+${c.val} 晶體`, 'coin', true);
-            syncHud();
-          }
+          state.coins += c.val;
+          state.totalCoins += c.val;
+          audio.playSfx('coin');
+          spawnFloatingText({ x: window.innerWidth * 0.5, y: window.innerHeight * 0.64 }, `+${c.val} 晶體`, 'coin', true);
+          syncHud();
           _dummy.position.set(0, -50, 0); _dummy.scale.set(0, 0, 0); _dummy.updateMatrix();
           crystalInstMesh.setMatrixAt(i, _dummy.matrix);
           continue;
@@ -2348,7 +2718,7 @@
       scene.add(swMesh);
       state.shockwaves.push({ mesh: swMesh, mat: swMat, life: 0.42, maxLife: 0.42, maxRadius: 6.2 });
 
-      // AoE Blast to ALL enemies within 6.2m!
+      // AoE Blast to ALL unobstructed enemies within 6.2m!
       const blastDmg = 115 + state.waveIdx * 15;
       const blastRadius = 6.2;
       const targets = state.enemies.slice();
@@ -2358,6 +2728,9 @@
         const dx = en.pos.x - br.pos.x, dz = en.pos.z - br.pos.z;
         const dist = Math.hypot(dx, dz);
         if (dist <= blastRadius) {
+          if (segmentHitsObstacle(br.pos.x, br.pos.y + 0.7, br.pos.z, en.pos.x, en.pos.y + en.spec.height * 0.55, en.pos.z, 0.08)) {
+            continue;
+          }
           blastedCount++;
           const falloff = 1 - (dist / blastRadius) * 0.35;
           const dmg = Math.round(blastDmg * falloff);
@@ -2503,7 +2876,55 @@
     manualBtn.addEventListener('pointerup', endManualFire);
     manualBtn.addEventListener('pointercancel', endManualFire);
 
-    // Jump Action (independent touch button + desktop Space key + Lv.2 Boots Double Jump!)
+    // Action + Drag-to-Aim binding for Jump / Reload / Weapon Switch (works simultaneously while walking!)
+    const activeDragResetters = [];
+    function bindActionDragButton(el, onDownAction) {
+      let ptrId = null, lx = 0, ly = 0;
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        audio.unlockSync();
+        if (state.mode !== 'play') return;
+        ptrId = e.pointerId;
+        lx = e.clientX; ly = e.clientY;
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        onDownAction();
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== ptrId || state.mode !== 'play') return;
+        const dx = e.clientX - lx, dy = e.clientY - ly;
+        lx = e.clientX; ly = e.clientY;
+        applyLookDelta(dx, dy);
+      });
+      const endPtr = (e) => { if (e.pointerId === ptrId) ptrId = null; };
+      el.addEventListener('pointerup', endPtr);
+      el.addEventListener('pointercancel', endPtr);
+      activeDragResetters.push(() => { ptrId = null; });
+    }
+
+    function clearCombatInputs() {
+      input.movePointerId = null;
+      input.lookPointerId = null;
+      input.moveX = 0;
+      input.moveZ = 0;
+      input.manualFiring = false;
+      fireBtnPointer = null;
+      for (const fn of activeDragResetters) fn();
+      stickBase.classList.remove('active');
+      stickKnob.style.transform = 'translate(0px, 0px)';
+      manualBtn.classList.remove('firing');
+    }
+
+    function pauseCombat(openModal = true) {
+      if (state.mode !== 'play') return;
+      clearCombatInputs();
+      state.mode = 'pause';
+      document.getElementById('offscreen-arrow').classList.add('hidden');
+      syncControlUI();
+      if (openModal) document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    // Jump Action (independent touch button + drag-aim + desktop Space key + Lv.1 Boots Double Jump!)
     function triggerPlayerJump() {
       if (state.mode !== 'play') return;
       const p = state.player;
@@ -2516,13 +2937,9 @@
         if (isAirJump) spawnSmokeBurst(p.pos.x, p.pos.y + 0.15, p.pos.z, 2, 0.7);
       }
     }
-    const jumpBtn = document.getElementById('hud-jump-btn');
-    jumpBtn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      audio.unlockSync();
-      triggerPlayerJump();
-    });
+    bindActionDragButton(document.getElementById('hud-jump-btn'), () => triggerPlayerJump());
+    bindActionDragButton(document.getElementById('hud-reload-btn'), () => startReload());
+    bindActionDragButton(document.getElementById('hud-weapon-btn'), () => switchWeaponNext());
 
     // Desktop Keyboard convenience (WASD move, Space jump, R reload, F manual fire, 1/2/3/Q switch weapon)
     window.addEventListener('keydown', (e) => {
@@ -2574,7 +2991,21 @@
       return false;
     }
 
-    function findRayTargets(origin, dir, forgiveScale = 0.92, maxHits = 1) {
+    function barrelHasEnemyInBlast(br, radius = 4.5) {
+      for (let i = 0; i < state.enemies.length; i++) {
+        const en = state.enemies[i];
+        if (en.hp <= 0) continue;
+        const dist = Math.hypot(en.pos.x - br.pos.x, en.pos.z - br.pos.z);
+        if (dist <= radius) {
+          if (!segmentHitsObstacle(br.pos.x, br.pos.y + 0.7, br.pos.z, en.pos.x, en.pos.y + en.spec.height * 0.55, en.pos.z, 0.08)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function findRayTargets(origin, dir, forgiveScale = 0.92, maxHits = 1, allowAllBarrels = !save.autoFire) {
       const hits = [];
 
       // 1. Check Enemies
@@ -2603,10 +3034,11 @@
         }
       }
 
-      // 2. Check Red Explosive Barrels
+      // 2. Check Red Explosive Barrels (in Auto-Fire mode, ONLY target if an unobstructed enemy is within 4.5m!)
       for (let i = 0; i < state.barrels.length; i++) {
         const br = state.barrels[i];
         if (!br.alive) continue;
+        if (!allowAllBarrels && !barrelHasEnemyInBlast(br, 4.5)) continue;
         const bx = br.pos.x, bz = br.pos.z, byMid = br.pos.y + br.height * 0.5;
         const toX = bx - origin.x, toY = byMid - origin.y, toZ = bz - origin.z;
         const t = toX * dir.x + toY * dir.y + toZ * dir.z;
@@ -2628,7 +3060,7 @@
 
     function findCrosshairEnemy(forgiveScale = 0.92) {
       const { origin, dir } = getCameraRay();
-      const hits = findRayTargets(origin, dir, forgiveScale, 1);
+      const hits = findRayTargets(origin, dir, forgiveScale, 1, !save.autoFire);
       if (!hits.length) return null;
       const top = hits[0];
       if (top.kind === 'enemy') return { enemy: top.enemy, dist: top.dist, isCrit: top.isCrit, kind: 'enemy' };
@@ -2734,10 +3166,9 @@
       const hx = document.getElementById('hit-x');
       if (hx) hx.setAttribute('stroke', isCrit ? '#FFE066' : '#22E5D4');
 
-      // Pooled Floating Damage Number!
+      // Pooled Floating Damage Number (merges same-enemy hits within 0.4s up to 6x; boom stays separate!)
       const kind = popKind || (isCrit ? 'crit' : 'norm');
-      const popText = (kind === 'crit' || kind === 'boom') ? `${dmg}!` : String(dmg);
-      spawnFloatingText(new THREE.Vector3(en.pos.x, en.pos.y + en.spec.height + 0.15, en.pos.z), popText, kind, false);
+      showEnemyDamageNumber(en, dmg, kind);
 
       spawnDebrisBurst(en.pos.x, en.pos.y + en.spec.height * 0.6, en.pos.z, 3, isCrit ? 0xFFE066 : en.spec.bodyColor, 0x22E5D4, true);
 
@@ -2785,7 +3216,8 @@
     function hurtPlayer(dmg, sourcePos) {
       if (state.mode !== 'play') return;
       const p = state.player;
-      const reduced = Math.max(1, Math.round(dmg * (1 - getArmorDR())));
+      const waveDmgMul = getDifficultyConfig().dmgMul[state.waveIdx] ?? 1;
+      const reduced = Math.max(1, Math.round(dmg * waveDmgMul * (1 - getArmorDR())));
       p.shieldDelay = 3.6;
 
       let shieldAbsorbedOnly = false;
@@ -2851,8 +3283,10 @@
       clearBarrels();
       for (let i = 0; i < DMG_POP_POOL.length; i++) {
         DMG_POP_POOL[i].active = false;
+        DMG_POP_POOL[i].ownerEnemy = null;
         DMG_POP_POOL[i].el.style.opacity = '0';
       }
+      document.getElementById('offscreen-arrow').classList.add('hidden');
       document.getElementById('boss-bar-wrap').classList.add('hidden');
     }
 
@@ -2879,7 +3313,8 @@
       view.root.position.set(sx, sy, sz);
       scene.add(view.root);
 
-      const scaledHp = Math.max(20, Math.round(spec.hp * tune.enemyHpMul));
+      const waveHpMul = getDifficultyConfig().hpMul[state.waveIdx] ?? 1;
+      const scaledHp = Math.max(20, Math.round(spec.hp * waveHpMul * tune.enemyHpMul));
       const en = {
         type, spec, view,
         pos: new THREE.Vector3(sx, sy, sz),
@@ -2924,6 +3359,8 @@
       if (w.boss > 0) q.unshift('boss');
       state.spawnQueue = q;
       state.spawnTimer = 0.4;
+      state.navBfsTimer = 0;
+      updateNavBFS(state.player.pos.x, state.player.pos.y, state.player.pos.z);
       spawnWaveBarrels(w.barrels || 3);
       showBanner(w.title, 2.2);
       syncHud();
@@ -2979,25 +3416,35 @@
     function finishRun(victory) {
       state.mode = victory ? 'win' : 'over';
       const reachedWave = state.waveIdx + 1;
-      if (reachedWave > save.bestWave) {
-        save.bestWave = reachedWave;
+      const clearedWaves = victory ? WAVES.length : state.waveIdx;
+      const diff = getActiveDifficulty();
+      if (diff === 'hard') {
+        if (clearedWaves > save.bestWaveHard) { save.bestWaveHard = clearedWaves; persistSave(); }
+      } else {
+        if (clearedWaves > save.bestWave) { save.bestWave = clearedWaves; persistSave(); }
+      }
+      if (victory && !save.unlockedHard) {
+        save.unlockedHard = true;
         persistSave();
       }
+      const bestCleared = diff === 'hard' ? save.bestWaveHard : save.bestWave;
       if (victory) audio.playSfx('wave_clear');
       else audio.playSfx('boss_warn');
 
       document.getElementById('crosshair').classList.add('hidden');
+      document.getElementById('offscreen-arrow').classList.add('hidden');
       document.getElementById('manual-fire-btn').classList.add('hidden');
       document.getElementById('boss-bar-wrap').classList.add('hidden');
       document.getElementById('shop-modal').classList.add('hidden');
-      document.getElementById('res-title').textContent = victory ? '全 6 波特訓通關！' : '機甲能量耗盡！';
+      const diffTag = diff === 'hard' ? '（困難）' : '';
+      document.getElementById('res-title').textContent = victory ? `全 6 波特訓通關${diffTag}！` : `機甲能量耗盡${diffTag}！`;
       document.getElementById('res-title').style.color = victory ? 'var(--accent-gold)' : 'var(--accent-danger)';
       document.getElementById('res-wave').textContent = `${reachedWave} / 6`;
-      document.getElementById('res-best').textContent = `${save.bestWave} / 6`;
+      document.getElementById('res-best').textContent = `${bestCleared} / 6`;
       document.getElementById('res-kills').textContent = String(state.kills);
       const wNames = state.ownedWeapons.map(id => WEAPONS[id].short).join('・');
       document.getElementById('res-loot-summary').textContent = `累計收集 ${state.totalCoins} 顆晶體・解鎖武器：${wNames}`;
-      document.getElementById('start-best-wave').textContent = String(save.bestWave);
+      syncControlUI();
       document.getElementById('result-modal').classList.remove('hidden');
     }
 
@@ -3009,11 +3456,12 @@
       camera.lookAt(0, 1.55, -2.5);
       document.getElementById('hud-layer').classList.add('hidden');
       document.getElementById('crosshair').classList.add('hidden');
+      document.getElementById('offscreen-arrow').classList.add('hidden');
       document.getElementById('manual-fire-btn').classList.add('hidden');
       document.getElementById('settings-modal').classList.add('hidden');
       document.getElementById('shop-modal').classList.add('hidden');
       document.getElementById('result-modal').classList.add('hidden');
-      document.getElementById('start-best-wave').textContent = String(save.bestWave);
+      syncControlUI();
       document.getElementById('start-overlay').classList.remove('hidden');
     }
 
@@ -3085,17 +3533,29 @@
         // Check if enemy currently has clean line-of-sight to player
         const losOriginY = en.pos.y + spec.height * 0.62;
         const losBlocked = segmentHitsObstacle(en.pos.x, losOriginY, en.pos.z, pPos.x, pPos.y + 1.20, pPos.z, 0.14);
+        const heightDiff = Math.abs(pPos.y - en.pos.y);
 
-        // Movement per archetype — if LOS is blocked, ACTIVELY FLANK OUT around cover instead of hiding!
+        // Movement per archetype — use 0.5m Grid BFS Flow Field whenever LOS is blocked (or Dasher has >0.5m height diff)!
         let mvX = 0, mvZ = 0;
+        let usingBfs = false;
         if (en.type === 'dasher') {
           if (en.bounceBackLeft > 0) {
             en.bounceBackLeft -= dt;
             mvX = -nx * spec.speed * 0.45;
             mvZ = -nz * spec.speed * 0.45;
+          } else if (losBlocked || heightDiff > 0.5) {
+            const nav = getNavDirection(en, pPos.x, pPos.z);
+            if (nav) {
+              usingBfs = true;
+              mvX = nav.x * spec.speed;
+              mvZ = nav.z * spec.speed;
+            } else {
+              mvX = (nx * 0.7 - nz * en.strafeDir * 0.7) * spec.speed;
+              mvZ = (nz * 0.7 + nx * en.strafeDir * 0.7) * spec.speed;
+            }
           } else if (dist > 1.8) {
-            mvX = nx * spec.speed + (losBlocked ? -nz * en.strafeDir * spec.speed * 0.65 : 0);
-            mvZ = nz * spec.speed + (losBlocked ?  nx * en.strafeDir * spec.speed * 0.65 : 0);
+            mvX = nx * spec.speed;
+            mvZ = nz * spec.speed;
           } else {
             // Melee lunge only if no wall/barrier between Dasher and player!
             if (!segmentHitsObstacle(en.pos.x, en.pos.y + 0.8, en.pos.z, pPos.x, pPos.y + 0.9, pPos.z, 0.08)) {
@@ -3112,9 +3572,15 @@
           }
           const idealDist = en.type === 'heavy' ? 12.5 : (en.type === 'boss' ? 11.5 : 9.5);
           if (losBlocked) {
-            // Actively push forward + flank sideways around pillars/crates to establish sightline!
-            mvX = (nx * 0.78 - nz * en.strafeDir * 0.92) * spec.speed;
-            mvZ = (nz * 0.78 + nx * en.strafeDir * 0.92) * spec.speed;
+            const nav = getNavDirection(en, pPos.x, pPos.z);
+            if (nav) {
+              usingBfs = true;
+              mvX = nav.x * spec.speed;
+              mvZ = nav.z * spec.speed;
+            } else {
+              mvX = (nx * 0.78 - nz * en.strafeDir * 0.92) * spec.speed;
+              mvZ = (nz * 0.78 + nx * en.strafeDir * 0.92) * spec.speed;
+            }
           } else if (dist > idealDist + 2) {
             mvX = nx * spec.speed;
             mvZ = nz * spec.speed;
@@ -3127,7 +3593,8 @@
           }
         }
 
-        // Soft separation between enemies so they never stack into 1 point
+        // Soft separation between enemies (gentler when following BFS ramps so bots don't push each other off!)
+        const sepGain = usingBfs ? 1.4 : 3.5;
         for (let j = 0; j < state.enemies.length; j++) {
           if (i === j) continue;
           const o = state.enemies[j];
@@ -3135,7 +3602,7 @@
           const sd = Math.hypot(sdx, sdz);
           const minSep = spec.radius + o.spec.radius + 0.35;
           if (sd > 0.001 && sd < minSep) {
-            const push = (minSep - sd) * 3.5;
+            const push = (minSep - sd) * sepGain;
             mvX += (sdx / sd) * push;
             mvZ += (sdz / sd) * push;
           }
@@ -3145,12 +3612,12 @@
         en.pos.x += mvX * dt;
         if (!resolveCollision(en.pos, spec.radius, en.pos.y)) {
           en.pos.x = prevX;
-          en.strafeDir *= -1;
+          if (!usingBfs) en.strafeDir *= -1;
         }
         en.pos.z += mvZ * dt;
         if (!resolveCollision(en.pos, spec.radius, en.pos.y)) {
           en.pos.z = prevZ;
-          en.strafeDir *= -1;
+          if (!usingBfs) en.strafeDir *= -1;
         }
         const targetY = getGroundHeight(en.pos.x, en.pos.z);
         en.pos.y += (targetY - en.pos.y) * Math.min(1, dt * 12);
@@ -3158,13 +3625,15 @@
 
         if (en.view.orbitRing) en.view.orbitRing.rotation.y += dt * 1.6;
 
-        // Ranged Attacks (Scout, Heavy, Boss) — strict obstacle LOS check (never shoots through crates/pillars/platforms!)
+        // Ranged Attacks (Scout, Heavy, Boss) — strict obstacle LOS check (elevated bots can shoot down cleanly!)
         if (en.type !== 'dasher') {
           en.fireCd -= dt;
           if (en.fireCd <= 0 && dist < spec.range) {
             const fireOrigin = new THREE.Vector3(en.pos.x, en.pos.y + spec.height * 0.62, en.pos.z);
             const targetPt = new THREE.Vector3(pPos.x, pPos.y + 1.20, pPos.z);
-            const blockedLow = segmentHitsObstacle(en.pos.x, en.pos.y + 0.95, en.pos.z, pPos.x, pPos.y + 0.95, pPos.z, 0.10);
+            const blockedLow = heightDiff < 0.55
+              ? segmentHitsObstacle(en.pos.x, en.pos.y + 0.95, en.pos.z, pPos.x, pPos.y + 0.95, pPos.z, 0.10)
+              : false;
             if (!losBlocked && !blockedLow) {
               const dir = targetPt.clone().sub(fireOrigin).normalize();
               if (en.type === 'scout') {
@@ -3252,7 +3721,27 @@
       document.getElementById('set-bgm-btn').classList.toggle('active', bgmOn);
       document.getElementById('set-sfx-btn').textContent = sfxOn ? '音效開' : '音效關';
       document.getElementById('set-sfx-btn').classList.toggle('active', sfxOn);
-      document.getElementById('start-audio-btn').textContent = (bgmOn || sfxOn) ? '音效與音樂：開' : '音效與音樂：關';
+
+      // Start Screen Difficulty Toggle & Separate Best Cleared Record
+      const diff = getActiveDifficulty();
+      const diffBtn = document.getElementById('start-diff-btn');
+      const diffMain = document.getElementById('start-diff-main');
+      const diffSub = document.getElementById('start-diff-sub');
+      const bestCleared = diff === 'hard' ? save.bestWaveHard : save.bestWave;
+      document.getElementById('start-best-wave').textContent = String(bestCleared);
+      document.getElementById('start-mode-meta').textContent = diff === 'hard' ? '困難模式・敵人更強更痛' : '普通模式・共 6 波含魔王';
+      if (!save.unlockedHard) {
+        diffMain.textContent = '難度：普通';
+        diffSub.textContent = '打贏魔王後開放困難';
+        diffSub.classList.remove('hidden');
+        diffBtn.classList.remove('hard-mode', 'active');
+      } else {
+        diffMain.textContent = diff === 'hard' ? '難度：困難' : '難度：普通';
+        diffSub.textContent = '點擊切換難度';
+        diffSub.classList.remove('hidden');
+        diffBtn.classList.toggle('hard-mode', diff === 'hard');
+        diffBtn.classList.toggle('active', diff === 'normal');
+      }
     }
 
     let lastTs = performance.now();
@@ -3436,8 +3925,14 @@
         }
         updateShockwaves(dt);
         updateFloatingNumbers(dt);
+        updateOffscreenArrow();
 
-        // 4. Update Enemies, Bolts & Boss Lasers
+        // 4. Refresh 0.5m Grid BFS Flow Field every 0.35s, then Update Enemies, Bolts & Boss Lasers
+        state.navBfsTimer -= dt;
+        if (state.navBfsTimer <= 0) {
+          state.navBfsTimer = 0.35;
+          updateNavBFS(p.pos.x, p.pos.y, p.pos.z);
+        }
         updateEnemies(dt);
 
         for (let i = state.bolts.length - 1; i >= 0; i--) {
@@ -3576,15 +4071,18 @@
       requestAnimationFrame(tick);
     }
 
-    // ==================== VIEWPORT RESIZE & RESPONSIVE RIFLE SCALE ====================
+    // ==================== VIEWPORT RESIZE, TRUE 0.5x GUN SCALE & PORTRAIT AUTO-PAUSE ====================
     function onResize() {
       const w = window.innerWidth, h = window.innerHeight;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      // Keep weapon compact so yellow Dasher Bots & right FOV are never blocked!
-      const vmScale = h <= 430 ? 0.50 : 0.62;
-      viewModel.scale.setScalar(vmScale);
+      viewModel.scale.setScalar(1);
+      rifle.scale.setScalar(0.5);
+      // Auto-pause combat if rotated to portrait (never interrupts shop)
+      if (h > w && state.mode === 'play') {
+        pauseCombat(true);
+      }
     }
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
@@ -3595,12 +4093,14 @@
       audio.unlockSync(); audio.playSfx('click');
       save.autoFire = !save.autoFire; persistSave(); syncControlUI();
     };
-    document.getElementById('start-audio-btn').onclick = () => {
-      audio.unlockSync();
-      const next = !(audio.bgmEnabled || audio.sfxEnabled);
-      if (audio.bgmEnabled !== next) audio.toggleBgm();
-      if (audio.sfxEnabled !== next) audio.toggleSfx();
-      if (next) audio.playSfx('click');
+    document.getElementById('start-diff-btn').onclick = () => {
+      audio.unlockSync(); audio.playSfx('click');
+      if (!save.unlockedHard) {
+        showBanner('先在普通模式打贏第 6 波魔王即可開放困難！', 2.0);
+        return;
+      }
+      save.difficulty = getActiveDifficulty() === 'hard' ? 'normal' : 'hard';
+      persistSave();
       syncControlUI();
     };
     document.getElementById('start-settings-btn').onclick = () => {
@@ -3608,12 +4108,12 @@
       syncControlUI();
       document.getElementById('settings-modal').classList.remove('hidden');
     };
-    document.getElementById('hud-pause-btn').onclick = () => {
+    // Multi-touch HUD Buttons (pointerdown so they ALWAYS fire while walking with left thumb!)
+    document.getElementById('hud-pause-btn').addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); audio.unlockSync();
       audio.playSfx('click');
-      if (state.mode === 'play') state.mode = 'pause';
-      syncControlUI();
-      document.getElementById('settings-modal').classList.remove('hidden');
-    };
+      pauseCombat(true);
+    });
     document.getElementById('close-settings-btn').onclick = () => {
       audio.playSfx('click');
       document.getElementById('settings-modal').classList.add('hidden');
@@ -3627,12 +4127,17 @@
     document.getElementById('set-autofire-btn').onclick = () => {
       audio.playSfx('click'); save.autoFire = !save.autoFire; persistSave(); syncControlUI();
     };
-    document.getElementById('hud-bgm-btn').onclick = () => { audio.toggleBgm(); syncControlUI(); };
-    document.getElementById('hud-sfx-btn').onclick = () => { audio.toggleSfx(); syncControlUI(); if (audio.sfxEnabled) audio.playSfx('click'); };
+    document.getElementById('hud-bgm-btn').addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); audio.unlockSync();
+      audio.toggleBgm(); syncControlUI();
+    });
+    document.getElementById('hud-sfx-btn').addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation(); audio.unlockSync();
+      audio.toggleSfx(); syncControlUI();
+      if (audio.sfxEnabled) audio.playSfx('click');
+    });
     document.getElementById('set-bgm-btn').onclick = () => { audio.toggleBgm(); syncControlUI(); };
     document.getElementById('set-sfx-btn').onclick = () => { audio.toggleSfx(); syncControlUI(); };
-    document.getElementById('hud-reload-btn').onclick = () => startReload();
-    document.getElementById('hud-weapon-btn').onclick = () => switchWeaponNext();
     document.getElementById('shop-next-btn').onclick = () => { audio.playSfx('click'); closeShopAndStartWave(); };
     document.getElementById('set-restart-btn').onclick = () => startGame(1);
     document.getElementById('set-home-btn').onclick = () => { audio.playSfx('click'); returnToStart(); };
@@ -3654,8 +4159,12 @@
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) audio.suspendForBackground();
-      else audio.resumeFromBackground();
+      if (document.hidden) {
+        audio.suspendForBackground();
+        if (state.mode === 'play') pauseCombat(true);
+      } else {
+        audio.resumeFromBackground();
+      }
     });
 
     // Init Start Camera & UI
@@ -3672,7 +4181,9 @@
       startGame, startWave, fireWeapon, triggerPlayerJump, findCrosshairEnemy, findRayTargets,
       hurtPlayer, applyDamageToEnemy, finishRun,
       selectWeapon, switchWeaponNext, buyWeaponOrEquip, buyUpgrade, openShop, closeShopAndStartWave,
-      detonateBarrel, spawnFloatingText,
+      detonateBarrel, spawnFloatingText, updateNavBFS, updateEnemies, spawnEnemy, WAVES, NAV_GRIDS,
+      pauseCombat, updateOffscreenArrow, getActiveDifficulty, getDifficultyConfig, persistSave, syncControlUI,
+      rifle, viewModel, input, DMG_POP_POOL,
       getGroundHeight, segmentHitsObstacle, MAX_DEBRIS, MAX_SMOKE,
       renderInfo: () => renderer.info.render
     };

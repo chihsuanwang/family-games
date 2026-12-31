@@ -958,10 +958,14 @@
         }
       }
       const mfSave = JSON.parse(localStorage.getItem('fg_mech_fps_v1') || 'null');
-      if (mfSave && (mfSave.bestWave || 0) > 0) {
+      if (mfSave && ((mfSave.bestWave || 0) > 0 || (mfSave.bestWaveHard || 0) > 0)) {
         const mfel = document.getElementById('mech-fps-record');
         if (mfel) {
-          mfel.textContent = mfSave.bestWave >= 6 ? '全 6 波特訓通關紀錄' : `最高撐到第 ${mfSave.bestWave} / 6 波`;
+          const bw = mfSave.bestWave || 0;
+          const bwh = mfSave.bestWaveHard || 0;
+          if (bwh >= 6) mfel.textContent = '最高清除第 6 / 6 波（困難通關）';
+          else if (bw >= 6) mfel.textContent = bwh > 0 ? `最高清除第 6 / 6 波（通關・困難 ${bwh}/6）` : '最高清除第 6 / 6 波（已通關）';
+          else mfel.textContent = `最高清除第 ${bw} / 6 波`;
           mfel.style.display = 'inline-block';
         }
       }
