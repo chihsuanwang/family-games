@@ -806,6 +806,20 @@
       display: block;
       filter: drop-shadow(0 1px 3px rgba(26, 31, 40, 0.85));
     }
+    #start-map-btn {
+      flex-direction: column;
+      gap: 1px;
+      line-height: 1.15;
+    }
+    #start-map-btn.big-map {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      background: rgba(42, 48, 60, 0.92);
+    }
+    #start-map-btn .map-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
     #start-diff-btn {
       flex-direction: column;
       gap: 1px;
@@ -960,14 +974,18 @@
     </div>
 
     <footer class="start-actions">
-      <button id="start-firemode-btn" class="tac-btn active" type="button">開火：自動鎖定</button>
+      <button id="start-map-btn" class="tac-btn" type="button">
+        <span id="start-map-main">場地：標準訓練場</span>
+        <span id="start-map-sub" class="map-sub">36×30m・點擊切換巨型場</span>
+      </button>
       <button id="start-play-btn" class="tac-btn cta" type="button">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
         <span>開始特訓</span>
       </button>
+      <button id="start-firemode-btn" class="tac-btn active" type="button">自動開火</button>
       <button id="start-diff-btn" class="tac-btn" type="button">
         <span id="start-diff-main">難度：普通</span>
-        <span id="start-diff-sub" class="diff-sub">打贏魔王後開放困難</span>
+        <span id="start-diff-sub" class="diff-sub">打贏魔王後開放困難與無盡</span>
       </button>
     </footer>
   </section>
@@ -1182,7 +1200,7 @@
     const IS_TUNE = new URLSearchParams(location.search).get('tune') === '1';
 
     function loadSave() {
-      const def = { bestWave: 0, bestWaveHard: 0, bestWaveEndless: 0, difficulty: 'normal', unlockedHard: false, lookSens: 1.0, autoFire: true };
+      const def = { bestWave: 0, bestWaveHard: 0, bestWaveEndless: 0, difficulty: 'normal', mapId: 'hangar', unlockedHard: false, lookSens: 1.0, autoFire: true };
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return def;
@@ -1192,11 +1210,13 @@
         const bwe = Number.isFinite(p.bestWaveEndless) ? Math.max(0, Math.floor(p.bestWaveEndless)) : 0;
         const unlocked = Boolean(p.unlockedHard) || bw >= 6;
         const diff = (unlocked && (p.difficulty === 'hard' || p.difficulty === 'endless')) ? p.difficulty : 'normal';
+        const mapId = (p.mapId === 'workshop' || p.mapId === 'hangar') ? p.mapId : 'hangar';
         return {
           bestWave: bw,
           bestWaveHard: bwh,
           bestWaveEndless: bwe,
           difficulty: diff,
+          mapId,
           unlockedHard: unlocked,
           lookSens: Number.isFinite(p.lookSens) ? Math.max(0.4, Math.min(2.4, p.lookSens)) : 1.0,
           autoFire: typeof p.autoFire === 'boolean' ? p.autoFire : true
@@ -1272,16 +1292,67 @@
     const REPAIR_COST = 30;
     const REPAIR_AMOUNT = 50;
 
-    // Safe tactical spots for red explosive energy barrels (away from crates & spawn gates)
-    const BARREL_SPOTS = [
-      { x: -2.2, z:  4.6 },
-      { x:  2.6, z:  4.2 },
-      { x: -7.5, z: -1.0 },
-      { x:  7.5, z: -1.0 },
-      { x: -2.2, z: -7.8 },
-      { x:  2.4, z: -7.8 },
-      { x:  0.0, z: -2.5 }
-    ];
+    // ==================== MAPS REGISTRY (WORKSHOP 36x30m & SKYBRIDGE HANGAR 52x44m!) ====================
+    const MAPS = {
+      workshop: {
+        id: 'workshop',
+        name: '標準訓練場',
+        short: '標準場',
+        sub: '36×30m・緊湊對槍',
+        floorW: 36, floorD: 30,
+        halfX: 17.0, halfZ: 14.0,
+        fogNear: 34, fogFar: 78,
+        rayRange: 44, rangeMul: 1.0, barrelBonus: 0,
+        playerStart: [0, 0, 10.6],
+        camPos: [0, 1.72, 10.6],
+        camLook: [0, 1.55, -2.5],
+        showcasePos: [[-3.1, 0.9, -1.6, 0.32], [2.5, 0.0, 2.6, -0.45], [0.3, 0.9, -4.4, -0.08]],
+        spawnGates: [
+          { x: 0,     z: -13.2 },
+          { x: -15.6, z: -2.5  },
+          { x: 15.6,  z: -2.5  },
+          { x: 0,     z: 13.0  }
+        ],
+        barrelSpots: [
+          { x: -2.2, z:  4.6 }, { x:  2.6, z:  4.2 },
+          { x: -7.5, z: -1.0 }, { x:  7.5, z: -1.0 },
+          { x: -2.2, z: -7.8 }, { x:  2.4, z: -7.8 },
+          { x:  0.0, z: -2.5 }
+        ]
+      },
+      hangar: {
+        id: 'hangar',
+        name: '雙橋巨型機庫',
+        short: '巨型機庫',
+        sub: '52×44m・2 倍大雙天橋',
+        floorW: 52, floorD: 44,
+        halfX: 25.0, halfZ: 21.0,
+        fogNear: 48, fogFar: 112,
+        rayRange: 66, rangeMul: 1.28, barrelBonus: 2,
+        playerStart: [0, 0, 16.5],
+        camPos: [0, 2.45, 17.5],
+        camLook: [0, 2.0, -2.0],
+        showcasePos: [[-3.2, 1.8, 1.2, 0.25], [3.6, 0.0, 9.2, -0.40], [0.2, 1.8, -2.2, -0.05]],
+        spawnGates: [
+          { x:   0.0, z: -20.0 }, // North Main Gate
+          { x: -23.4, z:  -9.0 }, // West-North Hangar Bay
+          { x:  23.4, z:  -9.0 }, // East-North Hangar Bay
+          { x: -23.4, z:   9.0 }, // West-South Hangar Bay
+          { x:  23.4, z:   9.0 }, // East-South Hangar Bay
+          { x:   0.0, z:  20.0 }  // South Main Gate
+        ],
+        barrelSpots: [
+          { x:  -6.0, z:  12.0 }, { x:   6.0, z:  12.0 },
+          { x:  -6.0, z: -12.0 }, { x:   6.0, z: -12.0 },
+          { x: -10.0, z:   0.0 }, { x:  10.0, z:   0.0 },
+          { x:   0.0, z:   0.0 }, { x: -18.0, z:   5.5 },
+          { x:  18.0, z:   5.5 }, { x:   0.0, z:  14.2 }
+        ]
+      }
+    };
+    let activeMap = MAPS[save.mapId] || MAPS.hangar;
+    let SPAWN_GATES = activeMap.spawnGates;
+    let BARREL_SPOTS = activeMap.barrelSpots;
 
     // ==================== DIFFICULTY SCALING (NORMAL, HARD & ENDLESS) ====================
     const DIFFICULTY_TABLE = {
@@ -1398,13 +1469,6 @@
       };
     }
 
-    const SPAWN_GATES = [
-      { x: 0,     z: -13.2 }, // North Gate A
-      { x: -15.6, z: -2.5  }, // West Gate B
-      { x: 15.6,  z: -2.5  }, // East Gate C
-      { x: 0,     z: 13.0  }  // South Gate D (Wave 4+)
-    ];
-
     // ==================== THREE.JS SCENE & TOP-LEFT LIGHTING ====================
     const canvas = document.getElementById('viewport');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -1415,7 +1479,7 @@
     renderer.toneMappingExposure = 1.05;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.08, 120);
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.08, 160);
     scene.add(camera);
 
     function makeSkyTexture() {
@@ -1543,14 +1607,13 @@
       })
       .catch(() => {});
 
-    // ==================== ARENA GEOMETRY + COLLISION AABBS ====================
+    // ==================== DYNAMIC ARENA BUILDER (WORKSHOP 36x30m & SKYBRIDGE HANGAR 52x44m) ====================
     const arena = new THREE.Group();
     scene.add(arena);
     const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1);
     const SHADOW_GEO = new THREE.CircleGeometry(1, 18);
 
     // Solid obstacle AABBs for horizontal sliding collision, plus bulletOccluders (includes platforms so bullets NEVER pass through!)
-    // Each: { minX, maxX, minY, maxY, minZ, maxZ }
     const colliders = [];
     const bulletOccluders = [];
 
@@ -1572,88 +1635,173 @@
       return m;
     }
 
-    // Floor 36 x 30
-    const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(36, 30), mats.floor);
-    floorMesh.rotation.x = -Math.PI / 2;
-    arena.add(floorMesh);
-
-    // Perimeter Walls (North, South, West, East)
-    addArenaBox(36, 4.6, 0.8, 0, 2.3, -15, mats.wall, true);
-    addArenaBox(36, 0.35, 0.92, 0, 3.8, -15, mats.trim);
-    addArenaBox(36, 4.6, 0.8, 0, 2.3, 15, mats.wall, true);
-    addArenaBox(36, 0.35, 0.92, 0, 3.8, 15, mats.trim);
-    addArenaBox(0.8, 4.6, 30, -18, 2.3, 0, mats.wall, true);
-    addArenaBox(0.92, 0.35, 30, -18, 3.8, 0, mats.trim);
-    addArenaBox(0.8, 4.6, 30, 18, 2.3, 0, mats.wall, true);
-    addArenaBox(0.92, 0.35, 30, 18, 3.8, 0, mats.trim);
-
-    // Spawn Gate Frames (North & South)
-    for (const gz of [-14.5, 14.5]) {
-      addArenaBox(6.2, 3.6, 0.8, 0, 1.8, gz, mats.gateBack);
-      addArenaBox(7.0, 0.44, 1.2, 0, 3.75, gz, mats.crate);
-      addArenaBox(3.0, 0.16, 1.28, 0, 3.75, gz, mats.gunGlow);
-    }
-
-    // Center Raised Core Platform (+0.9m) + South & North Ramps (occludes bullets!)
-    addArenaBox(10, 0.9, 8, 0, 0.45, -2.5, mats.platform, false, 0, 0, 0, true);
-    addArenaBox(10.2, 0.14, 8.2, 0, 0.86, -2.5, mats.trim);
-    addArenaBox(4.2, 0.22, 3.2, 0, 0.40, 2.95, mats.ramp, false, 0.28, 0, 0);
-    addArenaBox(4.2, 0.22, 3.2, 0, 0.40, -7.95, mats.ramp, false, -0.28, 0, 0);
-    // Center Platform 4 Tactical Pillars (solid!)
-    for (const [px, pz] of [[-4.2, -5.8], [4.2, -5.8], [-4.2, 0.8], [4.2, 0.8]]) {
-      addArenaBox(1.15, 3.4, 1.15, px, 2.6, pz, mats.pillar, true);
-      addArenaBox(1.26, 0.28, 1.26, px, 3.95, pz, mats.crate);
-    }
-
-    // West & East Side High Platforms (+1.8m) + South/North Wide Ramps + Half-Cover Walls (platforms occlude bullets!)
-    for (const side of [-1, 1]) {
-      const sx = side * 12.2;
-      addArenaBox(6.2, 1.8, 11.5, sx, 0.9, -2.5, mats.platform, false, 0, 0, 0, true);
-      addArenaBox(6.4, 0.16, 11.7, sx, 1.78, -2.5, mats.trim);
-      // South & North Ramps (4m wide)
-      addArenaBox(4.0, 0.26, 6.2, sx, 0.88, 6.1, mats.ramp, false, 0.295, 0, 0);
-      addArenaBox(4.0, 0.26, 6.2, sx, 0.88, -11.1, mats.ramp, false, -0.295, 0, 0);
-      // Inner-edge tactical barrier (solid!)
-      addArenaBox(0.5, 1.25, 5.4, sx - side * 2.8, 2.42, -2.5, mats.crate, true);
-      addArenaBox(0.54, 0.18, 5.46, sx - side * 2.8, 2.82, -2.5, mats.crateStripe);
-    }
-
-    // Foreground & Midfield Orange Cover Crates (Full-cover 1.85m height so hiding behind them truly blocks enemy fire!)
     function addCoverCrate(x, y, z, w, h, d) {
       addArenaBox(w, h, d, x, y + h / 2, z, mats.crate, true);
       addArenaBox(w + 0.06, 0.18, d + 0.06, x, y + h * 0.72, z, mats.crateStripe);
       addArenaBox(w * 0.86, 0.12, d * 0.86, x, y + h + 0.06, z, mats.trim);
     }
-    addCoverCrate(-4.8, 0, 5.2, 2.4, 1.85, 1.4);
-    addCoverCrate(5.0,  0, 4.8, 2.5, 1.85, 1.5);
-    addCoverCrate(-4.8, 0, -10.2, 2.4, 1.85, 1.4);
-    addCoverCrate(4.8,  0, -10.2, 2.4, 1.85, 1.4);
 
-    // Deterministic Smooth Ground Elevation Function (L0=0m, L2=0.9m, L1=1.8m + Ramps)
+    function buildWorkshopArena() {
+      const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(36, 30), mats.floor);
+      floorMesh.rotation.x = -Math.PI / 2;
+      arena.add(floorMesh);
+
+      // Perimeter Walls (36 x 30)
+      addArenaBox(36, 4.6, 0.8, 0, 2.3, -15, mats.wall, true);
+      addArenaBox(36, 0.35, 0.92, 0, 3.8, -15, mats.trim);
+      addArenaBox(36, 4.6, 0.8, 0, 2.3, 15, mats.wall, true);
+      addArenaBox(36, 0.35, 0.92, 0, 3.8, 15, mats.trim);
+      addArenaBox(0.8, 4.6, 30, -18, 2.3, 0, mats.wall, true);
+      addArenaBox(0.92, 0.35, 30, -18, 3.8, 0, mats.trim);
+      addArenaBox(0.8, 4.6, 30, 18, 2.3, 0, mats.wall, true);
+      addArenaBox(0.92, 0.35, 30, 18, 3.8, 0, mats.trim);
+
+      for (const gz of [-14.5, 14.5]) {
+        addArenaBox(6.2, 3.6, 0.8, 0, 1.8, gz, mats.gateBack);
+        addArenaBox(7.0, 0.44, 1.2, 0, 3.75, gz, mats.crate);
+        addArenaBox(3.0, 0.16, 1.28, 0, 3.75, gz, mats.gunGlow);
+      }
+
+      // Center Raised Core Platform (+0.9m) + South & North Ramps
+      addArenaBox(10, 0.9, 8, 0, 0.45, -2.5, mats.platform, false, 0, 0, 0, true);
+      addArenaBox(10.2, 0.14, 8.2, 0, 0.86, -2.5, mats.trim);
+      addArenaBox(4.2, 0.22, 3.2, 0, 0.40, 2.95, mats.ramp, false, 0.28, 0, 0);
+      addArenaBox(4.2, 0.22, 3.2, 0, 0.40, -7.95, mats.ramp, false, -0.28, 0, 0);
+      for (const [px, pz] of [[-4.2, -5.8], [4.2, -5.8], [-4.2, 0.8], [4.2, 0.8]]) {
+        addArenaBox(1.15, 3.4, 1.15, px, 2.6, pz, mats.pillar, true);
+        addArenaBox(1.26, 0.28, 1.26, px, 3.95, pz, mats.crate);
+      }
+
+      // West & East Side High Platforms (+1.8m)
+      for (const side of [-1, 1]) {
+        const sx = side * 12.2;
+        addArenaBox(6.2, 1.8, 11.5, sx, 0.9, -2.5, mats.platform, false, 0, 0, 0, true);
+        addArenaBox(6.4, 0.16, 11.7, sx, 1.78, -2.5, mats.trim);
+        addArenaBox(4.0, 0.26, 6.2, sx, 0.88, 6.1, mats.ramp, false, 0.295, 0, 0);
+        addArenaBox(4.0, 0.26, 6.2, sx, 0.88, -11.1, mats.ramp, false, -0.295, 0, 0);
+        addArenaBox(0.5, 1.25, 5.4, sx - side * 2.8, 2.42, -2.5, mats.crate, true);
+        addArenaBox(0.54, 0.18, 5.46, sx - side * 2.8, 2.82, -2.5, mats.crateStripe);
+      }
+
+      addCoverCrate(-4.8, 0, 5.2, 2.4, 1.85, 1.4);
+      addCoverCrate(5.0,  0, 4.8, 2.5, 1.85, 1.5);
+      addCoverCrate(-4.8, 0, -10.2, 2.4, 1.85, 1.4);
+      addCoverCrate(4.8,  0, -10.2, 2.4, 1.85, 1.4);
+    }
+
+    function buildHangarArena() {
+      // Giant 52m x 44m Skybridge Hangar (2.15x floor area!)
+      const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(52, 44), mats.floor);
+      floorMesh.rotation.x = -Math.PI / 2;
+      arena.add(floorMesh);
+
+      // Tall Perimeter Hangar Walls (52 x 44)
+      addArenaBox(52, 5.4, 0.8, 0, 2.7, -22, mats.wall, true);
+      addArenaBox(52, 0.42, 0.96, 0, 4.5, -22, mats.trim);
+      addArenaBox(52, 5.4, 0.8, 0, 2.7, 22, mats.wall, true);
+      addArenaBox(52, 0.42, 0.96, 0, 4.5, 22, mats.trim);
+      addArenaBox(0.8, 5.4, 44, -26, 2.7, 0, mats.wall, true);
+      addArenaBox(0.96, 0.42, 44, -26, 4.5, 0, mats.trim);
+      addArenaBox(0.8, 5.4, 44, 26, 2.7, 0, mats.wall, true);
+      addArenaBox(0.96, 0.42, 44, 26, 4.5, 0, mats.trim);
+
+      // Grand North & South Hangar Spawn Gates + Side Bay Gates
+      for (const gz of [-21.5, 21.5]) {
+        addArenaBox(8.2, 4.2, 0.8, 0, 2.1, gz, mats.gateBack);
+        addArenaBox(9.2, 0.50, 1.25, 0, 4.35, gz, mats.crate);
+        addArenaBox(4.2, 0.18, 1.32, 0, 4.35, gz, mats.gunGlow);
+      }
+      for (const gx of [-25.5, 25.5]) {
+        for (const gz of [-9.0, 9.0]) {
+          addArenaBox(0.8, 3.6, 5.2, gx, 1.8, gz, mats.gateBack);
+          addArenaBox(1.15, 0.40, 5.8, gx, 3.75, gz, mats.crate);
+        }
+      }
+
+      // Central Command Deck (+1.8m, 12m x 10m) + Wide South & North Ramps + 4 Corner Pillars
+      addArenaBox(12, 1.8, 10, 0, 0.9, 0, mats.platform, false, 0, 0, 0, true);
+      addArenaBox(12.2, 0.18, 10.2, 0, 1.76, 0, mats.trim);
+      addArenaBox(4.4, 0.28, 6.2, 0, 0.88, 7.9, mats.ramp, false, 0.295, 0, 0);
+      addArenaBox(4.4, 0.28, 6.2, 0, 0.88, -7.9, mats.ramp, false, -0.295, 0, 0);
+      for (const [px, pz] of [[-5.1, -4.1], [5.1, -4.1], [-5.1, 4.1], [5.1, 4.1]]) {
+        addArenaBox(1.2, 3.6, 1.2, px, 3.6, pz, mats.pillar, true);
+        addArenaBox(1.32, 0.30, 1.32, px, 5.05, pz, mats.crate);
+      }
+
+      // Twin Elevated Skybridges (+1.8m, connecting West Wing <-> Central Deck <-> East Wing!)
+      for (const side of [-1, 1]) {
+        const bx = side * 10.0;
+        addArenaBox(8.0, 1.8, 4.4, bx, 0.9, 0, mats.platform, false, 0, 0, 0, true);
+        addArenaBox(8.0, 0.16, 4.55, bx, 1.76, 0, mats.trim);
+        // Glowing cyan runway side-trim strips along both bridge edges
+        addArenaBox(7.6, 0.12, 0.16, bx, 1.86,  2.18, mats.gunGlow);
+        addArenaBox(7.6, 0.12, 0.16, bx, 1.86, -2.18, mats.gunGlow);
+      }
+
+      // West & East Wing Decks (+1.8m, 8m x 24m) + 4 Wide Wing Ramps + Tactical Bunkers
+      for (const side of [-1, 1]) {
+        const wx = side * 18.0;
+        addArenaBox(8.0, 1.8, 24.0, wx, 0.9, 0, mats.platform, false, 0, 0, 0, true);
+        addArenaBox(8.2, 0.18, 24.2, wx, 1.76, 0, mats.trim);
+        // North & South Wing Ramps (4.4m wide, smooth 0.30 slope)
+        addArenaBox(4.4, 0.28, 6.2, wx, 0.88,  14.9, mats.ramp, false,  0.295, 0, 0);
+        addArenaBox(4.4, 0.28, 6.2, wx, 0.88, -14.9, mats.ramp, false, -0.295, 0, 0);
+        // Flanking waist-high tactical barriers (leaving the Skybridge center completely wide open!)
+        for (const bz of [-6.5, 6.5]) {
+          addArenaBox(0.55, 1.25, 4.0, wx - side * 3.4, 2.42, bz, mats.crate, true);
+          addArenaBox(0.60, 0.18, 4.08, wx - side * 3.4, 2.82, bz, mats.crateStripe);
+        }
+      }
+
+      // 8 Courtyard & Perimeter Orange Cover Crates (1.85m full cover!)
+      addCoverCrate(-9.5, 0,  9.5, 2.6, 1.85, 1.6);
+      addCoverCrate( 9.5, 0,  9.5, 2.6, 1.85, 1.6);
+      addCoverCrate(-9.5, 0, -9.5, 2.6, 1.85, 1.6);
+      addCoverCrate( 9.5, 0, -9.5, 2.6, 1.85, 1.6);
+      addCoverCrate(-8.0, 0,  16.5, 2.4, 1.85, 1.4);
+      addCoverCrate( 8.0, 0,  16.5, 2.4, 1.85, 1.4);
+      addCoverCrate(-8.0, 0, -16.5, 2.4, 1.85, 1.4);
+      addCoverCrate( 8.0, 0, -16.5, 2.4, 1.85, 1.4);
+    }
+
+    // Deterministic Smooth Ground Elevation Function (supports both Workshop & Hangar!)
     function getGroundHeight(x, z) {
-      // Center Core Platform (+0.9m) & South/North Ramps
+      if (activeMap.id === 'hangar') {
+        // Central Command Deck (+1.8m) & North/South Ramps
+        if (x >= -6.0 && x <= 6.0 && z >= -5.0 && z <= 5.0) return 1.8;
+        if (x >= -2.2 && x <= 2.2 && z > 5.0 && z <= 11.0) return 1.8 * (1 - (z - 5.0) / 6.0);
+        if (x >= -2.2 && x <= 2.2 && z >= -11.0 && z < -5.0) return 1.8 * (1 - (-5.0 - z) / 6.0);
+        // Twin Skybridges (+1.8m)
+        if (x >= -14.0 && x <= -6.0 && z >= -2.2 && z <= 2.2) return 1.8;
+        if (x >= 6.0 && x <= 14.0 && z >= -2.2 && z <= 2.2) return 1.8;
+        // West Wing Deck (+1.8m) & Ramps
+        if (x >= -22.0 && x <= -14.0 && z >= -12.0 && z <= 12.0) return 1.8;
+        if (x >= -20.2 && x <= -15.8 && z > 12.0 && z <= 18.0) return 1.8 * (1 - (z - 12.0) / 6.0);
+        if (x >= -20.2 && x <= -15.8 && z >= -18.0 && z < -12.0) return 1.8 * (1 - (-12.0 - z) / 6.0);
+        // East Wing Deck (+1.8m) & Ramps
+        if (x >= 14.0 && x <= 22.0 && z >= -12.0 && z <= 12.0) return 1.8;
+        if (x >= 15.8 && x <= 20.2 && z > 12.0 && z <= 18.0) return 1.8 * (1 - (z - 12.0) / 6.0);
+        if (x >= 15.8 && x <= 20.2 && z >= -18.0 && z < -12.0) return 1.8 * (1 - (-12.0 - z) / 6.0);
+        return 0;
+      }
+      // Workshop (Standard 36x30m)
       if (x >= -5.0 && x <= 5.0 && z >= -6.5 && z <= 1.5) return 0.9;
       if (x >= -2.1 && x <= 2.1 && z > 1.5 && z <= 4.5) return 0.9 * (1 - (z - 1.5) / 3.0);
       if (x >= -2.1 && x <= 2.1 && z >= -9.5 && z < -6.5) return 0.9 * (1 - (-6.5 - z) / 3.0);
-
-      // West High Platform (+1.8m) & Ramps
       if (x >= -15.3 && x <= -9.1 && z >= -8.25 && z <= 3.25) return 1.8;
       if (x >= -14.2 && x <= -10.2 && z > 3.25 && z <= 9.25) return 1.8 * (1 - (z - 3.25) / 6.0);
       if (x >= -14.2 && x <= -10.2 && z >= -14.25 && z < -8.25) return 1.8 * (1 - (-8.25 - z) / 6.0);
-
-      // East High Platform (+1.8m) & Ramps
       if (x >= 9.1 && x <= 15.3 && z >= -8.25 && z <= 3.25) return 1.8;
       if (x >= 10.2 && x <= 14.2 && z > 3.25 && z <= 9.25) return 1.8 * (1 - (z - 3.25) / 6.0);
       if (x >= 10.2 && x <= 14.2 && z >= -14.25 && z < -8.25) return 1.8 * (1 - (-8.25 - z) / 6.0);
-
       return 0;
     }
 
-    // Circle vs AABB Sliding Collision (never gets stuck on corners!)
+    // Circle vs AABB Sliding Collision (dynamic arena bounds!)
     function resolveCollision(pos, radius, footY) {
-      // Arena outer bounds
-      pos.x = Math.max(-17.0 + radius, Math.min(17.0 - radius, pos.x));
-      pos.z = Math.max(-14.0 + radius, Math.min(14.0 - radius, pos.z));
+      const hx = activeMap.halfX, hz = activeMap.halfZ;
+      pos.x = Math.max(-hx + radius, Math.min(hx - radius, pos.x));
+      pos.z = Math.max(-hz + radius, Math.min(hz - radius, pos.z));
 
       for (let i = 0; i < colliders.length; i++) {
         const b = colliders[i];
@@ -1674,18 +1822,17 @@
           }
         }
       }
-      // Prevent walking off steep drop from L0 straight into L1 side walls (must use ramps!)
       const nextH = getGroundHeight(pos.x, pos.z);
       if (nextH - footY > 0.55) {
-        return false; // Step too steep, caller reverts
+        return false;
       }
       return true;
     }
 
-    // ==================== 0.5m GRID BFS FLOW-FIELD PATHFINDING ====================
+    // ==================== DYNAMIC 0.5m GRID BFS FLOW-FIELD PATHFINDING ====================
     const NAV_CELL = 0.5;
-    const NAV_MIN_X = -17.0, NAV_MIN_Z = -14.0;
-    const NAV_GX = 68, NAV_GZ = 56, NAV_N = NAV_GX * NAV_GZ;
+    let NAV_MIN_X = -17.0, NAV_MIN_Z = -14.0;
+    let NAV_GX = 68, NAV_GZ = 56, NAV_N = NAV_GX * NAV_GZ;
     const NAV_STEP_MAX_UP = 0.4501;
     const NAV_DIRS = [
       [1, 0, false], [-1, 0, false], [0, 1, false], [0, -1, false],
@@ -1703,6 +1850,7 @@
 
     function buildNavGrid(radius) {
       const r = Math.min(1.3, radius);
+      const hx = activeMap.halfX, hz = activeMap.halfZ;
       const heights = new Float32Array(NAV_N);
       const walkable = new Uint8Array(NAV_N);
       const dist = new Int16Array(NAV_N);
@@ -1713,7 +1861,7 @@
           const [wx, wz] = navCellToWorld(cx, cz);
           const h = getGroundHeight(wx, wz);
           heights[idx] = h;
-          if (wx < -17.0 + r || wx > 17.0 - r || wz < -14.0 + r || wz > 14.0 - r) {
+          if (wx < -hx + r || wx > hx - r || wz < -hz + r || wz > hz - r) {
             walkable[idx] = 0;
             continue;
           }
@@ -1732,14 +1880,54 @@
       return { radius: r, heights, walkable, dist, queue: new Int32Array(NAV_N) };
     }
 
-    const NAV_GRIDS = {};
+    let NAV_GRIDS = {};
     function getNavGridForRadius(radius) {
       const key = Math.min(1.3, radius).toFixed(2);
       if (!NAV_GRIDS[key]) NAV_GRIDS[key] = buildNavGrid(parseFloat(key));
       return NAV_GRIDS[key];
     }
-    // Pre-build grids for all enemy radii (0.65, 0.68, 1.05, 1.30)
-    for (const sp of Object.values(ENEMY_SPECS)) getNavGridForRadius(sp.radius);
+
+    function loadMap(mapId) {
+      const m = MAPS[mapId] || MAPS.hangar;
+      activeMap = m;
+      SPAWN_GATES = m.spawnGates;
+      BARREL_SPOTS = m.barrelSpots;
+
+      // Clear previous arena meshes cleanly
+      while (arena.children.length > 0) {
+        const ch = arena.children[arena.children.length - 1];
+        arena.remove(ch);
+        if (ch.geometry && ch.geometry !== UNIT_BOX && ch.geometry !== SHADOW_GEO) ch.geometry.dispose();
+      }
+      colliders.length = 0;
+      bulletOccluders.length = 0;
+
+      if (m.id === 'hangar') buildHangarArena();
+      else buildWorkshopArena();
+
+      // Update fog & floor texture repeat for crisp scale
+      scene.fog.near = m.fogNear;
+      scene.fog.far = m.fogFar;
+      if (mats.floor.map) {
+        const rx = m.id === 'hangar' ? 14 : 10;
+        const ry = m.id === 'hangar' ? 12 : 8;
+        mats.floor.map.repeat.set(rx, ry);
+      }
+
+      // Rebuild dynamic 0.5m BFS grids for this map's exact dimensions & obstacles!
+      NAV_MIN_X = -m.halfX;
+      NAV_MIN_Z = -m.halfZ;
+      NAV_GX = Math.round((m.halfX * 2) / NAV_CELL);
+      NAV_GZ = Math.round((m.halfZ * 2) / NAV_CELL);
+      NAV_N = NAV_GX * NAV_GZ;
+      NAV_GRIDS = {};
+      for (const sp of Object.values(ENEMY_SPECS)) getNavGridForRadius(sp.radius);
+
+      // Reposition showcase bots & start camera once initialized
+      if (showcaseReady) positionShowcaseBots();
+    }
+    let showcaseReady = false;
+    loadMap(save.mapId);
 
     // Check if an enemy can legally step from u=(ux,uz) to v=(vx,vz)
     function navCanStep(grid, ux, uz, vx, vz) {
@@ -2842,8 +3030,9 @@
           c.z += dz * inv * pullSpeed * dt;
         } else {
           c.vy -= 16 * dt;
-          c.x = Math.max(-16.2, Math.min(16.2, c.x + c.vx * dt));
-          c.z = Math.max(-13.2, Math.min(13.2, c.z + c.vz * dt));
+          const limX = activeMap.halfX - 0.8, limZ = activeMap.halfZ - 0.8;
+          c.x = Math.max(-limX, Math.min(limX, c.x + c.vx * dt));
+          c.z = Math.max(-limZ, Math.min(limZ, c.z + c.vz * dt));
           c.y += c.vy * dt;
           const floorY = getGroundHeight(c.x, c.z) + 0.36;
           if (c.y < floorY) { c.y = floorY; c.vy = Math.abs(c.vy) * 0.28; c.vx *= 0.72; c.vz *= 0.72; }
@@ -2884,8 +3073,9 @@
           m.z += dz * inv * 13 * dt;
         } else {
           m.vy -= 16 * dt;
-          m.x = Math.max(-16.2, Math.min(16.2, m.x + m.vx * dt));
-          m.z = Math.max(-13.2, Math.min(13.2, m.z + m.vz * dt));
+          const limX = activeMap.halfX - 0.8, limZ = activeMap.halfZ - 0.8;
+          m.x = Math.max(-limX, Math.min(limX, m.x + m.vx * dt));
+          m.z = Math.max(-limZ, Math.min(limZ, m.z + m.vz * dt));
           m.y += m.vy * dt;
           const floorY = getGroundHeight(m.x, m.z) + 0.34;
           if (m.y < floorY) { m.y = floorY; m.vy = Math.abs(m.vy) * 0.25; m.vx *= 0.7; m.vz *= 0.7; }
@@ -3066,9 +3256,22 @@
     // ==================== START SCREEN SHOWCASE BOTS ====================
     const showcaseGroup = new THREE.Group();
     scene.add(showcaseGroup);
-    const sc1 = createEnemyMesh('scout');  sc1.root.position.set(-3.1, 0.9, -1.6); sc1.root.rotation.y = 0.32; showcaseGroup.add(sc1.root);
-    const sc2 = createEnemyMesh('dasher'); sc2.root.position.set(2.5,  0.0,  2.6); sc2.root.rotation.y = -0.45; showcaseGroup.add(sc2.root);
-    const sc3 = createEnemyMesh('heavy');  sc3.root.position.set(0.3,  0.9, -4.4); sc3.root.rotation.y = -0.08; showcaseGroup.add(sc3.root);
+    const sc1 = createEnemyMesh('scout');  showcaseGroup.add(sc1.root);
+    const sc2 = createEnemyMesh('dasher'); showcaseGroup.add(sc2.root);
+    const sc3 = createEnemyMesh('heavy');  showcaseGroup.add(sc3.root);
+
+    function positionShowcaseBots() {
+      const sp = activeMap.showcasePos;
+      sc1.root.position.set(sp[0][0], sp[0][1], sp[0][2]); sc1.root.rotation.y = sp[0][3];
+      sc2.root.position.set(sp[1][0], sp[1][1], sp[1][2]); sc2.root.rotation.y = sp[1][3];
+      sc3.root.position.set(sp[2][0], sp[2][1], sp[2][2]); sc3.root.rotation.y = sp[2][3];
+      if (state.mode === 'start') {
+        camera.position.set(activeMap.camPos[0], activeMap.camPos[1], activeMap.camPos[2]);
+        camera.lookAt(activeMap.camLook[0], activeMap.camLook[1], activeMap.camLook[2]);
+      }
+    }
+    showcaseReady = true;
+    positionShowcaseBots();
 
     // ==================== MULTI-TOUCH DUAL-THUMB CONTROLS + KEYBOARD ====================
     const input = {
@@ -3282,7 +3485,7 @@
         const ty = en.pos.y + en.spec.height * 0.56;
         _toEnemy.set(en.pos.x - origin.x, ty - origin.y, en.pos.z - origin.z);
         const dist = _toEnemy.length();
-        if (dist < 0.1 || dist > 38) continue;
+        if (dist < 0.1 || dist > activeMap.rayRange) continue;
         _toEnemy.divideScalar(dist);
         if (dir.dot(_toEnemy) >= cosLimit) {
           if (!segmentHitsObstacle(origin.x, origin.y, origin.z, en.pos.x, ty, en.pos.z, 0.04)) return true;
@@ -3317,7 +3520,7 @@
         const eyMid = en.pos.y + spec.height * 0.52;
         const toX = ex - origin.x, toY = eyMid - origin.y, toZ = ez - origin.z;
         const t = toX * dir.x + toY * dir.y + toZ * dir.z;
-        if (t <= 0.4 || t >= 44) continue;
+        if (t <= 0.4 || t >= activeMap.rayRange) continue;
         const px = origin.x + dir.x * t;
         const py = origin.y + dir.y * t;
         const pz = origin.z + dir.z * t;
@@ -3346,7 +3549,7 @@
         const bx = br.pos.x, bz = br.pos.z, byMid = br.pos.y + br.height * 0.5;
         const toX = bx - origin.x, toY = byMid - origin.y, toZ = bz - origin.z;
         const t = toX * dir.x + toY * dir.y + toZ * dir.z;
-        if (t <= 0.4 || t >= 44) continue;
+        if (t <= 0.4 || t >= activeMap.rayRange) continue;
         const px = origin.x + dir.x * t;
         const py = origin.y + dir.y * t;
         const pz = origin.z + dir.z * t;
@@ -3630,7 +3833,7 @@
 
     function spawnEnemy(type, gateOverride = null) {
       const spec = ENEMY_SPECS[type];
-      const gatePool = state.waveIdx >= 3 ? SPAWN_GATES : SPAWN_GATES.slice(0, 3);
+      const gatePool = state.waveIdx >= 3 ? SPAWN_GATES : SPAWN_GATES.slice(0, Math.min(SPAWN_GATES.length, activeMap.id === 'hangar' ? 5 : 3));
       // Distribute spawns evenly across North, West & East gates so bots rush in from multiple visible angles!
       let gate = gateOverride;
       if (!gate) {
@@ -3702,7 +3905,7 @@
       state.spawnTimer = 0.4;
       state.navBfsTimer = 0;
       updateNavBFS(state.player.pos.x, state.player.pos.y, state.player.pos.z);
-      spawnWaveBarrels(w.barrels || 3);
+      spawnWaveBarrels((w.barrels || 3) + (activeMap.barrelBonus || 0));
       showBanner(w.title, 2.2);
       syncOverdriveUI();
       syncHud();
@@ -3726,7 +3929,7 @@
       state.ownedWeapons = ['rifle'];
       state.ammoByWeapon = { rifle: 24, shotgun: 8, railgun: 6 };
       state.upgrades = { dmg: 0, rate: 0, shield: 0, armor: 0, boots: 0 };
-      state.player.pos.set(0, 0, 10.6);
+      state.player.pos.set(activeMap.playerStart[0], activeMap.playerStart[1], activeMap.playerStart[2]);
       state.player.vy = 0;
       state.player.grounded = true;
       state.player.jumpsLeft = 1;
@@ -3803,8 +4006,8 @@
       clearArenaEntities();
       state.mode = 'start';
       showcaseGroup.visible = true;
-      camera.position.set(0, 1.72, 10.6);
-      camera.lookAt(0, 1.55, -2.5);
+      showcaseReady = true;
+    positionShowcaseBots();
       document.getElementById('hud-layer').classList.add('hidden');
       document.getElementById('crosshair').classList.add('hidden');
       document.getElementById('offscreen-arrow').classList.add('hidden');
@@ -4017,9 +4220,10 @@
         }
 
         if (spec.flying) {
-          // Aerial hover drone moves smoothly inside arena bounds, avoiding tall pillars
-          en.pos.x = Math.max(-15.8, Math.min(15.8, en.pos.x + mvX * dt));
-          en.pos.z = Math.max(-12.8, Math.min(12.8, en.pos.z + mvZ * dt));
+          // Aerial hover drone moves smoothly inside dynamic arena bounds
+          const flyX = activeMap.halfX - 1.2, flyZ = activeMap.halfZ - 1.2;
+          en.pos.x = Math.max(-flyX, Math.min(flyX, en.pos.x + mvX * dt));
+          en.pos.z = Math.max(-flyZ, Math.min(flyZ, en.pos.z + mvZ * dt));
           const gUnder = getGroundHeight(en.pos.x, en.pos.z);
           const targetY = gUnder + 2.75 + Math.sin(state.elapsedSec * 3.0 + en.bobPhase) * 0.28;
           en.pos.y += (targetY - en.pos.y) * Math.min(1, dt * 6);
@@ -4046,7 +4250,7 @@
         // Ranged Attacks (Scout, Drone, Shielder, Heavy, Boss) — strict obstacle LOS check!
         if (en.type !== 'dasher' && en.type !== 'bomber') {
           en.fireCd -= dt;
-          if (en.fireCd <= 0 && dist < spec.range) {
+          if (en.fireCd <= 0 && dist < spec.range * activeMap.rangeMul) {
             const fireOrigin = new THREE.Vector3(en.pos.x, en.pos.y + spec.height * 0.62, en.pos.z);
             const targetPt = new THREE.Vector3(pPos.x, pPos.y + 1.20, pPos.z);
             const blockedLow = (!spec.flying && heightDiff < 0.55)
@@ -4124,10 +4328,17 @@
     }
 
     function syncControlUI() {
-      document.getElementById('start-firemode-btn').textContent = save.autoFire ? '開火：自動鎖定' : '開火：手動按鍵';
+      document.getElementById('start-firemode-btn').textContent = save.autoFire ? '自動開火' : '手動開火';
       document.getElementById('set-autofire-btn').textContent = save.autoFire ? '自動鎖定開火' : '手動按鈕開火';
       document.getElementById('set-autofire-btn').classList.toggle('active', save.autoFire);
       document.getElementById('manual-fire-btn').classList.toggle('hidden', state.mode !== 'play' || save.autoFire);
+
+      const mapBtn = document.getElementById('start-map-btn');
+      if (mapBtn) {
+        document.getElementById('start-map-main').textContent = `場地：${activeMap.short}`;
+        document.getElementById('start-map-sub').textContent = activeMap.sub;
+        mapBtn.classList.toggle('big-map', activeMap.id === 'hangar');
+      }
       document.getElementById('sens-slider').value = String(save.lookSens);
       document.getElementById('sens-val').textContent = save.lookSens.toFixed(1);
       document.getElementById('t-sens').value = String(save.lookSens);
@@ -4184,10 +4395,11 @@
 
       if (state.mode === 'start') {
         const t = now * 0.001;
+        const sp = activeMap.showcasePos;
         rifle.position.y = RIFLE_BASE.y + Math.sin(t * 2.4) * 0.005;
-        sc1.root.position.y = 0.9 + Math.sin(t * 2.8) * 0.03;
-        sc2.root.position.y = Math.abs(Math.sin(t * 5.0)) * 0.05;
-        sc3.root.position.y = 0.9 + Math.sin(t * 1.9) * 0.02;
+        sc1.root.position.y = sp[0][1] + Math.sin(t * 2.8) * 0.03;
+        sc2.root.position.y = sp[1][1] + Math.abs(Math.sin(t * 5.0)) * 0.05;
+        sc3.root.position.y = sp[2][1] + Math.sin(t * 1.9) * 0.02;
         renderer.render(scene, camera);
         requestAnimationFrame(tick);
         return;
@@ -4532,6 +4744,13 @@
     window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
 
     // ==================== UI EVENT BINDINGS ====================
+    document.getElementById('start-map-btn').onclick = () => {
+      audio.unlockSync(); audio.playSfx('click');
+      save.mapId = activeMap.id === 'hangar' ? 'workshop' : 'hangar';
+      persistSave();
+      loadMap(save.mapId);
+      syncControlUI();
+    };
     document.getElementById('start-play-btn').onclick = () => startGame(1);
     document.getElementById('start-firemode-btn').onclick = () => {
       audio.unlockSync(); audio.playSfx('click');
@@ -4614,16 +4833,16 @@
     });
 
     // Init Start Camera & UI
-    camera.position.set(0, 1.72, 10.6);
-    camera.lookAt(0, 1.55, -2.5);
-    document.getElementById('start-best-wave').textContent = String(save.bestWave);
+    showcaseReady = true;
+    positionShowcaseBots();
     onResize();
     syncControlUI();
     requestAnimationFrame(tick);
 
     // Debug Hook for Automated Multi-Viewport QA
     window.__MECH_FPS_DEBUG = {
-      state, save, tune, WEAPONS, UPGRADE_DEFS, crystalDrops, medkitDrops,
+      state, save, tune, WEAPONS, UPGRADE_DEFS, MAPS, getActiveMap: () => activeMap, loadMap,
+      crystalDrops, medkitDrops,
       startGame, startWave, fireWeapon, triggerPlayerJump, findCrosshairEnemy, findRayTargets,
       hurtPlayer, applyDamageToEnemy, finishRun,
       selectWeapon, switchWeaponNext, buyWeaponOrEquip, buyUpgrade, openShop, closeShopAndStartWave,
