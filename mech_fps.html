@@ -267,13 +267,13 @@
       transition: opacity 0.25s ease;
     }
 
-    /* Center Crosshair with Hitmarker */
+    /* Center Crosshair with Hitmarker (56px for Shotgun spread ring & Railgun diamond) */
     #crosshair {
       position: fixed;
       top: 50%;
       left: 50%;
-      width: 42px;
-      height: 42px;
+      width: 56px;
+      height: 56px;
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: 17;
@@ -333,6 +333,34 @@
     .dmg-pop.coin { font-size: 19px; color: var(--accent-gold); font-family: var(--font-zh); }
     .dmg-pop.heal { font-size: 19px; color: var(--accent-cyan); font-family: var(--font-zh); }
     .dmg-pop.shield { font-size: 16px; color: var(--sky-top); font-family: var(--font-zh); }
+
+    /* Pooled Damaged-Enemy Floating Mini Health Bars (Zero GC!) */
+    #enemy-hp-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+    .en-hp-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 48px;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(26, 31, 40, 0.78);
+      border: 1px solid rgba(244, 241, 234, 0.45);
+      overflow: hidden;
+      will-change: transform;
+      display: none;
+    }
+    .en-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent-danger);
+      transition: width 0.08s linear;
+    }
 
     /* Floating Dynamic Left Virtual Joystick */
     #move-stick-base {
@@ -900,26 +928,46 @@
   <div id="dmg-left" class="dmg-edge"></div>
   <div id="dmg-right" class="dmg-edge"></div>
 
-  <!-- Pooled Floating Damage & Pickup Numbers -->
+  <!-- Pooled Floating Damage & Pickup Numbers + Damaged-Enemy Mini HP Bars -->
+  <div id="enemy-hp-layer" aria-hidden="true"></div>
   <div id="dmg-num-layer" aria-hidden="true"></div>
 
   <!-- Floating Dynamic Left Joystick -->
   <div id="move-stick-base" aria-hidden="true"><div id="move-stick-knob"></div></div>
 
-  <!-- Center Crosshair -->
+  <!-- Center Crosshair (Morphs per Weapon: Cross / Wide Shotgun Ring / Precision Railgun Diamond!) -->
   <div id="crosshair" class="hidden" aria-hidden="true">
-    <svg viewBox="0 0 42 42" fill="none">
-      <circle id="xhair-ring" cx="21" cy="21" r="10" stroke="var(--accent-cyan)" stroke-width="2" stroke-opacity="0.88" />
-      <line x1="21" y1="3" x2="21" y2="10" stroke="var(--ink-light)" stroke-width="2.2" stroke-linecap="round" />
-      <line x1="21" y1="32" x2="21" y2="39" stroke="var(--ink-light)" stroke-width="2.2" stroke-linecap="round" />
-      <line x1="3" y1="21" x2="10" y2="21" stroke="var(--ink-light)" stroke-width="2.2" stroke-linecap="round" />
-      <line x1="32" y1="21" x2="39" y2="21" stroke="var(--ink-light)" stroke-width="2.2" stroke-linecap="round" />
-      <circle cx="21" cy="21" r="2.2" fill="var(--accent-gold)" />
-      <g id="hit-x" stroke="var(--accent-gold)" stroke-width="2.8" stroke-linecap="round">
-        <line x1="11" y1="11" x2="16" y2="16" />
-        <line x1="31" y1="11" x2="26" y2="16" />
-        <line x1="11" y1="31" x2="16" y2="26" />
-        <line x1="31" y1="31" x2="26" y2="26" />
+    <svg viewBox="0 0 56 56" fill="none">
+      <!-- Rifle Tactical Cross -->
+      <g id="xhair-rifle">
+        <circle cx="28" cy="28" r="10" stroke="var(--accent-cyan)" stroke-width="2" stroke-opacity="0.88" />
+        <line x1="28" y1="8" x2="28" y2="16" stroke="var(--ink-light)" stroke-width="2.4" stroke-linecap="round" />
+        <line x1="28" y1="40" x2="28" y2="48" stroke="var(--ink-light)" stroke-width="2.4" stroke-linecap="round" />
+        <line x1="8" y1="28" x2="16" y2="28" stroke="var(--ink-light)" stroke-width="2.4" stroke-linecap="round" />
+        <line x1="40" y1="28" x2="48" y2="28" stroke="var(--ink-light)" stroke-width="2.4" stroke-linecap="round" />
+      </g>
+      <!-- Shotgun Wide Spread Ring -->
+      <g id="xhair-shotgun" style="display:none;">
+        <circle cx="28" cy="28" r="22" stroke="var(--crate-orange)" stroke-width="2.4" stroke-dasharray="10 6" stroke-linecap="round" />
+        <line x1="28" y1="3" x2="28" y2="9" stroke="var(--ink-light)" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="28" y1="47" x2="28" y2="53" stroke="var(--ink-light)" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="3" y1="28" x2="9" y2="28" stroke="var(--ink-light)" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="47" y1="28" x2="53" y2="28" stroke="var(--ink-light)" stroke-width="2.2" stroke-linecap="round" />
+      </g>
+      <!-- Railgun Precision Diamond -->
+      <g id="xhair-railgun" style="display:none;">
+        <polygon points="28,7 49,28 28,49 7,28" stroke="var(--accent-gold)" stroke-width="2.2" stroke-linejoin="round" />
+        <line x1="28" y1="13" x2="28" y2="21" stroke="var(--ink-light)" stroke-width="2" stroke-linecap="round" />
+        <line x1="28" y1="35" x2="28" y2="43" stroke="var(--ink-light)" stroke-width="2" stroke-linecap="round" />
+        <line x1="13" y1="28" x2="21" y2="28" stroke="var(--ink-light)" stroke-width="2" stroke-linecap="round" />
+        <line x1="35" y1="28" x2="43" y2="28" stroke="var(--ink-light)" stroke-width="2" stroke-linecap="round" />
+      </g>
+      <circle cx="28" cy="28" r="2.4" fill="var(--accent-gold)" />
+      <g id="hit-x" stroke="var(--accent-gold)" stroke-width="3" stroke-linecap="round">
+        <line x1="17" y1="17" x2="22" y2="22" />
+        <line x1="39" y1="17" x2="34" y2="22" />
+        <line x1="17" y1="39" x2="22" y2="34" />
+        <line x1="39" y1="39" x2="34" y2="34" />
       </g>
     </svg>
   </div>
@@ -1469,57 +1517,202 @@
       };
     }
 
-    // ==================== THREE.JS SCENE & TOP-LEFT LIGHTING ====================
+    // ==================== THREE.JS SCENE, SOFT SHADOWS, PMREM ENVMAP & SKYLINE ====================
     const canvas = document.getElementById('viewport');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.06;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.08, 160);
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.08, 220);
     scene.add(camera);
 
-    function makeSkyTexture() {
+    const pmremGen = new THREE.PMREMGenerator(renderer);
+    let currentEnvRT = null;
+    function applySkyAndLighting(theme) {
+      const isSunset = theme === 'sunset';
+      // 1. Sky Gradient Background
       const c = document.createElement('canvas');
       c.width = 16; c.height = 256;
       const g = c.getContext('2d');
       const grad = g.createLinearGradient(0, 0, 0, 256);
-      grad.addColorStop(0, '#7EC4F2');
-      grad.addColorStop(0.58, '#E6F3FC');
-      grad.addColorStop(1, '#E6F3FC');
+      if (isSunset) {
+        grad.addColorStop(0.0,  '#4A79B7');
+        grad.addColorStop(0.42, '#A5B9D6');
+        grad.addColorStop(0.68, '#F2BA7E');
+        grad.addColorStop(1.0,  '#FCE5C2');
+      } else {
+        grad.addColorStop(0.0,  '#7EC4F2');
+        grad.addColorStop(0.58, '#E6F3FC');
+        grad.addColorStop(1.0,  '#E6F3FC');
+      }
       g.fillStyle = grad;
       g.fillRect(0, 0, 16, 256);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
+      if (scene.background && scene.background.dispose) scene.background.dispose();
+      scene.background = tex;
+
+      // 2. Procedural PMREM Sky Environment Map (gives gun & mech armor authentic metallic sheen!)
+      const envScene = new THREE.Scene();
+      const skyGeo = new THREE.SphereGeometry(20, 16, 12);
+      const envMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide });
+      envScene.add(new THREE.Mesh(skyGeo, envMat));
+      const sunOrbEnv = new THREE.Mesh(new THREE.SphereGeometry(3.2, 10, 8), new THREE.MeshBasicMaterial({ color: isSunset ? 0xFFE3A8 : 0xFFFFFF }));
+      sunOrbEnv.position.set(-10, 12, 8);
+      envScene.add(sunOrbEnv);
+      const nextRT = pmremGen.fromScene(envScene, 0.04);
+      if (currentEnvRT) currentEnvRT.dispose();
+      currentEnvRT = nextRT;
+      scene.environment = nextRT.texture;
+      skyGeo.dispose(); envMat.dispose();
+
+      // 3. Directional Top-Left Sun + Soft Shadow Frustum + Atmospheric Fog
+      if (isSunset) {
+        hemiLight.color.setHex(0xFFEBD2);
+        hemiLight.groundColor.setHex(0x7E96B8);
+        hemiLight.intensity = 1.12;
+        sunLight.color.setHex(0xFFDFB0);
+        sunLight.intensity = 1.85;
+        sunLight.position.set(-28, 30, 22);
+        fillLight.color.setHex(0x9BC2F0);
+        fillLight.intensity = 0.62;
+        scene.fog.color.setHex(0xF2D7B6);
+        sunDiscMesh.material.color.setHex(0xFFE6A3);
+        sunHaloMesh.material.color.setHex(0xFFBE6B);
+        sunDiscMesh.position.set(-54, 34, -52);
+        sunHaloMesh.position.set(-55, 34, -53);
+      } else {
+        hemiLight.color.setHex(0xFFFFFF);
+        hemiLight.groundColor.setHex(0xB8C2D0);
+        hemiLight.intensity = 1.18;
+        sunLight.color.setHex(0xFFF8EB);
+        sunLight.intensity = 1.72;
+        sunLight.position.set(-20, 32, 18);
+        fillLight.color.setHex(0xC2E0FA);
+        fillLight.intensity = 0.55;
+        scene.fog.color.setHex(0xDCEEFB);
+        sunDiscMesh.material.color.setHex(0xFFFDF0);
+        sunHaloMesh.material.color.setHex(0xDDF0FF);
+        sunDiscMesh.position.set(-48, 42, -46);
+        sunHaloMesh.position.set(-49, 42, -47);
+      }
+      const sSpan = isSunset ? 36 : 26;
+      sunLight.shadow.camera.left = -sSpan;
+      sunLight.shadow.camera.right = sSpan;
+      sunLight.shadow.camera.top = sSpan;
+      sunLight.shadow.camera.bottom = -sSpan;
+      sunLight.shadow.camera.updateProjectionMatrix();
     }
-    scene.background = makeSkyTexture();
+
     scene.fog = new THREE.Fog(0xDCEEFB, 34, 78);
 
-    // Unified Top-Left Lighting (AGENTS.md)
+    // Unified Top-Left Lighting + Soft 1024px Real-Time Shadow Map
     const hemiLight = new THREE.HemisphereLight(0xFFFFFF, 0xBFC4CC, 1.15);
     scene.add(hemiLight);
-    const sunLight = new THREE.DirectionalLight(0xFFF8EB, 1.65);
-    sunLight.position.set(-18, 28, 16);
+    const sunLight = new THREE.DirectionalLight(0xFFF8EB, 1.75);
+    sunLight.position.set(-20, 32, 18);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.near = 6;
+    sunLight.shadow.camera.far = 115;
+    sunLight.shadow.bias = -0.0008;
+    sunLight.shadow.normalBias = 0.04;
     scene.add(sunLight);
     const fillLight = new THREE.DirectionalLight(0xC2E0FA, 0.55);
-    fillLight.position.set(16, 12, 12);
+    fillLight.position.set(18, 14, 14);
     scene.add(fillLight);
 
-    // Low-poly clouds in sky
-    const cloudMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.78 });
+    // Outer Sky-Base Skyline (Sun Halo, Distant Mountains, Industrial Cranes, Spinning Wind Turbines & Clouds!)
+    const skylineGroup = new THREE.Group();
+    scene.add(skylineGroup);
+    const skylineRotors = [];
+
+    const sunDiscMesh = new THREE.Mesh(
+      new THREE.CircleGeometry(5.5, 24),
+      new THREE.MeshBasicMaterial({ color: 0xFFFDF0, fog: false })
+    );
+    sunDiscMesh.position.set(-54, 34, -52);
+    sunDiscMesh.lookAt(0, 0, 0);
+    skylineGroup.add(sunDiscMesh);
+
+    const sunHaloMesh = new THREE.Mesh(
+      new THREE.CircleGeometry(11.5, 24),
+      new THREE.MeshBasicMaterial({ color: 0xFFBE6B, transparent: true, opacity: 0.28, fog: false, depthWrite: false })
+    );
+    sunHaloMesh.position.set(-55, 34, -53);
+    sunHaloMesh.lookAt(0, 0, 0);
+    skylineGroup.add(sunHaloMesh);
+
+    const skylineSteelMat = new THREE.MeshStandardMaterial({ color: 0x64748B, roughness: 0.72, metalness: 0.15 });
+    const skylineAccentMat = new THREE.MeshStandardMaterial({ color: 0xE97D3E, roughness: 0.65, metalness: 0.08 });
+    const skylineRidgeMat = new THREE.MeshBasicMaterial({ color: 0x9FB3C8, transparent: true, opacity: 0.55 });
+    const skylineWhiteMat = new THREE.MeshStandardMaterial({ color: 0xF1F5F9, roughness: 0.55, metalness: 0.08 });
+
+    // Distant Mountain/Mesa Ridges around the horizon
+    for (const [rx, ry, rz, rw, rh, rd, rot] of [
+      [-48, 7, -64, 44, 18, 16, 0.22], [12, 9, -70, 52, 22, 18, -0.10],
+      [62, 6, -42, 42, 16, 16, -0.55], [-66, 8, 16, 40, 20, 18, 0.75],
+      [58, 7, 46, 48, 18, 18, 0.40], [-18, 6, 68, 54, 16, 16, -0.15]
+    ]) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(rw, rh, rd), skylineRidgeMat);
+      m.position.set(rx, ry, rz);
+      m.rotation.y = rot;
+      skylineGroup.add(m);
+    }
+
+    // 3 Distant Hangar Gantry Cranes outside the arena perimeter
+    for (const [cx, cz, ry] of [[-36, -34, 0.45], [38, -32, -0.52], [-40, 28, 1.15]]) {
+      const crane = new THREE.Group();
+      crane.position.set(cx, 0, cz);
+      crane.rotation.y = ry;
+      const mast = new THREE.Mesh(new THREE.BoxGeometry(2.2, 26, 2.2), skylineSteelMat);
+      mast.position.y = 13; crane.add(mast);
+      const boom = new THREE.Mesh(new THREE.BoxGeometry(18, 1.6, 1.8), skylineAccentMat);
+      boom.position.set(5.5, 25.5, 0); boom.rotation.z = 0.06; crane.add(boom);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.4, 2.8), skylineWhiteMat);
+      cab.position.set(1.2, 23.2, 0); crane.add(cab);
+      skylineGroup.add(crane);
+    }
+
+    // 3 Tall Wind Turbines with slowly spinning 3-blade rotors!
+    for (const [tx, tz, ry] of [[36, -42, -0.4], [-44, -18, 0.9], [44, 24, -1.1]]) {
+      const turb = new THREE.Group();
+      turb.position.set(tx, 0, tz);
+      turb.rotation.y = ry;
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.9, 28, 8), skylineWhiteMat);
+      pole.position.y = 14; turb.add(pole);
+      const hub = new THREE.Group();
+      hub.position.set(0, 28, 0.7);
+      for (let b = 0; b < 3; b++) {
+        const bladeWrap = new THREE.Group();
+        bladeWrap.rotation.z = (b * Math.PI * 2) / 3;
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.55, 8.2, 0.16), skylineWhiteMat);
+        blade.position.y = 4.1;
+        bladeWrap.add(blade);
+        hub.add(bladeWrap);
+      }
+      turb.add(hub);
+      skylineRotors.push(hub);
+      skylineGroup.add(turb);
+    }
+
+    // Multi-layer Stylized Clouds
+    const cloudMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.80 });
     for (const [cx, cy, cz, cw, ch, cd] of [
-      [-18, 14, -36, 9, 1.8, 3.2], [-15, 15.2, -35.5, 5, 1.4, 2.6],
-      [14, 16, -42, 11, 2.0, 3.5], [17, 17.2, -41.5, 6, 1.5, 2.8],
-      [-2, 19, -46, 8, 1.6, 2.8], [26, 13, -24, 8, 1.6, 3.0],
-      [-28, 15, 18, 9, 1.7, 3.2], [18, 17, 34, 10, 1.8, 3.4]
+      [-26, 20, -48, 12, 2.2, 4.0], [-22, 21.5, -47, 7, 1.8, 3.2],
+      [18, 22, -54, 14, 2.4, 4.2], [22, 23.5, -53, 8, 1.8, 3.4],
+      [-4, 26, -60, 11, 2.0, 3.4], [38, 19, -30, 11, 2.0, 3.6],
+      [-42, 21, 24, 12, 2.1, 3.8], [26, 23, 46, 13, 2.2, 4.0]
     ]) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, cd), cloudMat);
       m.position.set(cx, cy, cz);
-      scene.add(m);
+      skylineGroup.add(m);
     }
 
     // ==================== PROCEDURAL GRID + SEAMLESS TEXTURE AUTO-LOADER ====================
@@ -1546,61 +1739,90 @@
     }
 
     const mats = {
-      floor:       new THREE.MeshStandardMaterial({ map: makeGridTexture('#E1E5EB', '#C9D0DB', 14, 12), roughness: 0.88, metalness: 0.02 }),
-      wall:        new THREE.MeshStandardMaterial({ color: 0xEFF2F6, roughness: 0.82, metalness: 0.02 }),
-      trim:        new THREE.MeshStandardMaterial({ color: 0x526175, roughness: 0.58, metalness: 0.08 }),
-      platform:    new THREE.MeshStandardMaterial({ color: 0xEFE7D8, roughness: 0.82, metalness: 0.02 }),
-      ramp:        new THREE.MeshStandardMaterial({ color: 0xCFD7E2, roughness: 0.78, metalness: 0.04 }),
-      crate:       new THREE.MeshStandardMaterial({ color: 0xE97D3E, roughness: 0.65, metalness: 0.05 }),
-      crateStripe: new THREE.MeshStandardMaterial({ color: 0x36404F, roughness: 0.62, metalness: 0.06 }),
-      pillar:      new THREE.MeshStandardMaterial({ color: 0x6A788C, roughness: 0.68, metalness: 0.06 }),
-      gateBack:    new THREE.MeshStandardMaterial({ color: 0x99B4CC, roughness: 0.65, metalness: 0.05 }),
-      gunBody:     new THREE.MeshStandardMaterial({ color: 0x434E5E, roughness: 0.48, metalness: 0.12 }),
-      gunAccent:   new THREE.MeshStandardMaterial({ color: 0xF4EFE6, roughness: 0.52, metalness: 0.06 }),
+      floor:       new THREE.MeshStandardMaterial({ map: makeGridTexture('#E1E5EB', '#C9D0DB', 14, 12), roughness: 0.84, metalness: 0.04 }),
+      wall:        new THREE.MeshStandardMaterial({ color: 0xEFF2F6, roughness: 0.78, metalness: 0.06 }),
+      trim:        new THREE.MeshStandardMaterial({ color: 0x526175, roughness: 0.44, metalness: 0.28 }),
+      platform:    new THREE.MeshStandardMaterial({ color: 0xEFE7D8, roughness: 0.76, metalness: 0.05 }),
+      ramp:        new THREE.MeshStandardMaterial({ color: 0xCFD7E2, roughness: 0.54, metalness: 0.24 }),
+      crate:       new THREE.MeshStandardMaterial({ color: 0xE97D3E, roughness: 0.58, metalness: 0.12 }),
+      crateStripe: new THREE.MeshStandardMaterial({ color: 0x36404F, roughness: 0.46, metalness: 0.26 }),
+      pillar:      new THREE.MeshStandardMaterial({ color: 0x6A788C, roughness: 0.45, metalness: 0.30 }),
+      gateBack:    new THREE.MeshStandardMaterial({ color: 0x99B4CC, roughness: 0.55, metalness: 0.18 }),
+      gunBody:     new THREE.MeshStandardMaterial({ color: 0x434E5E, roughness: 0.36, metalness: 0.36 }),
+      gunAccent:   new THREE.MeshStandardMaterial({ color: 0xF4EFE6, roughness: 0.38, metalness: 0.22 }),
       gunGlow:     new THREE.MeshStandardMaterial({ color: 0x22B5A7, emissive: 0x22B5A7, emissiveIntensity: 0.95, roughness: 0.2 }),
-      glove:       new THREE.MeshStandardMaterial({ color: 0x566478, roughness: 0.75, metalness: 0.04 }),
-      darkJoint:   new THREE.MeshStandardMaterial({ color: 0x3B4454, roughness: 0.62, metalness: 0.10 }),
+      glove:       new THREE.MeshStandardMaterial({ color: 0x566478, roughness: 0.72, metalness: 0.06 }),
+      darkJoint:   new THREE.MeshStandardMaterial({ color: 0x3B4454, roughness: 0.46, metalness: 0.30 }),
       enemyGlow:   new THREE.MeshStandardMaterial({ color: 0xFF3B3B, emissive: 0xFF3B3B, emissiveIntensity: 1.0, roughness: 0.2 }),
       pinkGlow:    new THREE.MeshStandardMaterial({ color: 0xF24C7C, emissive: 0xF24C7C, emissiveIntensity: 0.95, roughness: 0.2 }),
       coreGold:    new THREE.MeshStandardMaterial({ color: 0xFFD447, emissive: 0xFFD447, emissiveIntensity: 0.95, roughness: 0.2 }),
+      lampGlow:    new THREE.MeshBasicMaterial({ color: 0xFFF3C4 }),
       playerBolt:  new THREE.MeshBasicMaterial({ color: 0x22E5D4 }),
       shotgunBolt: new THREE.MeshBasicMaterial({ color: 0xFFAA33 }),
       railBolt:    new THREE.MeshBasicMaterial({ color: 0xD59BFF }),
       enemyBolt:   new THREE.MeshBasicMaterial({ color: 0xFF5A5F }),
       heavyBolt:   new THREE.MeshBasicMaterial({ color: 0xF24C7C }),
-      crystalMat:  new THREE.MeshStandardMaterial({ color: 0xF2C14E, emissive: 0xF2C14E, emissiveIntensity: 0.72, roughness: 0.22, metalness: 0.15 }),
-      medkitMat:   new THREE.MeshStandardMaterial({ color: 0x22B5A7, emissive: 0x22B5A7, emissiveIntensity: 0.65, roughness: 0.28, metalness: 0.10 }),
-      barrelRed:   new THREE.MeshStandardMaterial({ color: 0xC9333F, roughness: 0.45, metalness: 0.12 }),
+      crystalMat:  new THREE.MeshStandardMaterial({ color: 0xF2C14E, emissive: 0xF2C14E, emissiveIntensity: 0.72, roughness: 0.22, metalness: 0.22 }),
+      medkitMat:   new THREE.MeshStandardMaterial({ color: 0x22B5A7, emissive: 0x22B5A7, emissiveIntensity: 0.65, roughness: 0.28, metalness: 0.14 }),
+      barrelRed:   new THREE.MeshStandardMaterial({ color: 0xC9333F, roughness: 0.38, metalness: 0.24 }),
       shockwaveMat:new THREE.MeshBasicMaterial({ color: 0xF2C14E, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false }),
+      fireballMat: new THREE.MeshBasicMaterial({ color: 0xFF8C3B, transparent: true, opacity: 0.85, depthWrite: false }),
+      railBeamMat: new THREE.MeshBasicMaterial({ color: 0xD59BFF, transparent: true, opacity: 0.88, depthWrite: false }),
       telegraph:   new THREE.MeshBasicMaterial({ color: 0xFF3B3B, transparent: true, opacity: 0.65, depthWrite: false }),
       laserBeam:   new THREE.MeshBasicMaterial({ color: 0xFFE066, transparent: true, opacity: 0.9 }),
       shadowDisc:  new THREE.MeshBasicMaterial({ color: 0x1A1E26, transparent: true, opacity: 0.24, depthWrite: false })
     };
 
-    // Seamless user texture auto-loader (zero code change once user provides tex_*.webp!)
+    // Seamless texture auto-loader (Floor, Wall, Crate, Platform, Ramp, Pillar, AND Mech Armor Plating!)
     const texLoader = new THREE.TextureLoader();
     const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+    let mechArmorTex = null;
     const TEX_SLOTS = {
-      floor:    { file: 'assets/mech_fps/tex_floor.webp',    mat: mats.floor,    rep: [10, 8] },
-      wall:     { file: 'assets/mech_fps/tex_wall.webp',     mat: mats.wall,     rep: [8, 1]  },
-      crate:    { file: 'assets/mech_fps/tex_crate.webp',    mat: mats.crate,    rep: [1, 1]  },
-      platform: { file: 'assets/mech_fps/tex_platform.webp', mat: mats.platform, rep: [3, 2]  }
+      floor:    { file: 'assets/mech_fps/tex_floor.webp',    mat: mats.floor,    rep: [10, 8], tint: 0xFFFFFF },
+      wall:     { file: 'assets/mech_fps/tex_wall.webp',     mat: mats.wall,     rep: [8, 1],  tint: 0xFFFFFF },
+      crate:    { file: 'assets/mech_fps/tex_crate.webp',    mat: mats.crate,    rep: [1, 1],  tint: 0xFFFFFF },
+      platform: { file: 'assets/mech_fps/tex_platform.webp', mat: mats.platform, rep: [3, 2],  tint: 0xFFFFFF },
+      ramp:     { file: 'assets/mech_fps/tex_ramp.webp',     mat: mats.ramp,     rep: [1, 1],  tint: 0xFFFFFF },
+      pillar:   { file: 'assets/mech_fps/tex_pillar.webp',   mat: mats.pillar,   rep: [1, 2],  tint: 0xFFFFFF }
     };
     fetch('assets/mech_fps/texture_manifest.json')
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
         if (!data || !Array.isArray(data.available)) return;
         for (const key of data.available) {
+          if (key === 'mech_armor') {
+            texLoader.load('assets/mech_fps/tex_mech_armor.webp', tex => {
+              tex.wrapS = THREE.RepeatWrapping;
+              tex.wrapT = THREE.RepeatWrapping;
+              tex.repeat.set(1, 1);
+              tex.anisotropy = maxAniso;
+              tex.colorSpace = THREE.SRGBColorSpace;
+              mechArmorTex = tex;
+              // Apply armor seams to player weapon & existing enemies/showcase bots!
+              for (const m of [mats.gunBody, mats.gunAccent]) {
+                m.map = tex; m.bumpMap = tex; m.bumpScale = 0.018; m.needsUpdate = true;
+              }
+              for (const bot of [sc1, sc2, sc3]) {
+                if (bot && bot.bodyMat) { bot.bodyMat.map = tex; bot.bodyMat.bumpMap = tex; bot.bodyMat.bumpScale = 0.03; bot.bodyMat.needsUpdate = true; }
+              }
+              for (const en of state.enemies) {
+                if (en.view && en.view.bodyMat) { en.view.bodyMat.map = tex; en.view.bodyMat.bumpMap = tex; en.view.bodyMat.bumpScale = 0.03; en.view.bodyMat.needsUpdate = true; }
+              }
+            });
+            continue;
+          }
           const slot = TEX_SLOTS[key];
           if (!slot) continue;
           texLoader.load(slot.file, tex => {
             tex.wrapS = THREE.RepeatWrapping;
             tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(slot.rep[0], slot.rep[1]);
+            const rx = (key === 'floor' && activeMap.id === 'hangar') ? 14 : slot.rep[0];
+            const ry = (key === 'floor' && activeMap.id === 'hangar') ? 12 : slot.rep[1];
+            tex.repeat.set(rx, ry);
             tex.anisotropy = maxAniso;
             tex.colorSpace = THREE.SRGBColorSpace;
             slot.mat.map = tex;
-            slot.mat.color.setHex(0xFFFFFF);
+            slot.mat.color.setHex(slot.tint);
             slot.mat.needsUpdate = true;
           });
         }
@@ -1622,6 +1844,8 @@
       m.scale.set(w, h, d);
       m.position.set(x, y, z);
       m.rotation.set(rx, ry, rz);
+      m.castShadow = (solid || occludes || h >= 1.2);
+      m.receiveShadow = true;
       arena.add(m);
       if ((solid || occludes) && rx === 0 && ry === 0 && rz === 0) {
         const box = {
@@ -1635,6 +1859,12 @@
       return m;
     }
 
+    function addFloodlightPole(x, z, rotY) {
+      addArenaBox(0.35, 7.2, 0.35, x, 3.6, z, mats.trim);
+      addArenaBox(1.5, 0.45, 0.65, x, 7.3, z, mats.crateStripe, false, 0, rotY, 0);
+      addArenaBox(1.2, 0.25, 0.16, x, 7.22, z + (z < 0 ? 0.36 : -0.36), mats.lampGlow, false, 0, rotY, 0);
+    }
+
     function addCoverCrate(x, y, z, w, h, d) {
       addArenaBox(w, h, d, x, y + h / 2, z, mats.crate, true);
       addArenaBox(w + 0.06, 0.18, d + 0.06, x, y + h * 0.72, z, mats.crateStripe);
@@ -1644,6 +1874,7 @@
     function buildWorkshopArena() {
       const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(36, 30), mats.floor);
       floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.receiveShadow = true;
       arena.add(floorMesh);
 
       // Perimeter Walls (36 x 30)
@@ -1687,12 +1918,18 @@
       addCoverCrate(5.0,  0, 4.8, 2.5, 1.85, 1.5);
       addCoverCrate(-4.8, 0, -10.2, 2.4, 1.85, 1.4);
       addCoverCrate(4.8,  0, -10.2, 2.4, 1.85, 1.4);
+      // 4 Corner Base Floodlight Poles
+      addFloodlightPole(-16.8, -13.8,  0.6);
+      addFloodlightPole( 16.8, -13.8, -0.6);
+      addFloodlightPole(-16.8,  13.8,  2.5);
+      addFloodlightPole( 16.8,  13.8, -2.5);
     }
 
     function buildHangarArena() {
       // Giant 52m x 44m Skybridge Hangar (2.15x floor area!)
       const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(52, 44), mats.floor);
       floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.receiveShadow = true;
       arena.add(floorMesh);
 
       // Tall Perimeter Hangar Walls (52 x 44)
@@ -1762,6 +1999,18 @@
       addCoverCrate( 8.0, 0,  16.5, 2.4, 1.85, 1.4);
       addCoverCrate(-8.0, 0, -16.5, 2.4, 1.85, 1.4);
       addCoverCrate( 8.0, 0, -16.5, 2.4, 1.85, 1.4);
+
+      // Overhead Hangar Portal Steel Truss Arch spanning Central Command Deck + Corner Floodlight Poles!
+      addArenaBox(11.6, 0.55, 0.75, 0, 5.25, -4.1, mats.trim);
+      addArenaBox(11.6, 0.55, 0.75, 0, 5.25,  4.1, mats.trim);
+      addArenaBox(0.55, 0.45, 9.0, -5.1, 5.25, 0, mats.trim);
+      addArenaBox(0.55, 0.45, 9.0,  5.1, 5.25, 0, mats.trim);
+      addArenaBox(5.2, 0.16, 0.22, 0, 5.0, -4.1, mats.lampGlow);
+      addArenaBox(5.2, 0.16, 0.22, 0, 5.0,  4.1, mats.lampGlow);
+      addFloodlightPole(-24.8, -20.8,  0.6);
+      addFloodlightPole( 24.8, -20.8, -0.6);
+      addFloodlightPole(-24.8,  20.8,  2.5);
+      addFloodlightPole( 24.8,  20.8, -2.5);
     }
 
     // Deterministic Smooth Ground Elevation Function (supports both Workshop & Hangar!)
@@ -1902,8 +2151,13 @@
       colliders.length = 0;
       bulletOccluders.length = 0;
 
-      if (m.id === 'hangar') buildHangarArena();
-      else buildWorkshopArena();
+      if (m.id === 'hangar') {
+        buildHangarArena();
+        applySkyAndLighting('sunset');
+      } else {
+        buildWorkshopArena();
+        applySkyAndLighting('morning');
+      }
 
       // Update fog & floor texture repeat for crisp scale
       scene.fog.near = m.fogNear;
@@ -2316,6 +2570,44 @@
       }
     }
 
+    // Pooled Damaged-Enemy Floating Mini Health Bars (Zero GC!)
+    const enHpLayerEl = document.getElementById('enemy-hp-layer');
+    const EN_HP_POOL = [];
+    for (let i = 0; i < 12; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'en-hp-bar';
+      const fill = document.createElement('div');
+      fill.className = 'en-hp-fill';
+      bar.appendChild(fill);
+      enHpLayerEl.appendChild(bar);
+      EN_HP_POOL.push({ bar, fill });
+    }
+    const _hpProj = new THREE.Vector3();
+    function hideAllEnemyHpBars() {
+      for (let i = 0; i < EN_HP_POOL.length; i++) EN_HP_POOL[i].bar.style.display = 'none';
+    }
+    function updateEnemyHpBars() {
+      if (state.mode !== 'play') { hideAllEnemyHpBars(); return; }
+      const w = window.innerWidth, h = window.innerHeight;
+      let idx = 0;
+      for (let i = 0; i < state.enemies.length && idx < EN_HP_POOL.length; i++) {
+        const en = state.enemies[i];
+        if (en.type === 'boss' || en.hp <= 0 || en.hp >= en.maxHp) continue;
+        _hpProj.set(en.pos.x, en.pos.y + en.spec.height + 0.35, en.pos.z);
+        _hpProj.project(camera);
+        if (_hpProj.z > 1 || Math.abs(_hpProj.x) > 1.05 || Math.abs(_hpProj.y) > 1.05) continue;
+        const sx = (_hpProj.x * 0.5 + 0.5) * w;
+        const sy = (-_hpProj.y * 0.5 + 0.5) * h;
+        const slot = EN_HP_POOL[idx++];
+        slot.bar.style.display = 'block';
+        slot.bar.style.transform = `translate3d(${(sx - 24).toFixed(1)}px, ${(sy - 8).toFixed(1)}px, 0)`;
+        const pct = Math.max(0, Math.min(100, (en.hp / en.maxHp) * 100));
+        slot.fill.style.width = `${pct.toFixed(0)}%`;
+        slot.fill.style.background = pct <= 35 ? 'var(--accent-danger)' : (pct <= 65 ? 'var(--accent-gold)' : 'var(--accent-cyan)');
+      }
+      for (; idx < EN_HP_POOL.length; idx++) EN_HP_POOL[idx].bar.style.display = 'none';
+    }
+
     // Off-screen Nearest Enemy Directional Arrow (shown when <= 3 enemies remain & nearest is outside view)
     const offscreenArrowEl = document.getElementById('offscreen-arrow');
     const _arrLocal = new THREE.Vector3();
@@ -2476,9 +2768,16 @@
       const bodyGroup = new THREE.Group();
       root.add(bodyGroup);
 
-      // Dedicated per-enemy body material so hitting flashes ONLY this enemy white!
-      const bodyMat = new THREE.MeshStandardMaterial({ color: spec.bodyColor, roughness: 0.48, metalness: 0.08 });
-      const accMat  = new THREE.MeshStandardMaterial({ color: spec.accentColor, roughness: 0.52, metalness: 0.06 });
+      // Dedicated per-enemy body material with mech armor seams & satin sky reflections!
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: spec.bodyColor,
+        map: mechArmorTex,
+        bumpMap: mechArmorTex,
+        bumpScale: 0.03,
+        roughness: 0.42,
+        metalness: 0.24
+      });
+      const accMat = new THREE.MeshStandardMaterial({ color: spec.accentColor, roughness: 0.46, metalness: 0.16 });
 
       const sh = new THREE.Mesh(SHADOW_GEO, mats.shadowDisc);
       sh.rotation.x = -Math.PI / 2;
@@ -2615,6 +2914,7 @@
         bodyGroup.add(orbitRing);
       }
 
+      bodyGroup.traverse(obj => { if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; } });
       return { root, bodyGroup, bodyMat, accMat, shadow: sh, wheels, rotors, shieldMat, bomberCap, orbitRing };
     }
 
@@ -2662,8 +2962,11 @@
       enemies: [],
       barrels: [],
       shockwaves: [],
+      fireballs: [],
+      beams: [],
       bolts: [],      // Both player & enemy projectiles
       telegraphs: [], // Boss laser telegraph / beam objects
+      shakeMag: 0,
       kills: 0,
       elapsedSec: 0,
       crosshairLocked: false,
@@ -2708,6 +3011,15 @@
       if (btn && nameEl) {
         nameEl.textContent = w.short;
         btn.classList.toggle('hidden', state.ownedWeapons.length < 2);
+      }
+      // Morph Crosshair to match active weapon (Cross / Shotgun Spread Ring / Railgun Precision Diamond!)
+      const xR = document.getElementById('xhair-rifle');
+      const xS = document.getElementById('xhair-shotgun');
+      const xG = document.getElementById('xhair-railgun');
+      if (xR && xS && xG) {
+        xR.style.display = w.id === 'rifle'   ? '' : 'none';
+        xS.style.display = w.id === 'shotgun' ? '' : 'none';
+        xG.style.display = w.id === 'railgun' ? '' : 'none';
       }
     }
 
@@ -2923,6 +3235,7 @@
       state.bannerTimer = 0;
       document.getElementById('crosshair').classList.add('hidden');
       document.getElementById('offscreen-arrow').classList.add('hidden');
+      hideAllEnemyHpBars();
       renderShopUI();
       document.getElementById('shop-modal').classList.remove('hidden');
     }
@@ -3095,8 +3408,37 @@
     function clearBarrels() {
       for (const br of state.barrels) scene.remove(br.group);
       state.barrels = [];
-      for (const sw of state.shockwaves) scene.remove(sw.mesh);
+      for (const sw of state.shockwaves) { scene.remove(sw.mesh); sw.mat.dispose(); }
       state.shockwaves = [];
+      for (const fb of state.fireballs) { scene.remove(fb.mesh); fb.mat.dispose(); }
+      state.fireballs = [];
+      for (const bm of state.beams) { scene.remove(bm.mesh); bm.mat.dispose(); }
+      state.beams = [];
+    }
+
+    function addScreenShake(amount) {
+      state.shakeMag = Math.min(0.28, Math.max(state.shakeMag, amount));
+    }
+
+    function spawnFireball(x, y, z, maxScale = 2.6) {
+      const mat = mats.fireballMat.clone();
+      const mesh = new THREE.Mesh(BOMBER_CORE_GEO, mat);
+      mesh.position.set(x, y, z);
+      mesh.scale.setScalar(0.4);
+      scene.add(mesh);
+      state.fireballs.push({ mesh, mat, life: 0.34, maxLife: 0.34, maxScale });
+    }
+
+    function spawnRailBeam(startPos, endPos, isOverdrive = false) {
+      const len = Math.max(0.5, startPos.distanceTo(endPos));
+      const mat = mats.railBeamMat.clone();
+      if (isOverdrive) mat.color.setHex(0xFFE066);
+      const mesh = new THREE.Mesh(UNIT_BOX, mat);
+      mesh.scale.set(0.11, 0.11, len);
+      mesh.position.copy(startPos).add(endPos).multiplyScalar(0.5);
+      mesh.lookAt(endPos);
+      scene.add(mesh);
+      state.beams.push({ mesh, mat, life: 0.28, maxLife: 0.28, len });
     }
 
     function spawnWaveBarrels(count = 3) {
@@ -3123,6 +3465,7 @@
         const cap = new THREE.Mesh(BARREL_CAP_GEO, mats.coreGold);
         cap.position.y = 1.28;
         grp.add(cap);
+        grp.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
         grp.position.set(sp.x, gy, sp.z);
         scene.add(grp);
         state.barrels.push({
@@ -3144,6 +3487,8 @@
       state.barrels = state.barrels.filter(x => x !== br);
 
       audio.playSfx('explode');
+      addScreenShake(0.20);
+      spawnFireball(br.pos.x, br.pos.y + 0.8, br.pos.z, 2.8);
       spawnDebrisBurst(br.pos.x, br.pos.y + 0.7, br.pos.z, 14, 0xC9333F, 0xF2C14E, false);
       spawnSmokeBurst(br.pos.x, br.pos.y + 0.9, br.pos.z, 6, 1.9);
 
@@ -3189,6 +3534,8 @@
       if (!en || en.bomberDetonated) return;
       en.bomberDetonated = true;
       audio.playSfx('explode');
+      addScreenShake(hitPlayer ? 0.24 : 0.16);
+      spawnFireball(en.pos.x, en.pos.y + 0.7, en.pos.z, 2.3);
       spawnDebrisBurst(en.pos.x, en.pos.y + 0.65, en.pos.z, 12, 0xE84855, 0xF2C14E, false);
       spawnSmokeBurst(en.pos.x, en.pos.y + 0.85, en.pos.z, 5, 1.6);
 
@@ -3250,6 +3597,34 @@
         const r = 0.8 + prog * sw.maxRadius;
         sw.mesh.scale.set(r, r, 1);
         sw.mat.opacity = 0.78 * (1 - prog);
+      }
+      for (let i = state.fireballs.length - 1; i >= 0; i--) {
+        const fb = state.fireballs[i];
+        fb.life -= dt;
+        if (fb.life <= 0) {
+          scene.remove(fb.mesh);
+          fb.mat.dispose();
+          state.fireballs.splice(i, 1);
+          continue;
+        }
+        const prog = 1 - fb.life / fb.maxLife;
+        const sc = 0.5 + prog * fb.maxScale;
+        fb.mesh.scale.setScalar(sc);
+        fb.mesh.rotation.y += dt * 4;
+        fb.mat.opacity = 0.82 * (1 - prog);
+      }
+      for (let i = state.beams.length - 1; i >= 0; i--) {
+        const bm = state.beams[i];
+        bm.life -= dt;
+        if (bm.life <= 0) {
+          scene.remove(bm.mesh);
+          bm.mat.dispose();
+          state.beams.splice(i, 1);
+          continue;
+        }
+        const frac = bm.life / bm.maxLife;
+        bm.mesh.scale.set(0.11 * frac, 0.11 * frac, bm.len);
+        bm.mat.opacity = 0.88 * frac;
       }
     }
 
@@ -3631,6 +4006,11 @@
         boltMesh.lookAt(origin.clone().addScaledVector(_pelletDir, 20));
         scene.add(boltMesh);
         const boltSpd = ws.id === 'railgun' ? 96 : 68;
+        if (ws.id === 'railgun') {
+          const endPos = origin.clone().addScaledVector(_pelletDir, maxDist);
+          spawnRailBeam(startPos, endPos, odActive);
+          addScreenShake(0.06);
+        }
         state.bolts.push({
           fromPlayer: true, mesh: boltMesh,
           pos: startPos, vel: _pelletDir.clone().multiplyScalar(boltSpd),
@@ -3822,6 +4202,8 @@
       state.telegraphs = [];
       clearDrops();
       clearBarrels();
+      hideAllEnemyHpBars();
+      state.shakeMag = 0;
       for (let i = 0; i < DMG_POP_POOL.length; i++) {
         DMG_POP_POOL[i].active = false;
         DMG_POP_POOL[i].ownerEnemy = null;
@@ -3983,6 +4365,7 @@
 
       document.getElementById('crosshair').classList.add('hidden');
       document.getElementById('offscreen-arrow').classList.add('hidden');
+      hideAllEnemyHpBars();
       document.getElementById('manual-fire-btn').classList.add('hidden');
       document.getElementById('hud-overdrive-btn').classList.add('hidden');
       document.getElementById('overdrive-aura').classList.remove('show');
@@ -4011,6 +4394,7 @@
       document.getElementById('hud-layer').classList.add('hidden');
       document.getElementById('crosshair').classList.add('hidden');
       document.getElementById('offscreen-arrow').classList.add('hidden');
+      hideAllEnemyHpBars();
       document.getElementById('manual-fire-btn').classList.add('hidden');
       document.getElementById('hud-overdrive-btn').classList.add('hidden');
       document.getElementById('overdrive-aura').classList.remove('show');
@@ -4244,6 +4628,11 @@
           en.pos.y += (targetY - en.pos.y) * Math.min(1, dt * 12);
         }
         en.view.root.position.copy(en.pos);
+        // Subtle stride bob on bipedal ground mechs!
+        if (!spec.flying && en.type !== 'dasher' && en.type !== 'bomber') {
+          const spd2 = mvX * mvX + mvZ * mvZ;
+          en.view.bodyGroup.position.y = spd2 > 0.25 ? Math.abs(Math.sin(state.elapsedSec * 7.5 + en.bobPhase)) * 0.09 : 0;
+        }
 
         if (en.view.orbitRing) en.view.orbitRing.rotation.y += dt * 1.6;
 
@@ -4393,6 +4782,9 @@
       lastTs = now;
       state.fpsSmooth = state.fpsSmooth * 0.9 + (1 / dt) * 0.1;
 
+      // Spin distant skyline wind turbines smoothly in all modes!
+      for (let i = 0; i < skylineRotors.length; i++) skylineRotors[i].rotation.z -= dt * 0.55;
+
       if (state.mode === 'start') {
         const t = now * 0.001;
         const sp = activeMap.showcasePos;
@@ -4461,8 +4853,20 @@
           }
         }
 
-        // Apply First-Person Camera
-        camera.position.set(p.pos.x, p.pos.y + 1.65 + (p.grounded && mag > 0.1 ? Math.sin(p.walkBob) * 0.03 : 0), p.pos.z);
+        // Apply First-Person Camera + Damped Explosion Screen Shake
+        let shX = 0, shY = 0;
+        if (state.shakeMag > 0.002) {
+          shX = (Math.random() - 0.5) * state.shakeMag;
+          shY = (Math.random() - 0.5) * state.shakeMag;
+          state.shakeMag *= Math.max(0, 1 - dt * 11);
+        } else {
+          state.shakeMag = 0;
+        }
+        camera.position.set(
+          p.pos.x + shX,
+          p.pos.y + 1.65 + (p.grounded && mag > 0.1 ? Math.sin(p.walkBob) * 0.03 : 0) + shY,
+          p.pos.z
+        );
         camera.rotation.order = 'YXZ';
         camera.rotation.y = p.yaw;
         camera.rotation.x = p.pitch;
@@ -4581,6 +4985,7 @@
         }
         updateShockwaves(dt);
         updateFloatingNumbers(dt);
+        updateEnemyHpBars();
         updateOffscreenArrow();
 
         // 4. Refresh 0.5m Grid BFS Flow Field every 0.35s, then Update Enemies, Bolts & Boss Lasers

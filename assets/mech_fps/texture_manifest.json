@@ -3,6 +3,9 @@
     "floor",
     "wall",
     "crate",
-    "platform"
+    "platform",
+    "ramp",
+    "pillar",
+    "mech_armor"
   ]
 }
