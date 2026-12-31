@@ -976,11 +976,12 @@
 
     // Seamless user texture auto-loader (zero code change once user provides tex_*.webp!)
     const texLoader = new THREE.TextureLoader();
+    const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
     const TEX_SLOTS = {
-      floor:    { file: 'assets/mech_fps/tex_floor.webp',    mat: mats.floor,    rep: [12, 10] },
-      wall:     { file: 'assets/mech_fps/tex_wall.webp',     mat: mats.wall,     rep: [8, 2]   },
-      crate:    { file: 'assets/mech_fps/tex_crate.webp',    mat: mats.crate,    rep: [1, 1]   },
-      platform: { file: 'assets/mech_fps/tex_platform.webp', mat: mats.platform, rep: [4, 3]   }
+      floor:    { file: 'assets/mech_fps/tex_floor.webp',    mat: mats.floor,    rep: [10, 8] },
+      wall:     { file: 'assets/mech_fps/tex_wall.webp',     mat: mats.wall,     rep: [8, 1]  },
+      crate:    { file: 'assets/mech_fps/tex_crate.webp',    mat: mats.crate,    rep: [1, 1]  },
+      platform: { file: 'assets/mech_fps/tex_platform.webp', mat: mats.platform, rep: [3, 2]  }
     };
     fetch('assets/mech_fps/texture_manifest.json')
       .then(r => (r.ok ? r.json() : null))
@@ -993,6 +994,7 @@
             tex.wrapS = THREE.RepeatWrapping;
             tex.wrapT = THREE.RepeatWrapping;
             tex.repeat.set(slot.rep[0], slot.rep[1]);
+            tex.anisotropy = maxAniso;
             tex.colorSpace = THREE.SRGBColorSpace;
             slot.mat.map = tex;
             slot.mat.color.setHex(0xFFFFFF);
