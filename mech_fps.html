@@ -391,7 +391,7 @@
     #manual-fire-btn {
       position: fixed;
       right: max(22px, env(safe-area-inset-right));
-      bottom: 84px;
+      bottom: 152px;
       width: 78px;
       height: 78px;
       border-radius: 999px;
@@ -406,6 +406,12 @@
       align-items: center;
       justify-content: center;
       touch-action: none;
+    }
+    #hud-jump-btn {
+      min-width: 64px;
+      min-height: 64px;
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
     }
     #manual-fire-btn.firing {
       background: var(--accent-cyan);
@@ -677,6 +683,10 @@
       </div>
 
       <div class="hud-bottom-right">
+        <button id="hud-jump-btn" class="tac-btn" type="button" aria-label="跳躍">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+          <span>跳</span>
+        </button>
         <button id="hud-reload-btn" class="tac-btn" type="button" aria-label="立即換彈">換彈</button>
         <div class="ammo-box">
           <span id="hud-ammo" class="num-val" style="color:var(--accent-gold);">24</span>
@@ -1429,6 +1439,8 @@
       mode: 'start', // 'start' | 'play' | 'pause' | 'over' | 'win'
       player: {
         pos: new THREE.Vector3(0, 0, 10.6),
+        vy: 0,
+        grounded: true,
         yaw: 0,
         pitch: -0.02,
         hp: 100,
@@ -1444,6 +1456,7 @@
         walkBob: 0
       },
       waveIdx: 0,
+      spawnCursor: 0,
       spawnQueue: [],
       spawnTimer: 0,
       wavePauseLeft: 0,
@@ -1570,22 +1583,41 @@
     manualBtn.addEventListener('pointerup', endManualFire);
     manualBtn.addEventListener('pointercancel', endManualFire);
 
-    // Desktop Keyboard convenience (WASD + R reload + Space fire)
+    // Jump Action (independent touch button + desktop Space key)
+    function triggerPlayerJump() {
+      if (state.mode !== 'play') return;
+      const p = state.player;
+      if (p.grounded) {
+        p.vy = 7.6;
+        p.grounded = false;
+        audio.playSfx('click');
+      }
+    }
+    const jumpBtn = document.getElementById('hud-jump-btn');
+    jumpBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      audio.unlockSync();
+      triggerPlayerJump();
+    });
+
+    // Desktop Keyboard convenience (WASD move, Space jump, R reload, F manual fire)
     window.addEventListener('keydown', (e) => {
       input.keys[e.code] = true;
+      if (e.code === 'Space' && state.mode === 'play') { e.preventDefault(); triggerPlayerJump(); }
       if (e.code === 'KeyR' && state.mode === 'play') startReload();
     });
     window.addEventListener('keyup', (e) => { input.keys[e.code] = false; });
 
     function applyLookDelta(dx, dy) {
-      // Aim-assist slowdown when crosshair is near an enemy (0.45x smooth deceleration!)
-      const slowMul = isNearAnyEnemy() ? 0.45 : 1.0;
+      // Gentle aim-assist slowdown near visible enemy (0.50x)
+      const slowMul = isNearAnyEnemy() ? 0.50 : 1.0;
       const baseSens = 0.0046 * save.lookSens * slowMul;
       state.player.yaw -= dx * baseSens;
       state.player.pitch = Math.max(-0.66, Math.min(0.66, state.player.pitch - dy * baseSens));
     }
 
-    // ==================== AIM ASSIST & RAY TARGETING ====================
+    // ==================== AIM ASSIST & STRICT RAY TARGETING ====================
     const _camFwd = new THREE.Vector3();
     const _camPos = new THREE.Vector3();
     const _toEnemy = new THREE.Vector3();
@@ -1599,7 +1631,7 @@
     function isNearAnyEnemy() {
       if (!state.enemies.length) return false;
       const { origin, dir } = getCameraRay();
-      const cosLimit = Math.cos(6.8 * Math.PI / 180);
+      const cosLimit = Math.cos(5.8 * Math.PI / 180);
       for (let i = 0; i < state.enemies.length; i++) {
         const en = state.enemies[i];
         if (en.hp <= 0) continue;
@@ -1609,13 +1641,13 @@
         if (dist < 0.1 || dist > 38) continue;
         _toEnemy.divideScalar(dist);
         if (dir.dot(_toEnemy) >= cosLimit) {
-          if (!segmentHitsObstacle(origin.x, origin.y, origin.z, en.pos.x, ty, en.pos.z)) return true;
+          if (!segmentHitsObstacle(origin.x, origin.y, origin.z, en.pos.x, ty, en.pos.z, 0.04)) return true;
         }
       }
       return false;
     }
 
-    function findCrosshairEnemy(forgiveScale = 1.12) {
+    function findCrosshairEnemy(forgiveScale = 0.92) {
       const { origin, dir } = getCameraRay();
       let best = null;
       let bestDist = 44;
@@ -1636,13 +1668,16 @@
         const pz = origin.z + dir.z * t;
         const horiz = Math.hypot(px - ex, pz - ez);
         const maxR = spec.radius * forgiveScale;
-        if (horiz <= maxR && py >= en.pos.y - 0.15 && py <= en.pos.y + spec.height + 0.2) {
-          if (!segmentHitsObstacle(origin.x, origin.y, origin.z, px, py, pz)) {
+        if (horiz <= maxR && py >= en.pos.y + 0.05 && py <= en.pos.y + spec.height + 0.05) {
+          const clampY = Math.max(en.pos.y + 0.25, Math.min(en.pos.y + spec.height - 0.1, py));
+          // Strictly verify BOTH ray-to-hitpoint AND hitpoint-to-enemy-core are unobstructed by cover!
+          if (!segmentHitsObstacle(origin.x, origin.y, origin.z, px, py, pz, 0.03) &&
+              !segmentHitsObstacle(px, py, pz, ex, clampY, ez, 0.02)) {
             best = en;
             bestDist = t;
             // Weak-point check: head for scout, glowing chest core for heavy/boss!
             const critY = (en.type === 'heavy' || en.type === 'boss') ? (en.pos.y + spec.height * 0.56) : (en.pos.y + spec.height * 0.84);
-            bestCrit = Math.abs(py - critY) < (en.type === 'boss' ? 0.55 : 0.34) && horiz < spec.radius * 0.65;
+            bestCrit = Math.abs(py - critY) < (en.type === 'boss' ? 0.50 : 0.30) && horiz < spec.radius * 0.58;
           }
         }
       }
@@ -1672,7 +1707,7 @@
 
       // Spawn bright visible cyan pulse bolt traveling fast down the aim ray
       const { origin, dir } = getCameraRay();
-      const hit = findCrosshairEnemy(1.18);
+      const hit = findCrosshairEnemy(0.92);
       const boltMesh = new THREE.Mesh(UNIT_BOX, mats.playerBolt);
       boltMesh.scale.set(0.07, 0.07, 0.65);
       const startPos = origin.clone().addScaledVector(dir, 0.9);
@@ -1801,15 +1836,18 @@
     function spawnEnemy(type, gateOverride = null) {
       const spec = ENEMY_SPECS[type];
       const gatePool = state.waveIdx >= 3 ? SPAWN_GATES : SPAWN_GATES.slice(0, 3);
-      // Pick gate farthest from player so enemies never pop right in front of face
+      // Distribute spawns evenly across North, West & East gates so bots rush in from multiple visible angles!
       let gate = gateOverride;
       if (!gate) {
-        let best = gatePool[0], bestD = -1;
-        for (const g of gatePool) {
-          const d = Math.hypot(g.x - state.player.pos.x, g.z - state.player.pos.z) + Math.random() * 8;
-          if (d > bestD) { bestD = d; best = g; }
+        if (type === 'boss') {
+          gate = SPAWN_GATES[0];
+        } else {
+          // Pick among gates at least 9m from player, rotating smoothly so they don't all pile behind North pillars
+          const candidates = gatePool.filter(g => Math.hypot(g.x - state.player.pos.x, g.z - state.player.pos.z) > 9.0);
+          const list = candidates.length ? candidates : gatePool;
+          gate = list[state.spawnCursor % list.length];
+          state.spawnCursor++;
         }
-        gate = best;
       }
       const view = createEnemyMesh(type);
       const sx = gate.x + (Math.random() - 0.5) * 2.4;
@@ -1877,8 +1915,11 @@
       state.elapsedSec = 0;
       state.wavePauseLeft = 0;
       state.player.pos.set(0, 0, 10.6);
+      state.player.vy = 0;
+      state.player.grounded = true;
       state.player.yaw = 0;
       state.player.pitch = -0.02;
+      state.spawnCursor = 0;
       state.player.hp = state.player.maxHp;
       state.player.ammo = state.player.maxAmmo;
       state.player.reloading = false;
@@ -1997,7 +2038,11 @@
         // Face player
         en.view.root.rotation.y = Math.atan2(dx, dz);
 
-        // Movement per archetype
+        // Check if enemy currently has clean line-of-sight to player
+        const losOriginY = en.pos.y + spec.height * 0.62;
+        const losBlocked = segmentHitsObstacle(en.pos.x, losOriginY, en.pos.z, pPos.x, pPos.y + 1.20, pPos.z, 0.14);
+
+        // Movement per archetype — if LOS is blocked, ACTIVELY FLANK OUT around cover instead of hiding!
         let mvX = 0, mvZ = 0;
         if (en.type === 'dasher') {
           if (en.bounceBackLeft > 0) {
@@ -2005,8 +2050,8 @@
             mvX = -nx * spec.speed * 0.45;
             mvZ = -nz * spec.speed * 0.45;
           } else if (dist > 1.8) {
-            mvX = nx * spec.speed;
-            mvZ = nz * spec.speed;
+            mvX = nx * spec.speed + (losBlocked ? -nz * en.strafeDir * spec.speed * 0.65 : 0);
+            mvZ = nz * spec.speed + (losBlocked ?  nx * en.strafeDir * spec.speed * 0.65 : 0);
           } else {
             // Melee lunge only if no wall/barrier between Dasher and player!
             if (!segmentHitsObstacle(en.pos.x, en.pos.y + 0.8, en.pos.z, pPos.x, pPos.y + 0.9, pPos.z, 0.08)) {
@@ -2019,18 +2064,22 @@
           en.strafeTimer -= dt;
           if (en.strafeTimer <= 0) {
             en.strafeDir *= -1;
-            en.strafeTimer = 1.8 + Math.random() * 2.0;
+            en.strafeTimer = 1.6 + Math.random() * 1.8;
           }
-          const idealDist = en.type === 'heavy' ? 14 : (en.type === 'boss' ? 13 : 11);
-          if (dist > idealDist + 2) {
+          const idealDist = en.type === 'heavy' ? 12.5 : (en.type === 'boss' ? 11.5 : 9.5);
+          if (losBlocked) {
+            // Actively push forward + flank sideways around pillars/crates to establish sightline!
+            mvX = (nx * 0.78 - nz * en.strafeDir * 0.92) * spec.speed;
+            mvZ = (nz * 0.78 + nx * en.strafeDir * 0.92) * spec.speed;
+          } else if (dist > idealDist + 2) {
             mvX = nx * spec.speed;
             mvZ = nz * spec.speed;
-          } else if (dist < idealDist - 3) {
-            mvX = -nx * spec.speed * 0.5;
-            mvZ = -nz * spec.speed * 0.5;
+          } else if (dist < idealDist - 2.5) {
+            mvX = -nx * spec.speed * 0.45;
+            mvZ = -nz * spec.speed * 0.45;
           } else {
-            mvX = -nz * en.strafeDir * spec.speed * 0.65;
-            mvZ =  nx * en.strafeDir * spec.speed * 0.65;
+            mvX = -nz * en.strafeDir * spec.speed * 0.72;
+            mvZ =  nx * en.strafeDir * spec.speed * 0.72;
           }
         }
 
@@ -2050,9 +2099,14 @@
 
         const prevX = en.pos.x, prevZ = en.pos.z;
         en.pos.x += mvX * dt;
+        if (!resolveCollision(en.pos, spec.radius, en.pos.y)) {
+          en.pos.x = prevX;
+          en.strafeDir *= -1;
+        }
         en.pos.z += mvZ * dt;
         if (!resolveCollision(en.pos, spec.radius, en.pos.y)) {
-          en.pos.x = prevX; en.pos.z = prevZ;
+          en.pos.z = prevZ;
+          en.strafeDir *= -1;
         }
         const targetY = getGroundHeight(en.pos.x, en.pos.z);
         en.pos.y += (targetY - en.pos.y) * Math.min(1, dt * 12);
@@ -2066,43 +2120,40 @@
           if (en.fireCd <= 0 && dist < spec.range) {
             const fireOrigin = new THREE.Vector3(en.pos.x, en.pos.y + spec.height * 0.62, en.pos.z);
             const targetPt = new THREE.Vector3(pPos.x, pPos.y + 1.20, pPos.z);
-            const blockedCenter = segmentHitsObstacle(fireOrigin.x, fireOrigin.y, fireOrigin.z, targetPt.x, targetPt.y, targetPt.z, 0.14);
             const blockedLow = segmentHitsObstacle(en.pos.x, en.pos.y + 0.95, en.pos.z, pPos.x, pPos.y + 0.95, pPos.z, 0.10);
-            if (!blockedCenter && !blockedLow) {
+            if (!losBlocked && !blockedLow) {
               const dir = targetPt.clone().sub(fireOrigin).normalize();
               if (en.type === 'scout') {
-                fireEnemyProjectile(fireOrigin, dir, 17, spec.damage, false);
-                en.fireCd = spec.fireCd + Math.random() * 0.5;
+                fireEnemyProjectile(fireOrigin, dir, 19, spec.damage, false);
+                en.fireCd = spec.fireCd + Math.random() * 0.45;
               } else if (en.type === 'heavy') {
                 let firedAny = false;
                 for (const off of [-0.9, 0.9]) {
                   const sOrigin = fireOrigin.clone();
                   sOrigin.x += -nz * off; sOrigin.z += nx * off;
-                  // Verify each shoulder cannon isn't inside/behind a pillar or wall!
                   if (!segmentHitsObstacle(fireOrigin.x, fireOrigin.y, fireOrigin.z, sOrigin.x, sOrigin.y, sOrigin.z, 0.08) &&
                       !segmentHitsObstacle(sOrigin.x, sOrigin.y, sOrigin.z, targetPt.x, targetPt.y, targetPt.z, 0.14)) {
                     const sDir = targetPt.clone().sub(sOrigin).normalize();
-                    fireEnemyProjectile(sOrigin, sDir, 12.5, spec.damage, true);
+                    fireEnemyProjectile(sOrigin, sDir, 13.5, spec.damage, true);
                     firedAny = true;
                   }
                 }
-                en.fireCd = firedAny ? spec.fireCd : 0.45;
+                en.fireCd = firedAny ? spec.fireCd : 0.40;
               } else if (en.type === 'boss') {
                 en.bossSkillIdx = (en.bossSkillIdx + 1) % 3;
                 if (en.bossSkillIdx === 2) {
                   triggerBossLaser(en);
-                  en.fireCd = 3.2;
+                  en.fireCd = 3.0;
                 } else {
-                  // Fan of 3 heavy plasma orbs
                   for (const ang of [-0.22, 0, 0.22]) {
                     const fDir = dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
-                    fireEnemyProjectile(fireOrigin, fDir, 13.5, spec.damage, true);
+                    fireEnemyProjectile(fireOrigin, fDir, 14.5, spec.damage, true);
                   }
                   en.fireCd = spec.fireCd;
                 }
               }
             } else {
-              en.fireCd = 0.45;
+              en.fireCd = 0.35;
             }
           }
         }
@@ -2193,15 +2244,29 @@
           p.walkBob += dt * 9.5;
         }
         const gH = getGroundHeight(p.pos.x, p.pos.z);
-        p.pos.y += (gH - p.pos.y) * Math.min(1, dt * 16);
+        // Real Jump & Gravity Physics (jump cleanly onto center platform or over plasma orbs!)
+        if (!p.grounded || p.pos.y > gH + 0.35) {
+          p.grounded = false;
+          p.vy -= 21.0 * dt;
+          p.pos.y += p.vy * dt;
+          if (p.pos.y <= gH) {
+            p.pos.y = gH;
+            p.vy = 0;
+            p.grounded = true;
+          }
+        } else {
+          p.pos.y += (gH - p.pos.y) * Math.min(1, dt * 16);
+          p.vy = 0;
+          p.grounded = true;
+        }
 
         // Apply First-Person Camera
-        camera.position.set(p.pos.x, p.pos.y + 1.65 + Math.sin(p.walkBob) * (mag > 0.1 ? 0.03 : 0), p.pos.z);
+        camera.position.set(p.pos.x, p.pos.y + 1.65 + (p.grounded && mag > 0.1 ? Math.sin(p.walkBob) * 0.03 : 0), p.pos.z);
         camera.rotation.order = 'YXZ';
         camera.rotation.y = p.yaw;
         camera.rotation.x = p.pitch;
 
-        // 2. Reload & Firing (Auto-Fire or Manual)
+        // 2. Reload & Firing (Tight Auto-Fire or Manual)
         if (p.fireCd > 0) p.fireCd -= dt;
         if (p.reloading) {
           p.reloadLeft -= dt;
@@ -2213,14 +2278,14 @@
           }
         }
 
-        const aimHit = findCrosshairEnemy(1.16);
+        const aimHit = findCrosshairEnemy(0.92);
         state.crosshairLocked = Boolean(aimHit);
-        if (aimHit) p.autoStickLeft = 0.12;
+        if (aimHit) p.autoStickLeft = 0.04;
         else if (p.autoStickLeft > 0) p.autoStickLeft -= dt;
 
         const wantFire = save.autoFire
-          ? (p.autoStickLeft > 0 || input.keys['Space'])
-          : (input.manualFiring || input.keys['Space']);
+          ? (p.autoStickLeft > 0 || input.keys['KeyF'])
+          : (input.manualFiring || input.keys['KeyF']);
         if (wantFire) fireWeapon();
 
         // Weapon Recoil, Reload Tilt & Muzzle Flash
@@ -2498,7 +2563,8 @@
     // Debug Hook for Automated Multi-Viewport QA
     window.__MECH_FPS_DEBUG = {
       state, save, tune,
-      startGame, startWave, fireWeapon, hurtPlayer, applyDamageToEnemy, finishRun,
+      startGame, startWave, fireWeapon, triggerPlayerJump, findCrosshairEnemy,
+      hurtPlayer, applyDamageToEnemy, finishRun,
       getGroundHeight, segmentHitsObstacle, MAX_DEBRIS, MAX_SMOKE,
       renderInfo: () => renderer.info.render
     };
