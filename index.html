@@ -348,6 +348,26 @@
     </header>
 
     <section class="grid" aria-label="遊戲列表">
+      <!-- 新遊戲：方塊前線：核心特訓 -->
+      <a href="mech_fps.html" class="card">
+        <div class="card-banner" style="background: url('assets/mech_fps/card_mech_fps.webp') center/cover #C7E3F7; overflow: hidden;">
+          <span class="orient-pill">橫放觸控</span>
+        </div>
+        <div class="card-body">
+          <div class="title-row">
+            <h2 class="title">方塊前線：核心特訓</h2>
+            <span class="play-chip">出擊</span>
+          </div>
+          <p class="desc">第一人稱 3D 方塊機甲射擊競技場！左手動態搖桿移動、右手滑動瞄準自動鎖定開火，閃躲高台與掩體迎戰 6 波巡邏機兵、滑輪突襲與深莓紫重甲，最終決戰緋紅巨型核心守衛者！</p>
+          <div id="mech-fps-record" class="record-pill"></div>
+          <div class="tags">
+            <span class="tag tag-sky">第一人稱 3D 射擊</span>
+            <span class="tag tag-amber">6 波挑戰＋巨型魔王</span>
+            <span class="tag tag-mint">雙指觸控・自動鎖定</span>
+          </div>
+        </div>
+      </a>
+
       <!-- 新遊戲：兔兔三兄妹的小屋 -->
       <a href="bunny_house.html" class="card">
         <div class="card-banner" style="background: url('assets/bunny_house/bg_bunny_house_sunny.webp') center 58%/cover #FFF9EE; overflow: hidden;">
@@ -935,6 +955,14 @@
           const accCnt = Array.isArray(bhSave.unlockedAcc) ? Math.max(0, bhSave.unlockedAcc.length - 1) : 0;
           bhel.textContent = `小屋愛心 ${bhSave.hearts} · 已解鎖飾品 ${accCnt}/2`;
           bhel.style.display = 'inline-block';
+        }
+      }
+      const mfSave = JSON.parse(localStorage.getItem('fg_mech_fps_v1') || 'null');
+      if (mfSave && (mfSave.bestWave || 0) > 0) {
+        const mfel = document.getElementById('mech-fps-record');
+        if (mfel) {
+          mfel.textContent = mfSave.bestWave >= 6 ? '全 6 波特訓通關紀錄' : `最高撐到第 ${mfSave.bestWave} / 6 波`;
+          mfel.style.display = 'inline-block';
         }
       }
     } catch (_) {}
