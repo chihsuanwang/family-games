@@ -484,6 +484,12 @@
       align-items: flex-end;
       gap: 8px;
     }
+    .hud-reload-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
     #hud-weapon-btn {
       min-width: 68px;
       min-height: 60px;
@@ -499,6 +505,8 @@
       color: var(--ink-muted);
     }
     .ammo-box {
+      min-width: 86px;
+      justify-content: center;
       background: var(--hud-bg);
       border: 1.5px solid var(--hud-border);
       border-right: 4px solid var(--accent-cyan);
@@ -594,26 +602,27 @@
     }
     #overdrive-aura.show { opacity: 1; }
     #hud-jump-btn {
-      width: 68px;
-      height: 68px;
-      min-width: 68px;
-      min-height: 68px;
+      width: 78px;
+      height: 78px;
+      min-width: 78px;
+      min-height: 78px;
       padding: 0;
       border-radius: 999px;
       border: 2.5px solid var(--accent-cyan);
       background: radial-gradient(circle at 32% 28%, rgba(34, 181, 167, 0.34), rgba(42, 48, 60, 0.92) 74%);
       color: var(--ink-light);
       flex-direction: column;
-      gap: 1px;
+      gap: 2px;
       box-shadow: inset 0 2px 0 rgba(244, 241, 234, 0.24), 0 4px 12px rgba(26, 31, 40, 0.44);
       transition: transform 0.08s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
+    #hud-jump-btn svg { width: 32px; height: 30px; }
     #hud-jump-btn:active {
       transform: scale(0.92);
       background: rgba(34, 181, 167, 0.45);
     }
     #hud-jump-btn .jump-lbl {
-      font-size: 11px;
+      font-size: 12px;
       line-height: 1;
       letter-spacing: 0.04em;
       color: var(--ink-light);
@@ -1008,7 +1017,8 @@
       .wave-pill { padding: 9px 18px; gap: 16px; }
       .wave-lbl { font-size: 13px; }
       .wave-num { font-size: 24px; }
-      .hud-bottom-left, .hud-bottom-right { gap: 10px; }
+      .hud-bottom-left, .hud-bottom-right { gap: 12px; }
+      .hud-reload-stack { gap: 12px; }
       .status-box { min-width: 240px; padding: 11px 16px; gap: 8px; }
       .hp-bar-wrap { height: 14px; }
       .shield-bar-wrap { height: 10px; }
@@ -1030,26 +1040,26 @@
       }
       #hud-weapon-btn .wpn-sub { font-size: 13px; }
       #hud-jump-btn {
-        width: 88px;
-        height: 88px;
-        min-width: 88px;
-        min-height: 88px;
+        width: 108px;
+        height: 108px;
+        min-width: 108px;
+        min-height: 108px;
       }
-      #hud-jump-btn svg { width: 36px; height: 34px; }
-      #hud-jump-btn .jump-lbl { font-size: 13px; }
+      #hud-jump-btn svg { width: 46px; height: 44px; }
+      #hud-jump-btn .jump-lbl { font-size: 15px; }
       #hud-reload-btn {
-        min-width: 88px;
+        min-width: 92px;
         min-height: 78px;
         font-size: 18px;
       }
-      .ammo-box { padding: 12px 18px; }
+      .ammo-box { min-width: 104px; padding: 12px 18px; }
       #hud-ammo { font-size: 26px; }
       .ammo-max { font-size: 16px; }
       #hud-overdrive-btn {
         width: 98px;
         height: 78px;
-        bottom: 118px;
-        right: max(20px, env(safe-area-inset-right));
+        bottom: 112px;
+        right: max(18px, env(safe-area-inset-right));
       }
       #od-lbl { font-size: 16px; }
       #od-val { font-size: 17px; }
@@ -1069,14 +1079,17 @@
       .wave-lbl { font-size: 10px; }
       .wave-num { font-size: 15px; }
       .hud-bottom-left { gap: 5px; }
-      .hud-bottom-right { gap: 5px; }
+      .hud-bottom-right { gap: 6px; }
+      .hud-reload-stack { gap: 8px; }
       .status-box { min-width: 122px; padding: 5px 8px; gap: 4px; }
       #hud-autofire-btn { min-width: 62px; padding: 4px 6px; font-size: 11px; }
       #hud-weapon-btn { min-width: 60px; padding: 0 7px; }
-      #hud-jump-btn { width: 62px; height: 62px; min-width: 62px; min-height: 62px; }
-      #hud-jump-btn .jump-lbl { font-size: 10px; }
+      #hud-jump-btn { width: 74px; height: 74px; min-width: 74px; min-height: 74px; }
+      #hud-jump-btn svg { width: 30px; height: 28px; }
+      #hud-jump-btn .jump-lbl { font-size: 11px; }
       #hud-reload-btn { padding: 0 8px; }
-      .ammo-box { padding: 6px 9px; }
+      .ammo-box { min-width: 80px; padding: 6px 9px; }
+      #hud-overdrive-btn { right: max(12px, env(safe-area-inset-right)); bottom: 78px; width: 76px; height: 60px; }
       .num-val { font-size: 15px; min-width: 26px; }
       .tac-btn { padding: 0 11px; font-size: 13px; }
       .tac-btn.cta { padding: 0 20px; font-size: 15px; }
@@ -1305,15 +1318,17 @@
           <span id="hud-weapon-name">步槍</span>
           <span class="wpn-sub">換槍</span>
         </button>
-        <button id="hud-jump-btn" class="tac-btn" type="button" aria-label="推進跳躍">
-          <svg width="28" height="26" viewBox="0 0 28 26" fill="none" aria-hidden="true">
-            <path d="M5 13L14 4L23 13" stroke="var(--ink-light)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M8 20L14 14L20 20" stroke="var(--accent-gold)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
-            <line x1="10" y1="24" x2="18" y2="24" stroke="var(--accent-cyan)" stroke-width="2.4" stroke-linecap="round" />
-          </svg>
-          <span id="hud-jump-lbl" class="jump-lbl">跳躍</span>
-        </button>
-        <button id="hud-reload-btn" class="tac-btn" type="button" aria-label="立即換彈">換彈</button>
+        <div class="hud-reload-stack">
+          <button id="hud-jump-btn" class="tac-btn" type="button" aria-label="推進跳躍">
+            <svg width="28" height="26" viewBox="0 0 28 26" fill="none" aria-hidden="true">
+              <path d="M5 13L14 4L23 13" stroke="var(--ink-light)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M8 20L14 14L20 20" stroke="var(--accent-gold)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <line x1="10" y1="24" x2="18" y2="24" stroke="var(--accent-cyan)" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+            <span id="hud-jump-lbl" class="jump-lbl">跳躍</span>
+          </button>
+          <button id="hud-reload-btn" class="tac-btn" type="button" aria-label="立即換彈">換彈</button>
+        </div>
         <div class="ammo-box">
           <span id="hud-ammo" class="num-val" style="color:var(--accent-gold);">24</span>
           <span id="hud-ammo-max" class="ammo-max">/ 24</span>
